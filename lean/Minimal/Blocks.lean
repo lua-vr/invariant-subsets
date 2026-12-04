@@ -94,7 +94,7 @@ private theorem wt_add_le {w : ℕ → ℝ} (hw : ∀ j, 0 ≤ w j) (p q : ℂ[X
 private theorem wt_smul (w : ℕ → ℝ) (a : ℂ) (p : ℂ[X]) : wt w (a • p) = ‖a‖ * wt w p := by
   rw [wt_eq_of_subset w (a • p) (Polynomial.support_smul a p), wt, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Polynomial.coeff_smul, norm_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply, norm_smul]
   ring
 
 private theorem wt_sum_le {w : ℕ → ℝ} (hw : ∀ j, 0 ≤ w j) {ι : Type} (s : Finset ι)
@@ -410,8 +410,7 @@ theorem IsBlock.finrank_eq {T : K →L[ℂ] K} {q : ℕ} (h : IsBlock T q) : fin
       rw [finsetSum_coeff, Finset.sum_eq_single a]
       · simp
       · intro b _ hb
-        rw [coeff_monomial, ite_eq_right]
-        exact fun h => hb (Fin.ext h)
+        exact coeff_monomial_of_ne _ fun h => hb (Fin.ext h.symm)
       · simp
     have h0 : aeval T (∑ b : Fin q, monomial (b : ℕ) (g b) : ℂ[X]) x0 = 0 := by
       rw [block_aeval_eq_sum hT]

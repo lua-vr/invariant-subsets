@@ -44,7 +44,7 @@ theorem l1_add_le (p q : ℂ[X]) : l1 (p + q) ≤ l1 p + l1 q := by
 theorem l1_smul (a : ℂ) (p : ℂ[X]) : l1 (a • p) = ‖a‖ * l1 p := by
   rw [l1_eq_sum_of_support_subset (a • p) (Polynomial.support_smul a p), l1, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Polynomial.coeff_smul, norm_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply, norm_smul]
 
 /-- The triangle inequality for `l1`, for finite sums. -/
 theorem l1_finset_sum_le {ι : Type*} (s : Finset ι) (y : ι → ℂ[X]) :
@@ -104,7 +104,7 @@ def ptrunc (n : ℕ) (p : ℂ[X]) : ℂ[X] := ∑ i ∈ Finset.range n, monomial
 theorem coeff_ptrunc (n : ℕ) (p : ℂ[X]) (i : ℕ) :
     (ptrunc n p).coeff i = if i < n then p.coeff i else 0 := by
   rw [ptrunc, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq' (Finset.range n) i fun j => p.coeff j]
   simp only [Finset.mem_range]
 

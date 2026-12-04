@@ -114,7 +114,7 @@ namespace Tower
 
 variable (𝔗 : Tower)
 
-instance (n : ℕ) : CompleteSpace (𝔗.K n) := FiniteDimensional.complete ℂ _
+instance (n : ℕ) : CompleteSpace (𝔗.K n) := FiniteDimensional.completeSpace ℂ _
 
 /-- The paper's `γ_m`: `γ_0 = 0` (unused) and `γ_{n+1} = 24 L_n τ_{n+1}`. -/
 def gam : ℕ → ℝ

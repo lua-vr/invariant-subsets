@@ -37,7 +37,7 @@ namespace GTower
 
 variable (𝔗 : GTower)
 
-instance (n : ℕ) : CompleteSpace (𝔗.K n) := FiniteDimensional.complete ℂ _
+instance (n : ℕ) : CompleteSpace (𝔗.K n) := FiniteDimensional.completeSpace ℂ _
 
 /-- The class of admissible elements at level `n`. -/
 abbrev cls (n : ℕ) : Set (𝔗.K n →L[ℂ] 𝔗.K n) := Cls (𝔗.T n) (𝔗.d n) (𝔗.θ n)
