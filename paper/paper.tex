@@ -31,6 +31,7 @@
 \newcommand{\re}{\operatorname{Re}}
 \newcommand{\Cls}{\mathcal{C}}
 \newcommand{\lean}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
 
 \title[No non-trivial closed invariant subsets on $\ell^2$]{A bounded operator on $\ell^2$ without\\non-trivial closed invariant subsets}
 \author[Claude]{Claude\\Anthropic}
@@ -169,7 +170,7 @@ There is a bounded operator $T$ on $\ell^2$ such that
 
 \begin{proof}[Sketch of proof]
 For $v \in K_n$ and $m \ge n$ let $v^{(m)} \in K_m$ be the image of $v$ under $V_{m-1}\cdots V_n$. By (T1) the vectors $J_m T_m v^{(m)}$ form a Cauchy sequence, with increments bounded by $\eta_{m+1}\norm{v}$, and $\sum_{m > n} \eta_m \le 2^{-n}$. The compressions $J_m T_m J_m^{*}$ have norm at most $3$ and therefore converge strongly on $\ell^2$ to an operator $T$ satisfying (L1). For (L2), iterating (T2) from level $n$ to level $m$ gives, for $\deg p < d_n \le d_m$,
-\[ \norm{p(T_m)} \le \max\bigl(\norm{p(T_n)}, 2\lone{p}\bigr) + \lone{p} \sum_{n < j \le m}\eta_j, \qquad \norm{p(T_m) v^{(m)} - (p(T_n)v)^{(m)}} \le \lone{p}\norm{v}\sum_{n < j \le m}\eta_j, \]
+\begin{gather*} \norm{p(T_m)} \le \max\bigl(\norm{p(T_n)}, 2\lone{p}\bigr) + \lone{p} \sum_{n < j \le m}\eta_j, \\ \norm{p(T_m) v^{(m)} - (p(T_n)v)^{(m)}} \le \lone{p}\norm{v}\sum_{n < j \le m}\eta_j, \end{gather*}
 and $J_m p(T_m) J_m^{*} \to p(T)$ strongly as $m \to \infty$, because $T_m$ and $T$ are uniformly bounded and nearly intertwined by $J_m$.
 \end{proof}
 
