@@ -1,5 +1,5 @@
 name = "invariant-subsets"
-defaultTargets = ["HypStatement", "HypChallenge", "HypSolution", "Hyp", "Statement", "Challenge", "Solution", "Minimal"]
+defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal"]
 
 [leanOptions]
 autoImplicit = false
@@ -25,12 +25,3 @@ name = "Statement"
 [[lean_lib]]
 name = "Hyp"
 globs = ["Hyp.+"]
-
-[[lean_lib]]
-name = "HypStatement"
-
-[[lean_lib]]
-name = "HypSolution"
-
-[[lean_lib]]
-name = "HypChallenge"

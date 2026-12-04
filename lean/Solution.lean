@@ -1,39 +1,24 @@
-/-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-SPDX-License-Identifier: Apache-2.0
--/
 module
 
 public import Statement
-public import Minimal.Main
+public import Hyp.Main
 
 @[expose] public section
 
 /-!
-# Proofs of the statements, each from the corresponding theorem of the development (`Minimal/Main.lean`)
+# Proofs of the statements of `Statement.lean`, from the development in `Hyp/`
 -/
 
 namespace Solution
 
 open Statement
 
-/-- Theorem 1.1, on `ℓ²(ℕ, ℂ)`. -/
+/-- Every non-zero vector is hypercyclic. -/
+theorem allHypercyclic : AllHypercyclic :=
+  Hyp.exists_all_hypercyclic
+
+/-- No non-trivial closed invariant subset, on `ℓ²(ℕ, ℂ)`. -/
 theorem onL2 : OnL2 :=
-  IspMinimal.exists_no_invariant_subspace
-
-/-- The invariant subspace problem, as posed in `Statement.ISP`, has a negative answer. -/
-theorem not_ISP : ¬ ISP := by
-  intro h
-  obtain ⟨T, hT⟩ := IspMinimal.exists_no_invariant_subspace
-  have := IspMinimal.ℓ2_separable
-  obtain ⟨M, h1, h2, h3, h4⟩ := h L2 IspMinimal.ℓ2_not_finiteDimensional T
-  rcases hT M h1 h4 with h | h
-  · exact h2 h
-  · exact h3 h
-
-/-- The existential form. -/
-theorem hilbert_space_form : HilbertSpaceForm :=
-  IspMinimal.theorem
+  Hyp.exists_no_invariant_subset
 
 end Solution

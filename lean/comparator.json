@@ -1,11 +1,9 @@
 {
-  "challenge_module": "HypChallenge",
-  "solution_module": "HypSolution",
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
   "theorem_names": [
-    "HypSolution.allHypercyclic",
-    "HypSolution.onL2",
-    "HypSolution.not_ISubsetP",
-    "HypSolution.hilbert_space_form"
+    "Solution.allHypercyclic",
+    "Solution.onL2"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -1,8 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # formalization.yaml v0.4 (https://github.com/mathlib-initiative/formalization.yaml), in the shape of the Palomar
 # starter template (https://github.com/PalomarRegistry/PalomarTemplate). The Palomar submission is the
-# configuration comparator.json (HypChallenge.lean / HypSolution.lean); comparator-isp.json checks the included
-# invariant subspace development and is not submitted.
+# configuration comparator.json (Challenge.lean / Solution.lean).
 version: v0.4
 
 project:
@@ -11,8 +10,6 @@ project:
     A sorry-free Lean 4 / Mathlib formalization of a negative answer to the invariant subset problem on
     Hilbert space: there is a bounded linear operator T on ℓ²(ℕ, ℂ) such that the orbit {Tⁿx : n ≥ 0} of
     every non-zero vector x is dense, so the only closed subsets C of ℓ² with T(C) ⊆ C are ∅, {0} and ℓ².
-    Also proved: every bounded operator on every separable infinite-dimensional complex Hilbert space
-    having a non-trivial closed invariant subset is false, and the existential form over such a space.
     This strengthens the negative answer to the invariant subspace problem formalized in
     anthropics/formal-math (isp-hilbert-spaces), whose development the project contains and builds on.
     The operator is a norm limit of finite-dimensional nilpotent blocks, as there, with additional
@@ -60,16 +57,15 @@ related_formalizations:
   - id: https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces
     relationship: adapts
     note: >-
-      Minimal/, Statement.lean, Challenge.lean, Solution.lean and scripts/PrintAxioms.lean are copied from
+      Minimal/ is copied from
       it, modified only to port them to Lean/Mathlib v4.37.0-rc2 and the module system; Hyp/GFibers.lean, Hyp/GLimitOp.lean and Hyp/GLimit.lean adapt its Tower and Limit arguments
       to a generalized tower whose operators are bounded by 3 rather than contractions. See NOTICE.
 
 status:
   scope: >-
-    Complete, sorry-free proofs over Mathlib alone of the four statements of HypChallenge.lean
-    (allHypercyclic, onL2, not_ISubsetP, hilbert_space_form), compared by comparator.json. The included
-    invariant subspace development is checked by comparator-isp.json and is not part of the submission.
-  # The deliberate sorrys of HypChallenge.lean (4) and Challenge.lean (3) are excluded.
+    Complete, sorry-free proofs over Mathlib alone of the two statements of Challenge.lean
+    (allHypercyclic, onL2), compared by comparator.json.
+  # The deliberate sorrys of Challenge.lean (2) are excluded.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -77,26 +73,14 @@ status:
     - Classical.choice
     - Quot.sound
   main_results:
-    - declaration: HypSolution.allHypercyclic
-      file: HypChallenge.lean
+    - declaration: Solution.allHypercyclic
+      file: Challenge.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
       literature_dependencies: []
-    - declaration: HypSolution.onL2
-      file: HypChallenge.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-      literature_dependencies: []
-    - declaration: HypSolution.not_ISubsetP
-      file: HypChallenge.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-      literature_dependencies: []
-    - declaration: HypSolution.hilbert_space_form
-      file: HypChallenge.lean
+    - declaration: Solution.onL2
+      file: Challenge.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
@@ -120,21 +104,20 @@ automation:
   spend_usd: not tracked
   notes: >-
     The formalization was entirely automated: Claude (Anthropic) designed the construction and produced all
-    Lean code in Hyp/ and the statement files HypStatement.lean and HypChallenge.lean, directed by Lua Viana
+    Lean code in Hyp/ and the statement files Statement.lean and Challenge.lean, directed by Lua Viana
     Reis, who wrote no Lean by hand. The files taken from isp-hilbert-spaces were also written by
     Claude (see that project).
 
 fidelity:
   divergences: >-
     None known. The statements are the standard ones: dense orbits are stated with Mathlib's Dense on the
-    range of n ↦ Tⁿ x, and invariant subsets as closed sets C with T x ∈ C for x ∈ C. ISubsetP quantifies
-    over all separable, infinite-dimensional complex Hilbert spaces H : Type.
+    range of n ↦ Tⁿ x, and invariant subsets as closed sets C with T x ∈ C for x ∈ C.
 
 review:
   status: unreviewed
   reviewers: []
   notes: >-
-    No human has reviewed the mathematics. The statement files HypStatement.lean and HypChallenge.lean are
+    No human has reviewed the mathematics. The statement files Statement.lean and Challenge.lean are
     short and import only Mathlib; they are the part a reader should check. The proofs are checked by the
     Lean kernel and, under Comparator, by nanoda.
 
@@ -144,21 +127,12 @@ alignment:
     - source: >-
         Every non-zero vector of ℓ² is hypercyclic for some bounded operator T; equivalently T has no
         non-trivial closed invariant subset
-      lean: HypSolution.allHypercyclic; HypSolution.onL2
-      module: HypChallenge
+      lean: Solution.allHypercyclic; Solution.onL2
+      module: Challenge
       status: proved
       note: >-
-        HypSolution.lean delegates to Hyp.exists_all_hypercyclic and Hyp.exists_no_invariant_subset
+        Solution.lean delegates to Hyp.exists_all_hypercyclic and Hyp.exists_no_invariant_subset
         (Hyp/Main.lean).
-    - source: >-
-        The invariant subset problem on separable infinite-dimensional complex Hilbert space has a negative
-        answer
-      lean: HypSolution.not_ISubsetP; HypSolution.hilbert_space_form
-      module: HypChallenge
-      status: proved
-      note: >-
-        Derived in HypSolution.lean from Hyp.exists_no_invariant_subset and the separability and
-        infinite-dimensionality of ℓ² (IspMinimal.ℓ2_separable, IspMinimal.ℓ2_not_finiteDimensional).
 
 acknowledgements: >-
   Builds on the isp-hilbert-spaces formalization in anthropics/formal-math and on the Read-type constructions
