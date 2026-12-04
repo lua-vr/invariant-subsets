@@ -21,7 +21,7 @@ With [elan](https://github.com/leanprover/elan) installed, in this folder:
 
     lake exe cache get
     lake build
-    lake env lean scripts/HypPrintAxioms.lean
+    lake lean scripts/HypPrintAxioms.lean
 
 The build prints `sorry` warnings from `HypChallenge.lean` and `Challenge.lean` only; these state the theorems without proof for Comparator. The last command should name no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 

@@ -1,3 +1,5 @@
+module
+
 import HypSolution
 
 #print axioms HypSolution.allHypercyclic
