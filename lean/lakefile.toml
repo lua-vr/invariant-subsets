@@ -1,0 +1,36 @@
+name = "invariant-subsets"
+defaultTargets = ["HypStatement", "HypChallenge", "HypSolution", "Hyp", "Statement", "Challenge", "Solution", "Minimal"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Minimal"
+globs = ["Minimal.+"]
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "Hyp"
+globs = ["Hyp.+"]
+
+[[lean_lib]]
+name = "HypStatement"
+
+[[lean_lib]]
+name = "HypSolution"
+
+[[lean_lib]]
+name = "HypChallenge"

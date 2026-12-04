@@ -1,0 +1,17 @@
+{
+  "challenge_module": "HypChallenge",
+  "solution_module": "HypSolution",
+  "theorem_names": [
+    "HypSolution.allHypercyclic",
+    "HypSolution.onL2",
+    "HypSolution.not_ISubsetP",
+    "HypSolution.hilbert_space_form"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
