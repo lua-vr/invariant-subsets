@@ -6,11 +6,8 @@ General tools for the concrete step constructions:
 * intertwining for polynomials;
 * a variant of `IsBlock.reach`.
 -/
-module
 
-public import Hyp.Poly
-
-@[expose] public section
+import Hyp.Poly
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -27,8 +24,9 @@ section Tab
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- The operator `EuclideanSpace ℂ ι → F` with prescribed values `f p` on the standard basis vectors:
-`x ↦ Σ_p x_p • f p`. -/
+/-- The operator $`\mathbb C^\iota \to F` with prescribed values $`f(p)` on the standard basis vectors:
+$`x \mapsto \sum_p x_p f(p)`. The operators of the row systems are defined in this way. -/
+@[blueprint]
 def tab (f : ι → F) : EuclideanSpace ℂ ι →L[ℂ] F :=
   ∑ p : ι, (EuclideanSpace.proj p : EuclideanSpace ℂ ι →L[ℂ] ℂ).smulRight (f p)
 
@@ -106,7 +104,9 @@ section TabInner
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [NormedAddCommGroup F]
   [InnerProductSpace ℂ F]
 
-/-- If the values `f p` are pairwise orthogonal and of norm `≤ c`, then `‖tab f‖ ≤ c`. -/
+/-- If the values $`f(p)` are pairwise orthogonal and of norm at most $`c`, then the operator with
+these values on the standard basis has norm at most $`c`. -/
+@[blueprint]
 theorem norm_tab_le_of_orth (f : ι → F) (c : ℝ) (hc : 0 ≤ c) (h1 : ∀ p, ‖f p‖ ≤ c)
     (h2 : ∀ p q, p ≠ q → ⟪f p, f q⟫_ℂ = 0) : ‖tab f‖ ≤ c := by
   refine ContinuousLinearMap.opNorm_le_bound _ hc fun x => ?_
@@ -121,8 +121,10 @@ theorem norm_tab_le_of_orth (f : ι → F) (c : ℝ) (hc : 0 ≤ c) (h1 : ∀ p,
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (h1 p) 2) (sq_nonneg _)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hc (norm_nonneg _)) two_ne_zero).1 hle
 
-/-- "Main part + small part": if `g` has pairwise orthogonal values of norm `≤ c`, then
-`‖A‖ ≤ c + Σ_p ‖A e_p − g p‖`. -/
+/-- If $`g` has pairwise orthogonal values of norm at most $`c`, then
+$`\|A\| \le c + \sum_p \|Ae_p - g(p)\|`: an operator is bounded by the norm of a "main part" with
+orthogonal values plus the sizes of its deviations from it on the standard basis. -/
+@[blueprint]
 theorem norm_le_main_add_small (A : EuclideanSpace ℂ ι →L[ℂ] F) (g : ι → F) (c : ℝ) (hc : 0 ≤ c)
     (h1 : ∀ p, ‖g p‖ ≤ c) (h2 : ∀ p q, p ≠ q → ⟪g p, g q⟫_ℂ = 0) :
     ‖A‖ ≤ c + ∑ p, ‖A (EuclideanSpace.single p (1 : ℂ)) - g p‖ := by
@@ -190,9 +192,10 @@ theorem blocks_decomp {J : Type} (s : Finset J) (ι : J → K →L[ℂ] E) (π :
   congr 1
   exact Finset.sum_congr rfl fun j hj => h1 j hj _
 
-/-- Let `ι j : K → E` (`j ∈ s`) be isometries with pairwise orthogonal ranges and adjoints `π j`.
-If `A` acts on each copy `ι j K` as `Ac`, and on the orthogonal complement of the copies as `Af`
-(which leaves that complement invariant), then `‖A‖ ≤ max ‖Ac‖ ‖Af‖`. -/
+/-- Let $`\iota_j \colon K \to E` ($`j \in s`) be isometries with pairwise orthogonal ranges. If $`A`
+acts on each copy $`\iota_j K` as $`A_c`, and on the orthogonal complement of the copies as an
+operator $`A_f` leaving that complement invariant, then $`\|A\| \le \max(\|A_c\|, \|A_f\|)`. -/
+@[blueprint]
 theorem norm_le_of_blocks {J : Type} (s : Finset J) (ι : J → K →L[ℂ] E) (π : J → E →L[ℂ] K)
     (hadj : ∀ j ∈ s, ∀ (x : E) (v : K), ⟪ι j v, x⟫_ℂ = ⟪v, π j x⟫_ℂ)
     (hπι : ∀ j ∈ s, ∀ v : K, π j (ι j v) = v)
@@ -294,7 +297,12 @@ private theorem aeval_X_pow_mul_apply {K : Type} [NormedAddCommGroup K] [NormedS
     aeval T (X ^ k * g) x = (T ^ k) (aeval T g x) := by
   rw [aeval_mul_apply, map_pow, aeval_X]
 
-/-- If `ξ ∉ ran T^k` and `v ∈ ran T^(k+1)` then `v ∈ T²ℂ[T] ξ`.  (No condition relating `k` and `Q`.) -/
+/-- Let $`(K, T)` be a block. If $`\xi \notin \operatorname{ran} T^k` and
+$`v \in \operatorname{ran} T^{k+1}`, then $`v = A\xi` for some $`A \in T^2\mathbb C[T]`. Writing
+$`\xi = T^j f(T) x_0` with $`j < k` and $`f(0) \ne 0`, and $`v = T^{k+1} g(T) x_0`, where $`x_0` is
+the cyclic vector, one can take $`A = T^{k+1-j} g(T) f(T)^{-1}`; the inverse $`f(T)^{-1}` is a
+polynomial in the nilpotent operator $`T`. -/
+@[blueprint (uses := ["IspMinimal.IsBlock", "IspMinimal.Alg2"])]
 theorem IsBlock.reach' {K : Type} [NormedAddCommGroup K] [NormedSpace ℂ K] {T : K →L[ℂ] K} {Q : ℕ}
     (h : IsBlock T Q) (k : ℕ) (ξ v : K) (hξ : ∀ w : K, (T ^ k) w ≠ ξ)
     (hv : ∃ y : K, (T ^ (k + 1)) y = v) : ∃ A ∈ Alg2 T, A ξ = v := by

@@ -2,11 +2,8 @@
 Row systems, part 2: the main part `D` of `S` (`t` on the copies, a weighted shift elsewhere), the size of
 `S − D`, and the control of low-degree polynomials of `S` by the perturbation lemma.
 -/
-module
 
-public import Hyp.RowSys
-
-@[expose] public section
+import Hyp.RowSys
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -71,6 +68,8 @@ theorem D_ι (hP : P.Valid d) {r : ℕ} (hr : r ∈ P.copies) (v : K) :
         simp only [map_sum, map_smul]
     _ = ι b P r (t v) := by rw [b.u.sum_repr' v]
 
+/-- On every copy row $`r`, $`p(D)\,\iota_r v = \iota_r\, p(t) v`. -/
+@[blueprint]
 theorem aeval_D_ι (hP : P.Valid d) {r : ℕ} (hr : r ∈ P.copies) (p : ℂ[X]) (v : K) :
     aeval (D b P) p (ι b P r v) = ι b P r (aeval t p v) :=
   aeval_intertwine (D b P) t (ι b P r) (fun w => D_ι b P hP hr w) p v
@@ -173,7 +172,10 @@ theorem aeval_D_eq_aeval_Df (p : ℂ[X]) {x : P.E} (hx : ∀ r ∈ P.copies, ιa
     ⟨D_eq_Df_of_ιa b P hy, fun r hr => ιa_Df_eq_zero b P hr y⟩
   exact aeval_eq_on (D b P) (P.Df d) M hM p x hx
 
-/-- `‖p(Df)‖ ≤ 2‖p‖_{ℓ¹}` for `deg p ≤ d`, if `ρ^d ≤ 2`. -/
+/-- If $`\rho^d \le 2`, then on the orthogonal complement of the copies
+$`\|p(D)\| \le 2\|p\|_1` for every polynomial $`p` of degree at most $`d`: there $`D` is a weighted
+shift with weights in $`[1, \rho]`, so $`\|D^k\| \le \rho^k \le 2` for $`k \le d`. -/
+@[blueprint]
 theorem norm_aeval_Df_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval (P.Df d) p‖ ≤ 2 * l1 p := by
   have hρ0 : (0 : ℝ) ≤ P.ρ := by linarith [hP.ρ_ge]
@@ -192,7 +194,9 @@ theorem norm_aeval_Df_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X]) (h
   have := norm_aeval_le_of_pow_le (P.Df d) 2 (d + 1) h2 p (by omega)
   linarith
 
-/-- `‖p(D)‖ ≤ max(‖p(t)‖, 2‖p‖_{ℓ¹})` for `deg p ≤ d`, if `ρ^d ≤ 2`. -/
+/-- If $`\rho^d \le 2`, then $`\|p(D)\| \le \max(\|p(t)\|, 2\|p\|_1)` for every polynomial $`p` of degree
+at most $`d`. -/
+@[blueprint]
 theorem norm_aeval_D_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval (D b P) p‖ ≤ max ‖aeval t p‖ (2 * l1 p) := by
   have hd : d ≤ P.per := by have := hP.per_ge; omega
@@ -205,7 +209,9 @@ theorem norm_aeval_D_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X]) (hp
     (fun x hx => aeval_D_eq_aeval_Df b P p hx)
     (le_max_left _ _) ((norm_aeval_Df_le P hP hρ p hp).trans (le_max_right _ _))
 
-/-- Off the copies, `p(D)` is bounded by `2‖p‖_{ℓ¹}` (`deg p ≤ d`, `ρ^d ≤ 2`). -/
+/-- If $`\rho^d \le 2`, then off the copies $`p(D)` is bounded by $`2\|p\|_1`:
+$$`\Bigl\|p(D)x - \sum_{r\ \mathrm{copy}} \iota_r\, p(t)\, \iota_r^* x\Bigr\| \le 2\|p\|_1\|x\|.` -/
+@[blueprint]
 theorem norm_aeval_D_sub_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X]) (hp : p.natDegree ≤ d)
     (x : P.E) :
     ‖aeval (D b P) p x - ∑ r ∈ P.copies, ι b P r (aeval t p (ιa b P r x))‖ ≤ 2 * l1 p * ‖x‖ := by
@@ -219,7 +225,11 @@ theorem norm_aeval_D_sub_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X])
     (fun x hx => aeval_D_eq_aeval_Df b P p hx) x
   exact h.trans (mul_le_mul_of_nonneg_right (norm_aeval_Df_le P hP hρ p hp) (norm_nonneg _))
 
-/-- The size of the couplings of row `r`: `S − D` on the standard basis vectors of row `r`. -/
+/-- The size $`\mathrm{err}_r` of the couplings of row $`r`, that is, of $`S - D` on the standard basis
+vectors of row $`r`: the end of the row, of size $`\|h_{r+1,0}\| / (\varepsilon_r\rho^{\pi-1})`,
+plus the end of the head, of size $`\sum_i |\tau(u_i)|\,\varepsilon_r\rho^d/\sigma` for a copy row
+and $`\|\varepsilon_r\rho^n\varphi_{r,n} - a\,h_{r-1,n} - c\,h_{r-1,n+1}\|/\Gamma` for a shade row. -/
+@[blueprint]
 def rerr (r : ℕ) : ℝ :=
   ‖hh b P (r + 1) 0‖ / (P.ε r * P.ρ ^ (P.per - 1)) +
     match P.kind r with
@@ -405,6 +415,8 @@ theorem rowsum_tabS_sub_tabD_le (hP : P.Valid d) (r : Fin P.R) :
     rw [Finset.sum_add_distrib]
     linarith
 
+/-- $`\|S - D\| \le \sum_{r<R} \mathrm{err}_r`. -/
+@[blueprint]
 theorem norm_S_sub_D_le (hP : P.Valid d) :
     ‖S b P - D b P‖ ≤ ∑ r ∈ Finset.range P.R, rerr b P r := by
   have h1 : S b P - D b P = tab (fun p => tabS b P p - tabD b P p) := by
@@ -415,14 +427,24 @@ theorem norm_S_sub_D_le (hP : P.Valid d) :
   rw [Fintype.sum_prod_type, Finset.sum_range (fun r => rerr b P r)]
   exact Finset.sum_le_sum fun r _ => rowsum_tabS_sub_tabD_le b P hP r
 
-/-- The hypotheses under which low-degree polynomials of `S` are controlled. -/
+/-- The hypotheses under which low-degree polynomials of $`S` are controlled: the row system is valid,
+$`\rho^d \le 2`, $`B \ge 2` bounds all powers of $`t`, $`0 < \eta \le 1`, and
+$$`\sum_{r<R} \mathrm{err}_r \le \frac{\eta}{2(d+1)B^2}.` -/
+@[blueprint]
 structure Small (B η : ℝ) : Prop where
+  /-- the row system is valid -/
   valid : P.Valid d
+  /-- $`\rho^d \le 2` -/
   ρ_pow : P.ρ ^ d ≤ 2
+  /-- $`B \ge 2` -/
   B_ge : 2 ≤ B
+  /-- $`\|t^k\| \le B` for all $`k` -/
   B_pow : ∀ k, ‖t ^ k‖ ≤ B
+  /-- $`\eta > 0` -/
   η_pos : 0 < η
+  /-- $`\eta \le 1` -/
   η_le : η ≤ 1
+  /-- the total size of the couplings is at most $`\eta / (2(d+1)B^2)` -/
   rerr_le : ∑ r ∈ Finset.range P.R, rerr b P r ≤ η / (2 * (d + 1) * B ^ 2)
 
 variable {b P}
@@ -475,6 +497,8 @@ theorem Small.aeval_sub {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.n
   push_cast at key
   exact key.trans (mul_le_mul_of_nonneg_right hR' (l1_nonneg p))
 
+/-- $`\|S\| \le \max(\|t\|, 2) + \eta`. -/
+@[blueprint]
 theorem Small.norm_S {B η : ℝ} (h : Small b P B η) : ‖S b P‖ ≤ max ‖t‖ 2 + η := by
   have h1 := norm_aeval_D_le b P h.valid h.ρ_pow X (by rw [natDegree_X]; exact h.valid.d_pos)
   have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
@@ -484,6 +508,11 @@ theorem Small.norm_S {B η : ℝ} (h : Small b P B η) : ‖S b P‖ ≤ max ‖
     _ ≤ ‖D b P‖ + ‖S b P - D b P‖ := norm_add_le _ _
     _ ≤ max ‖t‖ 2 + η := add_le_add h1 h2
 
+/-- For every polynomial $`p` of degree at most $`d`,
+$`\|p(S)\| \le \max(\|p(t)\|, 2\|p\|_1) + \eta\|p\|_1`. This follows from
+{name}`norm_aeval_D_le` and the perturbation lemma {name}`norm_aeval_add_sub_le` with $`n = d + 1`
+and $`R = S - D`. -/
+@[blueprint]
 theorem Small.poly_le {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval (S b P) p‖ ≤ max ‖aeval t p‖ (2 * l1 p) + η * l1 p := by
   have h1 := norm_aeval_D_le b P h.valid h.ρ_pow p hp
@@ -493,6 +522,9 @@ theorem Small.poly_le {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.nat
     _ ≤ ‖aeval (D b P) p‖ + ‖aeval (S b P) p - aeval (D b P) p‖ := norm_add_le _ _
     _ ≤ max ‖aeval t p‖ (2 * l1 p) + η * l1 p := add_le_add h1 h2
 
+/-- For every polynomial $`p` of degree at most $`d`, every copy row $`r` and $`v \in K`,
+$`\|p(S)\iota_r v - \iota_r\, p(t) v\| \le \eta\|p\|_1\|v\|`. -/
+@[blueprint]
 theorem Small.spill {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.natDegree ≤ d) {r : ℕ}
     (hr : r ∈ P.copies) (v : K) :
     ‖aeval (S b P) p (ι b P r v) - ι b P r (aeval t p v)‖ ≤ η * l1 p * ‖v‖ := by
@@ -501,12 +533,17 @@ theorem Small.spill {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.natDe
   exact mul_le_mul (h.aeval_sub p hp) (norm_ι_le b P r v) (norm_nonneg _)
     (mul_nonneg h.η_pos.le (l1_nonneg p))
 
+/-- On every copy row $`r`, $`\|S\iota_r v - \iota_r(tv)\| \le \eta\|v\|`. -/
+@[blueprint]
 theorem Small.inter {B η : ℝ} (h : Small b P B η) {r : ℕ} (hr : r ∈ P.copies) (v : K) :
     ‖S b P (ι b P r v) - ι b P r (t v)‖ ≤ η * ‖v‖ := by
   rw [← D_ι b P h.valid hr v, ← _root_.sub_apply]
   refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
   exact mul_le_mul h.norm_S_sub_D (norm_ι_le b P r v) (norm_nonneg _) h.η_pos.le
 
+/-- For every polynomial $`p` of degree at most $`d` and $`x \in E`,
+$$`\Bigl\|p(S)x - \sum_{r\ \mathrm{copy}} \iota_r\, p(t)\, \iota_r^* x\Bigr\| \le (2 + \eta)\|p\|_1\|x\|.` -/
+@[blueprint]
 theorem Small.off_copies {B η : ℝ} (h : Small b P B η) (p : ℂ[X]) (hp : p.natDegree ≤ d) (x : P.E) :
     ‖aeval (S b P) p x - ∑ r ∈ P.copies, ι b P r (aeval t p (ιa b P r x))‖ ≤ (2 + η) * l1 p * ‖x‖ := by
   have h1 := norm_aeval_D_sub_le b P h.valid h.ρ_pow p hp x

@@ -3,7 +3,32 @@ defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal"]
 
 [leanOptions]
 autoImplicit = false
+weak.verso.blueprint.project = "InvariantSubsets"
 
+# verso-blueprint's v4.37.0 branch pins the Lean 4.37.0-rc1 stack; the pins below select the rc2
+# releases matching this project's toolchain. Its library is not a `module`, so the files using
+# `@[blueprint]` (Hyp/, Solution.lean) are not modules either.
+[[require]]
+name = "verso-blueprint"
+git = "https://github.com/leanprover/verso-blueprint"
+rev = "v4.37.0"
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso"
+rev = "v4.37.0-rc2"
+
+[[require]]
+name = "subverso"
+git = "https://github.com/leanprover/subverso"
+rev = "verso-v4.37.0-rc2"
+
+[[require]]
+name = "verso-slides"
+git = "https://github.com/leanprover/verso-slides"
+rev = "v4.37.0-rc2"
+
+# Last, so that Mathlib's pins of shared dependencies (proofwidgets) take precedence.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
@@ -18,6 +43,11 @@ globs = ["Minimal.+"]
 
 [[lean_lib]]
 name = "Solution"
+[lean_lib.leanOptions]
+doc.verso = true
+weak.doc.verso.module = false
+weak.doc.verso.suggestions = false
+weak.verso.blueprint.autoDeps = true
 
 [[lean_lib]]
 name = "Statement"
@@ -25,3 +55,18 @@ name = "Statement"
 [[lean_lib]]
 name = "Hyp"
 globs = ["Hyp.+"]
+[lean_lib.leanOptions]
+# Declaration docstrings use Verso markup (they are the blueprint's statements); module docstrings stay
+# Markdown. No role suggestions for the many plain code spans in docstrings.
+doc.verso = true
+weak.doc.verso.module = false
+weak.doc.verso.suggestions = false
+weak.verso.blueprint.autoDeps = true
+
+[[lean_lib]]
+name = "Blueprint"
+precompileModules = false
+
+[[lean_exe]]
+name = "blueprint-gen"
+root = "BlueprintMain"

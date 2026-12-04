@@ -7,11 +7,8 @@ The conversion step (C-step), part 2: the bound `‖S ^ per‖ ≤ 2 max(‖t‖
   `‖chainOp m‖ ≤ 3 Γ_m` for the operator `chainOp s : e_i ↦ hh s i` (`i ≤ d`);
 * `restOp`: a weighted shift of the rows with weights `0`, `1`, `4`.
 -/
-module
 
-public import Hyp.CStepRows
-
-@[expose] public section
+import Hyp.CStepRows
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -87,8 +84,11 @@ theorem norm_W_le (d a a' k : ℕ) : ‖P.W d a a' k‖ ≤ 1 := by
     · have := hc.2
       omega
 
-/-- The weighted shift of the rows `φ r i ↦ w • φ (r + 1) i` with `w = 0` on the head of row `0`,
-`w = 4` on the heads of the other rows, `w = 1` on the gap positions. -/
+/-- The weighted shift of the rows $`\varphi_{r,i} \mapsto w\,\varphi_{r+1,i}`, with $`w = 0` on the head
+of row $`0`, $`w = 4` on the heads of the other rows and $`w = 1` at the gap positions; it is the part
+of $`S^\pi` away from the copy and the last row, where $`S^\pi\varphi_{s,i} =
+(\Gamma_{s+1}/\Gamma_s)\varphi_{s+1,i}` on the heads. -/
+@[blueprint]
 def restOp (d : ℕ) : P.E →L[ℂ] P.E :=
   tab fun q : Fin P.R × Fin P.per =>
     (if (q.2 : ℕ) < d then (if (q.1 : ℕ) = 0 then (0 : ℂ) else 4) else 1) • P.φ (q.1 + 1) q.2
@@ -113,8 +113,9 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] {t : K →L
 
 /-! ### The operators `chainOp s : φ 0 i ↦ hh s i` (`i ≤ d`) -/
 
-/-- The operator with values `hh s i` on the basis vectors `φ 0 i`, `i ≤ d` (zero on the other basis
-vectors): `x ↦ Σ_{i ≤ d} x_{(0,i)} • hh s i`. -/
+/-- The operator with values $`h_{s,i}` on the basis vectors $`\varphi_{0,i}`, $`i \le d`, and $`0` on
+the other basis vectors. -/
+@[blueprint]
 def chainOp (b : Blk t d) (P : Rows) (s : ℕ) : P.E →L[ℂ] P.E :=
   ∑ i ∈ Finset.range (d + 1), (innerSL ℂ (P.φ 0 i)).smulRight (hh b P s i)
 
@@ -171,11 +172,14 @@ theorem newOp_φ (P : Rows) (d : ℕ) (Γ1 ε0 : ℝ) (s : ℕ) {r i : ℕ} (hr 
        else 0) • P.φ (s + 1) i := by
   rw [newOp, P.tab_φ _ hr hi]
 
-/-- The part of `S ^ per` on the copy. -/
+/-- The part $`S^\pi\iota_0\iota_0^*` of $`S^\pi` on the copy. -/
+@[blueprint]
 def copyOp (b : Blk t d) (P : Rows) : P.E →L[ℂ] P.E :=
   (S b P ^ P.per) ∘L (ι b P 0) ∘L (ιa b P 0)
 
-/-- The part of `S ^ per` on the head of the last shade row `s + 1`. -/
+/-- The part of $`S^\pi` on the head of the last shade row $`m`:
+$`S^\pi\varphi_{m,i} = -\Gamma_m^{-1}(\alpha\,h_{m,i} + \beta\,h_{m,i+1})`, where the chain ends. -/
+@[blueprint]
 def lastOp (b : Blk t d) (P : Rows) (α β : ℂ) (Γ1 : ℝ) (s : ℕ) : P.E →L[ℂ] P.E :=
   (-((Γ1 * 4 ^ s : ℝ) : ℂ)⁻¹) •
     (α • (chainOp b P (s + 1) ∘L P.W d (s + 1) 0 0) + β • (chainOp b P (s + 1) ∘L P.W d (s + 1) 0 1))
@@ -216,7 +220,11 @@ theorem norm_newOp_le (s : ℕ) : ‖newOp P d Γ1 ε0 s‖ ≤ Γ1 * 4 ^ s := b
     · rw [h1'.1, h2'.1]
     · exact hc.2
 
-/-- The recursion for `chainOp`. -/
+/-- The recursion of the chain in operator form:
+$`\mathrm{chain}_{s+1} = \alpha\,\mathrm{chain}_s W_0 + \beta\,\mathrm{chain}_s W_1 + \mathrm{new}_s`,
+where $`W_k` shifts the head of row $`0` by $`k` and $`\mathrm{new}_s` is the part supported on
+row $`s + 1`, of norm at most $`\Gamma_1 4^s`. -/
+@[blueprint]
 theorem chainOp_succ {s : ℕ} (hs : s < m) :
     chainOp b P (s + 1) =
       α • (chainOp b P s ∘L P.W d 0 0 0) + β • (chainOp b P s ∘L P.W d 0 0 1) +
@@ -269,7 +277,11 @@ theorem norm_chainOp_succ_le {s : ℕ} (hs : s < m) :
         have := mul_le_mul_of_nonneg_right h.hαβ (norm_nonneg (chainOp b P s))
         linarith
 
-/-- The `ℓ²` bound for the chain vectors of the shade rows. -/
+/-- The $`\ell^2` bound for the chain vectors of the shade rows:
+$`\|\mathrm{chain}_s\| \le 2^s(d + 1)(N + 1) + \Gamma_1 4^s/2` for $`s \le m`, from
+$`\|\mathrm{chain}_{s+1}\| \le 2\|\mathrm{chain}_s\| + \Gamma_1 4^s`. The factor $`2` comes from
+$`|\alpha| + |\beta| \le 2` and is smaller than the growth factor $`4` of the scales $`\Gamma_s`. -/
+@[blueprint]
 theorem norm_chainOp_le {s : ℕ} (hs : s ≤ m) :
     ‖chainOp b P s‖ ≤ 2 ^ s * ((d + 1) * (b.N + 1)) + Γ1 * 4 ^ s / 2 := by
   induction s with
@@ -286,6 +298,9 @@ theorem norm_chainOp_le {s : ℕ} (hs : s ≤ m) :
     rw [pow_succ, pow_succ]
     linarith
 
+/-- On the last row, the scale dominates: $`\|\mathrm{chain}_m\| \le 3\Gamma_m`, once $`m` is so large that
+$`4(d + 1)(N + 1) \le \Gamma_1 2^m`. -/
+@[blueprint]
 theorem norm_chainOp_last {s : ℕ} (hs : s + 1 = m) :
     ‖chainOp b P (s + 1)‖ ≤ 3 * (Γ1 * 4 ^ s) := by
   have hm := h.m_big
@@ -364,7 +379,9 @@ theorem norm_lastOp_le {s : ℕ} (hs : s + 1 = m) : ‖lastOp b P α β Γ1 s‖
         have := mul_le_mul_of_nonneg_right h.hαβ hΓ.le
         linarith
 
-/-- `S ^ per` is the sum of its three parts. -/
+/-- $`S^\pi` is the sum of its part on the copy, its part on the head of the last shade row, and the
+weighted shift of the rows. -/
+@[blueprint]
 theorem Sper_eq {s : ℕ} (hs : s + 1 = m) :
     S b P ^ P.per = copyOp b P + lastOp b P α β Γ1 s + P.restOp d := by
   refine P.ext_φ _ _ fun r i hr hi => ?_
@@ -450,7 +467,11 @@ theorem Sper_eq {s : ℕ} (hs : s + 1 = m) :
       Rows.gapv, h.ε_eq, h.ε_eq, smul_smul, inv_mul_cancel₀ hne, ite_eq_right (not_lt.mpr hge),
       zero_add, zero_add]
 
-/-- The bound for the conversion power. -/
+/-- *The norm of the conversion power.* $`\|S^\pi\| \le 2\max(\|t\|, 2) + 22`, by the triangle
+inequality for the three parts of $`S^\pi`: the part on the copy has norm at most
+$`2\max(\|t\|, 2) + 1` by the conversion identity, the part on the last row at most $`6` by the
+bound on the last row of the chain, and the weighted shift at most $`4`. -/
+@[blueprint]
 theorem norm_Sper_le : ‖S b P ^ P.per‖ ≤ 2 * max ‖t‖ 2 + 22 := by
   obtain ⟨s, hs⟩ : ∃ s, s + 1 = m := ⟨m - 1, by have := h.m_pos; omega⟩
   rw [h.Sper_eq hs]

@@ -3,11 +3,8 @@ Fans in a row system: a copy row followed by shade rows of decreasing head lengt
 General facts about the chain vectors, the row errors `rerr` and `S ^ per` on the rows of a fan.
 (Auxiliary file for `Hyp.AStep`.)
 -/
-module
 
-public import Hyp.RowLow
-
-@[expose] public section
+import Hyp.RowLow
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -25,13 +22,20 @@ theorem Rows.norm_real_smul_φ_le (P : Rows) {x : ℝ} (hx : 0 ≤ x) (r l : ℕ
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hx]
   exact mul_le_of_le_one_right hx (P.norm_φ_le r l)
 
-/-- A *fan* with base row `r0` in a row system for a block of size `d`: row `r0` is a copy row
-(scale `sc`), and the rows `r0 + j`, `0 < j < d`, are shade rows with head length `d - j`, coefficients
-`a = 0`, `c`, and scale `Γ`; all rows of the fan have the same gap weight `ε`. -/
+/-- A *fan* with base row $`r_0` in a row system for a block of size $`d`: row $`r_0` is a copy row
+with scale $`\sigma`, the rows $`r_0 + j` for $`0 < j < d` are shade rows with head length
+$`d - j`, coefficients $`(0, c)` and scale $`\Gamma`, and all rows of the fan have the gap scale
+$`\varepsilon`. Thus $`h_{r_0+j+1,l} = c\,h_{r_0+j,l+1} + \Gamma\varphi_{r_0+j+1,l}`, and the heads
+of the fan carry $`c^j\sigma\,\iota_{r_0}(t^{j+l}e)` plus small terms. -/
+@[blueprint]
 structure Fan (P : Rows) (d r0 : ℕ) (sc : ℝ) (c : ℂ) (Γ ε : ℝ) : Prop where
+  /-- the fan fits into the rows: $`r_0 + d \le R` -/
   le : r0 + d ≤ P.R
+  /-- row $`r_0` is a copy row with scale $`\sigma` -/
   base : P.kind r0 = .copy sc
+  /-- the rows $`r_0 + j`, $`0 < j < d`, are shade rows with head length $`d - j`, coefficients $`(0, c)` and scale $`\Gamma` -/
   shade : ∀ j, 0 < j → j < d → P.kind (r0 + j) = .shade (d - j) 0 c Γ
+  /-- all rows of the fan have gap scale $`\varepsilon` -/
   eps : ∀ j, j < d → P.ε (r0 + j) = ε
 
 section Fan
@@ -89,7 +93,10 @@ theorem Fan.ιa_hh_eq_zero (F : Fan P d r0 sc c Γ ε) {r' : ℕ} (hr' : ∀ j, 
         ιa_φ_eq_zero b P (Or.inl hne), smul_zero, smul_zero, add_zero]
     · rw [F.hh_gap b hj (by omega), map_smul, ιa_φ_eq_zero b P (Or.inl (hr' (j + 1) hj)), smul_zero]
 
-/-- The chain vectors of a fan are bounded (at the positions `≤ d`). -/
+/-- The chain vectors of a fan are bounded at the positions $`l \le d`:
+$`\|h_{r_0+j,l}\| \le (\lambda + 1)^j(N + 1)` if $`|c| \le \lambda`, where $`N` bounds the vectors
+$`t^ie`. -/
+@[blueprint]
 theorem Fan.norm_hh_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2)
     (hsc : sc ≤ 1) (hΓ : Γ ≤ 1) (hε : 2 * ε ≤ 1) {lam : ℝ} (hc : ‖c‖ ≤ lam) :
     ∀ j, j < d → ∀ l, l ≤ d → ‖hh b P (r0 + j) l‖ ≤ (lam + 1) ^ j * (b.N + 1) := by
@@ -258,6 +265,10 @@ theorem Fan.norm_Y_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^
       rw [e']
       linarith
 
+/-- On the copy row of a fan, $`S^\pi` acts as $`c\,t` up to a small error:
+$$`\|S^\pi\iota_{r_0}v - c\,\iota_{r_0}(tv)\| \le \frac{\kappa\|v\|}{\sigma}\bigl(\Gamma + 2\varepsilon + \|h_{r_0+d,0}\|\bigr),`
+where $`\kappa` bounds the coordinate functionals of the basis $`(t^le)`. -/
+@[blueprint]
 theorem Fan.norm_Sper_ι_sub_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2)
     (hΓ : 0 ≤ Γ) (v : K) :
     ‖(S b P ^ P.per) (ι b P r0 v) - c • ι b P r0 (t v)‖ ≤
@@ -279,7 +290,10 @@ theorem Fan.norm_Sper_ι_sub_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (h�
         exact mul_le_mul_of_nonneg_right
           (div_le_div_of_nonneg_right (b.sum_norm_cK_le v) hsc.le) (by linarith)
 
-/-- All row errors of a fan are small. -/
+/-- All couplings of the rows of a fan are at most $`2\theta`, provided the scales are separated as
+required: the gap scale $`\varepsilon` small compared with $`\sigma` and $`\Gamma`, and the row ends
+$`\varepsilon\rho^{\pi-1}` large compared with the chain vectors. -/
+@[blueprint]
 theorem Fan.rerr_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2)
     (hsc : sc ≤ 1) (hΓ : Γ ≤ 1) (hε : 2 * ε ≤ 1) {lam θ : ℝ} (hc : ‖c‖ ≤ lam)
     (hJ : ‖hh b P (r0 + d) 0‖ ≤ (lam + 1) ^ d * (b.N + 1))
@@ -313,9 +327,11 @@ theorem Fan.rerr_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^ d
 
 /-! ### The main part of `S ^ per` on a fan -/
 
-/-- The coefficients of the main part of `S ^ per` on the rows of a fan: the basis vector `φ (r0+j) i`
-is mapped to `gfan d ζ j i • φ (r0+j+1) i`, up to a small error (`ζ`: the ratio of the gap weights at the
-junction with the row following the fan). -/
+/-- The coefficients of the main part of $`S^\pi` on the rows of a fan: the basis vector
+$`\varphi_{r_0+j,i}` is mapped approximately to a multiple of $`\varphi_{r_0+j+1,i}` with coefficient
+$`1` (two shade heads, where the multiples of $`c` cancel, or two gaps), $`\zeta` (the junction with
+the row after the fan, $`\zeta` being the ratio of the gap scales) or $`0`. -/
+@[blueprint]
 def gfan (d : ℕ) (ζ : ℝ) (j i : ℕ) : ℝ :=
   if d ≤ j + i then (if j + 1 < d then 1 else if d ≤ i then ζ else 0)
   else if 0 < j ∧ j + i + 1 < d then 1 else 0
@@ -324,8 +340,11 @@ theorem abs_gfan_le (d : ℕ) {ζ : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ ≤ 1) (j i : 
   unfold gfan
   split_ifs <;> simp [abs_of_nonneg, *]
 
-/-- `S ^ per − c • ι t ι*` on the basis vectors of a fan, given its behaviour at the junction with the
-next row (`hJ`). -/
+/-- On the standard basis vectors of a fan, $`S^\pi - c\,\iota_{r_0}t\,\iota_{r_0}^*` is the multiple
+$`\varphi_{r_0+j,i} \mapsto g\,\varphi_{r_0+j+1,i}` given by {name}`gfan`, up to an error at most
+$`\theta` at the positions $`i < d` and exactly at the other positions, provided the scales are
+separated and the junction with the next row behaves accordingly. -/
+@[blueprint]
 theorem Fan.dev_le (F : Fan P d r0 sc c Γ ε) (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (hΓ : 0 ≤ Γ)
     {lam θ ν ζ : ℝ} (hθ : 0 ≤ θ) (hc : ‖c‖ ≤ lam) (hν : ‖hh b P (r0 + d) 0‖ ≤ ν)
     (h1 : b.κ * (Γ + 2 * ε + ν) ≤ θ * sc) (h2 : 2 * (1 + lam) * ε + ν ≤ θ * Γ)

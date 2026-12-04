@@ -13,11 +13,8 @@ Main statements (for a generalized tower `𝔗`, base level `b`, height `k`):
 * `GTower.sum_γ_le`: `Σ_{j<k} γ (n+1+j) ≤ µ_n (1/4 − 2^{-k-2})` if `n % 3 = 1`;
 * `GTower.fibers`: if `b % 3 = 0`, the family `A_s ∈ 𝔗.cls (b + 1)` with `Re ⟪w, C v⟫ ≥ µ_{b+1}/2`.
 -/
-module
 
-public import Hyp.GTower
-
-@[expose] public section
+import Hyp.GTower
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -49,7 +46,9 @@ abbrev cls (n : ℕ) : Set (𝔗.K n →L[ℂ] 𝔗.K n) := Cls (𝔗.T n) (𝔗
 theorem zero_mem_cls (n : ℕ) : (0 : 𝔗.K n →L[ℂ] 𝔗.K n) ∈ 𝔗.cls n :=
   zero_mem_Cls _ (𝔗.d_pos n) (𝔗.θ_pos n).le
 
-/-- `Σ_{j<k} γ_{n+1+j} ≤ µ_n (¼ − 2^{−k−2})` for a Reach level `n` (`n % 3 = 1`). -/
+/-- For a Reach level $`n \equiv 1 \pmod 3`, condition (T6) gives
+$`\sum_{j<k} \gamma_{n+1+j} \le \mu_n\bigl(\tfrac14 - 2^{-k-2}\bigr)`. -/
+@[blueprint]
 theorem sum_γ_le (n k : ℕ) (hn : n % 3 = 1) :
     ∑ j ∈ Finset.range k, 𝔗.γ (n + 1 + j) ≤ 𝔗.μ n * (1 / 4 - (1 / 2) ^ (k + 2)) := by
   induction k with
@@ -67,7 +66,9 @@ theorem sum_γ_le (n k : ℕ) (hn : n % 3 = 1) :
 
 /-! ### The composite embeddings and the maps `V^s` -/
 
-/-- `K_b ⊂ K_{b+k}`: the composite of the embeddings. -/
+/-- The composite $`K_b \to K_{b+k}` of the embeddings $`V_b, \dots, V_{b+k-1}`; we write
+$`u^{(b+k)}` for the image of $`u \in K_b`. -/
+@[blueprint]
 def up (b : ℕ) : ∀ k : ℕ, 𝔗.K b → 𝔗.K (b + k)
   | 0 => id
   | k + 1 => fun a => 𝔗.V (b + k) (up b k a)
@@ -96,8 +97,9 @@ theorem W_V (n : ℕ) (c : Bool) (b : 𝔗.K n) : 𝔗.W n c (𝔗.V n b) = b :=
   · exact 𝔗.Vm_V n b
   · exact 𝔗.Vp_V n b
 
-/-- `V^s = V^{s_{n+1}}_{n+1} ⋯ V^{s_N}_N : K_N → K_n`, for `s : Fin k → Bool` (index `0` = top level
-`N = b + k`). -/
+/-- For a string $`s = (s_1, \dots, s_k)` of signs, the map $`V^s \colon K_{b+k} \to K_b` composed of
+the maps $`V_j^{s_i}` from level $`b+k` down to level $`b`. -/
+@[blueprint]
 def Vs (b : ℕ) : ∀ k : ℕ, (Fin k → Bool) → (𝔗.K (b + k) →L[ℂ] 𝔗.K b)
   | 0, _ => ContinuousLinearMap.id ℂ _
   | k + 1, s => Vs b k (Fin.tail s) ∘L 𝔗.W (b + k) (s 0)
@@ -109,7 +111,8 @@ theorem Vs_cons_apply (b k : ℕ) (c : Bool) (s : Fin k → Bool) (v : 𝔗.K (b
     𝔗.Vs b (k + 1) (Fin.cons c s) v = 𝔗.Vs b k s (𝔗.W (b + k) c v) := by
   rw [Vs_succ_apply, Fin.tail_cons, Fin.cons_zero]
 
-/-- `V^s a = a` for `a ∈ K_n` (from `V±_m b = b`). -/
+/-- $`V^s u^{(b+k)} = u` for $`u \in K_b` and every sign string $`s`, by (T3). -/
+@[blueprint]
 theorem Vs_up (b k : ℕ) (s : Fin k → Bool) (a : 𝔗.K b) : 𝔗.Vs b k s (𝔗.up b k a) = a := by
   induction k with
   | zero => rfl
@@ -121,7 +124,9 @@ theorem sum_cons {M : Type} [AddCommMonoid M] (k : ℕ) (f : (Fin (k + 1) → Bo
   rw [← Fintype.sum_equiv (Fin.consEquiv fun _ => Bool) (fun p => f (Fin.cons p.1 p.2)) f
     (fun p => rfl), Fintype.sum_prod_type, Fintype.sum_bool]
 
-/-- Applying `pyth` level by level: `Σ_s ‖V^s u‖² ≤ 2^k ‖u‖²`. -/
+/-- $`\sum_s \|V^s u\|^2 \le 2^k\|u\|^2` for $`u \in K_{b+k}`, the sum running over the $`2^k` sign
+strings of length $`k`: this is (T3) applied level by level. -/
+@[blueprint]
 theorem sum_norm_sq_Vs_le (b k : ℕ) (u : 𝔗.K (b + k)) :
     ∑ s : Fin k → Bool, ‖𝔗.Vs b k s u‖ ^ 2 ≤ 2 ^ k * ‖u‖ ^ 2 := by
   induction k with
@@ -152,7 +157,11 @@ theorem norm_Vp_le (n : ℕ) (u : 𝔗.K (n + 1)) : ‖𝔗.Vp n u‖ ≤ Real.s
 
 /-! ### The operator `B₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ B₊` in coordinate-free form, and `C = E_s (V^s)* A_s V^s` -/
 
-/-- `sep n B₊ B₋ = ½((V⁺_{n+1})* B₊ V⁺_{n+1} + (V⁻_{n+1})* B₋ V⁻_{n+1})`. -/
+/-- For operators $`B^\pm` on $`K_n`, the operator on $`K_{n+1}` with
+$`\langle w, \operatorname{sep}(B^+,B^-) v\rangle =
+\tfrac12\bigl(\langle V_n^+w, B^+V_n^+v\rangle + \langle V_n^-w, B^-V_n^-v\rangle\bigr)`,
+that is, $`\tfrac12\bigl((V_n^+)^*B^+V_n^+ + (V_n^-)^*B^-V_n^-\bigr)`. -/
+@[blueprint]
 def sep (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) : 𝔗.K (n + 1) →L[ℂ] 𝔗.K (n + 1) :=
   (1 / 2 : ℂ) • (ContinuousLinearMap.adjoint (𝔗.Vp n) ∘L Bp ∘L 𝔗.Vp n +
     ContinuousLinearMap.adjoint (𝔗.Vm n) ∘L Bm ∘L 𝔗.Vm n)
@@ -194,7 +203,9 @@ private theorem cs2 {a1 a2 b1 b2 A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
   have h5 : (a1 * b1 + a2 * b2) ^ 2 ≤ (A * B) ^ 2 := by rw [mul_pow]; exact h3.trans h4
   exact le_trans (le_abs_self _) (abs_le_of_sq_le_sq h5 (mul_nonneg hA hB))
 
-/-- `|⟪w, (B₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ B₊) v⟫| ≤ M‖v‖‖w‖` when `‖B±‖ ≤ M` (Cauchy–Schwarz and `pyth`). -/
+/-- If $`\|B^\pm\| \le M`, then $`|\langle w, \operatorname{sep}(B^+,B^-)v\rangle| \le M\|v\|\|w\|`, by the
+Cauchy–Schwarz inequality and (T3). -/
+@[blueprint]
 theorem inner_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (hp : ‖Bp‖ ≤ M) (hm : ‖Bm‖ ≤ M)
     (v w : 𝔗.K (n + 1)) : ‖⟪w, 𝔗.sep n Bp Bm v⟫_ℂ‖ ≤ M * ‖v‖ * ‖w‖ := by
   have hM : 0 ≤ M := (norm_nonneg _).trans hp
@@ -226,7 +237,9 @@ theorem norm_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (h
     ‖𝔗.sep n Bp Bm‖ ≤ M :=
   opNorm_le_of_inner_le _ ((norm_nonneg _).trans hp) (𝔗.inner_sep_le n Bp Bm hp hm)
 
-/-- Split for the tower, with the operator norm: `∃ G ∈ cls (n+1), ‖G − (A₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ A₊)‖ ≤ γ_{n+1}`. -/
+/-- Split (T5) in operator form: for $`A^\pm \in \mathcal C_n` there is $`G \in \mathcal C_{n+1}` with
+$`\|G - \operatorname{sep}(A^+,A^-)\| \le \gamma_{n+1}`. -/
+@[blueprint]
 theorem split_op (n : ℕ) (Ap Am : 𝔗.K n →L[ℂ] 𝔗.K n) (hAp : Ap ∈ 𝔗.cls n) (hAm : Am ∈ 𝔗.cls n) :
     ∃ G ∈ 𝔗.cls (n + 1), ‖G - 𝔗.sep n Ap Am‖ ≤ 𝔗.γ (n + 1) := by
   obtain ⟨G, hG, h⟩ := 𝔗.split n Ap Am hAp hAm
@@ -234,15 +247,17 @@ theorem split_op (n : ℕ) (Ap Am : 𝔗.K n →L[ℂ] 𝔗.K n) (hAp : Ap ∈ �
   rw [sub_apply, inner_sub_right, inner_sep]
   exact h v w
 
-/-- `C = E_s (V^s)* A_s V^s`, defined by "sort by the top sign": `C = C₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ C₊` with
-`C±` the same construction at height `k` for the sub-families `s ↦ A_{(±, s)}`.  The averaging formula
-is `inner_Cop`. -/
+/-- For a family $`(A_s)` of operators on $`K_b` indexed by the sign strings of length $`k`, the averaged
+operator $`C` on $`K_{b+k}`, obtained by applying {name}`sep` recursively along the binary tree of
+sign strings. -/
+@[blueprint]
 def Cop (b : ℕ) : ∀ k : ℕ, ((Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b)) → (𝔗.K (b + k) →L[ℂ] 𝔗.K (b + k))
   | 0, A => A Fin.elim0
   | k + 1, A => 𝔗.sep (b + k) (Cop b k fun s => A (Fin.cons true s))
       (Cop b k fun s => A (Fin.cons false s))
 
-/-- `⟪w, C v⟫ = 2^{−k} Σ_s ⟪V^s w, A_s V^s v⟫`. -/
+/-- $`\langle w, Cv\rangle = 2^{-k}\sum_s \langle V^s w, A_s V^s v\rangle`. -/
+@[blueprint]
 theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b)) (v w : 𝔗.K (b + k)) :
     ⟪w, 𝔗.Cop b k A v⟫_ℂ = (∑ s, ⟪𝔗.Vs b k s w, A s (𝔗.Vs b k s v)⟫_ℂ) / 2 ^ k := by
   induction k with
@@ -258,7 +273,8 @@ theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗
     rw [pow_succ]
     field_simp
 
-/-- `ρ := Σ_{n<m≤N} γ_m` with `n = b`, `N = b + k`: `rho b k = Σ_{j<k} γ_{b+1+j}`. -/
+/-- The accumulated Split error $`\sum_{j<k} \gamma_{b+1+j}` from level $`b` to level $`b+k`. -/
+@[blueprint]
 def rho (b k : ℕ) : ℝ := ∑ j ∈ Finset.range k, 𝔗.γ (b + 1 + j)
 
 theorem rho_zero (b : ℕ) : 𝔗.rho b 0 = 0 := by simp [rho]
@@ -269,7 +285,11 @@ theorem rho_succ (b k : ℕ) : 𝔗.rho b (k + 1) = 𝔗.rho b k + 𝔗.γ (b + 
 theorem rho_nonneg (b k : ℕ) : 0 ≤ 𝔗.rho b k :=
   Finset.sum_nonneg fun _ _ => 𝔗.γ_nonneg _
 
-/-- **Splitting**: for any family `A_s ∈ cls b` there is `A' ∈ cls (b + k)` with `‖A' − C‖ ≤ ρ`. -/
+/-- *Splitting.* For every family $`(A_s)` in $`\mathcal C_b` indexed by the sign strings of length
+$`k`, there is $`A' \in \mathcal C_{b+k}` with $`\|A' - C\| \le \sum_{j<k}\gamma_{b+1+j}`, where
+$`C` is the averaged operator of the family. This follows by applying Split $`k` times along the
+binary tree of sign strings. -/
+@[blueprint]
 theorem splitting (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b))
     (hA : ∀ s, A s ∈ 𝔗.cls b) :
     ∃ A' ∈ 𝔗.cls (b + k), ‖A' - 𝔗.Cop b k A‖ ≤ 𝔗.rho b k := by
@@ -299,10 +319,16 @@ private theorem sqrt2_lt : Real.sqrt 2 < 3 / 2 := by
   rw [show (3 / 2 : ℝ) = Real.sqrt ((3 / 2) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
   exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
 
-/-- **Fibers**.  Base level `b` with `b % 3 = 0`, so Reach is available for `K_{b+1}` with constant
-`µ_{b+1}`; height `k`, so `N = b + 1 + k`; `a0, b0 ∈ K_b` with `7/8 ≤ ‖a0‖, ‖b0‖ ≤ 1`; `v, w ∈ K_N` within
-`1/8` of (the images of) `a0`, `b0`.  Conclusion: a family `A_s ∈ cls (b+1)` whose averaged operator `C`
-has `Re⟨Cv, w⟩ ≥ µ_{b+1}/2`. -/
+/-- *Fibers.* Let $`b \equiv 0 \pmod 3`, $`k \ge 0`, $`N = b + 1 + k`, and $`a_0, b_0 \in K_b` with
+$`\tfrac78 \le \|a_0\|, \|b_0\| \le 1`. Let $`v, w \in K_N` be within $`\tfrac18` of the images of
+$`a_0, b_0`. Then there is a family $`(A_s)` in $`\mathcal C_{b+1}`, indexed by the sign strings of
+length $`k`, whose averaged operator $`C` satisfies
+$`\operatorname{Re}\langle w, Cv\rangle \ge \mu_{b+1}/2`.
+
+Indeed, for at least half of the strings $`s` the vectors $`V^s v, V^s w` are within $`\tfrac14` of
+$`V_b a_0, V_b b_0`; for those, Reach (T4) at level $`b + 1` gives $`A_s` with
+$`\operatorname{Re}\langle V^s w, A_s V^s v\rangle \ge \mu_{b+1}`, and $`A_s = 0` otherwise. -/
+@[blueprint]
 theorem fibers (b k : ℕ) (hb : b % 3 = 0) (a0 b0 : 𝔗.K b) (ha1 : ‖a0‖ ≤ 1) (ha2 : 7 / 8 ≤ ‖a0‖)
     (hb1 : ‖b0‖ ≤ 1) (hb2 : 7 / 8 ≤ ‖b0‖) (v w : 𝔗.K (b + 1 + k))
     (hv : ‖v - 𝔗.up (b + 1) k (𝔗.V b a0)‖ ≤ 1 / 8) (hw : ‖w - 𝔗.up (b + 1) k (𝔗.V b b0)‖ ≤ 1 / 8) :

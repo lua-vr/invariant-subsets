@@ -9,11 +9,9 @@ Proof idea: `𝒜 = {A : A x ∈ closure (orbit x) for all x}` is a multiplicati
 and all `a + bT`, `|a| + |b| ≤ 2`; hence all constants, all `T − λ`, and so all polynomials in `T`
 (ℂ is algebraically closed).  So `closure (orbit x) ⊇ ℂ[T] x`, which is dense by cyclicity.
 -/
-module
 
-public import Mathlib
-
-@[expose] public section
+import Mathlib
+import VersoBlueprint
 
 open Polynomial
 open scoped InnerProductSpace
@@ -24,11 +22,13 @@ namespace Hyp
 
 variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The orbit of `x` under `T`. -/
+/-- The orbit $`\operatorname{Orb}(T,x) = \{T^n x : n \ge 0\}` of a vector $`x` under an operator
+$`T`. -/
+@[blueprint]
 def orbit (T : H →L[ℂ] H) (x : H) : Set H := Set.range fun n : ℕ => (T ^ n) x
 
 omit [CompleteSpace H] in
-/-- `T ^ n` maps the closure of the orbit of `x` into itself. -/
+/-- $`T^n` maps the closure of the orbit of $`x` into itself. -/
 theorem pow_apply_mem_closure_orbit (T : H →L[ℂ] H) (n : ℕ) {x y : H}
     (hy : y ∈ closure (orbit T x)) : (T ^ n) y ∈ closure (orbit T x) := by
   have hmaps : Set.MapsTo (T ^ n) (orbit T x) (orbit T x) := by
@@ -37,16 +37,20 @@ theorem pow_apply_mem_closure_orbit (T : H →L[ℂ] H) (n : ℕ) {x y : H}
   exact hmaps.closure (T ^ n).continuous hy
 
 omit [CompleteSpace H] in
-/-- If `y` lies in the closure of the orbit of `x`, then so does the whole closure of the orbit
-of `y`. -/
+/-- If $`y \in \overline{\operatorname{Orb}}(T,x)`, then
+$`\overline{\operatorname{Orb}}(T,y) \subseteq \overline{\operatorname{Orb}}(T,x)`: each $`T^n` is
+continuous and maps $`\operatorname{Orb}(T,x)` into itself. -/
+@[blueprint]
 theorem closure_orbit_subset_of_mem_closure (T : H →L[ℂ] H) {x y : H}
     (hy : y ∈ closure (orbit T x)) : closure (orbit T y) ⊆ closure (orbit T x) := by
   refine closure_minimal ?_ isClosed_closure
   rintro _ ⟨n, rfl⟩
   exact pow_apply_mem_closure_orbit T n hy
 
-/-- The set `𝒜` of the operators mapping every vector into the closure of its `T`-orbit, as a
-multiplicative submonoid of `H →L[ℂ] H`. -/
+/-- The set $`\mathcal A` of bounded operators $`A` with $`Ax \in \overline{\operatorname{Orb}}(T,x)`
+for every $`x \in H`. It contains the identity and is closed under products, since
+$`ABx \in \overline{\operatorname{Orb}}(T,Bx) \subseteq \overline{\operatorname{Orb}}(T,x)`. -/
+@[blueprint]
 def orbitMonoid (T : H →L[ℂ] H) : Submonoid (H →L[ℂ] H) where
   carrier := {A | ∀ x, A x ∈ closure (orbit T x)}
   one_mem' := fun x => subset_closure ⟨0, by simp⟩
@@ -57,8 +61,11 @@ theorem mem_orbitMonoid {T A : H →L[ℂ] H} :
     A ∈ orbitMonoid T ↔ ∀ x, A x ∈ closure (orbit T x) := Iff.rfl
 
 omit [CompleteSpace H] in
-/-- Under hypothesis (P1) every polynomial in `T` maps every vector into the closure of its orbit:
-`p(T) x ∈ closure (orbit T x)` for all `p` and `x`. -/
+/-- Assume that $`ax + bTx \in \overline{\operatorname{Orb}}(T,x)` for all $`x` and all
+$`a, b \in \mathbb C` with $`|a| + |b| \le 2`. Then $`p(T) \in \mathcal A` for every polynomial
+$`p`: the monoid $`\mathcal A` contains all constants and all $`T - \lambda`, and every polynomial
+splits into linear factors over $`\mathbb C`. -/
+@[blueprint]
 theorem aeval_mem_orbitMonoid (T : H →L[ℂ] H)
     (hP1 : ∀ (x : H) (a b : ℂ), ‖a‖ + ‖b‖ ≤ 2 → a • x + b • T x ∈ closure (orbit T x))
     (p : ℂ[X]) : aeval T p ∈ orbitMonoid T := by
@@ -144,6 +151,15 @@ theorem aeval_mem_orbitMonoid (T : H →L[ℂ] H)
   rw [(IsAlgClosed.splits p).eq_prod_roots, map_mul, aeval_C, Algebra.algebraMap_eq_smul_one]
   exact (orbitMonoid T).mul_mem (hconst _) (hroots _)
 
+/-- *The hypercyclicity criterion.* Let $`T` be a bounded operator on a complex Hilbert space
+$`H`. Assume that
+1. for all non-zero $`x, y \in H` there is a polynomial $`p` with
+   $`\langle y, p(T)x \rangle \ne 0`, and
+2. $`ax + bTx \in \overline{\operatorname{Orb}}(T,x)` for all $`x \in H` and all
+   $`a, b \in \mathbb C` with $`|a| + |b| \le 2`.
+
+Then the orbit of every non-zero vector is dense in $`H`. -/
+@[blueprint]
 theorem dense_orbit_of (T : H →L[ℂ] H)
     (hcyc : ∀ x y : H, x ≠ 0 → y ≠ 0 → ∃ p : ℂ[X], ⟪y, aeval T p x⟫_ℂ ≠ 0)
     (hP1 : ∀ (x : H) (a b : ℂ), ‖a‖ + ‖b‖ ≤ 2 → a • x + b • T x ∈ closure (orbit T x)) :
@@ -177,7 +193,7 @@ theorem dense_orbit_of (T : H →L[ℂ] H)
   exact Submodule.mem_top
 
 omit [CompleteSpace H] in
-/-- A `T`-invariant set contains the orbit of each of its points. -/
+/-- A $`T`-invariant set contains the orbit of each of its points. -/
 theorem orbit_subset_of_invariant (T : H →L[ℂ] H) (C : Set H) (hinv : ∀ x ∈ C, T x ∈ C)
     {x : H} (hx : x ∈ C) : orbit T x ⊆ C := by
   have key : ∀ n : ℕ, (T ^ n) x ∈ C := by
@@ -193,7 +209,10 @@ theorem orbit_subset_of_invariant (T : H →L[ℂ] H) (C : Set H) (hinv : ∀ x 
 -- `[CompleteSpace H]` is not used by the proof; it is deliberately kept (rather than `omit`ted) so
 -- that the signature stays exactly the one the other files are written against.
 set_option linter.unusedSectionVars false in
-/-- A dense orbit of every non-zero vector means: no non-trivial closed invariant subset. -/
+/-- If every non-zero vector has a dense orbit under $`T`, then every closed set $`C` with
+$`T(C) \subseteq C` is $`\emptyset`, $`\{0\}` or $`H`: if $`C` contains some $`x \ne 0`, then
+$`C \supseteq \overline{\operatorname{Orb}}(T,x) = H`. -/
+@[blueprint]
 theorem no_invariant_subset_of (T : H →L[ℂ] H) (h : ∀ x : H, x ≠ 0 → Dense (orbit T x))
     (C : Set H) (hC : IsClosed C) (hinv : ∀ x ∈ C, T x ∈ C) :
     C = ∅ ∨ C = {0} ∨ C = Set.univ := by

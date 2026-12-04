@@ -16,15 +16,12 @@ operator (`𝔗.IsLimit J T`).  Main statements:
 * `GTower.dense_orbit`: every non-zero vector of `H` has a dense orbit under `T`;
 * `GTower.exists_hypercyclic`: the main theorem (`H = ℓ²`, with `IspMinimal.exists_embed`).
 -/
-module
 
-public import Hyp.GTower
-public import Hyp.Criterion
-public import Hyp.GFibers
-public import Hyp.GLimitOp
-public import Minimal.Limit
-
-@[expose] public section
+import Hyp.GTower
+import Hyp.Criterion
+import Hyp.GFibers
+import Hyp.GLimitOp
+import Minimal.Limit
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -54,9 +51,17 @@ theorem adj_J_up (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) 
     adj (J (n + k)) (J n v) = 𝔗.up n k v := by
   rw [← 𝔗.J_up J hJ n k v, adj_J]
 
-/-- **Limit step**, at base level `b` with `b % 3 = 0` (so that Reach is available at level `b + 1`) and
-height `k` (`N = b + 1 + k`): if `⟨q(T)ξ, ζ⟩ = 0` for all `q`, `‖ξ‖ = ‖ζ‖ = 1`, and `P_b ξ, P_b ζ` are within
-`1/8` of `ξ, ζ`, then `µ_{b+1}/4 ≤ 3 δ_N + 2^{-N}` where `δ_N = ‖ξ − P_Nξ‖ + ‖ζ − P_Nζ‖`. -/
+/-- *Limit step.* Let $`T` be a limit operator, $`\xi, \zeta` unit vectors with
+$`\langle \zeta, q(T)\xi\rangle = 0` for every polynomial $`q`, and $`b \equiv 0 \pmod 3` with
+$`\|\xi - P_b\xi\|, \|\zeta - P_b\zeta\| \le \tfrac18`, where $`P_n = J_nJ_n^*`. Then for every
+$`k`, with $`N = b + 1 + k`,
+$$`\mu_{b+1}/4 \le 3\bigl(\|\xi - P_N\xi\| + \|\zeta - P_N\zeta\|\bigr) + 2^{-N}.`
+
+The proof applies {name}`fibers` and {name}`splitting` to $`v = J_N^*\xi`, $`w = J_N^*\zeta`, which
+gives $`A' = q(T_N) \in \mathcal C_N` with $`\operatorname{Re}\langle w, A'v\rangle \ge \mu_{b+1}/4`
+by (T6), and compares $`\langle w, A'v\rangle` with $`\langle\zeta, q(T)\xi\rangle = 0` using
+{name}`IsLimit.cls_norm` and {name}`IsLimit.cls_inter`. -/
+@[blueprint]
 theorem limit_step (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hT : 𝔗.IsLimit J T) (ξ ζ : H) (hξ : ‖ξ‖ = 1) (hζ : ‖ζ‖ = 1)
     (horth : ∀ q : ℂ[X], ⟪ζ, aeval T q ξ⟫_ℂ = 0) (b : ℕ) (hb3 : b % 3 = 0)
@@ -160,7 +165,10 @@ theorem limit_step (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J
   rw [abs_le] at r1 r2 r3 r4
   linarith [r1.1, r2.1, r3.1, r4.1]
 
-/-- Cyclicity for unit vectors. -/
+/-- For unit vectors $`\xi, \zeta` there is a polynomial $`q` with $`\langle\zeta, q(T)\xi\rangle \ne 0`:
+otherwise the right-hand side in {name}`limit_step` tends to $`0` as $`k \to \infty`, while
+$`\mu_{b+1} > 0` does not depend on $`k`. -/
+@[blueprint]
 theorem cyclic_unit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hT : 𝔗.IsLimit J T) (ξ ζ : H) (hξ : ‖ξ‖ = 1) (hζ : ‖ζ‖ = 1) :
     ∃ q : ℂ[X], ⟪ζ, aeval T q ξ⟫_ℂ ≠ 0 := by
@@ -191,7 +199,9 @@ private theorem norm_normalize (x : H) (hx : x ≠ 0) : ‖((‖x‖⁻¹ : ℝ)
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_pos.mpr hpos).le,
     inv_mul_cancel₀ hpos.ne']
 
-/-- **(L3) Cyclicity**: for all non-zero `x, y` there is a polynomial `p` with `⟪y, p(T) x⟫ ≠ 0`. -/
+/-- *Cyclicity.* For all non-zero $`x, y \in H` there is a polynomial $`p` with
+$`\langle y, p(T)x\rangle \ne 0`. -/
+@[blueprint]
 theorem cyclic (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hT : 𝔗.IsLimit J T) (x y : H) (hx : x ≠ 0) (hy : y ≠ 0) :
     ∃ p : ℂ[X], ⟪y, aeval T p x⟫_ℂ ≠ 0 := by
@@ -204,7 +214,9 @@ theorem cyclic (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T
 variable {𝔗}
 
 omit [CompleteSpace H] in
-/-- At a conversion level `m`: `‖T^{c_m}‖ ≤ 31`. -/
+/-- At a conversion level $`m \equiv 2 \pmod 3`, $`\|T^{c_m}\| \le 31`, by (L2) at level $`m + 1` and
+(T7). -/
+@[blueprint]
 theorem conv_norm_le {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} (hT : 𝔗.IsLimit J T)
     (m : ℕ) (hm : m % 3 = 2) : ‖T ^ 𝔗.cexp m‖ ≤ 31 := by
   have h := hT.aeval_norm (m + 1) (X ^ 𝔗.cexp m) (by rw [natDegree_X_pow]; exact 𝔗.conv_lt m hm)
@@ -218,7 +230,9 @@ theorem conv_norm_le {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} 
     _ = 31 := by norm_num
 
 omit [CompleteSpace H] in
-/-- At a conversion level `m`: `T^{c_m}` acts on (the image of) `K_m` almost as `a_m + b_m T`. -/
+/-- At a conversion level $`m \equiv 2 \pmod 3`, for $`v \in K_m`,
+$$`\|T^{c_m}J_mv - (a_mJ_mv + b_mTJ_mv)\| \le (1 + |b_m|)\,2^{-m}\|v\|.` -/
+@[blueprint]
 theorem conv_step {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} (hJ : IsEmbed 𝔗.V J) {T : H →L[ℂ] H}
     (hT : 𝔗.IsLimit J T) (m : ℕ) (hm : m % 3 = 2) (v : 𝔗.K m) :
     ‖(T ^ 𝔗.cexp m) (J m v) - (𝔗.ca m • J m v + 𝔗.cb m • T (J m v))‖ ≤
@@ -249,7 +263,11 @@ theorem conv_step {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} (hJ : IsEmbed 𝔗.V J)
 
 variable (𝔗)
 
-/-- **(L4) Conversion**: `a x + b T x ∈ closure (orbit T x)` whenever `|a| + |b| ≤ 2`. -/
+/-- *Conversion.* For all $`x \in H` and $`a, b \in \mathbb C` with $`|a| + |b| \le 2`, the vector
+$`ax + bTx` lies in the closure of the orbit of $`x`. Indeed, for $`m \equiv 2 \pmod 3`,
+$$`\|T^{c_m}x - (a_mx + b_mTx)\| \le (31 + |a_m| + 3|b_m|)\|x - P_mx\| + (1 + |b_m|)2^{-m}\|x\|,`
+and by (T8) there are arbitrarily large such $`m` with $`(a_m, b_m)` arbitrarily close to $`(a, b)`. -/
+@[blueprint]
 theorem conversion (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hT : 𝔗.IsLimit J T) (x : H) (a b : ℂ) (hab : ‖a‖ + ‖b‖ ≤ 2) :
     a • x + b • T x ∈ closure (orbit T x) := by
@@ -333,16 +351,19 @@ theorem conversion (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J
   have hx0 := norm_nonneg x
   nlinarith
 
-/-- Every non-zero vector has a dense orbit under a limit operator of a generalized tower (in any complete
-inner product space `H` containing the `K n` compatibly with dense union). -/
+/-- Every non-zero vector has a dense orbit under a limit operator of a generalized tower: cyclicity and
+conversion are the hypotheses of the hypercyclicity criterion {name}`dense_orbit_of`. -/
+@[blueprint]
 theorem dense_orbit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hT : 𝔗.IsLimit J T) : ∀ x : H, x ≠ 0 → Dense (orbit T x) :=
   dense_orbit_of T (𝔗.cyclic J hJ T hT) (𝔗.conversion J hJ T hT)
 
 end GTower
 
-/-- **Main theorem of the abstract part.**  A generalized tower yields a bounded operator on `ℓ²` such that
-the orbit of every non-zero vector is dense. -/
+/-- If a generalized tower exists, then there is a bounded operator $`T` on $`\ell^2` such that every
+non-zero vector has a dense orbit. The spaces $`K_n` are embedded compatibly into $`\ell^2` with dense
+union, and $`T` is the limit operator. -/
+@[blueprint (proofUses := ["IspMinimal.exists_embed"])]
 theorem GTower.exists_hypercyclic (𝔗 : GTower) :
     ∃ T : ℓ2 →L[ℂ] ℓ2, ∀ x : ℓ2, x ≠ 0 → Dense (orbit T x) := by
   obtain ⟨J, hJ⟩ := IspMinimal.exists_embed 𝔗.K 𝔗.V 𝔗.rank_lt
