@@ -7,12 +7,9 @@ by `d - 1` shade rows with head lengths `d - 1, …, 1`:
 * fan `F` (rows `d … 2d-1`): copy scale `sF`, shade coefficient `lam`, shade scale `ΓF`, gap weight `εF`,
 with `εF ≪ ΓF ≪ sF ≪ ε0 ≪ Γ ≪ 1` and a huge period `per`.
 -/
-module
 
-public import Hyp.StepSpec
-public import Hyp.AStepRows
-
-@[expose] public section
+import Hyp.StepSpec
+import Hyp.AStepRows
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -79,6 +76,12 @@ theorem exists_rho (d : ℕ) (hd : 0 < d) : ∃ ρ : ℝ, 1 < ρ ∧ ρ ^ d ≤ 
   refine ⟨(2 : ℝ) ^ ((d : ℝ)⁻¹), Real.one_lt_rpow one_lt_two (by positivity), ?_⟩
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), inv_mul_cancel₀ hd'.ne', Real.rpow_one]
 
+/-- The parameters of the two-ended step exist: for $`d \ge 1`, $`\lambda \ge 1`, the constants
+$`\kappa, N \ge 0` of the block and $`0 < \theta \le 1`, there are $`\rho > 1` with
+$`\rho^d \le 2`, scales $`1 \ge \Gamma \gg \varepsilon_0 \gg \sigma_F \gg \Gamma_F \gg
+\varepsilon_F > 0` and a period $`\pi \ge d + 2` satisfying the finitely many inequalities, each
+with error $`\theta`, needed below. -/
+@[blueprint]
 theorem exists_AParams (d : ℕ) (hd : 0 < d) (lam κ N θ : ℝ) (hlam : 1 ≤ lam) (hκ : 0 ≤ κ)
     (hN : 0 ≤ N) (hθ : 0 < θ) (hθ1 : θ ≤ 1) : Nonempty (AParams d lam κ N θ) := by
   have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
@@ -163,7 +166,16 @@ section Rows
 
 variable {d : ℕ} {lam κ N θ : ℝ}
 
-/-- The row system of the A-step. -/
+/-- The row system of the two-ended step, with $`R = 2d` rows forming two fans:
+* row $`0`: a copy row with scale $`1` (the copy $`\iota_0`);
+* rows $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, coefficients $`(0, -\lambda)` and
+  scale $`\Gamma`;
+* row $`d`: a copy row with scale $`\sigma_F` (the copy $`\iota_F`);
+* rows $`d + r`, $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, coefficients
+  $`(0, \lambda)` and scale $`\Gamma_F`;
+
+with gap scales $`\varepsilon_0` on the first fan and $`\varepsilon_F` on the second. -/
+@[blueprint]
 def AParams.rows (q : AParams d lam κ N θ) : Rows where
   R := 2 * d
   per := q.per
@@ -296,6 +308,10 @@ theorem AParams.rerr_sum_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) :
       push_cast
       ring
 
+/-- For the parameters of {name}`exists_AParams` with $`4d\theta \le \eta/(2(d+1)B^2)`, the row system of
+the two-ended step satisfies the hypotheses {name}`Small`: the total size of its couplings is at most
+$`4d\theta`. -/
+@[blueprint]
 theorem AParams.small (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {B η : ℝ} (hB : 2 ≤ B)
     (hBk : ∀ k, ‖t ^ k‖ ≤ B) (hη : 0 < η) (hη1 : η ≤ 1)
     (hθη : 4 * d * θ ≤ η / (2 * (d + 1) * B ^ 2)) : Small b q.rows B η where
@@ -320,7 +336,9 @@ theorem AParams.abs_G_le {κ N : ℝ} (q : AParams d lam κ N θ) (r i : ℕ) : 
       ((div_le_one q.ε0_pos).2 q.εF_le) _ _
   · exact abs_gfan_le d le_rfl zero_le_one _ _
 
-/-- `S ^ per − lam • (ι_d t ι_d* − ι_0 t ι_0*)`. -/
+/-- The deviation $`S^\pi - \lambda(\iota_F\,t\,\iota_F^* - \iota_0\,t\,\iota_0^*)` of $`S^\pi` from
+its main part. -/
+@[blueprint]
 def AParams.Aop : q.rows.E →L[ℂ] q.rows.E :=
   S b q.rows ^ q.rows.per -
     (lam : ℂ) • (ι b q.rows d ∘L t ∘L ιa b q.rows d - ι b q.rows 0 ∘L t ∘L ιa b q.rows 0)
@@ -330,6 +348,10 @@ theorem AParams.Aop_apply (x : q.rows.E) :
       (lam : ℂ) • (ι b q.rows d (t (ιa b q.rows d x)) - ι b q.rows 0 (t (ιa b q.rows 0 x))) :=
   rfl
 
+/-- On the standard basis, the deviation $`S^\pi - \lambda(\iota_F\,t\,\iota_F^* - \iota_0\,t\,\iota_0^*)`
+is the partial shift $`\varphi_{r,i} \mapsto g_{r,i}\varphi_{r+1,i}` with $`|g_{r,i}| \le 1`, up to
+an error at most $`\theta` at the positions $`i < d` and exactly at the other positions. -/
+@[blueprint]
 theorem AParams.dev_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {r i : ℕ} (hr : r < 2 * d)
     (hi : i < q.rows.per) :
     ‖q.Aop b (q.rows.φ r i) - ((q.G r i : ℝ) : ℂ) • q.rows.φ (r + 1) i‖ ≤
@@ -411,6 +433,11 @@ theorem AParams.dev_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {r i : ℕ
     rw [e, AParams.G, ite_eq_right (by omega)]
     exact key
 
+/-- If $`2d^2\theta \le 1`, then
+$`\|S^\pi - \lambda(\iota_F\,t\,\iota_F^* - \iota_0\,t\,\iota_0^*)\| \le 2`: the partial shift has
+pairwise orthogonal values of norm at most $`1`, and the errors at the $`2d \cdot d` head positions
+add up to at most $`1`. -/
+@[blueprint]
 theorem AParams.norm_Aop_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ)
     (hθd : 2 * d * d * θ ≤ 1) : ‖q.Aop b‖ ≤ 2 := by
   have hP := q.valid hd
@@ -467,6 +494,10 @@ theorem AParams.ιa_ch_eq_zero (hd : 0 < d) {j : ℕ} (hj : (d - 1) * q.rows.per
       rwa [show d + (j / q.rows.per - d) = j / q.rows.per by omega] at this
     · rw [hh_of_le b _ (by rw [q.rows_R]; exact h2), map_zero]
 
+/-- With $`k = (d-1)\pi + 1`, the range of $`S^k` is orthogonal to the copy $`\iota_0K`: the chain
+vectors meeting $`\iota_0K` are those of row $`0` and of the heads of the rows $`1, \dots, d-1`, the
+last of them being $`h_{d-1,0}`, of index $`(d-1)\pi`. -/
+@[blueprint]
 theorem AParams.ιa_S_pow (hd : 0 < d) (x : q.rows.E) :
     ιa b q.rows 0 ((S b q.rows ^ ((d - 1) * q.rows.per + 1)) x) = 0 := by
   have h := S_pow_mem_span b q.rows (q.valid hd) ((d - 1) * q.rows.per + 1) x
@@ -479,6 +510,9 @@ theorem AParams.ιa_S_pow (hd : 0 < d) (x : q.rows.E) :
   · intro a y _ hy
     rw [map_smul, hy, smul_zero]
 
+/-- With $`k = (d-1)\pi + 1`, the copy $`\iota_FK` lies in the range of $`S^{k+1}`: it is spanned by the
+chain vectors of indices $`d\pi, \dots, d\pi + d - 1`. -/
+@[blueprint]
 theorem AParams.ι_mem_range (hd : 0 < d) (u : K) :
     ∃ y, (S b q.rows ^ ((d - 1) * q.rows.per + 1 + 1)) y = ι b q.rows d u := by
   have hP := q.valid hd
@@ -514,6 +548,17 @@ theorem exists_theta (d : ℕ) (hd : 0 < d) {B η : ℝ} (hB : 2 ≤ B) (hη : 0
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
+/-- *The two-ended step.* For every block $`(K, t)` of size $`d \ge 1`, every $`\lambda \ge 1` and
+$`0 < \eta \le 1`, the output {name}`AOut` of the two-ended step exists.
+
+The step is the row system {name}`AParams.rows`. Its operator $`S` satisfies the polynomial bounds
+by {name}`AParams.small`, and $`S^\pi = \lambda(\iota_F\,t\,P_F - \iota_0\,t\,P_0)` up to norm $`2`
+by {name}`AParams.norm_Aop_le`. Qualitative Reach follows from {name}`AParams.ιa_S_pow`,
+{name}`AParams.ι_mem_range` and {name}`IsBlock.reach'`: if $`P_0v \ne 0` then
+$`v \notin \operatorname{ran} S^k`, and $`\iota_FP_Fw \in \operatorname{ran} S^{k+1}`, so
+$`\iota_FP_Fw = Av` for some $`A \in S^2\mathbb C[S]`, and
+$`\langle w, Av\rangle = \|P_Fw\|^2 \ne 0`. -/
+@[blueprint]
 theorem exists_AOut {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0 < d)
     (lam η : ℝ) (hlam : 1 ≤ lam) (hη : 0 < η) (hη1 : η ≤ 1) : Nonempty (AOut K t d lam η) := by
   obtain ⟨b⟩ := hblk.nonempty_blk

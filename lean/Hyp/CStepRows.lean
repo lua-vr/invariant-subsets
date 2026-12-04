@@ -5,12 +5,9 @@ couplings (`Small`), and the conversion identity `S ^ per ≈ α + β t` on the 
 The row system has one copy row (row `0`, scale `1`) followed by `m` shade rows
 `shade d α β (Γ1 · 4^(s-1))` (`1 ≤ s ≤ m`); all gap weights are `ε0 ρ^i`.
 -/
-module
 
-public import Hyp.StepSpec
-public import Hyp.RowLow
-
-@[expose] public section
+import Hyp.StepSpec
+import Hyp.RowLow
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -23,7 +20,13 @@ open IspMinimal (l1 l1_nonneg IsBlock Alg2)
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] {t : K →L[ℂ] K} {d : ℕ}
 
-/-- The row system of the C-step: a copy row followed by `m` shade rows. -/
+/-- The row system of the conversion step, with $`R = m + 1` rows:
+* row $`0`: a copy row with scale $`1`;
+* rows $`s = 1, \dots, m`: shade rows with full head length $`d`, coefficients $`(\alpha, \beta)` and
+  scale $`\Gamma_s = 4^{s-1}\Gamma_1`;
+
+with all gap scales equal to $`\varepsilon_0`. -/
+@[blueprint]
 def cRows (d : ℕ) (α β : ℂ) (ρ Γ1 ε0 : ℝ) (m per : ℕ) : Rows where
   R := m + 1
   per := per
@@ -174,7 +177,9 @@ theorem hh_succ {s : ℕ} (hs : s < m) {i : ℕ} (hi : i < d) :
       α • hh b P s i + β • hh b P s (i + 1) + ((Γ1 * 4 ^ s : ℝ) : ℂ) • P.φ (s + 1) i :=
   hh_shade b P (by rw [h.R_eq]; omega) (h.kind_succ s) hi
 
-/-- The chain bound: `‖hh s i‖ ≤ 4^s (N + 1)` for `i ≤ d`. -/
+/-- The chain bound: $`\|h_{s,i}\| \le 4^s(N + 1)` for $`i \le d`, where $`N` bounds the vectors
+$`t^ie`; it uses $`|\alpha| + |\beta| \le 2 < 4`. -/
+@[blueprint]
 theorem norm_hh_le (s : ℕ) {i : ℕ} (hi : i ≤ d) : ‖hh b P s i‖ ≤ 4 ^ s * (b.N + 1) := by
   have hN := b.N_nonneg
   induction s generalizing i with
@@ -288,7 +293,8 @@ theorem rerr_succ_le {s : ℕ} (hs : s < m) :
         have e4 := h.ε_pos
         linarith
 
-/-- The total size of the couplings. -/
+/-- The total size of the couplings of the conversion row system is at most $`\delta`. -/
+@[blueprint]
 theorem sum_rerr_le : ∑ r ∈ Finset.range P.R, rerr b P r ≤ δ := by
   rw [h.R_eq, Finset.sum_range_succ']
   have h1 : ∑ s ∈ Finset.range m, rerr b P (s + 1) ≤
@@ -308,7 +314,9 @@ theorem sum_rerr_le : ∑ r ∈ Finset.range P.R, rerr b P r ≤ δ := by
 
 end
 
-/-- The hypotheses of the perturbation lemmas of `Hyp.RowLow` hold. -/
+/-- The conversion row system satisfies the hypotheses {name}`Small` (with
+$`\delta = \eta/(2(d+1)B^2)`), so low-degree polynomials of $`S` are controlled. -/
+@[blueprint]
 theorem small {B : ℝ} (h : CSys b α β η (η / (2 * (d + 1) * B ^ 2)) P Γ1 ε0 m) (hB : 2 ≤ B)
     (hBpow : ∀ k, ‖t ^ k‖ ≤ B) : Small b P B η where
   valid := h.valid
@@ -325,12 +333,17 @@ section
 variable (h : CSys b α β η δ P Γ1 ε0 m)
 include h
 
+/-- $`S^\pi\iota_0 v = \sum_{l<d} c_l(v)\,h_{1,l}`, by the relation $`S^\pi h_{0,l} = h_{1,l}`. -/
+@[blueprint]
 theorem Sper_ι (v : K) :
     (S b P ^ P.per) (ι b P 0 v) = ∑ l : Fin d, b.cK l v • hh b P 1 l := by
   rw [Hyp.Sper_ι b P h.valid h.zero_lt_R h.kind_zero v]
   simp
 
-/-- `hh 1 l = ι (α t^l e + β t^(l+1) e)` up to `4 ε0 + Γ1`. -/
+/-- $`h_{1,l} = \iota_0(\alpha\,t^le + \beta\,t^{l+1}e)` up to $`4\varepsilon_0 + \Gamma_1`, by the
+definition of the first shade row:
+$`h_{1,l} = \alpha h_{0,l} + \beta h_{0,l+1} + \Gamma_1\varphi_{1,l}`. -/
+@[blueprint]
 theorem norm_hh_one_sub_le {l : ℕ} (hl : l < d) :
     ‖hh b P 1 l - ι b P 0 (α • (t ^ l) b.e + β • (t ^ (l + 1)) b.e)‖ ≤ 4 * ε0 + Γ1 := by
   have hm : 0 < m := h.m_pos
@@ -364,7 +377,10 @@ theorem norm_hh_one_sub_le {l : ℕ} (hl : l < d) :
         _ = 4 * ε0 := by ring
     exact (norm_add_le _ _).trans (add_le_add e4 hφ)
 
-/-- The conversion: `S ^ per ≈ α + β t` on the copy. -/
+/-- *Conversion.* $`\|S^\pi\iota_0 v - \iota_0(\alpha v + \beta tv)\| \le \eta\|v\|`. Indeed
+$`S^\pi\iota_0 v = \alpha\,\iota_0 v + \beta\,S\iota_0 v + \Gamma_1\sum_{l<d} c_l(v)\varphi_{1,l}`
+up to the gap terms, $`S\iota_0 v` is close to $`\iota_0(tv)`, and $`\Gamma_1` is small. -/
+@[blueprint]
 theorem conv (v : K) :
     ‖(S b P ^ P.per) (ι b P 0 v) - ι b P 0 (α • v + β • t v)‖ ≤ η * ‖v‖ := by
   have e1 : α • v + β • t v =

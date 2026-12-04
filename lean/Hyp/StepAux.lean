@@ -14,11 +14,8 @@ This file depends only on the interfaces in `Hyp.StepSpec` (not on the construct
   `AOut.hasSplit`, `AOut.exists_hasReach`.
 * Conversion step: `COut.stepData` (`V = ι`, `V⁻ = V⁺ = ι*`), `COut.hasSplit`.
 -/
-module
 
-public import Hyp.StepSpec
-
-@[expose] public section
+import Hyp.StepSpec
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -45,9 +42,11 @@ theorem norm_le_of_re_inner_eq_sq {x y : E} (h : (⟪y, x⟫_ℂ).re = ‖y‖ ^
   have hy : 0 < ‖y‖ := lt_of_le_of_lt (norm_nonneg x) hlt
   nlinarith
 
-/-- **Normalisation.** A polynomial `g` in `S` (`S ^ Q = 0`), divisible by `X²`, with `ℓ¹` norm `≤ θ'`,
-which is within `e` of a contraction `T₀`, gives an element of `Cls S Q θ'` within `2 e` of `T₀`
-(namely `(1 + e)⁻¹ g(S)`, with `g` truncated below degree `Q`). -/
+/-- *Normalisation.* Let $`S^Q = 0`, and let $`g` be a polynomial with $`X^2 \mid g` and
+$`\|g\|_1 \le \theta'` such that $`\|g(S) - T_0\| \le e` for some $`T_0` with $`\|T_0\| \le 1`.
+Then there is $`G \in \mathcal C(S, Q, \theta')` with $`\|G - T_0\| \le 2e`, namely
+$`G = (1 + e)^{-1}\tilde g(S)`, where $`\tilde g` is $`g` truncated below degree $`Q`. -/
+@[blueprint]
 theorem exists_mem_Cls_of_approx (S : E →L[ℂ] E) (Q : ℕ) (hSQ : S ^ Q = 0) (hQ : 0 < Q)
     (g : ℂ[X]) (hg : X ^ 2 ∣ g) (θ' e : ℝ) (he : 0 ≤ e) (hl1 : l1 g ≤ θ')
     (T₀ : E →L[ℂ] E) (hT₀ : ‖T₀‖ ≤ 1) (happ : ‖aeval S g - T₀‖ ≤ e) :
@@ -102,8 +101,10 @@ theorem norm_inner_sub_inner_le (G T₀ : E →L[ℂ] E) (γ : ℝ) (h : ‖G - 
         mul_le_mul_of_nonneg_left ((G - T₀).le_of_opNorm_le h v) (norm_nonneg _)
     _ = γ * ‖v‖ * ‖w‖ := by ring
 
-/-- **Rescaling and phase.** An element `A ∈ S²ℂ[S]` (`S ^ Q = 0`) with `⟪w, A v⟫ ≠ 0` gives an element
-`A'` of the class `Cls S Q θ'` (a scalar multiple of `A`) with `re ⟪w, A' v⟫ > 0`. -/
+/-- *Rescaling and phase.* Let $`S^Q = 0` and $`\theta' > 0`. If $`A \in S^2\mathbb C[S]` and
+$`\langle w, Av\rangle \ne 0`, then a scalar multiple $`A'` of $`A` lies in
+$`\mathcal C(S, Q, \theta')` and satisfies $`\operatorname{Re}\langle w, A'v\rangle > 0`. -/
+@[blueprint]
 theorem exists_mem_Cls_re_pos (S : E →L[ℂ] E) (Q : ℕ) (hSQ : S ^ Q = 0) (hQ : 0 < Q)
     (θ' : ℝ) (hθ' : 0 < θ') {A : E →L[ℂ] E} (hA : A ∈ Alg2 S) {v w : E}
     (hne : ⟪w, A v⟫_ℂ ≠ 0) :
@@ -138,10 +139,14 @@ theorem exists_mem_Cls_re_pos (S : E →L[ℂ] E) (Q : ℕ) (hSQ : S ^ Q = 0) (h
       Complex.conj_mul', ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
     positivity
 
-/-- **Compactness for Reach** (adapted from `IspMinimal.reach_of_qual`), for an arbitrary class `𝒞` of
-operators on a finite-dimensional `E` and two maps `Pm, Pp` (later `V⁻, V⁺`): if
-`Pm ξ ≠ 0, Pp η ≠ 0 ⇒ ∃ S ∈ 𝒞, re ⟪η, S ξ⟫ > 0`, then there is `μ > 0` with:
-`‖ξ‖, ‖η‖ ≤ 2`, `‖Pm ξ‖, ‖Pp η‖ ≥ ½` ⇒ `∃ S ∈ 𝒞, re ⟪η, S ξ⟫ ≥ μ`. -/
+/-- *Compactness for Reach.* Let $`\mathcal C` be a set of operators on a finite-dimensional space $`E`
+and $`P^-, P^+` bounded linear maps from $`E` to a normed space. Assume that whenever $`P^-\xi \ne 0` and $`P^+\zeta \ne 0`
+there is $`A \in \mathcal C` with $`\operatorname{Re}\langle\zeta, A\xi\rangle > 0`. Then there is
+$`\mu > 0` such that for all $`\xi, \zeta` with $`\|\xi\|, \|\zeta\| \le 2` and
+$`\|P^-\xi\|, \|P^+\zeta\| \ge \tfrac12` some $`A \in \mathcal C` has
+$`\operatorname{Re}\langle\zeta, A\xi\rangle \ge \mu`. The set of such pairs is compact, and an
+operator that works for one pair works, with a smaller constant, on a neighbourhood of it. -/
+@[blueprint]
 theorem exists_reach_const_of_pos {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
     (𝒞 : Set (E →L[ℂ] E)) (Pm Pp : E →L[ℂ] F)
@@ -192,8 +197,11 @@ end General
 
 section Key
 
-/-- If `τ² = D₁ + D₂`, `S τ ≈ D₁ − D₂` (up to `a`) and `W = τ + c Z` with `|c| = 1/lam`, `‖Z‖ ≤ 2`,
-`‖τ‖ ≤ 2B`, `‖S‖ ≤ B + 1`, then `(W² + S W)/2 ≈ D₁` up to `a/2 + (5B + 3)/lam`. -/
+/-- In a normed algebra, let $`\tau^2 = D_1 + D_2`, $`\|S\tau - (D_1 - D_2)\| \le a`, and
+$`W = \tau + cZ` with $`|c| = \lambda^{-1}`, $`\|Z\| \le 2`, $`\|\tau\| \le 2B` and
+$`\|S\| \le B + 1`. Then
+$$`\Bigl\|\tfrac12(W^2 + SW) - D_1\Bigr\| \le \frac a2 + \frac{5B + 3}{\lambda}.` -/
+@[blueprint]
 theorem split_key_bound {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] (S τ Z D₁ D₂ : A) (c : ℂ)
     (B a lam : ℝ) (hB : 0 ≤ B) (hlam : 1 ≤ lam) (hc : ‖c‖ = lam⁻¹)
     (hττ : τ * τ = D₁ + D₂) (hSτ : ‖S * τ - (D₁ - D₂)‖ ≤ a)
@@ -238,10 +246,12 @@ theorem split_key_bound {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] (S τ Z
   rw [div_eq_mul_inv (5 * B + 3) lam]
   nlinarith
 
-/-- One side of the two-ended Split: if `W ≈ ι t² P` (up to `ω`) then `r(S) W ≈ ι (X² r)(t) P`
-(up to `θ (B + 1) ω + η θ B`), for `deg r < d`, `Σ|r_k| ≤ θ`, where `ι` is an isometry on which
-polynomials of `S` of degree `< d` act as those of `t` up to `η` (`spill`), `P` is a contraction, and
-`‖t ^ k‖ ≤ B` for all `k`. -/
+/-- One side of the two-ended Split. Let $`\iota` be an isometry on which polynomials of $`S` of degree
+less than $`d` act as those of $`t` up to $`\eta\|p\|_1`, $`P` a contraction, and $`B \ge 2` a
+bound for all powers of $`t`. If $`\|W - \iota\,t^2P\| \le \omega`, then for every polynomial $`r` of
+degree less than $`d` with $`\|r\|_1 \le \theta`,
+$$`\|r(S)W - \iota\,(X^2r)(t)\,P\| \le \theta(B + 1)\omega + \eta\theta B.` -/
+@[blueprint]
 theorem split_side_bound {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {t : K →L[ℂ] K} {d : ℕ} (S : E →L[ℂ] E) (ι : K →ₗᵢ[ℂ] E) (P : E →L[ℂ] K) (η B θ ω : ℝ)
     (hη : 0 ≤ η) (hη1 : η ≤ 1) (hB2 : 2 ≤ B) (hB : ∀ k, ‖t ^ k‖ ≤ B)
@@ -359,7 +369,8 @@ theorem AOut.norm_PF_le (x : O.E) : ‖O.PF x‖ ≤ ‖x‖ := by
   have h2 : ‖O.PF x‖ ^ 2 ≤ ‖x‖ ^ 2 := by nlinarith [sq_nonneg ‖O.P0 x‖]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
 
-/-- The diagonal embedding `V v = (ι0 v + ιF v) / √2`. -/
+/-- The diagonal embedding $`V = \tfrac1{\sqrt2}(\iota_0 + \iota_F)` of the two-ended step. -/
+@[blueprint]
 def AOut.V : K →ₗᵢ[ℂ] O.E where
   toLinearMap := rt2⁻¹ • (O.ι0.toLinearMap + O.ιF.toLinearMap)
   norm_map' := fun v => by
@@ -415,8 +426,10 @@ theorem AOut.norm_V_intertwine_le (L : O.E →L[ℂ] O.E) (M : K →L[ℂ] K) (a
       ≤ 1 * (a * ‖v‖ + a * ‖v‖) := mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
     _ = 2 * a * ‖v‖ := by ring
 
-/-- The step data of the two-ended step: `V = (ι0 + ιF)/√2`, `V⁻ = √2 P0`, `V⁺ = √2 PF`,
-error `2 η`. -/
+/-- The step data of the two-ended step: $`V = \tfrac1{\sqrt2}(\iota_0 + \iota_F)`,
+$`V^- = \sqrt2\,P_0`, $`V^+ = \sqrt2\,P_F`, and error $`2\eta`. Then (T3) holds, and (T1), (T2) hold
+with error $`2\eta`. -/
+@[blueprint]
 def AOut.stepData (hη : 0 < η) : StepData K t d where
   E := O.E
   S := O.S
@@ -440,7 +453,9 @@ def AOut.stepData (hη : 0 < η) : StepData K t d where
   Vp_V := O.Vp_V
   pyth := O.pyth_V
 
-/-- The target operator of the two-ended Split: `A⁺` on the `F`-copy, `A⁻` on the `0`-copy. -/
+/-- The target operator $`T_0 = \iota_F A^+ P_F + \iota_0 A^- P_0` of the two-ended Split. Its sesquilinear
+form is the average required in (T5). -/
+@[blueprint]
 def AOut.T₀ (Ap Am : K →L[ℂ] K) : O.E →L[ℂ] O.E :=
   O.ιF.toContinuousLinearMap ∘L Ap ∘L O.PF + O.ι0.toContinuousLinearMap ∘L Am ∘L O.P0
 
@@ -469,10 +484,16 @@ theorem AOut.inner_T₀ (Ap Am : K →L[ℂ] K) (v w : O.E) :
   linear_combination
     (-(⟪O.PF w, Ap (O.PF v)⟫_ℂ + ⟪O.P0 w, Am (O.P0 v)⟫_ℂ) / 2) * rt2_mul_self
 
-/-- **Split for the two-ended step**, operator form.  With `W = lam⁻¹ S ^ P`,
-`W₊ = (W² + S W)/2`, `W₋ = (W² − S W)/2` and `A^± = (X² r_±)(t)`, the operator
-`r₊(S) W₊ + r₋(S) W₋`, normalised, is in the class `Cls S Q (2θ/lam)` and close to
-`T₀ = ιF A⁺ PF + ι0 A⁻ P0`. -/
+/-- *Split for the two-ended step*, operator form. Let $`B \ge 2` bound all powers of $`t`, and
+$`A^\pm = (X^2r_\pm)(t) \in \mathcal C(t, d, \theta)`. With $`W = \lambda^{-1}S^\pi` and
+$`W_\pm = \tfrac12(W^2 \pm SW)`, we have $`W_+ \approx \iota_F\,t^2P_F` and
+$`W_- \approx \iota_0\,t^2P_0`, and the operator $`r_+(S)W_+ + r_-(S)W_-`, normalised, is an element
+$`G \in \mathcal C(S, Q, 2\theta/\lambda)` with
+$$`\|G - T_0\| \le 4\theta\Bigl((B + 1)\Bigl(\frac{5B + 3}{\lambda} + \eta B\Bigr) + \eta B\Bigr).`
+It is $`g(S)` for the polynomial
+$`g = \tfrac12 r_+(\lambda^{-2}X^{2\pi} + \lambda^{-1}X^{\pi+1}) + \tfrac12 r_-(\lambda^{-2}X^{2\pi} - \lambda^{-1}X^{\pi+1})`,
+which is divisible by $`X^2` and has $`\|g\|_1 \le 2\theta/\lambda`. -/
+@[blueprint]
 theorem AOut.exists_split (hlam : 1 ≤ lam) (hη : 0 < η) (hη1 : η ≤ 1) (B : ℝ) (hB2 : 2 ≤ B)
     (hB : ∀ k, ‖t ^ k‖ ≤ B) (θ : ℝ) (Ap Am : K →L[ℂ] K) (hAp : Ap ∈ Cls t d θ)
     (hAm : Am ∈ Cls t d θ) :
@@ -630,8 +651,11 @@ theorem AOut.exists_split (hlam : 1 ≤ lam) (hη : 0 < η) (hη1 : η ≤ 1) (B
     (O.T₀ (aeval t (X ^ 2 * rp)) (aeval t (X ^ 2 * rm))) (O.norm_T₀_le _ _ hApn hAmn) happ
   exact ⟨G, hG, hGT.trans (le_of_eq (by ring))⟩
 
-/-- **Split for the two-ended step**: from `Cls t d θ` to `Cls S Q (2θ/lam)`, with error
-`4 θ ((B + 1) ((5B + 3)/lam + η B) + η B)`, where `B ≥ 2` bounds all powers of `t`. -/
+/-- *Split for the two-ended step.* From $`\mathcal C(t, d, \theta)` to
+$`\mathcal C(S, Q, 2\theta/\lambda)`, with error
+$`\gamma = 4\theta\bigl((B + 1)(\frac{5B + 3}{\lambda} + \eta B) + \eta B\bigr)`. Both
+$`2\theta/\lambda` and $`\gamma` are as small as we wish for $`\lambda` large and $`\eta` small. -/
+@[blueprint]
 theorem AOut.hasSplit (hlam : 1 ≤ lam) (hη : 0 < η) (hη1 : η ≤ 1) (B : ℝ) (hB2 : 2 ≤ B)
     (hB : ∀ k, ‖t ^ k‖ ≤ B) (θ : ℝ) :
     (O.stepData hη).HasSplit θ (2 * θ / lam)
@@ -643,8 +667,10 @@ theorem AOut.hasSplit (hlam : 1 ≤ lam) (hη : 0 < η) (hη1 : η ≤ 1) (B : �
   rw [O.inner_T₀] at h
   exact h
 
-/-- **Reach for the two-ended step**, with some constant `μ > 0`, in any class `Cls S Q θ'`, `θ' > 0`:
-qualitative Reach (`AOut.reach`), rescaling, and compactness. -/
+/-- *Reach for the two-ended step.* In every class $`\mathcal C(S, Q, \theta')` with $`\theta' > 0`, the
+step data has Reach with some constant $`\mu > 0`: by qualitative Reach,
+{name}`exists_mem_Cls_re_pos` and {name}`exists_reach_const_of_pos`. -/
+@[blueprint]
 theorem AOut.exists_hasReach (hη : 0 < η) (θ' : ℝ) (hθ' : 0 < θ') :
     ∃ μ : ℝ, 0 < μ ∧ (O.stepData hη).HasReach θ' μ := by
   have hQ : 0 < O.Q := lt_of_le_of_lt (Nat.zero_le _) O.lt
@@ -680,7 +706,9 @@ theorem COut.norm_Pr_le (x : O.E) : ‖O.Pr x‖ ≤ ‖x‖ := by
 theorem COut.inner_ι (x : O.E) (v : K) : ⟪x, O.ι v⟫_ℂ = ⟪O.Pr x, v⟫_ℂ := by
   rw [← inner_conj_symm, O.adj, inner_conj_symm]
 
-/-- The step data of the conversion step: `V = ι`, `V⁻ = V⁺ = ι*`, error `η`. -/
+/-- The step data of the conversion step: $`V = \iota`, $`V^- = V^+ = \iota^*`, and error $`\eta`; here
+(T3) is Bessel's inequality. -/
+@[blueprint]
 def COut.stepData (hη : 0 < η) : StepData K t d where
   E := O.E
   S := O.S
@@ -702,8 +730,13 @@ def COut.stepData (hη : 0 < η) : StepData K t d where
     have := pow_le_pow_left₀ (norm_nonneg _) (O.norm_Pr_le v) 2
     linarith
 
-/-- **Split for the conversion step**: from `Cls t d θ` to `Cls S Q θ`, with error `6 θ`.
-For `A^± = p_±(t)`, the element is `q(S) / (1 + 3θ)` with `q = (p₊ + p₋)/2`. -/
+/-- *Split for the conversion step*, from $`\mathcal C(t, d, \theta)` to $`\mathcal C(S, Q, \theta)` with
+error $`6\theta`. For $`A^\pm = q_\pm(t)` let $`\bar q = \tfrac12(q_+ + q_-)`; by the bound off the
+copy, $`\bar q(S)` differs from $`\iota\,\bar q(t)\,\iota^*` by at most
+$`(2 + \eta)\|\bar q\|_1 \le 3\theta`, and $`\bar q(S)/(1 + 3\theta)` is the required element. The
+same polynomial is used on the copy and off it, so the error is controlled only by the $`\ell^1`
+norm. -/
+@[blueprint]
 theorem COut.hasSplit (hη : 0 < η) (hη1 : η ≤ 1) (θ : ℝ) :
     (O.stepData hη).HasSplit θ θ (6 * θ) := by
   intro Ap Am hAp hAm

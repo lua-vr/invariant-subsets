@@ -22,11 +22,8 @@ Bookkeeping (everything auxiliary lives in the namespace `Hyp.Construction`):
     `μmin_{n+1} = μmin_n`, and `‖T_{n+1}^c‖ ≤ 2 max(‖T_n‖, 2) + 22 ≤ 28`.
 * `levelSeq`, `linkSeq` : the recursion, with `Classical.choice`; `tower` : the resulting `GTower`.
 -/
-module
 
-public import Hyp.Step
-
-@[expose] public section
+import Hyp.Step
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -52,9 +49,11 @@ theorem sel_le (p : ℂ × ℂ) : ‖(sel p).1‖ + ‖(sel p).2‖ ≤ 2 := by
     rw [norm_zero]
     norm_num
 
-/-- The conversion target `(α, β)` of the step `n → n + 1` (used for `n % 3 = 2`): the member number
-`(Nat.unpair (n / 3)).1` of a dense sequence of `ℂ × ℂ`, if it lies in `{|α| + |β| ≤ 2}` (and `(0, 0)`
-otherwise).  So every such member is the target of infinitely many conversion steps. -/
+/-- The conversion target $`(a_n, b_n)` of the step from level $`n` (used for $`n \equiv 2 \pmod 3`): the
+member number $`k` of a fixed dense sequence of $`\mathbb C^2`, where $`(k, j)` is the pair encoded by
+$`\lfloor n/3 \rfloor`, if it lies in $`\{|a| + |b| \le 2\}`, and $`(0, 0)` otherwise. Thus every
+member of the dense sequence in that set is the target of infinitely many conversion steps. -/
+@[blueprint]
 def cseq (n : ℕ) : ℂ × ℂ := sel (TopologicalSpace.denseSeq (ℂ × ℂ) (Nat.unpair (n / 3)).1)
 
 theorem cseq_le (n : ℕ) : ‖(cseq n).1‖ + ‖(cseq n).2‖ ≤ 2 := sel_le _
@@ -75,8 +74,9 @@ theorem shrink_est {δ r : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (a x : ℂ) 
     rw [norm_sub_rev x ((1 - δ) • a)] at this
     linarith
 
-/-- Every `(a, b)` with `|a| + |b| ≤ 2` is approximated by `cseq n` for arbitrarily large `n` with
-`n % 3 = 2`. -/
+/-- Every $`(a, b)` with $`|a| + |b| \le 2` is approximated by $`(a_n, b_n)` for arbitrarily large
+$`n \equiv 2 \pmod 3`. -/
+@[blueprint]
 theorem cseq_dense (a b : ℂ) (hab : ‖a‖ + ‖b‖ ≤ 2) (ε : ℝ) (hε : 0 < ε) (N : ℕ) :
     ∃ n, N ≤ n ∧ n % 3 = 2 ∧ ‖(cseq n).1 - a‖ ≤ ε ∧ ‖(cseq n).2 - b‖ ≤ ε := by
   have ha0 := norm_nonneg a
@@ -118,29 +118,47 @@ theorem cseq_dense (a b : ℂ) (hab : ‖a‖ + ‖b‖ ≤ 2) (ε : ℝ) (hε :
 
 /-! ### Levels and links -/
 
-/-- Level `n` of the recursion: the block `(K_n, T_n)` of size `d_n`, the class radius `θ_n`, and the running
-minimum `μmin_n` of the Reach constants obtained so far.  Invariants: `‖T_n‖ ≤ 3 - 2^{-n}`, and before a
-conversion step (`n % 3 = 2`) the class radius is tiny: `6 θ_n ≤ 2^{-n-3} μmin_n`. -/
+/-- Level $`n` of the recursion: a block $`(K_n, T_n)` of size $`d_n`, the class radius
+$`0 < \theta_n \le 1`, and the running minimum $`\mu^{\min}_n > 0` of the Reach constants obtained so
+far, with the invariants $`\|T_n\| \le 3 - 2^{-n}` and, before a conversion step
+($`n \equiv 2 \pmod 3`), $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n`. -/
+@[blueprint]
 structure Level (n : ℕ) where
+  /-- the space $`K_n` -/
   K : Type
+  /-- the norm of $`K_n` -/
   [nacg : NormedAddCommGroup K]
+  /-- the inner product of $`K_n` -/
   [ips : InnerProductSpace ℂ K]
+  /-- $`K_n` is finite-dimensional -/
   [fd : FiniteDimensional ℂ K]
+  /-- the operator $`T_n` -/
   t : K →L[ℂ] K
+  /-- the size $`d_n` of the block -/
   d : ℕ
+  /-- the class radius $`\theta_n` -/
   θ : ℝ
+  /-- the running minimum $`\mu^{\min}_n` of the Reach constants -/
   μmin : ℝ
+  /-- $`d_n \ge 1` -/
   d_pos : 0 < d
+  /-- $`(K_n, T_n)` is a block of size $`d_n` -/
   block : IsBlock t d
+  /-- $`\theta_n > 0` -/
   θ_pos : 0 < θ
+  /-- $`\theta_n \le 1` -/
   θ_le : θ ≤ 1
+  /-- $`\mu^{\min}_n > 0` -/
   μmin_pos : 0 < μmin
+  /-- $`\|T_n\| \le 3 - 2^{-n}` -/
   norm_t : ‖t‖ ≤ 3 - (1 / 2) ^ n
+  /-- before a conversion step, $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n` -/
   θ_small : n % 3 = 2 → 6 * θ ≤ (1 / 2) ^ (n + 3) * μmin
 
 attribute [instance] Level.nacg Level.ips Level.fd
 
-/-- `K_0 = ℂ`, `T_0 = 0`, `d_0 = 1`, `θ_0 = 1` (and `μmin_0 = 1`). -/
+/-- Level $`0`: $`K_0 = \mathbb C`, $`T_0 = 0`, $`d_0 = 1`, $`\theta_0 = 1` and $`\mu^{\min}_0 = 1`. -/
+@[blueprint]
 def baseLevel : Level 0 where
   K := ℂ
   t := 0
@@ -207,9 +225,13 @@ theorem norm_next {n : ℕ} {x y η : ℝ} (hx : x ≤ 3 - (1 / 2) ^ n) (hη : �
   have h3 : max x 2 ≤ 3 - (1 / 2) ^ n := max_le hx (by linarith)
   linarith
 
-/-- A step from level `n` (in the sense of `Hyp.StepSpec`) with the properties required at that level
-yields level `n + 1`: `K_{n+1} = X.E`, `T_{n+1} = X.S`, `d_{n+1} = X.Q`, `θ_{n+1} = θ'`, and
-`μmin_{n+1} = min μmin_n μ'` if `n % 3 = 0`, `μmin_{n+1} = μmin_n` otherwise. -/
+/-- A step from level $`n` with error $`\eta \le 2^{-(n+1)}`, new class radius $`\theta' \le \theta_n`,
+Split error $`\gamma \le 2^{-(n+3)}\mu^{\min}_n`, Reach if $`n \equiv 0`, the smallness
+$`6\theta' \le 2^{-(n+4)}\mu^{\min}_n` if $`n \equiv 1`, and the conversion for $`(a_n, b_n)` with
+$`\|S^c\| \le 30` if $`n \equiv 2 \pmod 3`, yields level $`n + 1` together with the link between the
+two levels. The running minimum becomes $`\min(\mu^{\min}_n, \mu)` if $`n \equiv 0` and stays the
+same otherwise. -/
+@[blueprint]
 theorem Level.next_of_step {n : ℕ} (a : Level n) (X : StepData a.K a.t a.d) (θ' μ' γ : ℝ) (c : ℕ)
     (hη : X.η ≤ (1 / 2) ^ (n + 1)) (hθ'0 : 0 < θ') (hθ' : θ' ≤ a.θ) (hμ' : 0 < μ') (hγ0 : 0 ≤ γ)
     (hγ : γ ≤ (1 / 2) ^ (n + 3) * a.μmin) (hsplit : X.HasSplit a.θ θ' γ)
@@ -265,8 +287,20 @@ theorem Level.next_of_step {n : ℕ} (a : Level n) (X : StepData a.K a.t a.d) (�
     split_ifs
     exact min_le_right _ _
 
-/-- One step of the recursion: an A-step if `n % 3 = 0` (Reach is recorded), an A-step with tiny new class
-radius if `n % 3 = 1`, a C-step for the pair `cseq n` if `n % 3 = 2`. -/
+/-- *One step of the recursion.* Every level $`n` has a successor level, linked to it by
+* a two-ended step if $`n \equiv 0 \pmod 3`, whose Reach constant is recorded;
+* a two-ended step with new class radius $`\theta_{n+1}` so small that
+  $`6\theta_{n+1} \le 2^{-(n+4)}\mu^{\min}_n` if
+  $`n \equiv 1`;
+* a conversion step for the pair $`(a_n, b_n)` if $`n \equiv 2`; then $`\theta_{n+1} = \theta_n` and
+  the Split error is $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n`, and
+  $`\|T_{n+1}^{c}\| \le 2 \cdot 3 + 22 \le 30`.
+
+All parameters of the step are chosen after level $`n` is fixed. The step with
+$`n \equiv 1` breaks a circular dependence: the Reach constant of a two-ended step depends on its own
+class radius, so the radius has to be reduced by a further two-ended step before a conversion step,
+whose Split error $`6\theta` must be small compared with all earlier Reach constants. -/
+@[blueprint]
 theorem Level.exists_next {n : ℕ} (a : Level n) : Nonempty (Σ b : Level (n + 1), Link n a b) := by
   have hμ := a.μmin_pos
   have hη0 : (0 : ℝ) < (1 / 2) ^ (n + 1) := by positivity
@@ -301,7 +335,8 @@ theorem Level.exists_next {n : ℕ} (a : Level n) : Nonempty (Σ b : Level (n + 
 
 /-! ### The recursion -/
 
-/-- The levels, by recursion with choice. -/
+/-- The levels of the recursion, chosen one after the other. -/
+@[blueprint]
 def levelSeq : (n : ℕ) → Level n
   | 0 => baseLevel
   | n + 1 => (Classical.choice (levelSeq n).exists_next).1
@@ -325,15 +360,18 @@ def γseq : ℕ → ℝ
   | 0 => 0
   | n + 1 => (linkSeq n).γ
 
-/-- The running minimum at level `n + 1` is below the Reach constant of every Reach level `k + 1 ≤ n + 1`
-(`k % 3 = 0`). -/
+/-- The running minimum at level $`n + 1` is at most the Reach constant of every Reach level
+$`k + 1 \le n + 1` with $`k \equiv 0 \pmod 3`. This gives condition (T6). -/
+@[blueprint]
 theorem μmin_le_μ (k n : ℕ) (h : k ≤ n) (hk : k % 3 = 0) :
     (levelSeq (n + 1)).μmin ≤ (linkSeq k).μ := by
   induction n, h using Nat.le_induction with
   | base => exact (linkSeq k).μmin_le_μ hk
   | succ n _ ih => exact ((linkSeq (n + 1)).μmin_le).trans ih
 
-/-- **The construction**, packaged as a `GTower`. -/
+/-- *The construction*, packaged as a generalized tower: $`K_n`, $`T_n`, $`d_n`, $`\theta_n` from the
+levels, and $`V_n, V_n^\pm`, $`\eta_n`, $`\mu_n`, $`\gamma_n`, $`c_n` from the links between them. -/
+@[blueprint]
 def tower : GTower where
   K := fun n => (levelSeq n).K
   nacg := fun n => (levelSeq n).nacg
@@ -399,6 +437,8 @@ def tower : GTower where
 
 end Construction
 
+/-- A generalized tower exists. -/
+@[blueprint]
 theorem exists_tower : Nonempty GTower := ⟨Construction.tower⟩
 
 end Hyp

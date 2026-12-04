@@ -4,11 +4,9 @@ Polynomial-norm toolkit for the hypercyclic construction.
 lemma ("Lemma P"): if `‖D^i‖ ≤ B` for `i < n` and `R` is small, then `p(D + R)` is close to `p(D)`
 for polynomials of degree `< n`.
 -/
-module
 
-public import Minimal.Blocks
-
-@[expose] public section
+import Minimal.Blocks
+import VersoBlueprint
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -169,7 +167,9 @@ theorem aeval_ptrunc (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) (p : ℂ[X])
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [pow_eq_zero_of_le (Nat.le_add_right n j) hA, smul_zero]
 
-/-- `‖p(A)‖ ≤ (Σ|c_k|) B` if `‖A^k‖ ≤ B` for all `k < n` and `deg p < n`. -/
+/-- If $`\|A^k\| \le B` for all $`k < n`, then $`\|p(A)\| \le \|p\|_1 B` for every polynomial $`p` of
+degree less than $`n`. -/
+@[blueprint]
 theorem norm_aeval_le_of_pow_le (A : E →L[ℂ] E) (B : ℝ) (n : ℕ) (hB : ∀ k, k < n → ‖A ^ k‖ ≤ B)
     (p : ℂ[X]) (hp : p.natDegree < n) : ‖aeval A p‖ ≤ l1 p * B := by
   rw [aeval_eq_sum_range A p n hp, l1_eq_sum_range p n hp, Finset.sum_mul]
@@ -224,8 +224,10 @@ private theorem norm_pow_add_sub_pow_le_aux (D R : E →L[ℂ] E) (n : ℕ) (B :
   calc (k : ℝ) * (2 * B ^ 2 * ‖R‖) ≤ n * (2 * B ^ 2 * ‖R‖) := mul_le_mul_of_nonneg_right hkn hc
     _ = 2 * n * B ^ 2 * ‖R‖ := by ring
 
-/-- Second half of Lemma P: under the hypotheses of Lemma P, the powers `(D + R)^k`, `k < n`, are
-bounded by `2B`. -/
+/-- Let $`B \ge 1`, $`\|D^i\| \le B` for $`i < n` and $`2nB\|R\| \le 1`. Then
+$`\|(D+R)^k\| \le 2B` for all $`k < n`. The proof is by induction on $`k`, using the expansion
+$`(D+R)^k - D^k = \sum_{j<k} D^{k-1-j} R (D+R)^j`. -/
+@[blueprint]
 theorem norm_add_pow_le_two_mul (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (k : ℕ) (hk : k < n) :
     ‖(D + R) ^ k‖ ≤ 2 * B := by
@@ -243,15 +245,20 @@ theorem norm_add_pow_le_two_mul (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 :
       rwa [add_sub_cancel] at this
     linarith [hD k hk]
 
-/-- **Lemma P** (powers).  If `‖D^i‖ ≤ B` for `i < n` (`B ≥ 1`) and `2 n B ‖R‖ ≤ 1` then
-`‖(D + R)^k − D^k‖ ≤ 2 n B² ‖R‖` for `k < n`. -/
+/-- Under the hypotheses of {name}`norm_add_pow_le_two_mul`,
+$`\|(D+R)^k - D^k\| \le 2nB^2\|R\|` for all $`k < n`. -/
+@[blueprint]
 theorem norm_pow_add_sub_pow_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (k : ℕ) (hk : k < n) :
     ‖(D + R) ^ k - D ^ k‖ ≤ 2 * n * B ^ 2 * ‖R‖ :=
   norm_pow_add_sub_pow_le_aux D R n B (by linarith) hD k hk.le
     fun j hj => norm_add_pow_le_two_mul D R n B hB1 hD hR j (hj.trans hk)
 
-/-- **Lemma P** (polynomials). -/
+/-- *Perturbation lemma.* Let $`D, R` be bounded operators on a normed space, $`n \ge 1` and $`B \ge 1`,
+with $`\|D^i\| \le B` for $`i < n` and $`2nB\|R\| \le 1`. Then for every polynomial $`p` of degree
+less than $`n`,
+$$`\|p(D+R) - p(D)\| \le 2nB^2\|R\|\,\|p\|_1.` -/
+@[blueprint]
 theorem norm_aeval_add_sub_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (p : ℂ[X]) (hp : p.natDegree < n) :
     ‖aeval (D + R) p - aeval D p‖ ≤ 2 * n * B ^ 2 * ‖R‖ * l1 p := by
@@ -262,7 +269,9 @@ theorem norm_aeval_add_sub_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1
   exact mul_le_mul_of_nonneg_right
     (norm_pow_add_sub_pow_le D R n B hB1 hD hR k (Finset.mem_range.1 hk)) (norm_nonneg _)
 
-/-- A nilpotent operator has bounded powers. -/
+/-- A nilpotent operator $`A` has bounded powers: there is $`B \ge 2` with $`\|A^k\| \le B` for all
+$`k`. -/
+@[blueprint]
 theorem exists_pow_bound (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) :
     ∃ B : ℝ, 2 ≤ B ∧ ∀ k, ‖A ^ k‖ ≤ B := by
   have hnn : 0 ≤ ∑ k ∈ Finset.range n, ‖A ^ k‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _

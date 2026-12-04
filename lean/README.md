@@ -30,6 +30,14 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 `Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Hyp/`.
 
+`Hyp/` and `Solution.lean` are not modules: they import [verso-blueprint](https://github.com/leanprover/verso-blueprint) v4.37.0, which is not a module.
+
+## Blueprint
+
+    lake exe blueprint-gen
+
+writes the blueprint to `_out/html-multi/`. The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`; the chapters in `Blueprint/Chapters/` connect them with prose.
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

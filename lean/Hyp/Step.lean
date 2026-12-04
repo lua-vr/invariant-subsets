@@ -6,13 +6,10 @@ The work is done in `Hyp.StepAux` (which depends only on the interfaces of `Hyp.
 `AOut.stepData`, `AOut.hasSplit`, `AOut.exists_hasReach`, `COut.stepData`, `COut.hasSplit`.
 Here the parameters are chosen and the existence theorems `exists_AOut`, `exists_COut` are applied.
 -/
-module
 
-public import Hyp.AStep
-public import Hyp.CStep
-public import Hyp.StepAux
-
-@[expose] public section
+import Hyp.AStep
+import Hyp.CStep
+import Hyp.StepAux
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -25,9 +22,13 @@ open IspMinimal (l1 l1_nonneg IsBlock Alg2)
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
-/-- **A-step.**  Given a block `(K, t)` of size `d` and the class radius `θ`, for all targets
-`η0, θ0, γ0 > 0` there is a step with error `η ≤ η0`, new class radius `θ' ≤ min θ θ0`, Split error
-`γ ≤ γ0`, and Reach with some constant `μ > 0`. -/
+/-- *Two-ended step with chosen parameters.* Let $`(K, t)` be a block of size $`d \ge 1` and
+$`0 < \theta \le 1`. For all $`\eta_0, \theta_0, \gamma_0 > 0` there is a step with error
+$`\eta \le \eta_0`, new class radius $`\theta' \le \min(\theta, \theta_0)`, Split from
+$`\mathcal C(t, d, \theta)` to $`\mathcal C(S, Q, \theta')` with error $`\gamma \le \gamma_0`, and
+Reach with some constant $`\mu > 0`. The step is the two-ended step for $`\lambda` large and
+$`\eta` small. -/
+@[blueprint]
 theorem exists_A_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0 < d)
     (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (η0 θ0 γ0 : ℝ) (hη0 : 0 < η0) (hθ0 : 0 < θ0) (hγ0 : 0 < γ0) :
     ∃ (X : StepData K t d) (θ' μ γ : ℝ), X.η ≤ η0 ∧ 0 < θ' ∧ θ' ≤ θ ∧ θ' ≤ θ0 ∧ 0 < μ ∧ 0 ≤ γ ∧ γ ≤ γ0 ∧
@@ -86,9 +87,12 @@ theorem exists_A_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0
 
 -- The hypotheses `hθ`, `hθ1` are not needed for the conversion step (Split holds for every `θ`).
 set_option linter.unusedVariables false in
-/-- **C-step.**  Given a block `(K, t)` of size `d`, the class radius `θ`, and `α, β` with `|α| + |β| ≤ 2`:
-a step with error `η ≤ η0`, the same class radius, Split error `6 θ`, and an exponent `c` such that
-`S ^ c` is bounded by `2 max(‖t‖, 2) + 22` and acts as `α + β t` on the embedded `K`, up to `η`. -/
+/-- *Conversion step with chosen parameters.* Let $`(K, t)` be a block of size $`d \ge 1`,
+$`0 < \theta \le 1` and $`|\alpha| + |\beta| \le 2`. For every $`\eta_0 > 0` there is a step with
+error $`\eta \le \eta_0`, Split from $`\mathcal C(t, d, \theta)` to $`\mathcal C(S, Q, \theta)` with
+error $`6\theta`, and an exponent $`c < Q` with $`\|S^c\| \le 2\max(\|t\|, 2) + 22` and
+$`\|S^cVv - V(\alpha v + \beta tv)\| \le \eta\|v\|`. -/
+@[blueprint]
 theorem exists_C_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0 < d)
     (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (α β : ℂ) (hαβ : ‖α‖ + ‖β‖ ≤ 2) (η0 : ℝ) (hη0 : 0 < η0) :
     ∃ (X : StepData K t d) (c : ℕ), X.η ≤ η0 ∧ X.HasSplit θ θ (6 * θ) ∧ c < X.Q ∧

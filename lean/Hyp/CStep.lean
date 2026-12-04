@@ -1,11 +1,8 @@
 /-
 The conversion step (C-step): existence of `COut`.
 -/
-module
 
-public import Hyp.CStepPow
-
-@[expose] public section
+import Hyp.CStepPow
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -25,7 +22,10 @@ theorem cstep_aux {A x e : ℝ} (hA : 0 ≤ A) (_hx : 0 < x) (he0 : 0 ≤ e) (he
   nlinarith
 
 omit [FiniteDimensional ℂ K] in
-/-- Existence of the parameters of the C-step. -/
+/-- The parameters of the conversion step exist: $`\rho = 2^{1/d}`, then $`\Gamma_1` small, then
+$`\varepsilon_0 \ll \Gamma_1`, then the number $`m` of shade rows large, then the period $`\pi`
+large, so that all requirements on the conversion row system hold. -/
+@[blueprint]
 theorem exists_CSys {t : K →L[ℂ] K} {d : ℕ} (b : Blk t d) (hd : 0 < d)
     (α β : ℂ) (hαβ : ‖α‖ + ‖β‖ ≤ 2) (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1) (δ : ℝ) (hδ : 0 < δ) :
     ∃ (ρ Γ1 ε0 : ℝ) (m per : ℕ), CSys b α β η δ (cRows d α β ρ Γ1 ε0 m per) Γ1 ε0 m := by
@@ -99,8 +99,10 @@ theorem exists_CSys {t : K →L[ℂ] K} {d : ℕ} (b : Blk t d) (hd : 0 < d)
       per_ge := by show d + 2 ≤ n + d + 2; omega
       per_big := hper }
 
-/-- **The C-step.** For every block `(K, t)` of size `d ≥ 1`, all `α, β` with `|α| + |β| ≤ 2`
-and `0 < η ≤ 1`. -/
+/-- *The conversion step.* For every block $`(K, t)` of size $`d \ge 1`, all $`\alpha, \beta \in \mathbb C`
+with $`|\alpha| + |\beta| \le 2` and $`0 < \eta \le 1`, the output {name}`COut` of the conversion step
+exists, with the conversion exponent $`c = \pi`. -/
+@[blueprint]
 theorem exists_COut {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0 < d)
     (α β : ℂ) (hαβ : ‖α‖ + ‖β‖ ≤ 2) (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1) :
     Nonempty (COut K t d α β η) := by

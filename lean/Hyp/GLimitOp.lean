@@ -18,12 +18,9 @@ of degree `< d n`) instead of from `‖p(A) − p(B)‖ ≤ (Σ i|c_i|)‖A − 
 * `GTower.IsLimit.cls_norm`, `GTower.IsLimit.cls_inter`: the two consequences for `A = q(T_n) ∈ cls n`:
   `‖q(T)‖ ≤ 3` and `‖q(T) (J n v) − J n (A v)‖ ≤ 2^{-n} ‖v‖`.
 -/
-module
 
-public import Hyp.GFibers
-public import Minimal.Limit
-
-@[expose] public section
+import Hyp.GFibers
+import Minimal.Limit
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -123,8 +120,14 @@ private theorem exists_compress (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ)
   · intro v
     simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, adj_J]
 
-/-- **(L1)** The limit operator: the strong limit of the compressions `J_m T_m J_m*`, with `‖T‖ ≤ 3` and
-`‖T(J_n b) − J_n(T_n b)‖ ≤ 2^{-n}‖b‖`. -/
+/-- *(L1)* Let $`J_n \colon K_n \to H` be linear isometries into a complete inner product space with
+$`J_{n+1}V_n = J_n` and $`\bigcup_n J_nK_n` dense. There is a bounded operator $`T` on $`H` with
+$`\|T\| \le 3` and $`\|TJ_n v - J_nT_n v\| \le 2^{-n}\|v\|` for all $`n` and $`v \in K_n`.
+
+The operator $`T` is the strong limit of the compressions $`J_mT_mJ_m^*`: for $`v \in K_n` the
+vectors $`J_mT_mv^{(m)}` form a Cauchy sequence by (T1), with increments at most
+$`\eta_{m+1}\|v\|` and $`\sum_{m>n}\eta_m \le 2^{-n}`. -/
+@[blueprint (uses := ["IspMinimal.IsEmbed"])]
 theorem exists_limit_op (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) :
     ∃ T : H →L[ℂ] H, ‖T‖ ≤ 3 ∧
       ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖ := by
@@ -207,7 +210,8 @@ theorem pow_tendsto (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V 
     have h3 := h2.add h1
     simpa using h3
 
-/-- **(L2)** `J_m p(T_m) J_m* x → p(T) x` for every polynomial `p`. -/
+/-- For every polynomial $`p` and $`x \in H`, $`J_m\,p(T_m)\,J_m^*x \to p(T)x` as $`m \to \infty`. -/
+@[blueprint]
 theorem aeval_tendsto (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
     (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) (p : ℂ[X]) (x : H) :
     Tendsto (fun m => J m (aeval (𝔗.T m) p (adj (J m) x))) atTop (𝓝 (aeval T p x)) := by
@@ -247,7 +251,9 @@ private theorem exists_up_aeval (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsE
     rw [half_pow_succ] at h1 ⊢
     linarith
 
-/-- **(L2a)** `‖p(T_m)‖ ≤ max ‖p(T_n)‖ (2 l1 p) + l1 p (2^{-n} − 2^{-m})` for `n ≤ m`, `deg p < d n`. -/
+/-- Iterating (T2): for $`n \le m` and $`\deg p < d_n`,
+$`\|p(T_m)\| \le \max(\|p(T_n)\|, 2\|p\|_1) + \|p\|_1(2^{-n} - 2^{-m})`. -/
+@[blueprint]
 theorem aeval_chain (p : ℂ[X]) (n m : ℕ) (hm : n ≤ m) (hp : p.natDegree < 𝔗.d n) :
     ‖aeval (𝔗.T m) p‖ ≤
       max ‖aeval (𝔗.T n) p‖ (2 * l1 p) + l1 p * ((1 / 2) ^ n - (1 / 2) ^ m) := by
@@ -265,17 +271,27 @@ theorem aeval_chain (p : ℂ[X]) (n m : ℕ) (hm : n ≤ m) (hp : p.natDegree < 
     rw [half_pow_succ] at h2 ⊢
     linarith
 
-/-- What the rest of the proof uses about the limit operator `T`. -/
+/-- The properties of the limit operator $`T` on $`H` that the rest of the proof uses: (L1)
+$`\|T\| \le 3` and $`\|TJ_nv - J_nT_nv\| \le 2^{-n}\|v\|`, and (L2) for every $`n`, every polynomial
+$`p` with $`\deg p < d_n` and every $`v \in K_n`,
+$$`\|p(T)J_nv - J_n\,p(T_n)v\| \le 2^{-n}\|p\|_1\|v\|, \qquad
+\|p(T)\| \le \max(\|p(T_n)\|, 2\|p\|_1) + 2^{-n}\|p\|_1.` -/
+@[blueprint]
 structure IsLimit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (T : H →L[ℂ] H) : Prop where
+  /-- (L1) $`\|T\| \le 3` -/
   norm_le : ‖T‖ ≤ 3
+  /-- (L1) $`\|TJ_nv - J_nT_nv\| \le 2^{-n}\|v\|` -/
   inter : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖
-  /-- **(L2b)** -/
+  /-- (L2) $`\|p(T)J_nv - J_n\,p(T_n)v\| \le 2^{-n}\|p\|_1\|v\|` -/
   aeval_inter : ∀ n (p : ℂ[X]), p.natDegree < 𝔗.d n → ∀ v : 𝔗.K n,
     ‖aeval T p (J n v) - J n (aeval (𝔗.T n) p v)‖ ≤ l1 p * (1 / 2) ^ n * ‖v‖
-  /-- **(L2c)** -/
+  /-- (L2) $`\|p(T)\| \le \max(\|p(T_n)\|, 2\|p\|_1) + 2^{-n}\|p\|_1` -/
   aeval_norm : ∀ n (p : ℂ[X]), p.natDegree < 𝔗.d n →
     ‖aeval T p‖ ≤ max ‖aeval (𝔗.T n) p‖ (2 * l1 p) + l1 p * (1 / 2) ^ n
 
+/-- An operator $`T` with property (L1) also has property (L2), by {name}`aeval_tendsto` and
+{name}`aeval_chain`. -/
+@[blueprint]
 theorem isLimit_of_inter (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J)
     (T : H →L[ℂ] H) (hT : ‖T‖ ≤ 3)
     (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) :
@@ -319,6 +335,9 @@ theorem isLimit_of_inter (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed �
     linarith
   rwa [hclosed.closure_eq] at hx
 
+/-- *Limit operator.* For isometries $`J_n` as in {name}`exists_limit_op`, there is a bounded operator
+$`T` on $`H` with the properties (L1) and (L2). -/
+@[blueprint]
 theorem exists_limit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimit J T := by
   obtain ⟨T, hT, hi⟩ := 𝔗.exists_limit_op J hJ
@@ -329,7 +348,11 @@ theorem exists_limit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V
 variable {𝔗}
 
 omit [CompleteSpace H] in
-/-- `‖q(T)‖ ≤ 3` if `deg q < d n`, `l1 q ≤ 1` and `‖q(T_n)‖ ≤ 1`. -/
+/-- If $`\deg q < d_n`, $`\|q\|_1 \le 1` and $`\|q(T_n)\| \le 1`, in particular if
+$`q(T_n) \in \mathcal C_n`, then $`\|q(T)\| \le 3`. This is where the $`\ell^1` bound in the
+definition of $`\mathcal C_n` replaces contractivity: $`q(T)` is bounded on all of $`H` by a
+constant independent of $`n`. -/
+@[blueprint]
 theorem IsLimit.cls_norm {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} (hT : 𝔗.IsLimit J T)
     (n : ℕ) (q : ℂ[X]) (hq : q.natDegree < 𝔗.d n) (hl : l1 q ≤ 1) (hA : ‖aeval (𝔗.T n) q‖ ≤ 1) :
     ‖aeval T q‖ ≤ 3 := by
@@ -340,7 +363,8 @@ theorem IsLimit.cls_norm {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ]
   linarith
 
 omit [CompleteSpace H] in
-/-- `‖q(T)(J_n v) − J_n(q(T_n) v)‖ ≤ 2^{-n}‖v‖` if `deg q < d n` and `l1 q ≤ 1`. -/
+/-- If $`\deg q < d_n` and $`\|q\|_1 \le 1`, then $`\|q(T)J_nv - J_n\,q(T_n)v\| \le 2^{-n}\|v\|`. -/
+@[blueprint]
 theorem IsLimit.cls_inter {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} (hT : 𝔗.IsLimit J T)
     (n : ℕ) (q : ℂ[X]) (hq : q.natDegree < 𝔗.d n) (hl : l1 q ≤ 1) (v : 𝔗.K n) :
     ‖aeval T q (J n v) - J n (aeval (𝔗.T n) q v)‖ ≤ (1 / 2) ^ n * ‖v‖ := by

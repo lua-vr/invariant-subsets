@@ -14,11 +14,8 @@ The remaining positions of every row are *gap* positions with `hh r i = ε_r ρ^
 `S` is defined by its table on the standard basis; `S = D + (small)` where `D` is `t` on the copies and a
 weighted shift (weights `1` or `ρ`) on the other coordinates.
 -/
-module
 
-public import Hyp.Tools
-
-@[expose] public section
+import Hyp.Tools
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -35,14 +32,22 @@ section Blk
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
 
-/-- A block `(K, t)` of size `d` together with a cyclic vector `e`, an orthonormal basis `u` of `K`,
-and the coordinate functionals `cK` of the basis `e, t e, …, t^(d-1) e`. -/
+/-- A block $`(K, t)` of size $`d` with chosen data: a cyclic vector $`e`, so that
+$`e, te, \dots, t^{d-1}e` is a basis of $`K` and $`t^d = 0`, an orthonormal basis $`(u_i)` of $`K`,
+and the coordinate functionals $`c_l` of the basis $`(t^l e)`. -/
+@[blueprint]
 structure Blk (t : K →L[ℂ] K) (d : ℕ) where
+  /-- the cyclic vector $`e` -/
   e : K
+  /-- an orthonormal basis $`(u_i)_{i<d}` of $`K` -/
   u : OrthonormalBasis (Fin d) ℂ K
+  /-- the coordinate functionals $`c_l` of the basis $`(t^l e)_{l<d}` -/
   cK : Fin d → (K →L[ℂ] ℂ)
+  /-- $`t^d = 0` -/
   pow_zero : t ^ d = 0
+  /-- $`v = \sum_l c_l(v)\, t^l e` -/
   repr : ∀ v : K, ∑ l : Fin d, cK l v • (t ^ (l : ℕ)) e = v
+  /-- $`c_l(t^i e) = \delta_{il}` -/
   cK_pow : ∀ i l : Fin d, cK l ((t ^ (i : ℕ)) e) = if i = l then 1 else 0
 
 theorem _root_.IspMinimal.IsBlock.nonempty_blk [FiniteDimensional ℂ K] {t : K →L[ℂ] K} {d : ℕ}
@@ -153,9 +158,13 @@ end Blk
 
 /-! ### Row systems -/
 
-/-- The kind of a row. -/
+/-- The kind of a row of a row system: a *copy* row with scale $`\sigma > 0`, or a *shade* row with head
+length $`n \le d`, coefficients $`a, c \in \mathbb C` and scale $`\Gamma > 0`. -/
+@[blueprint]
 inductive RowKind
+  /-- a copy row with scale $`\sigma` -/
   | copy (sc : ℝ)
+  /-- a shade row with head length $`n`, coefficients $`a, c` and scale $`\Gamma` -/
   | shade (n : ℕ) (a c : ℂ) (Γ : ℝ)
 
 /-- Is the row a copy row? -/
@@ -169,12 +178,20 @@ instance : DecidablePred RowKind.isCopy := fun k => by
 theorem RowKind.isCopy_iff (k : RowKind) : k.isCopy ↔ ∃ sc, k = .copy sc := by
   cases k <;> simp [RowKind.isCopy]
 
-/-- A row system (see the file header). -/
+/-- A *row system*: a number of rows $`R`, a period $`\pi` (the length of a row), a kind for each
+row $`r < R`, gap scales $`\varepsilon_r > 0` and a growth rate $`\rho \ge 1`. Its space is
+$`E = \mathbb C^{R \times \pi}` with standard basis $`\varphi_{r,i}`. -/
+@[blueprint]
 structure Rows where
+  /-- the number $`R` of rows -/
   R : ℕ
+  /-- the period $`\pi`, the length of each row -/
   per : ℕ
+  /-- the kind of each row -/
   kind : ℕ → RowKind
+  /-- the gap scales $`\varepsilon_r` -/
   ε : ℕ → ℝ
+  /-- the growth rate $`\rho` of the gaps -/
   ρ : ℝ
 
 namespace Rows
@@ -193,14 +210,26 @@ def copies : Finset ℕ := (Finset.range P.R).filter fun r => (P.kind r).isCopy
 theorem mem_copies {r : ℕ} : r ∈ P.copies ↔ r < P.R ∧ ∃ sc, P.kind r = .copy sc := by
   simp [copies, RowKind.isCopy_iff]
 
+/-- The conditions on a row system for a block of size $`d`: $`d \ge 1`, $`R \ge 1`, $`\pi \ge d + 2`,
+row $`0` is a copy row, all scales are positive, shade heads have length at most $`d`, and
+$`\rho \ge 1`. -/
+@[blueprint]
 structure Valid (d : ℕ) : Prop where
+  /-- $`d \ge 1` -/
   d_pos : 0 < d
+  /-- $`R \ge 1` -/
   R_pos : 0 < P.R
+  /-- $`\pi \ge d + 2` -/
   per_ge : d + 2 ≤ P.per
+  /-- row $`0` is a copy row -/
   row0 : ∃ sc, P.kind 0 = .copy sc
+  /-- the scales of the copy rows are positive -/
   copy_pos : ∀ r sc, P.kind r = .copy sc → 0 < sc
+  /-- shade heads have length at most $`d` and positive scale -/
   shade_ok : ∀ r n a c Γ, P.kind r = .shade n a c Γ → n ≤ d ∧ 0 < Γ
+  /-- the gap scales are positive -/
   ε_pos : ∀ r, 0 < P.ε r
+  /-- $`\rho \ge 1` -/
   ρ_ge : 1 ≤ P.ρ
 
 /-- The space of the row system. -/
@@ -340,7 +369,9 @@ section Sys
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] {t : K →L[ℂ] K} {d : ℕ}
 variable (b : Blk t d) (P : Rows)
 
-/-- The copy of `K` in row `r`: `u_i ↦ φ r i`. -/
+/-- The copy of $`K` in row $`r`: the linear isometry $`\iota_r \colon K \to E` with
+$`\iota_r u_i = \varphi_{r,i}` for $`i < d`. -/
+@[blueprint]
 def ι (r : ℕ) : K →L[ℂ] P.E := ∑ i : Fin d, (innerSL ℂ (b.u i)).smulRight (P.φ r i)
 
 /-- The adjoint of `ι r`: `x ↦ Σ_i ⟪φ r i, x⟫ u_i`. -/
@@ -487,7 +518,14 @@ def rowv (prev : ℕ → P.E) (r i : ℕ) : P.E :=
     | .shade n a c Γ =>
         if i < n then a • prev i + c • prev (i + 1) + (Γ : ℂ) • P.φ r i else P.gapv r i
 
-/-- The chain vectors `hh r i` (zero for `r ≥ R`). -/
+/-- The *chain* $`h_{r,i} \in E`, defined by recursion on the row $`r`:
+* $`h_{r,i} = \sigma\,\iota_r(t^i e)` on the head $`i < d` of a copy row with scale $`\sigma`;
+* $`h_{r,i} = a\,h_{r-1,i} + c\,h_{r-1,i+1} + \Gamma\,\varphi_{r,i}` on the head $`i < n` of a
+  shade row with head length $`n`, coefficients $`a, c` and scale $`\Gamma`;
+* $`h_{r,i} = \varepsilon_r \rho^i\,\varphi_{r,i}` at all other positions (the *gap*).
+
+Modulo the rows before $`r`, the vectors $`h_{r,i}` form a basis of row $`r`. -/
+@[blueprint]
 def hh : ℕ → ℕ → P.E
   | 0 => rowv b P (fun _ => 0) 0
   | r + 1 => rowv b P (hh r) (r + 1)
@@ -599,7 +637,12 @@ def tabS (p : Fin P.R × Fin P.per) : P.E :=
         (Γ : ℂ)⁻¹ • (P.gapv p.1 n - a • hh b P (p.1 - 1) n - c • hh b P (p.1 - 1) (n + 1))
       else gapS b P p.1 p.2
 
-/-- The operator of the row system. -/
+/-- The operator $`S` of a row system: it maps each chain vector to the next one in the order
+$`(r,i) \mapsto r\pi + i`, and the last one to $`0`. It is defined by its values on the standard
+basis, obtained by solving the defining relations of the chain: inside a gap
+$`S\varphi_{r,i} = \rho\,\varphi_{r,i+1}`, inside a shade head $`S\varphi_{r,i} = \varphi_{r,i+1}`,
+and at the ends of copy heads, shade heads and rows it takes small values, the *couplings*. -/
+@[blueprint]
 def S : P.E →L[ℂ] P.E := tab (tabS b P)
 
 /-- The table of the main part `D`: `t` on the copies, the weighted shift elsewhere. -/
@@ -608,6 +651,10 @@ def tabD (p : Fin P.R × Fin P.per) : P.E :=
   | .copy _ => if h : (p.2 : ℕ) < d then ι b P p.1 (t (b.u ⟨p.2, h⟩)) else P.gapD p.1 p.2
   | .shade _ _ _ _ => P.tabDf d p
 
+/-- The main part $`D` of $`S`: $`t` on each copy $`\iota_r K`, and the weighted shift
+$`\varphi_{r,i} \mapsto \rho\,\varphi_{r,i+1}` (gaps) or $`\varphi_{r,i} \mapsto \varphi_{r,i+1}`
+(shade heads) elsewhere, with value $`0` at the ends of heads and rows. -/
+@[blueprint]
 def D : P.E →L[ℂ] P.E := tab (tabD b P)
 
 /-! ### The table of `S` in terms of `φ` and `ι` -/
@@ -677,6 +724,10 @@ theorem S_φ_copy (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {sc : ℝ} (hk : P.k
     S b P (P.φ r i) = ι b P r (t (b.u i)) + (b.top (b.u i) / (sc : ℂ)) • P.gapv r d := by
   rw [S_φ b P hr (lt_trans i.2 hP.d_lt_per), tabS_copy b P hr _ hk, dite_eq_left i.2]
 
+/-- On a copy row with scale $`\sigma`,
+$`S\iota_r v = \iota_r(tv) + \sigma^{-1}\tau(v)\,h_{r,d}`, where $`\tau(v)` is the coefficient of
+$`t^{d-1}e` in $`v`. -/
+@[blueprint]
 theorem S_ι (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {sc : ℝ} (hk : P.kind r = .copy sc) (v : K) :
     S b P (ι b P r v) = ι b P r (t v) + (b.top v / (sc : ℂ)) • P.gapv r d := by
   have h2 : S b P (ι b P r v) = ∑ i : Fin d,
@@ -758,6 +809,8 @@ theorem S_hh_last (hP : P.Valid d) (r : ℕ) :
       mul_inv_cancel₀ (hP.gap_ne r _), one_smul]
   · rw [hh_of_le b P (not_lt.1 hr), hh_of_le b P (by omega : P.R ≤ r + 1), map_zero]
 
+/-- $`S` maps each chain vector to the next one. -/
+@[blueprint]
 theorem S_ch (hP : P.Valid d) (j : ℕ) : S b P (ch b P j) = ch b P (j + 1) := by
   have hper : 0 < P.per := hP.per_pos
   have hm : j % P.per < P.per := Nat.mod_lt _ hper
@@ -785,6 +838,9 @@ theorem S_pow_hh (hP : P.Valid d) (r : ℕ) {i k : ℕ} (hik : i + k < P.per) :
   rw [← ch_mul_add b P r (by omega : i < P.per), S_pow_ch b P hP, add_assoc,
     ch_mul_add b P r hik]
 
+/-- $`S^\pi h_{r,i} = h_{r+1,i}` for $`i < \pi`: the power $`S^\pi` maps each row of the chain to the
+next one (with $`h_{R,i} = 0`). -/
+@[blueprint]
 theorem S_pow_per_hh (hP : P.Valid d) (r : ℕ) {i : ℕ} (hi : i < P.per) :
     (S b P ^ P.per) (hh b P r i) = hh b P (r + 1) i := by
   rw [← ch_mul_add b P r hi, S_pow_ch b P hP, ← ch_mul_add b P (r + 1) hi]
@@ -881,6 +937,9 @@ theorem S_pow_card (hP : P.Valid d) : S b P ^ (P.R * P.per) = 0 := by
 theorem finrank_E : finrank ℂ P.E = P.R * P.per := by
   rw [finrank_euclideanSpace, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
+/-- $`(E, S)` is a block of size $`R\pi`: the chain is a basis of $`E`, so $`h_{0,0}` is a cyclic vector
+and $`S^{R\pi} = 0`. -/
+@[blueprint (uses := ["IspMinimal.IsBlock"])]
 theorem isBlock_S (hP : P.Valid d) : IsBlock (S b P) (P.R * P.per) := by
   refine IspMinimal.isBlock_of_cyclic (x0 := ch b P 0) (finrank_E P) (S_pow_card b P hP)
     fun ξ => ?_
@@ -891,7 +950,8 @@ theorem isBlock_S (hP : P.Valid d) : IsBlock (S b P) (P.R * P.per) := by
   rw [map_mul, aeval_C, map_pow, aeval_X, mul_apply_eq_comp, S_pow_ch b P hP, zero_add,
     Algebra.algebraMap_eq_smul_one, _root_.smul_apply, one_apply_eq_self]
 
-/-- The range of `S^k` is spanned by the chain vectors `ch j`, `j ≥ k`. -/
+/-- The range of $`S^k` is spanned by the chain vectors of index at least $`k`. -/
+@[blueprint]
 theorem S_pow_mem_span (hP : P.Valid d) (k : ℕ) (x : P.E) :
     (S b P ^ k) x ∈ Submodule.span ℂ (Set.range fun j : ℕ => ch b P (k + j)) := by
   induction mem_span_ch b P hP x using Submodule.span_induction with
@@ -926,6 +986,10 @@ theorem Sper_φ_shade (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {a c :
     S_pow_per_hh b P hP _ (by omega : i < P.per), S_pow_per_hh b P hP _ (by omega : i < P.per),
     S_pow_per_hh b P hP _ (by omega : i + 1 < P.per)]
 
+/-- On a copy row $`r` with scale $`\sigma`,
+$`S^\pi \iota_r v = \sum_{l<d} \sigma^{-1} c_l(v)\, h_{r+1,l}`, where $`c_l(v)` are the coordinates
+of $`v` in the basis $`(t^l e)`. -/
+@[blueprint]
 theorem Sper_ι (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {sc : ℝ} (hk : P.kind r = .copy sc) (v : K) :
     (S b P ^ P.per) (ι b P r v) = ∑ l : Fin d, (b.cK l v / (sc : ℂ)) • hh b P (r + 1) l := by
   rw [ι_eq_sum_hh b P hP hr hk, map_sum]
