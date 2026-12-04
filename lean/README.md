@@ -1,50 +1,34 @@
-# A bounded operator on ℓ² with no non-trivial closed invariant subset
+# A bounded operator on $\ell^2$ with no non-trivial closed invariant subset
 
-There is a bounded linear operator T on the Hilbert space ℓ² = ℓ²(ℕ, ℂ) such that the orbit {Tⁿx : n ≥ 0} of every non-zero vector x is dense. Equivalently, the only closed subsets C ⊆ ℓ² with T(C) ⊆ C are ∅, {0} and ℓ². So the *invariant subset problem* for separable infinite-dimensional complex Hilbert space has a negative answer. Since a closed subspace is a closed subset, this strengthens the negative answer to the invariant subspace problem in [anthropics/formal-math, `isp-hilbert-spaces/`](https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces), whose development this project contains and builds on.
+There is a bounded linear operator $T$ on the Hilbert space $\ell^2 = \ell^2(\mathbb{N}, \mathbb{C})$ such that the orbit $\lbrace T^n x : n \ge 0 \rbrace$ of every non-zero vector $x$ is dense. Equivalently, the only closed subsets $C \subseteq \ell^2$ with $T(C) \subseteq C$ are $\emptyset$, $\lbrace 0 \rbrace$ and $\ell^2$. So the *invariant subset problem* for separable infinite-dimensional complex Hilbert space has a negative answer.
 
-The Lean code in `Hyp/` was written by Claude (Anthropic). There is no accompanying paper. The mathematics has not been reviewed by a human expert; only the statement files are short enough to be read by hand, and the proofs are checked by Lean and, in the Comparator run, by the independent kernel nanoda.
+The proof builds on the counterexample to the invariant subspace problem on $\ell^2$ ([hexagon:2612.00240](https://hexagonmath.org/2612.00240v1), formalized in [anthropics/formal-math, `isp-hilbert-spaces/`](https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces)) and on the Read-type constructions of Grivaux and Roginskaya ([arXiv:1301.6143](https://arxiv.org/abs/1301.6143)). Work on understanding and presenting the proof and on cleaning up the Lean formalization is ongoing, and the proof may still change.
 
-## Read the statement
+## Statement
 
 [Statement.lean](Statement.lean) imports only Mathlib and defines:
 
-- `AllHypercyclic`: some `T : ℓ² →L[ℂ] ℓ²` has a dense orbit at every non-zero vector;
-- `OnL2`: some `T : ℓ² →L[ℂ] ℓ²` has no closed invariant subset other than `∅`, `{0}` and `ℓ²`.
+- `AllHypercyclic`: some bounded operator $T$ on $\ell^2$ has a dense orbit at every non-zero vector;
+- `OnL2`: some bounded operator $T$ on $\ell^2$ has no closed invariant subset other than $\emptyset$, $\lbrace 0 \rbrace$ and $\ell^2$.
 
-[Challenge.lean](Challenge.lean) states `allHypercyclic` and `onL2` with `sorry`. [Solution.lean](Solution.lean) proves them from [Hyp/Main.lean](Hyp/Main.lean).
+[Challenge.lean](Challenge.lean) states `allHypercyclic` and `onL2` with `sorry`; [Solution.lean](Solution.lean) proves them.
 
-## Check the proofs
+## Build and check
 
 With [elan](https://github.com/leanprover/elan) installed, in this folder:
 
     lake exe cache get
     lake build
-    lake lean scripts/PrintAxioms.lean
 
-The build prints `sorry` warnings from `Challenge.lean` only, which states the theorems without proof for Comparator. The last command should name no axiom other than `propext`, `Classical.choice` and `Quot.sound`.
+To check that `Solution.lean` proves the statements of `Challenge.lean` using only the axioms permitted in [comparator.json](comparator.json), run Lean's built-in Comparator in a fresh checkout of this folder, without a `.lake` directory, on Linux with [bubblewrap](https://github.com/containers/bubblewrap) installed:
 
-The full check runs [leanprover/comparator](https://github.com/leanprover/comparator) with nanoda on [comparator.json](comparator.json) (the Palomar submission).
+    lake comparator
 
-Versions: Lean 4.37.0-rc2 (`leanprover/lean4:v4.37.0-rc2`), Mathlib tag v4.37.0-rc2, with the pins in `lake-manifest.json`. All library files use the Lean module system.
+It builds the solution in a sandbox, compares the statements and replays the proofs in Lean's kernel and in nanoda; `lake comparator --help` lists the assumptions under which its verdict holds.
 
-## Structure of the proof
+## Files
 
-| part | files |
-|---|---|
-| Hypercyclicity criterion: if every non-zero vector is cyclic and every orbit closure is invariant under `a + bT` for `\|a\| + \|b\| ≤ 2`, then every non-zero vector is hypercyclic | `Hyp/Criterion.lean` |
-| Polynomial estimates (ℓ¹ norms of coefficients, perturbation lemma) | `Hyp/Poly.lean` |
-| Generalized tower: an abstract record of the construction (blocks `T_n` with `‖T_n‖ ≤ 3`, classes of admissible polynomials, Split, Reach every third level, conversion steps) | `Hyp/GTower.lean` |
-| Fibers, Splitting, limit operator, cyclicity, conversion and dense orbits for any generalized tower | `Hyp/GFibers.lean`, `Hyp/GLimitOp.lean`, `Hyp/GLimit.lean` |
-| Row systems: the common finite-dimensional framework of the step constructions | `Hyp/Tools.lean`, `Hyp/RowSys.lean`, `Hyp/RowLow.lean` |
-| Two-ended step (A-step): two copies of the previous block, a power `S^P` acting as `λ(t_F − t_0)` | `Hyp/AStepRows.lean`, `Hyp/AStep.lean` |
-| Conversion step (C-step): a bounded power `S^c` acting on the copy as `α + βt` | `Hyp/CStepRows.lean`, `Hyp/CStepPow.lean`, `Hyp/CStep.lean` |
-| From step outputs to tower data (Split, quantitative Reach) | `Hyp/StepSpec.lean`, `Hyp/StepAux.lean`, `Hyp/Step.lean` |
-| The recursion: a generalized tower exists | `Hyp/Construction.lean` |
-| Main theorems | `Hyp/Main.lean`, `Solution.lean` |
-
-The cyclicity part follows the invariant subspace construction (Fibers / Splitting / Limit, adapted from `Minimal/`). The new ingredient is the conversion step. At levels `n ≡ 2 (mod 3)` a power `T^{c_n}` with `‖T^{c_n}‖ ≤ 31` acts on the embedded level `n` almost as `a_n + b_n T`, where `(a_n, b_n)` runs through a sequence dense in `{|a| + |b| ≤ 2}`. In the limit, every orbit closure is then invariant under all `a + bT`, and the criterion applies.
-
-`Minimal/` is the development of `isp-hilbert-spaces/` in anthropics/formal-math, ported from v4.34.1 to v4.37.0-rc2 and to the module system (see NOTICE). `Hyp/` imports `Minimal/` for blocks, slots and the embedding into ℓ².
+`Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Hyp/`.
 
 ## License
 

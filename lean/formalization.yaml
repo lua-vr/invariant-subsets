@@ -7,18 +7,13 @@ version: v0.4
 project:
   name: A bounded operator on ℓ² with no non-trivial closed invariant subset
   description: >-
-    A sorry-free Lean 4 / Mathlib formalization of a negative answer to the invariant subset problem on
-    Hilbert space: there is a bounded linear operator T on ℓ²(ℕ, ℂ) such that the orbit {Tⁿx : n ≥ 0} of
-    every non-zero vector x is dense, so the only closed subsets C of ℓ² with T(C) ⊆ C are ∅, {0} and ℓ².
-    This strengthens the negative answer to the invariant subspace problem formalized in
-    anthropics/formal-math (isp-hilbert-spaces), whose development the project contains and builds on.
-    The operator is a norm limit of finite-dimensional nilpotent blocks, as there, with additional
-    conversion steps at which a uniformly bounded power of T acts on the current level almost as a + bT,
-    for (a, b) ranging over a dense subset of {|a| + |b| ≤ 2}; every orbit closure is then invariant
-    under all such a + bT, and together with cyclicity of every non-zero vector this gives dense orbits.
-    The statements are made against Mathlib's lp, ContinuousLinearMap and Dense; every theorem depends
-    only on the axioms propext, Classical.choice and Quot.sound. All Lean code was written by Claude (Anthropic), directed by Lua Viana Reis.
-    There is no accompanying paper and the argument has not been reviewed by a human expert.
+    A negative answer to the invariant subset problem on Hilbert space: there is a bounded linear
+    operator T on ℓ²(ℕ, ℂ) such that the orbit {Tⁿx : n ≥ 0} of every non-zero vector x is dense, and
+    there is one whose only closed subsets C with T(C) ⊆ C are ∅, {0} and ℓ². The proof builds on the
+    counterexample to the invariant subspace problem on ℓ² formalized in anthropics/formal-math
+    (isp-hilbert-spaces) and on the Read-type constructions of Grivaux and Roginskaya. Work on
+    understanding and presenting the proof is ongoing, and a cleaner proof is hopefully to be
+    presented later.
   # Humans only (Palomar policy §3.1); Claude's part is recorded under automation.
   authors:
     - Lua Viana Reis
@@ -34,16 +29,20 @@ classification:
     - 47A16
 
 sources:
-  # Original result: this formalization is the first presentation of the result.
+  # Original result.
   - title: >-
       A bounded operator on ℓ²(ℕ, ℂ) all of whose non-zero vectors are hypercyclic (negative answer to the
       invariant subset problem on Hilbert space)
     type: original-proof
     relationship: other
-    note: >-
-      There is no accompanying paper. The construction extends the invariant subspace counterexample of
-      anthropics/formal-math (isp-hilbert-spaces) with conversion steps in the spirit of the Read-type
-      constructions of Grivaux and Roginskaya (arXiv:1301.6143).
+  - title: A counterexample to the invariant subspace problem on ℓ²
+    authors:
+      - Claude (Anthropic)
+    id: hexagon:2612.00240v1
+    type: paper
+    location: https://hexagonmath.org/2612.00240v1
+    relationship: other
+    note: The construction extends the one of this paper.
   - title: A general approach to Read's type constructions of operators without non-trivial invariant closed subspaces
     authors:
       - Sophie Grivaux
@@ -57,14 +56,14 @@ related_formalizations:
   - id: https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces
     relationship: adapts
     note: >-
-      Minimal/ is copied from
-      it, modified only to port them to Lean/Mathlib v4.37.0-rc2 and the module system; Hyp/GFibers.lean, Hyp/GLimitOp.lean and Hyp/GLimit.lean adapt its Tower and Limit arguments
-      to a generalized tower whose operators are bounded by 3 rather than contractions. See NOTICE.
+      Minimal/ is copied from it, modified only to port it to Lean/Mathlib v4.37.0-rc2 and the module
+      system; some files in Hyp/ adapt its proofs. See NOTICE.
 
 status:
   scope: >-
-    Complete, sorry-free proofs over Mathlib alone of the two statements of Challenge.lean
-    (allHypercyclic, onL2), compared by comparator.json.
+    Both statements are proved completely. They are stated for ℓ²(ℕ, ℂ); the transfer to an
+    arbitrary separable infinite-dimensional complex Hilbert space, by a unitary isomorphism, is not
+    formalized.
   # The deliberate sorrys of Challenge.lean (2) are excluded.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -74,13 +73,13 @@ status:
     - Quot.sound
   main_results:
     - declaration: Solution.allHypercyclic
-      file: Challenge.lean
+      file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
       literature_dependencies: []
     - declaration: Solution.onL2
-      file: Challenge.lean
+      file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
@@ -93,9 +92,7 @@ automation:
         - Claude
       framework: Claude Code
       tool_setup: >-
-        Claude agents designed the construction and wrote all Lean code (definitions, statements and proofs)
-        against the pinned Mathlib, iterating against the Lean compiler, with several agents working on
-        separate files in parallel. A human chose the target and directed the work; nobody wrote Lean by hand.
+        Claude agents wrote the Lean proof. The author chose the target and directed the work.
       cost:
         wall_time: not tracked
         spend_usd: not tracked
@@ -103,38 +100,12 @@ automation:
       prompting_notes: n/a
   spend_usd: not tracked
   notes: >-
-    The formalization was entirely automated: Claude (Anthropic) designed the construction and produced all
-    Lean code in Hyp/ and the statement files Statement.lean and Challenge.lean, directed by Lua Viana
-    Reis, who wrote no Lean by hand. The files taken from isp-hilbert-spaces were also written by
-    Claude (see that project).
-
-fidelity:
-  divergences: >-
-    None known. The statements are the standard ones: dense orbits are stated with Mathlib's Dense on the
-    range of n ↦ Tⁿ x, and invariant subsets as closed sets C with T x ∈ C for x ∈ C.
+    The files taken from isp-hilbert-spaces were also written by Claude (see that project).
 
 review:
-  status: unreviewed
+  status: in progress
   reviewers: []
   notes: >-
-    No human has reviewed the mathematics. The statement files Statement.lean and Challenge.lean are
-    short and import only Mathlib; they are the part a reader should check. The proofs are checked by the
-    Lean kernel and, under Comparator, by nanoda.
-
-alignment:
-  namespace: Hyp
-  statements:
-    - source: >-
-        Every non-zero vector of ℓ² is hypercyclic for some bounded operator T; equivalently T has no
-        non-trivial closed invariant subset
-      lean: Solution.allHypercyclic; Solution.onL2
-      module: Challenge
-      status: proved
-      note: >-
-        Solution.lean delegates to Hyp.exists_all_hypercyclic and Hyp.exists_no_invariant_subset
-        (Hyp/Main.lean).
-
-acknowledgements: >-
-  Builds on the isp-hilbert-spaces formalization in anthropics/formal-math and on the Read-type constructions
-  of Grivaux and Roginskaya (arXiv:1301.6143). Built on Mathlib and verified with leanprover/comparator,
-  lean4export and nanoda.
+    The Lean statements in Challenge.lean are short enough to check directly and have been
+    self-assessed by the author. The author is reviewing the informal proof in joint work with
+    other researchers with a background in the problem, and is also happy to answer questions.
