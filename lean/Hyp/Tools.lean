@@ -6,7 +6,11 @@ General tools for the concrete step constructions:
 * intertwining for polynomials;
 * a variant of `IsBlock.reach`.
 -/
-import Hyp.Poly
+module
+
+public import Hyp.Poly
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

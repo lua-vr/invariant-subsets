@@ -14,7 +14,11 @@ This file depends only on the interfaces in `Hyp.StepSpec` (not on the construct
   `AOut.hasSplit`, `AOut.exists_hasReach`.
 * Conversion step: `COut.stepData` (`V = ι`, `V⁻ = V⁺ = ι*`), `COut.hasSplit`.
 -/
-import Hyp.StepSpec
+module
+
+public import Hyp.StepSpec
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

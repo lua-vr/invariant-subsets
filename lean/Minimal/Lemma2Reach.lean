@@ -3,7 +3,11 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Lemma2Setup
+module
+
+public import Minimal.Lemma2Setup
+
+@[expose] public section
 
 /-!
 # Lemma 3.2(b) of the paper: Reach

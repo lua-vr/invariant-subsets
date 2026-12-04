@@ -10,7 +10,11 @@ Split and Reach (`Hyp.Step`) and the recursion (`Hyp.Construction`).
   of norm `≤ 2 max(‖t‖, 2) + 22` acting on the copy as `α + β t` up to `η`.
 * `StepData K t d` : the part of a step that enters `Hyp.GTower` directly.
 -/
-import Hyp.GTower
+module
+
+public import Hyp.GTower
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

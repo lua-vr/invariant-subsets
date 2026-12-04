@@ -14,7 +14,11 @@ The remaining positions of every row are *gap* positions with `hh r i = ε_r ρ^
 `S` is defined by its table on the standard basis; `S = D + (small)` where `D` is `t` on the copies and a
 weighted shift (weights `1` or `ρ`) on the other coordinates.
 -/
-import Hyp.Tools
+module
+
+public import Hyp.Tools
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

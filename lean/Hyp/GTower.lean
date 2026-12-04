@@ -11,7 +11,11 @@ It differs from `IspMinimal.Tower` (the record of the reference development, `Mi
 * the steps `n → n + 1` with `n % 3 = 2` are *conversion* steps: a power `T_{n+1}^{cexp n}` is bounded
   by `30` and acts on the embedded `K_n` almost as `ca n + cb n • T_n`.
 -/
-import Hyp.Poly
+module
+
+public import Hyp.Poly
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

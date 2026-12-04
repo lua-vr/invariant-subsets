@@ -22,7 +22,11 @@ Bookkeeping (everything auxiliary lives in the namespace `Hyp.Construction`):
     `μmin_{n+1} = μmin_n`, and `‖T_{n+1}^c‖ ≤ 2 max(‖T_n‖, 2) + 22 ≤ 28`.
 * `levelSeq`, `linkSeq` : the recursion, with `Classical.choice`; `tower` : the resulting `GTower`.
 -/
-import Hyp.Step
+module
+
+public import Hyp.Step
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

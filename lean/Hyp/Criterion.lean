@@ -9,7 +9,11 @@ Proof idea: `𝒜 = {A : A x ∈ closure (orbit x) for all x}` is a multiplicati
 and all `a + bT`, `|a| + |b| ≤ 2`; hence all constants, all `T − λ`, and so all polynomials in `T`
 (ℂ is algebraically closed).  So `closure (orbit x) ⊇ ℂ[T] x`, which is dense by cyclicity.
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 open Polynomial
 open scoped InnerProductSpace

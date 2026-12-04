@@ -7,8 +7,12 @@ by `d - 1` shade rows with head lengths `d - 1, …, 1`:
 * fan `F` (rows `d … 2d-1`): copy scale `sF`, shade coefficient `lam`, shade scale `ΓF`, gap weight `εF`,
 with `εF ≪ ΓF ≪ sF ≪ ε0 ≪ Γ ≪ 1` and a huge period `per`.
 -/
-import Hyp.StepSpec
-import Hyp.AStepRows
+module
+
+public import Hyp.StepSpec
+public import Hyp.AStepRows
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

@@ -3,7 +3,11 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Blocks
+module
+
+public import Minimal.Blocks
+
+@[expose] public section
 
 /-!
 # Lemma 3.1 (multipliers) of the paper, by the paper's route

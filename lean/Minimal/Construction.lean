@@ -3,8 +3,12 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Lemma2
-import Minimal.Tower
+module
+
+public import Minimal.Lemma2
+public import Minimal.Tower
+
+@[expose] public section
 
 /-!
 # Construction  (paper, §4 "The construction")

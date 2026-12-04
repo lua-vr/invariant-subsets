@@ -16,11 +16,15 @@ operator (`𝔗.IsLimit J T`).  Main statements:
 * `GTower.dense_orbit`: every non-zero vector of `H` has a dense orbit under `T`;
 * `GTower.exists_hypercyclic`: the main theorem (`H = ℓ²`, with `IspMinimal.exists_embed`).
 -/
-import Hyp.GTower
-import Hyp.Criterion
-import Hyp.GFibers
-import Hyp.GLimitOp
-import Minimal.Limit
+module
+
+public import Hyp.GTower
+public import Hyp.Criterion
+public import Hyp.GFibers
+public import Hyp.GLimitOp
+public import Minimal.Limit
+
+@[expose] public section
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace

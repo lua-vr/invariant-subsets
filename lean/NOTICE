@@ -3,8 +3,10 @@ invariant-subsets: a Lean 4 formalization of a bounded operator on l^2 with no n
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The files Minimal/*.lean, Minimal.lean, Statement.lean, Challenge.lean, Solution.lean and scripts/PrintAxioms.lean are
-taken unchanged from the isp-hilbert-spaces project of https://github.com/anthropics/formal-math, which is released
-under the Apache License, Version 2.0, with the notice reproduced below. Some files in Hyp/ adapt proofs of
+taken from the isp-hilbert-spaces project of https://github.com/anthropics/formal-math, which is released
+under the Apache License, Version 2.0, with the notice reproduced below. They were modified only to port them
+from Lean/Mathlib v4.34.1 to v4.37.0-rc2 and to the Lean module system (module headers, public imports, and
+small changes for renamed or deprecated Mathlib lemmas in Minimal/Blocks.lean and Minimal/Tower.lean). Some files in Hyp/ adapt proofs of
 Minimal/Tower.lean and Minimal/Limit.lean, as stated in their headers.
 
 --- Notice of isp-hilbert-spaces ---

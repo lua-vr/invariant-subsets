@@ -4,7 +4,11 @@ Polynomial-norm toolkit for the hypercyclic construction.
 lemma ("Lemma P"): if `‖D^i‖ ≤ B` for `i < n` and `R` is small, then `p(D + R)` is close to `p(D)`
 for polynomials of degree `< n`.
 -/
-import Minimal.Blocks
+module
+
+public import Minimal.Blocks
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

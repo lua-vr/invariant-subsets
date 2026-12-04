@@ -4,8 +4,12 @@
 There is a bounded linear operator `T` on `ℓ²(ℕ, ℂ)` such that the orbit `{Tⁿ x : n ≥ 0}` of every non-zero
 vector `x` is dense.  Equivalently: the only closed subsets `C ⊆ ℓ²` with `T C ⊆ C` are `∅`, `{0}` and `ℓ²`.
 -/
-import Hyp.GLimit
-import Hyp.Construction
+module
+
+public import Hyp.GLimit
+public import Hyp.Construction
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

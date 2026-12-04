@@ -1,6 +1,10 @@
-import HypStatement
-import Hyp.Main
-import Minimal.Main
+module
+
+public import HypStatement
+public import Hyp.Main
+public import Minimal.Main
+
+@[expose] public section
 
 /-!
 # Proofs of the statements of `HypStatement.lean`, from the development in `Hyp/`

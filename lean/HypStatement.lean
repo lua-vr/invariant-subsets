@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # A bounded operator on ℓ² without non-trivial closed invariant subsets

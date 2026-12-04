@@ -6,9 +6,13 @@ The work is done in `Hyp.StepAux` (which depends only on the interfaces of `Hyp.
 `AOut.stepData`, `AOut.hasSplit`, `AOut.exists_hasReach`, `COut.stepData`, `COut.hasSplit`.
 Here the parameters are chosen and the existence theorems `exists_AOut`, `exists_COut` are applied.
 -/
-import Hyp.AStep
-import Hyp.CStep
-import Hyp.StepAux
+module
+
+public import Hyp.AStep
+public import Hyp.CStep
+public import Hyp.StepAux
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

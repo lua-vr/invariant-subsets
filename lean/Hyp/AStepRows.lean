@@ -3,7 +3,11 @@ Fans in a row system: a copy row followed by shade rows of decreasing head lengt
 General facts about the chain vectors, the row errors `rerr` and `S ^ per` on the rows of a fan.
 (Auxiliary file for `Hyp.AStep`.)
 -/
-import Hyp.RowLow
+module
+
+public import Hyp.RowLow
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

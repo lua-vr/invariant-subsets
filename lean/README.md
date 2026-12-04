@@ -27,7 +27,7 @@ The build prints `sorry` warnings from `HypChallenge.lean` and `Challenge.lean` 
 
 The full check runs [leanprover/comparator](https://github.com/leanprover/comparator) with nanoda on [comparator.json](comparator.json) (the Palomar submission). [comparator-isp.json](comparator-isp.json) is the configuration of the included invariant subspace development and is not part of the submission.
 
-Versions: Lean 4.34.1 (`leanprover/lean4:v4.34.1`), Mathlib tag v4.34.1, with the pins in `lake-manifest.json`.
+Versions: Lean 4.37.0-rc2 (`leanprover/lean4:v4.37.0-rc2`), Mathlib tag v4.37.0-rc2, with the pins in `lake-manifest.json`. All library files use the Lean module system.
 
 ## Structure of the proof
 
@@ -46,7 +46,7 @@ Versions: Lean 4.34.1 (`leanprover/lean4:v4.34.1`), Mathlib tag v4.34.1, with th
 
 The cyclicity part follows the invariant subspace construction (Fibers / Splitting / Limit, adapted from `Minimal/`). The new ingredient is the conversion step. At levels `n ≡ 2 (mod 3)` a power `T^{c_n}` with `‖T^{c_n}‖ ≤ 31` acts on the embedded level `n` almost as `a_n + b_n T`, where `(a_n, b_n)` runs through a sequence dense in `{|a| + |b| ≤ 2}`. In the limit, every orbit closure is then invariant under all `a + bT`, and the criterion applies.
 
-`Minimal/`, `Statement.lean`, `Challenge.lean`, `Solution.lean` and `scripts/PrintAxioms.lean` are the development of `isp-hilbert-spaces/` in anthropics/formal-math, unchanged. `Hyp/` imports `Minimal/` for blocks, slots, the embedding into ℓ² and the facts that ℓ² is separable and infinite-dimensional.
+`Minimal/`, `Statement.lean`, `Challenge.lean`, `Solution.lean` and `scripts/PrintAxioms.lean` are the development of `isp-hilbert-spaces/` in anthropics/formal-math, ported from v4.34.1 to v4.37.0-rc2 and to the module system (see NOTICE). `Hyp/` imports `Minimal/` for blocks, slots, the embedding into ℓ² and the facts that ℓ² is separable and infinite-dimensional.
 
 ## License
 

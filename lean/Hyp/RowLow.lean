@@ -2,7 +2,11 @@
 Row systems, part 2: the main part `D` of `S` (`t` on the copies, a weighted shift elsewhere), the size of
 `S − D`, and the control of low-degree polynomials of `S` by the perturbation lemma.
 -/
-import Hyp.RowSys
+module
+
+public import Hyp.RowSys
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

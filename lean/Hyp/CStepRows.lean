@@ -5,8 +5,12 @@ couplings (`Small`), and the conversion identity `S ^ per ≈ α + β t` on the 
 The row system has one copy row (row `0`, scale `1`) followed by `m` shade rows
 `shade d α β (Γ1 · 4^(s-1))` (`1 ≤ s ≤ m`); all gap weights are `ε0 ρ^i`.
 -/
-import Hyp.StepSpec
-import Hyp.RowLow
+module
+
+public import Hyp.StepSpec
+public import Hyp.RowLow
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

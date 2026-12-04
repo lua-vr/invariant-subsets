@@ -18,8 +18,12 @@ of degree `< d n`) instead of from `‖p(A) − p(B)‖ ≤ (Σ i|c_i|)‖A − 
 * `GTower.IsLimit.cls_norm`, `GTower.IsLimit.cls_inter`: the two consequences for `A = q(T_n) ∈ cls n`:
   `‖q(T)‖ ≤ 3` and `‖q(T) (J n v) − J n (A v)‖ ≤ 2^{-n} ‖v‖`.
 -/
-import Hyp.GFibers
-import Minimal.Limit
+module
+
+public import Hyp.GFibers
+public import Minimal.Limit
+
+@[expose] public section
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace

@@ -7,7 +7,11 @@ The conversion step (C-step), part 2: the bound `‖S ^ per‖ ≤ 2 max(‖t‖
   `‖chainOp m‖ ≤ 3 Γ_m` for the operator `chainOp s : e_i ↦ hh s i` (`i ≤ d`);
 * `restOp`: a weighted shift of the rows with weights `0`, `1`, `4`.
 -/
-import Hyp.CStepRows
+module
+
+public import Hyp.CStepRows
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

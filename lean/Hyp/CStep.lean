@@ -1,7 +1,11 @@
 /-
 The conversion step (C-step): existence of `COut`.
 -/
-import Hyp.CStepPow
+module
+
+public import Hyp.CStepPow
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

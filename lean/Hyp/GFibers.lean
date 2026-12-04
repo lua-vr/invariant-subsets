@@ -13,7 +13,11 @@ Main statements (for a generalized tower `𝔗`, base level `b`, height `k`):
 * `GTower.sum_γ_le`: `Σ_{j<k} γ (n+1+j) ≤ µ_n (1/4 − 2^{-k-2})` if `n % 3 = 1`;
 * `GTower.fibers`: if `b % 3 = 0`, the family `A_s ∈ 𝔗.cls (b + 1)` with `Re ⟪w, C v⟫ ≥ µ_{b+1}/2`.
 -/
-import Hyp.GTower
+module
+
+public import Hyp.GTower
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

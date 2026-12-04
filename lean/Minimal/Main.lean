@@ -3,8 +3,12 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-import Minimal.Construction
-import Minimal.Limit
+module
+
+public import Minimal.Construction
+public import Minimal.Limit
+
+@[expose] public section
 
 /-!
 # Theorem 1.1 of the paper
