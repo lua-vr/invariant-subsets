@@ -20,10 +20,11 @@ project:
     for (a, b) ranging over a dense subset of {|a| + |b| ≤ 2}; every orbit closure is then invariant
     under all such a + bT, and together with cyclicity of every non-zero vector this gives dense orbits.
     The statements are made against Mathlib's lp, ContinuousLinearMap and Dense; every theorem depends
-    only on the axioms propext, Classical.choice and Quot.sound. All Lean code was written by Claude.
+    only on the axioms propext, Classical.choice and Quot.sound. All Lean code was written by Claude (Anthropic), directed by Lua Viana Reis.
     There is no accompanying paper and the argument has not been reviewed by a human expert.
+  # Humans only (Palomar policy §3.1); Claude's part is recorded under automation.
   authors:
-    - Claude
+    - Lua Viana Reis
   license: Apache-2.0
   responsible_maintainers:
     - Lua Viana Reis
@@ -35,7 +36,25 @@ classification:
     - 47A15
     - 47A16
 
-sources: []
+sources:
+  # Original result: this formalization is the first presentation of the result.
+  - title: >-
+      A bounded operator on ℓ²(ℕ, ℂ) all of whose non-zero vectors are hypercyclic (negative answer to the
+      invariant subset problem on Hilbert space)
+    type: original-proof
+    relationship: other
+    note: >-
+      There is no accompanying paper. The construction extends the invariant subspace counterexample of
+      anthropics/formal-math (isp-hilbert-spaces) with conversion steps in the spirit of the Read-type
+      constructions of Grivaux and Roginskaya (arXiv:1301.6143).
+  - title: A general approach to Read's type constructions of operators without non-trivial invariant closed subspaces
+    authors:
+      - Sophie Grivaux
+      - Maria Roginskaya
+    id: arXiv:1301.6143
+    type: paper
+    location: https://arxiv.org/abs/1301.6143
+    relationship: background
 
 related_formalizations:
   - id: https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces
@@ -100,8 +119,9 @@ automation:
       prompting_notes: n/a
   spend_usd: not tracked
   notes: >-
-    The formalization was entirely automated: Claude produced all Lean code in Hyp/ and the statement files
-    HypStatement.lean and HypChallenge.lean. The files taken from isp-hilbert-spaces were also written by
+    The formalization was entirely automated: Claude (Anthropic) designed the construction and produced all
+    Lean code in Hyp/ and the statement files HypStatement.lean and HypChallenge.lean, directed by Lua Viana
+    Reis, who wrote no Lean by hand. The files taken from isp-hilbert-spaces were also written by
     Claude (see that project).
 
 fidelity:
