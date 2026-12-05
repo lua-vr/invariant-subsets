@@ -690,7 +690,7 @@ end AStep
 
 section CStep
 
-variable {t : K →L[ℂ] K} {d : ℕ} {α β : ℂ} {η : ℝ} (O : COut K t d α β η)
+variable {t : K →L[ℂ] K} {d : ℕ} {N : ℂ[X]} {η : ℝ} (O : COut K t d N η)
 
 theorem COut.Pr_ι (v : K) : O.Pr (O.ι v) = v := by
   refine ext_inner_left ℂ fun u => ?_

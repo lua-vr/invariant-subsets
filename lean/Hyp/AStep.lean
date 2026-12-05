@@ -3,8 +3,8 @@ The two-ended step (A-step): existence of `AOut`.
 
 The row system has `2 d` rows: two *fans* (see `Hyp.AStepRows`), each consisting of a copy row followed
 by `d - 1` shade rows with head lengths `d - 1, …, 1`:
-* fan `0` (rows `0 … d-1`): copy scale `1`, shade coefficient `-lam`, shade scale `Γ`, gap weight `ε0`;
-* fan `F` (rows `d … 2d-1`): copy scale `sF`, shade coefficient `lam`, shade scale `ΓF`, gap weight `εF`,
+* fan `0` (rows `0 … d-1`): copy scale `1`, shade polynomial `-lam X`, shade scale `Γ`, gap weight `ε0`;
+* fan `F` (rows `d … 2d-1`): copy scale `sF`, shade polynomial `lam X`, shade scale `ΓF`, gap weight `εF`,
 with `εF ≪ ΓF ≪ sF ≪ ε0 ≪ Γ ≪ 1` and a huge period `per`.
 -/
 
@@ -33,20 +33,20 @@ structure AParams (d : ℕ) (lam κ N θ : ℝ) where
   εF : ℝ
   per : ℕ
   ρ_gt : 1 < ρ
-  ρ_pow : ρ ^ d ≤ 2
+  ρ_pow : ρ ^ (2 * d) ≤ 2
   Γ_pos : 0 < Γ
   ε0_pos : 0 < ε0
   sF_pos : 0 < sF
   ΓF_pos : 0 < ΓF
   εF_pos : 0 < εF
-  per_ge : d + 2 ≤ per
+  per_ge : 2 * d + 2 ≤ per
   Γ_le : Γ ≤ 1
   ε0_le : 2 * ε0 ≤ 1
   sF_le : sF ≤ 1
   ΓF_le : ΓF ≤ 1
   εF_le : εF ≤ ε0
   /-- copy head of fan `0` -/
-  h1 : κ * (Γ + 2 * ε0 + sF * N) ≤ θ
+  h1 : κ * (Γ + 2 * (1 + lam) * ε0 + sF * N) ≤ θ
   /-- shade ends of fan `0` -/
   h2 : 2 * (1 + lam) * ε0 + sF * N ≤ θ * Γ
   /-- the coupling of the copy row `0` -/
@@ -54,7 +54,7 @@ structure AParams (d : ℕ) (lam κ N θ : ℝ) where
   /-- the junction of the two fans -/
   h4 : sF * N ≤ θ * ε0
   /-- copy head of fan `F` -/
-  h5 : κ * (ΓF + 2 * εF) ≤ θ * sF
+  h5 : κ * (ΓF + 2 * (1 + lam) * εF) ≤ θ * sF
   /-- shade ends of fan `F` -/
   h6 : 2 * (1 + lam) * εF ≤ θ * ΓF
   /-- the coupling of the copy row `d` -/
@@ -78,8 +78,8 @@ theorem exists_rho (d : ℕ) (hd : 0 < d) : ∃ ρ : ℝ, 1 < ρ ∧ ρ ^ d ≤ 
 
 /-- The parameters of the two-ended step exist: for $`d \ge 1`, $`\lambda \ge 1`, the constants
 $`\kappa, N \ge 0` of the block and $`0 < \theta \le 1`, there are $`\rho > 1` with
-$`\rho^d \le 2`, scales $`1 \ge \Gamma \gg \varepsilon_0 \gg \sigma_F \gg \Gamma_F \gg
-\varepsilon_F > 0` and a period $`\pi \ge d + 2` satisfying the finitely many inequalities, each
+$`\rho^{2d} \le 2`, scales $`1 \ge \Gamma \gg \varepsilon_0 \gg \sigma_F \gg \Gamma_F \gg
+\varepsilon_F > 0` and a period $`\pi \ge 2d + 2` satisfying the finitely many inequalities, each
 with error $`\theta`, needed below. -/
 @[blueprint]
 theorem exists_AParams (d : ℕ) (hd : 0 < d) (lam κ N θ : ℝ) (hlam : 1 ≤ lam) (hκ : 0 ≤ κ)
@@ -88,7 +88,7 @@ theorem exists_AParams (d : ℕ) (hd : 0 < d) (lam κ N θ : ℝ) (hlam : 1 ≤ 
   have hlam0 : (0 : ℝ) ≤ 1 + lam := by linarith
   have hdκ : 0 ≤ (d : ℝ) * κ := mul_nonneg hd'.le hκ
   have hκN : 0 ≤ κ * N := mul_nonneg hκ hN
-  obtain ⟨ρ, hρ1, hρd⟩ := exists_rho d hd
+  obtain ⟨ρ, hρ1, hρd⟩ := exists_rho (2 * d) (by omega)
   -- `Γ`
   obtain ⟨Γ, hΓ0, hΓa, hΓC⟩ := exists_small (a := θ / 3) (C := κ) (by positivity) hκ
   have hΓ1 : Γ ≤ 1 := by linarith
@@ -98,11 +98,12 @@ theorem exists_AParams (d : ℕ) (hd : 0 < d) (lam κ N θ : ℝ) (hlam : 1 ≤ 
     linarith
   -- `ε0`
   obtain ⟨ε0, hε0, hε0a, hε0C⟩ := exists_small (a := θ * Γ / 3)
-    (C := 2 + 2 * κ + 2 * (1 + lam) + 2 * d * κ) (by positivity) (by positivity)
-  have hb1 : 2 * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by linarith) hε0C le_rfl
-  have hb2 : 2 * κ * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by linarith) hε0C le_rfl
-  have hb3 : 2 * (1 + lam) * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by linarith) hε0C le_rfl
-  have hb4 : 2 * d * κ * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by linarith) hε0C le_rfl
+    (C := 2 + 2 * κ * (1 + lam) + 2 * (1 + lam) + 2 * d * κ) (by positivity) (by positivity)
+  have hb1 : 2 * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by nlinarith) hε0C le_rfl
+  have hb2 : 2 * κ * (1 + lam) * ε0 ≤ θ * Γ / 3 :=
+    mul_le_of_small hε0.le (by nlinarith) hε0C le_rfl
+  have hb3 : 2 * (1 + lam) * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by nlinarith) hε0C le_rfl
+  have hb4 : 2 * d * κ * ε0 ≤ θ * Γ / 3 := mul_le_of_small hε0.le (by nlinarith) hε0C le_rfl
   have hε01 : 2 * ε0 ≤ 1 := by linarith
   have hθε0 : 0 < θ * ε0 := mul_pos hθ hε0
   have hθΓε : θ * Γ * ε0 ≤ θ * Γ := by
@@ -134,27 +135,29 @@ theorem exists_AParams (d : ℕ) (hd : 0 < d) (lam κ N θ : ℝ) (hlam : 1 ≤ 
     linarith
   -- `εF`
   obtain ⟨εF, hεF0, hεFa, hεFC⟩ := exists_small (a := min ε0 (θ * sF * ΓF / 2))
-    (C := 2 * κ + 2 * (1 + lam) + 2 * d * κ) (lt_min hε0 (by positivity)) (by positivity)
+    (C := 2 * κ * (1 + lam) + 2 * (1 + lam) + 2 * d * κ) (lt_min hε0 (by positivity))
+    (by positivity)
   have hm : min ε0 (θ * sF * ΓF / 2) ≤ θ * sF * ΓF / 2 := min_le_right _ _
-  have he2 : 2 * κ * εF ≤ θ * sF * ΓF / 2 := mul_le_of_small hεF0.le (by linarith) hεFC hm
+  have he2 : 2 * κ * (1 + lam) * εF ≤ θ * sF * ΓF / 2 :=
+    mul_le_of_small hεF0.le (by nlinarith) hεFC hm
   have he3 : 2 * (1 + lam) * εF ≤ θ * sF * ΓF / 2 :=
-    mul_le_of_small hεF0.le (by linarith) hεFC hm
-  have he4 : 2 * d * κ * εF ≤ θ * sF * ΓF / 2 := mul_le_of_small hεF0.le (by linarith) hεFC hm
+    mul_le_of_small hεF0.le (by nlinarith) hεFC hm
+  have he4 : 2 * d * κ * εF ≤ θ * sF * ΓF / 2 := mul_le_of_small hεF0.le (by nlinarith) hεFC hm
   -- `per`
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((lam + 1) ^ d * (N + 1) / (θ * εF)) hρ1
-  have hρn : ρ ^ n ≤ ρ ^ (n + d + 2 - 1) := pow_le_pow_right₀ hρ1.le (by omega)
-  have h1 : κ * (Γ + 2 * ε0 + sF * N) ≤ θ := by linarith
+  have hρn : ρ ^ n ≤ ρ ^ (n + 2 * d + 2 - 1) := pow_le_pow_right₀ hρ1.le (by omega)
+  have h1 : κ * (Γ + 2 * (1 + lam) * ε0 + sF * N) ≤ θ := by linarith
   have h2 : 2 * (1 + lam) * ε0 + sF * N ≤ θ * Γ := by linarith
   have h3 : d * κ * (2 * ε0) ≤ θ := by linarith
   have h4 : sF * N ≤ θ * ε0 := by linarith
-  have h5 : κ * (ΓF + 2 * εF) ≤ θ * sF := by linarith
+  have h5 : κ * (ΓF + 2 * (1 + lam) * εF) ≤ θ * sF := by linarith
   have h6 : 2 * (1 + lam) * εF ≤ θ * ΓF := by linarith
   have h7 : d * κ * (2 * εF) ≤ θ * sF := by linarith
-  have h8 : (lam + 1) ^ d * (N + 1) ≤ θ * (εF * ρ ^ (n + d + 2 - 1)) := by
+  have h8 : (lam + 1) ^ d * (N + 1) ≤ θ * (εF * ρ ^ (n + 2 * d + 2 - 1)) := by
     rw [div_lt_iff₀ (mul_pos hθ hεF0)] at hn
     have := mul_le_mul_of_nonneg_right hρn (mul_pos hθ hεF0).le
     linarith
-  exact ⟨{ ρ := ρ, Γ := Γ, ε0 := ε0, sF := sF, ΓF := ΓF, εF := εF, per := n + d + 2
+  exact ⟨{ ρ := ρ, Γ := Γ, ε0 := ε0, sF := sF, ΓF := ΓF, εF := εF, per := n + 2 * d + 2
            ρ_gt := hρ1, ρ_pow := hρd, Γ_pos := hΓ0, ε0_pos := hε0, sF_pos := hsF0, ΓF_pos := hΓF0
            εF_pos := hεF0, per_ge := by omega, Γ_le := hΓ1, ε0_le := hε01, sF_le := hsF1
            ΓF_le := hΓF1, εF_le := hεFa.trans (min_le_left _ _)
@@ -168,11 +171,11 @@ variable {d : ℕ} {lam κ N θ : ℝ}
 
 /-- The row system of the two-ended step, with $`R = 2d` rows forming two fans:
 * row $`0`: a copy row with scale $`1` (the copy $`\iota_0`);
-* rows $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, coefficients $`(0, -\lambda)` and
+* rows $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, polynomial $`-\lambda X` and
   scale $`\Gamma`;
 * row $`d`: a copy row with scale $`\sigma_F` (the copy $`\iota_F`);
-* rows $`d + r`, $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, coefficients
-  $`(0, \lambda)` and scale $`\Gamma_F`;
+* rows $`d + r`, $`r = 1, \dots, d-1`: shade rows with head length $`d - r`, polynomial
+  $`\lambda X` and scale $`\Gamma_F`;
 
 with gap scales $`\varepsilon_0` on the first fan and $`\varepsilon_F` on the second. -/
 @[blueprint]
@@ -181,9 +184,9 @@ def AParams.rows (q : AParams d lam κ N θ) : Rows where
   per := q.per
   kind r :=
     if r = 0 then .copy 1
-    else if r < d then .shade (d - r) 0 (-(lam : ℂ)) q.Γ
+    else if r < d then .shade (d - r) (C (-(lam : ℂ)) * X) q.Γ
     else if r = d then .copy q.sF
-    else .shade (2 * d - r) 0 (lam : ℂ) q.ΓF
+    else .shade (2 * d - r) (C (lam : ℂ) * X) q.ΓF
   ε r := if r < d then q.ε0 else q.εF
   ρ := q.ρ
 
@@ -196,7 +199,7 @@ def AParams.rows (q : AParams d lam κ N θ) : Rows where
 theorem AParams.valid (q : AParams d lam κ N θ) (hd : 0 < d) : q.rows.Valid d where
   d_pos := hd
   R_pos := by rw [q.rows_R]; omega
-  per_ge := q.per_ge
+  per_ge := by have : 2 * d + 2 ≤ q.rows.per := q.per_ge; omega
   row0 := ⟨1, by simp [AParams.rows]⟩
   copy_pos := by
     intro r sc h
@@ -205,11 +208,12 @@ theorem AParams.valid (q : AParams d lam κ N θ) (hd : 0 < d) : q.rows.Valid d 
     · exact one_pos
     · exact q.sF_pos
   shade_ok := by
-    intro r n a c Γ h
+    intro r n M Γ h
+    have hper : 2 * d + 2 ≤ q.rows.per := q.per_ge
     simp only [AParams.rows] at h
     split_ifs at h <;> cases h
-    · exact ⟨by omega, q.Γ_pos⟩
-    · exact ⟨by omega, q.ΓF_pos⟩
+    · exact ⟨by omega, by have := natDegree_C_mul_X_le (-(lam : ℂ)); omega, q.Γ_pos⟩
+    · exact ⟨by omega, by have := natDegree_C_mul_X_le (lam : ℂ); omega, q.ΓF_pos⟩
   ε_pos := by
     intro r
     simp only [AParams.rows]
@@ -218,7 +222,7 @@ theorem AParams.valid (q : AParams d lam κ N θ) (hd : 0 < d) : q.rows.Valid d 
   ρ_ge := q.ρ_gt.le
 
 theorem AParams.fan0 (q : AParams d lam κ N θ) (hd : 0 < d) :
-    Fan q.rows d 0 1 (-(lam : ℂ)) q.Γ q.ε0 where
+    Fan q.rows d 0 1 (C (-(lam : ℂ)) * X) q.Γ q.ε0 where
   le := by rw [q.rows_R]; omega
   base := by simp [AParams.rows]
   shade := by
@@ -229,9 +233,11 @@ theorem AParams.fan0 (q : AParams d lam κ N θ) (hd : 0 < d) :
     intro j hj
     simp only [AParams.rows, Nat.zero_add]
     rw [ite_eq_left hj]
+  coeff0 := coeff_C_mul_X_zero _
+  deg := (natDegree_C_mul_X_le _).trans hd
 
 theorem AParams.fanF (q : AParams d lam κ N θ) (hd : 0 < d) :
-    Fan q.rows d d q.sF (lam : ℂ) q.ΓF q.εF where
+    Fan q.rows d d q.sF (C (lam : ℂ) * X) q.ΓF q.εF where
   le := by rw [q.rows_R]; omega
   base := by
     simp only [AParams.rows]
@@ -245,6 +251,11 @@ theorem AParams.fanF (q : AParams d lam κ N θ) (hd : 0 < d) :
     intro j hj
     simp only [AParams.rows]
     rw [ite_eq_right (by omega)]
+  coeff0 := coeff_C_mul_X_zero _
+  deg := (natDegree_C_mul_X_le _).trans hd
+
+theorem AParams.ρ_pow_d (q : AParams d lam κ N θ) : q.ρ ^ d ≤ 2 :=
+  (pow_le_pow_right₀ q.ρ_gt.le (by omega)).trans q.ρ_pow
 
 end Rows
 
@@ -288,15 +299,15 @@ theorem AParams.rerr_sum_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) :
         exact mul_le_mul_of_nonneg_right q.εF_le hpowpos.le
       have h3 : d * b.κ * (2 * q.ε0) ≤ θ * 1 := by rw [mul_one]; exact q.h3
       have h6 : 2 * (1 + lam) * q.ε0 ≤ θ * q.Γ := by have := q.h2; linarith
-      have hc : ‖(-(lam : ℂ))‖ ≤ lam := by
-        rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+      have hc : l1 (C (-(lam : ℂ)) * X) ≤ lam := by
+        rw [l1_C_mul_X, norm_neg, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
       have := (q.fan0 hd).rerr_le b hP q.ρ_pow le_rfl q.Γ_le q.ε0_le hc hJ hM h3 h6 h
       rwa [Nat.zero_add] at this
     · have hJ : ‖hh b q.rows (d + d) 0‖ ≤ (lam + 1) ^ d * (b.N + 1) := by
         rw [q.hh_2d b, norm_zero]
         linarith
-      have hc : ‖(lam : ℂ)‖ ≤ lam := by
-        rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+      have hc : l1 (C (lam : ℂ) * X) ≤ lam := by
+        rw [l1_C_mul_X, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
       have hε : 2 * q.εF ≤ 1 := by have := q.εF_le; have := q.ε0_le; linarith
       have := (q.fanF hd).rerr_le b hP q.ρ_pow q.sF_le q.ΓF_le hε hc hJ q.h8 q.h7 q.h6
         (j := r - d) (by omega)
@@ -316,7 +327,7 @@ theorem AParams.small (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {B η : ℝ
     (hBk : ∀ k, ‖t ^ k‖ ≤ B) (hη : 0 < η) (hη1 : η ≤ 1)
     (hθη : 4 * d * θ ≤ η / (2 * (d + 1) * B ^ 2)) : Small b q.rows B η where
   valid := q.valid hd
-  ρ_pow := q.ρ_pow
+  ρ_pow := q.ρ_pow_d
   B_ge := hB
   B_pow := hBk
   η_pos := hη
@@ -325,7 +336,7 @@ theorem AParams.small (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {B η : ℝ
 
 /-! #### `S ^ per` -/
 
-/-- The coefficients of the main part of `S ^ per`. -/
+/-- The coefficients of the main part of $`S^\pi`. -/
 def AParams.G {κ N : ℝ} (q : AParams d lam κ N θ) (r i : ℕ) : ℝ :=
   if r < d then gfan d (q.εF / q.ε0) r i else gfan d 0 (r - d) i
 
@@ -360,12 +371,13 @@ theorem AParams.dev_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {r i : ℕ
   have hN := b.N_nonneg
   have hρ1 : 1 ≤ q.ρ := q.ρ_gt.le
   rcases Nat.lt_or_ge r d with h | h
-  · have hc : ‖(-(lam : ℂ))‖ ≤ lam := by
-      rw [norm_neg, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+  · have hc : l1 (C (-(lam : ℂ)) * X) ≤ lam := by
+      rw [l1_C_mul_X, norm_neg, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     have hν : ‖hh b q.rows (0 + d) 0‖ ≤ q.sF * b.N := by
       rw [Nat.zero_add]
       exact q.norm_hh_d_le b hd
-    have h1 : b.κ * (q.Γ + 2 * q.ε0 + q.sF * b.N) ≤ θ * 1 := by rw [mul_one]; exact q.h1
+    have h1 : b.κ * (q.Γ + 2 * (1 + lam) * q.ε0 + q.sF * b.N) ≤ θ * 1 := by
+      rw [mul_one]; exact q.h1
     have hJ : ∀ i, 1 ≤ i → i < q.rows.per →
         ‖(S b q.rows ^ q.rows.per) (q.rows.φ (0 + (d - 1)) i) -
           (((if d ≤ i then q.εF / q.ε0 else 0 : ℝ) : ℂ)) • q.rows.φ (0 + d) i‖ ≤
@@ -401,16 +413,18 @@ theorem AParams.dev_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {r i : ℕ
         rw [← Complex.ofReal_inv, ← Complex.ofReal_mul, hc', sub_self, norm_zero]
     have key := (q.fan0 hd).dev_le b hP q.ρ_pow q.Γ_pos.le hθ.le hc hν h1 q.h2 hJ h hi
     simp only [Nat.zero_add] at key
+    rw [aeval_C_mul_X_apply, map_smul] at key
     have hιa : ιa b q.rows d (q.rows.φ r i) = 0 := ιa_φ_eq_zero b _ (Or.inl (by omega))
     have e : q.Aop b (q.rows.φ r i) = (S b q.rows ^ q.rows.per) (q.rows.φ r i) -
         (-(lam : ℂ)) • ι b q.rows 0 (t (ιa b q.rows 0 (q.rows.φ r i))) := by
       rw [q.Aop_apply, hιa, map_zero, map_zero, zero_sub, smul_neg, neg_smul]
     rw [e, AParams.G, ite_eq_left h]
     exact key
-  · have hc : ‖(lam : ℂ)‖ ≤ lam := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+  · have hc : l1 (C (lam : ℂ) * X) ≤ lam := by
+      rw [l1_C_mul_X, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
     have hν : ‖hh b q.rows (d + d) 0‖ ≤ 0 := by rw [q.hh_2d b, norm_zero]
-    have h1 : b.κ * (q.ΓF + 2 * q.εF + 0) ≤ θ * q.sF := by rw [add_zero]; exact q.h5
+    have h1 : b.κ * (q.ΓF + 2 * (1 + lam) * q.εF + 0) ≤ θ * q.sF := by
+      rw [add_zero]; exact q.h5
     have h2 : 2 * (1 + lam) * q.εF + 0 ≤ θ * q.ΓF := by rw [add_zero]; exact q.h6
     have hJ : ∀ i, 1 ≤ i → i < q.rows.per →
         ‖(S b q.rows ^ q.rows.per) (q.rows.φ (d + (d - 1)) i) -
@@ -425,7 +439,7 @@ theorem AParams.dev_le (hd : 0 < d) (hlam : 1 ≤ lam) (hθ : 0 < θ) {r i : ℕ
     have key := (q.fanF hd).dev_le b hP q.ρ_pow q.ΓF_pos.le hθ.le hc hν h1 h2 hJ
       (j := r - d) (by omega) hi
     have er : d + (r - d) = r := by omega
-    rw [er] at key
+    rw [er, aeval_C_mul_X_apply, map_smul] at key
     have hιa : ιa b q.rows 0 (q.rows.φ r i) = 0 := ιa_φ_eq_zero b _ (Or.inl (by omega))
     have e : q.Aop b (q.rows.φ r i) = (S b q.rows ^ q.rows.per) (q.rows.φ r i) -
         (lam : ℂ) • ι b q.rows d (t (ιa b q.rows d (q.rows.φ r i))) := by

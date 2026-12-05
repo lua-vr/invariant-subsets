@@ -35,13 +35,21 @@ and turned into step data at the end of this chapter and of the next.
 
 # Fans
 
-The row system of the two-ended step consists of two _fans_. In a fan, the shade rows with
-coefficients $`(0, c)` express the chain vectors of each row through those of the previous row,
-shifted by one position; hence $`S^\pi` maps the copy row to $`c` times its image under $`t`.
+Both steps are built from _fans_: the row system of the two-ended step consists of two fans, that
+of the conversion step of one. In a fan with polynomial $`N`, where $`N(0) = 0`, each shade row
+expresses the chain vectors of its head as the combination $`\sum_k N_k\,h_{r-1,i+k}` of those of
+the previous row; hence $`S^\pi`, which maps $`h_{r,i}` to $`h_{r+1,i}`, maps the copy row to its
+image under $`N(t)`, up to small terms. Since $`N(0) = 0`, a combination at the end of a shade head
+involves only gap vectors of the previous row, which are small; the condition $`\rho^{2d} \le 2`
+keeps them small over the $`d` positions after the head.
 
 {blueprint_decl Hyp.Fan}
 
+{blueprint_decl Hyp.Fan.norm_hh_gap_le}
+
 {blueprint_decl Hyp.Fan.norm_hh_le}
+
+{blueprint_decl Hyp.Fan.norm_psum_end_le}
 
 {blueprint_decl Hyp.Fan.rerr_le}
 
@@ -61,7 +69,7 @@ On the remaining rows of a fan, $`S^\pi` is close to a partial shift from each r
 
 {blueprint_decl Hyp.AParams.small}
 
-The two fans have the coefficients $`-\lambda` and $`\lambda`, so the main part of $`S^\pi` is
+The two fans have the polynomials $`-\lambda X` and $`\lambda X`, so the main part of $`S^\pi` is
 $`\lambda(\iota_F\,t\,\iota_F^* - \iota_0\,t\,\iota_0^*)`.
 
 {blueprint_decl Hyp.AParams.Aop}

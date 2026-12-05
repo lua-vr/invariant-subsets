@@ -100,7 +100,8 @@ theorem l1_C (a : ℂ) : l1 (C a) = ‖a‖ := by
 
 /-! ### Truncation -/
 
-/-- `p` truncated below degree `n`: `Σ_{i<n} c_i X^i`. -/
+/-- The truncation $`\sum_{i<n} p_iX^i` of $`p` below degree $`n`. -/
+@[blueprint]
 def ptrunc (n : ℕ) (p : ℂ[X]) : ℂ[X] := ∑ i ∈ Finset.range n, monomial i (p.coeff i)
 
 theorem coeff_ptrunc (n : ℕ) (p : ℂ[X]) (i : ℕ) :
@@ -176,6 +177,18 @@ theorem norm_aeval_le_of_pow_le (A : E →L[ℂ] E) (B : ℝ) (n : ℕ) (hB : �
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
   rw [norm_smul]
   exact mul_le_mul_of_nonneg_left (hB k (Finset.mem_range.1 hk)) (norm_nonneg _)
+
+/-- If $`\|A\| \le 3` and $`\deg p \le D`, then $`\|p(A)\| \le 3^D\|p\|_1`. -/
+@[blueprint]
+theorem norm_aeval_le_three_pow (A : E →L[ℂ] E) (hA : ‖A‖ ≤ 3) (p : ℂ[X]) {D : ℕ}
+    (hp : p.natDegree ≤ D) : ‖aeval A p‖ ≤ l1 p * 3 ^ D := by
+  refine norm_aeval_le_of_pow_le A (3 ^ D) (D + 1) (fun k hk => ?_) p (by omega)
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · rw [pow_zero]
+    exact (show ‖(1 : E →L[ℂ] E)‖ ≤ 1 from ContinuousLinearMap.norm_id_le).trans
+      (one_le_pow₀ (by norm_num))
+  · exact (norm_pow_le' A hk0).trans ((pow_le_pow_left₀ (norm_nonneg A) hA k).trans
+      (pow_le_pow_right₀ (by norm_num) (by omega)))
 
 /-- The telescoping identity `(D + R)^k − D^k = Σ_{j<k} D^(k-1-j) R (D + R)^j` in an arbitrary
 ring (no commutation assumed). -/
@@ -284,5 +297,79 @@ theorem exists_pow_bound (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) :
     linarith
 
 end Op
+
+/-! ### Polynomial combinations of a sequence of vectors -/
+
+section Psum
+
+variable {E : Type*} [AddCommGroup E] [Module ℂ E]
+
+/-- The combination $`\sum_k N_k\,f(k)` of the values of $`f` with the coefficients of $`N`. -/
+def psum (N : ℂ[X]) (f : ℕ → E) : E := ∑ k ∈ Finset.range (N.natDegree + 1), N.coeff k • f k
+
+/-- `psum` may be computed over any range beyond the degree. -/
+theorem psum_eq_sum_range (N : ℂ[X]) (f : ℕ → E) {m : ℕ} (hm : N.natDegree < m) :
+    psum N f = ∑ k ∈ Finset.range m, N.coeff k • f k := by
+  refine Finset.sum_subset (Finset.range_subset_range.2 (by omega)) fun k _ hk => ?_
+  rw [Finset.mem_range, not_lt] at hk
+  rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_smul]
+
+theorem psum_congr (N : ℂ[X]) {f g : ℕ → E} (h : ∀ k, k ≤ N.natDegree → f k = g k) :
+    psum N f = psum N g :=
+  Finset.sum_congr rfl fun k hk => by rw [h k (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk))]
+
+/-- Only the values at the non-zero coefficients matter. -/
+theorem psum_congr' (N : ℂ[X]) {f g : ℕ → E}
+    (h : ∀ k, k ≤ N.natDegree → N.coeff k ≠ 0 → f k = g k) : psum N f = psum N g := by
+  refine Finset.sum_congr rfl fun k hk => ?_
+  by_cases h0 : N.coeff k = 0
+  · rw [h0, zero_smul, zero_smul]
+  · rw [h k (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)) h0]
+
+theorem psum_zero (N : ℂ[X]) : psum N (fun _ => (0 : E)) = 0 := by
+  simp [psum]
+
+theorem psum_sub (N : ℂ[X]) (f g : ℕ → E) :
+    psum N (fun k => f k - g k) = psum N f - psum N g := by
+  simp only [psum, smul_sub, Finset.sum_sub_distrib]
+
+theorem psum_smul (N : ℂ[X]) (a : ℂ) (f : ℕ → E) : psum N (fun k => a • f k) = a • psum N f := by
+  simp only [psum, Finset.smul_sum, smul_comm a]
+
+theorem map_psum {F : Type*} [AddCommGroup F] [Module ℂ F] {G : Type*} [FunLike G E F]
+    [LinearMapClass G ℂ E F] (L : G) (N : ℂ[X]) (f : ℕ → E) :
+    L (psum N f) = psum N (fun k => L (f k)) := by
+  simp only [psum, map_sum, map_smul]
+
+/-- `psum (c X) f = c • f 1`. -/
+theorem psum_C_mul_X (c : ℂ) (f : ℕ → E) : psum (C c * X) f = c • f 1 := by
+  have h : (C c * X).natDegree < 2 :=
+    lt_of_le_of_lt (natDegree_C_mul_le c X) (by rw [natDegree_X]; omega)
+  rw [psum_eq_sum_range _ f h, Finset.sum_range_succ, Finset.sum_range_one, coeff_C_mul_X,
+    coeff_C_mul_X, ite_eq_right (by omega), ite_eq_left rfl, zero_smul, zero_add]
+
+end Psum
+
+section PsumNorm
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+theorem norm_psum_le (N : ℂ[X]) (f : ℕ → E) {B : ℝ}
+    (hB : ∀ k, k ≤ N.natDegree → N.coeff k ≠ 0 → ‖f k‖ ≤ B) : ‖psum N f‖ ≤ l1 N * B := by
+  rw [l1_eq_sum_range N (N.natDegree + 1) (Nat.lt_succ_self _), Finset.sum_mul, psum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
+  rw [norm_smul]
+  by_cases h0 : N.coeff k = 0
+  · rw [h0, norm_zero, zero_mul, zero_mul]
+  · exact mul_le_mul_of_nonneg_left (hB k (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)) h0)
+      (norm_nonneg _)
+
+/-- `Σ_k N_k A^k x = N(A) x`. -/
+theorem psum_pow_apply (A : E →L[ℂ] E) (N : ℂ[X]) (x : E) :
+    psum N (fun k => (A ^ k) x) = aeval A N x := by
+  rw [aeval_eq_sum_range A N _ (Nat.lt_succ_self _), _root_.sum_apply, psum]
+  rfl
+
+end PsumNorm
 
 end Hyp

@@ -6,8 +6,8 @@ Split and Reach (`Hyp.Step`) and the recursion (`Hyp.Construction`).
   a bigger block `(E, S)` containing two orthogonal isometric copies `ι0 K`, `ιF K` of `K`, such that
   low-degree polynomials of `S` behave as those of `t` on the copies and are bounded by `2 ‖·‖_{ℓ¹}` elsewhere,
   and a power `S ^ P` which is `lam • (t on the F-copy − t on the 0-copy)` up to an operator of norm `≤ 2`.
-* `COut K t d α β η` : what the one-ended conversion step delivers: one copy `ι K`, and a power `S ^ c`
-  of norm `≤ 2 max(‖t‖, 2) + 22` acting on the copy as `α + β t` up to `η`.
+* `COut K t d N η` : what the one-ended conversion step delivers for a target polynomial `N`: one copy
+  `ι K`, and a power `S ^ c` of norm `≤ ‖N(t)‖ + 2` acting on the copy as `N(t)` up to `η`.
 * `StepData K t d` : the part of a step that enters `Hyp.GTower` directly.
 -/
 
@@ -91,17 +91,17 @@ structure AOut (t : K →L[ℂ] K) (d : ℕ) (lam η : ℝ) where
 
 attribute [instance] AOut.nacg AOut.ips AOut.fd
 
-/-- The output of the conversion step for a block $`(K, t)` of size $`d`, $`\alpha, \beta \in \mathbb C`
-with $`|\alpha| + |\beta| \le 2` and $`0 < \eta \le 1`: a block $`(E, S)` of size $`Q > d`, a linear
-isometry $`\iota \colon K \to E` with adjoint $`\iota^*`, and an integer $`c < Q`, such that
+/-- The output of the conversion step for a block $`(K, t)` of size $`d`, a target polynomial $`N`
+and $`0 < \eta \le 1`: a block $`(E, S)` of size $`Q > d`, a linear isometry
+$`\iota \colon K \to E` with adjoint $`\iota^*`, and an integer $`c < Q`, such that
 1. $`\|S\| \le \max(\|t\|, 2) + \eta`, and for $`\deg p < d`, $`v \in K` and $`x \in E`:
    $`\|p(S)\| \le \max(\|p(t)\|, 2\|p\|_1) + \eta\|p\|_1`,
    $`\|p(S)\iota v - \iota\, p(t)v\| \le \eta\|p\|_1\|v\|` and
    $`\|p(S)x - \iota\, p(t)\iota^*x\| \le (2 + \eta)\|p\|_1\|x\|`;
-2. $`\|S^c\iota v - \iota(\alpha v + \beta tv)\| \le \eta\|v\|` for all $`v \in K`;
-3. $`\|S^c\| \le 2\max(\|t\|, 2) + 22`. -/
+2. $`\|S^c\iota v - \iota N(t)v\| \le \eta\|v\|` for all $`v \in K`;
+3. $`\|S^c\| \le \|N(t)\| + 2`. -/
 @[blueprint]
-structure COut (t : K →L[ℂ] K) (d : ℕ) (α β : ℂ) (η : ℝ) where
+structure COut (t : K →L[ℂ] K) (d : ℕ) (N : ℂ[X]) (η : ℝ) where
   /-- the new space $`E` -/
   E : Type
   /-- the norm of $`E` -/
@@ -140,10 +140,10 @@ structure COut (t : K →L[ℂ] K) (d : ℕ) (α β : ℂ) (η : ℝ) where
   /-- off the copy, polynomials of $`S` of degree less than $`d` are bounded by $`(2 + \eta)\|p\|_1` -/
   off_head : ∀ p : ℂ[X], p.natDegree < d → ∀ x : E,
     ‖aeval S p x - ι (aeval t p (Pr x))‖ ≤ (2 + η) * l1 p * ‖x‖
-  /-- $`\|S^c\| \le 2\max(\|t\|, 2) + 22` -/
-  norm_pow : ‖S ^ c‖ ≤ 2 * max ‖t‖ 2 + 22
-  /-- conversion: $`S^c` acts on the copy almost as $`\alpha + \beta t` -/
-  conv : ∀ v : K, ‖(S ^ c) (ι v) - ι (α • v + β • t v)‖ ≤ η * ‖v‖
+  /-- $`\|S^c\| \le \|N(t)\| + 2` -/
+  norm_pow : ‖S ^ c‖ ≤ ‖aeval t N‖ + 2
+  /-- conversion: $`S^c` acts on the copy almost as $`N(t)` -/
+  conv : ∀ v : K, ‖(S ^ c) (ι v) - ι (aeval t N v)‖ ≤ η * ‖v‖
 
 attribute [instance] COut.nacg COut.ips COut.fd
 

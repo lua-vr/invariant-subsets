@@ -10,9 +10,9 @@ operator (`𝔗.IsLimit J T`).  Main statements:
 * `GTower.limit_step`: if `⟪ζ, q(T) ξ⟫ = 0` for all `q` (`ξ, ζ` unit vectors within `1/8` of `K_b`, `b % 3 = 0`), then
   `µ_{b+1}/4 ≤ 3 δ_N + 2^{-N}` for all `N = b + 1 + k`, where `δ_N = ‖ξ − P_N ξ‖ + ‖ζ − P_N ζ‖`;
 * `GTower.cyclic`: for all non-zero `x, y` there is a polynomial `p` with `⟪y, p(T) x⟫ ≠ 0`;
-* `GTower.conv_norm_le`, `GTower.conv_step`: at a conversion level `m` (`m % 3 = 2`), `‖T^{c_m}‖ ≤ 31` and
-  `‖T^{c_m} (J m v) − (a_m J m v + b_m T (J m v))‖ ≤ (1 + |b_m|) 2^{-m} ‖v‖`;
-* `GTower.conversion`: `a x + b T x ∈ closure (orbit T x)` whenever `|a| + |b| ≤ 2`;
+* `GTower.conv_norm_le`, `GTower.conv_step`: at a conversion level `m` (`m % 3 = 2`), with `N = N_m`,
+  `‖T^{c_m}‖ ≤ ‖N(T_m)‖ + 3` and `‖T^{c_m} (J m v) − N(T) (J m v)‖ ≤ (1 + ‖N‖_{ℓ¹}) 2^{-m} ‖v‖`;
+* `GTower.conversion`: `(X q)(T) x ∈ closure (orbit T x)` for every polynomial `q`;
 * `GTower.dense_orbit`: every non-zero vector of `H` has a dense orbit under `T`;
 * `GTower.exists_hypercyclic`: the main theorem (`H = ℓ²`, with `IspMinimal.exists_embed`).
 -/
@@ -22,6 +22,7 @@ import Hyp.Criterion
 import Hyp.GFibers
 import Hyp.GLimitOp
 import Minimal.Limit
+import Minimal.Main
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -214,149 +215,161 @@ theorem cyclic (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T
 variable {𝔗}
 
 omit [CompleteSpace H] in
-/-- At a conversion level $`m \equiv 2 \pmod 3`, $`\|T^{c_m}\| \le 31`, by (L2) at level $`m + 1` and
-(T7). -/
+/-- At a conversion level $`m \equiv 2 \pmod 3`, $`\|T^{c_m}\| \le \|N_m(T_m)\| + 3`, by (L2) at
+level $`m + 1`, applied to $`X^{c_m}`, and (T7). -/
 @[blueprint]
 theorem conv_norm_le {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} (hT : 𝔗.IsLimit J T)
-    (m : ℕ) (hm : m % 3 = 2) : ‖T ^ 𝔗.cexp m‖ ≤ 31 := by
+    (m : ℕ) (hm : m % 3 = 2) : ‖T ^ 𝔗.cexp m‖ ≤ ‖aeval (𝔗.T m) (𝔗.cN m)‖ + 3 := by
   have h := hT.aeval_norm (m + 1) (X ^ 𝔗.cexp m) (by rw [natDegree_X_pow]; exact 𝔗.conv_lt m hm)
   rw [aeval_X_pow, aeval_X_pow, l1_X_pow] at h
   have h1 := 𝔗.conv_norm m hm
-  have h2 : max ‖𝔗.T (m + 1) ^ 𝔗.cexp m‖ (2 * 1) ≤ 30 := max_le h1 (by norm_num)
+  have h2 : max ‖𝔗.T (m + 1) ^ 𝔗.cexp m‖ (2 * 1) ≤ ‖aeval (𝔗.T m) (𝔗.cN m)‖ + 2 :=
+    max_le h1 (by linarith [norm_nonneg (aeval (𝔗.T m) (𝔗.cN m))])
   have h3 : (1 : ℝ) * (1 / 2) ^ (m + 1) ≤ 1 := by
     rw [one_mul]; exact pow_le_one₀ (by norm_num) (by norm_num)
   calc ‖T ^ 𝔗.cexp m‖ ≤ max ‖𝔗.T (m + 1) ^ 𝔗.cexp m‖ (2 * 1) + 1 * (1 / 2) ^ (m + 1) := h
-    _ ≤ 30 + 1 := add_le_add h2 h3
-    _ = 31 := by norm_num
+    _ ≤ (‖aeval (𝔗.T m) (𝔗.cN m)‖ + 2) + 1 := add_le_add h2 h3
+    _ = ‖aeval (𝔗.T m) (𝔗.cN m)‖ + 3 := by ring
 
 omit [CompleteSpace H] in
 /-- At a conversion level $`m \equiv 2 \pmod 3`, for $`v \in K_m`,
-$$`\|T^{c_m}J_mv - (a_mJ_mv + b_mTJ_mv)\| \le (1 + |b_m|)\,2^{-m}\|v\|.` -/
+$$`\|T^{c_m}J_mv - N_m(T)J_mv\| \le (1 + \|N_m\|_1)\,2^{-m}\|v\|,`
+by (L2) at level $`m + 1` for $`X^{c_m}`, (T7), and (L2) at level $`m` for $`N_m`. -/
 @[blueprint]
 theorem conv_step {J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} (hJ : IsEmbed 𝔗.V J) {T : H →L[ℂ] H}
     (hT : 𝔗.IsLimit J T) (m : ℕ) (hm : m % 3 = 2) (v : 𝔗.K m) :
-    ‖(T ^ 𝔗.cexp m) (J m v) - (𝔗.ca m • J m v + 𝔗.cb m • T (J m v))‖ ≤
-      (1 + ‖𝔗.cb m‖) * (1 / 2) ^ m * ‖v‖ := by
+    ‖(T ^ 𝔗.cexp m) (J m v) - aeval T (𝔗.cN m) (J m v)‖ ≤
+      (1 + l1 (𝔗.cN m)) * (1 / 2) ^ m * ‖v‖ := by
   -- (L2b) at level `m + 1` for `X^c`, applied to `V m v`
   have h1 := hT.aeval_inter (m + 1) (X ^ 𝔗.cexp m)
     (by rw [natDegree_X_pow]; exact 𝔗.conv_lt m hm) (𝔗.V m v)
   rw [aeval_X_pow, aeval_X_pow, l1_X_pow, one_mul, hJ.comp, LinearIsometry.norm_map] at h1
   -- `conv_apx`, transported to `H`
   have h2 : ‖J (m + 1) ((𝔗.T (m + 1) ^ 𝔗.cexp m) (𝔗.V m v)) -
-      (𝔗.ca m • J m v + 𝔗.cb m • J m (𝔗.T m v))‖ ≤ (1 / 2) ^ (m + 1) * ‖v‖ := by
-    have e : 𝔗.ca m • J m v + 𝔗.cb m • J m (𝔗.T m v) =
-        J (m + 1) (𝔗.V m (𝔗.ca m • v + 𝔗.cb m • 𝔗.T m v)) := by
-      rw [hJ.comp, map_add, map_smul, map_smul]
-    rw [e, ← map_sub, LinearIsometry.norm_map]
+      J m (aeval (𝔗.T m) (𝔗.cN m) v)‖ ≤ (1 / 2) ^ (m + 1) * ‖v‖ := by
+    rw [← hJ.comp m (aeval (𝔗.T m) (𝔗.cN m) v), ← map_sub, LinearIsometry.norm_map]
     exact (𝔗.conv_apx m hm v).trans (mul_le_mul_of_nonneg_right (𝔗.η_le _) (norm_nonneg _))
-  -- (L1)
-  have h3 : ‖(𝔗.ca m • J m v + 𝔗.cb m • J m (𝔗.T m v)) -
-      (𝔗.ca m • J m v + 𝔗.cb m • T (J m v))‖ ≤ ‖𝔗.cb m‖ * ((1 / 2) ^ m * ‖v‖) := by
-    rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, norm_sub_rev]
-    exact mul_le_mul_of_nonneg_left (hT.inter m v) (norm_nonneg _)
+  -- (L2b) at level `m` for `N`
+  have h3 := hT.aeval_inter m (𝔗.cN m) (𝔗.conv_deg m hm) v
+  rw [norm_sub_rev] at h3
   have t1 := norm_sub_le_norm_sub_add_norm_sub ((T ^ 𝔗.cexp m) (J m v))
-    (J (m + 1) ((𝔗.T (m + 1) ^ 𝔗.cexp m) (𝔗.V m v))) (𝔗.ca m • J m v + 𝔗.cb m • T (J m v))
+    (J (m + 1) ((𝔗.T (m + 1) ^ 𝔗.cexp m) (𝔗.V m v))) (aeval T (𝔗.cN m) (J m v))
   have t2 := norm_sub_le_norm_sub_add_norm_sub (J (m + 1) ((𝔗.T (m + 1) ^ 𝔗.cexp m) (𝔗.V m v)))
-    (𝔗.ca m • J m v + 𝔗.cb m • J m (𝔗.T m v)) (𝔗.ca m • J m v + 𝔗.cb m • T (J m v))
+    (J m (aeval (𝔗.T m) (𝔗.cN m) v)) (aeval T (𝔗.cN m) (J m v))
   rw [half_pow_succ] at h1 h2
   linarith
 
 variable (𝔗)
 
-/-- *Conversion.* For all $`x \in H` and $`a, b \in \mathbb C` with $`|a| + |b| \le 2`, the vector
-$`ax + bTx` lies in the closure of the orbit of $`x`. Indeed, for $`m \equiv 2 \pmod 3`,
-$$`\|T^{c_m}x - (a_mx + b_mTx)\| \le (31 + |a_m| + 3|b_m|)\|x - P_mx\| + (1 + |b_m|)2^{-m}\|x\|,`
-and by (T8) there are arbitrarily large such $`m` with $`(a_m, b_m)` arbitrarily close to $`(a, b)`. -/
+/-- *Conversion.* For all $`x \in H` and all polynomials $`q`, the vector $`Tq(T)x = (Xq)(T)x` lies
+in the closure of the orbit of $`x`. Let $`D = \deg q + 1` and $`L = (\|q\|_1 + 1)3^D`. If
+$`m \equiv 2 \pmod 3`, $`\deg N_m \le D` and $`\|N_m - Xq\|_1 \le 1`, then
+$`\|N_m(T)\|, \|N_m(T_m)\| \le L`, since $`\|p(A)\| \le 3^D\|p\|_1` for $`\|A\| \le 3` and
+$`\deg p \le D`, and
+$$`\|T^{c_m}x - (Xq)(T)x\| \le (2L + 3)\|x - P_mx\| + (1 + L)2^{-m}\|x\| + 3^D\|N_m - Xq\|_1\|x\|.`
+By (T8) there are arbitrarily large such $`m` with $`\|N_m - Xq\|_1` arbitrarily small. -/
 @[blueprint]
 theorem conversion (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
-    (hT : 𝔗.IsLimit J T) (x : H) (a b : ℂ) (hab : ‖a‖ + ‖b‖ ≤ 2) :
-    a • x + b • T x ∈ closure (orbit T x) := by
+    (hT : 𝔗.IsLimit J T) (x : H) (q : ℂ[X]) : aeval T (X * q) x ∈ closure (orbit T x) := by
   rw [Metric.mem_closure_iff]
   intro ε hε
-  -- the accuracy `ε₁` of the approximation of `(a, b)` by `(ca m, cb m)`
-  obtain ⟨ε₁, hε₁pos, hε₁1, hε₁x⟩ : ∃ ε₁ : ℝ, 0 < ε₁ ∧ ε₁ ≤ 1 ∧ ε₁ * (‖x‖ + 1) ≤ ε / 8 := by
-    have hx1 : 0 < ‖x‖ + 1 := by positivity
-    refine ⟨min 1 (ε / (8 * (‖x‖ + 1))), lt_min one_pos (by positivity), min_le_left _ _, ?_⟩
-    calc min 1 (ε / (8 * (‖x‖ + 1))) * (‖x‖ + 1) ≤ ε / (8 * (‖x‖ + 1)) * (‖x‖ + 1) :=
-          mul_le_mul_of_nonneg_right (min_le_right _ _) hx1.le
-      _ = ε / 8 := by field_simp
+  set D := q.natDegree + 1
+  -- the bound `L` for `‖N(T)‖`, `‖N(T_m)‖` for the targets `N` close to `X q`
+  set L : ℝ := (l1 q + 1) * 3 ^ D with hL
+  have hL1 : l1 q + 1 ≤ L := le_mul_of_one_le_right (by linarith [l1_nonneg q]) (one_le_pow₀ (by norm_num))
+  have h3D : (1 : ℝ) ≤ 3 ^ D := one_le_pow₀ (by norm_num)
+  have hx0 := norm_nonneg x
+  -- the accuracy `ε₁` of the target
+  obtain ⟨ε₁, hε₁pos, hε₁1, hε₁x⟩ : ∃ ε₁ : ℝ, 0 < ε₁ ∧ ε₁ ≤ 1 ∧ 3 ^ D * ε₁ * ‖x‖ ≤ ε / 4 := by
+    have hx1 : 0 < 3 ^ D * (‖x‖ + 1) := by positivity
+    refine ⟨min 1 (ε / (4 * (3 ^ D * (‖x‖ + 1)))), lt_min one_pos (by positivity), min_le_left _ _,
+      ?_⟩
+    have h1 : min 1 (ε / (4 * (3 ^ D * (‖x‖ + 1)))) ≤ ε / (4 * (3 ^ D * (‖x‖ + 1))) :=
+      min_le_right _ _
+    have h2 : ε / (4 * (3 ^ D * (‖x‖ + 1))) * (3 ^ D * (‖x‖ + 1)) = ε / 4 := by
+      field_simp
+    have h3 : 0 ≤ min 1 (ε / (4 * (3 ^ D * (‖x‖ + 1)))) := (lt_min one_pos (by positivity)).le
+    calc 3 ^ D * min 1 (ε / (4 * (3 ^ D * (‖x‖ + 1)))) * ‖x‖
+        ≤ min 1 (ε / (4 * (3 ^ D * (‖x‖ + 1)))) * (3 ^ D * (‖x‖ + 1)) := by nlinarith
+      _ ≤ ε / (4 * (3 ^ D * (‖x‖ + 1))) * (3 ^ D * (‖x‖ + 1)) :=
+          mul_le_mul_of_nonneg_right h1 hx1.le
+      _ = ε / 4 := h2
   -- the levels `m ≥ M0` are fine
-  have hlim : Tendsto (fun m : ℕ => 43 * ‖x - proj (J m) x‖ + 4 * ((1 / 2) ^ m * ‖x‖)) atTop
-      (𝓝 0) := by
-    have h := ((proj_tendsto hJ x).const_mul 43).add ((half_pow_tendsto.mul_const ‖x‖).const_mul 4)
+  have hlim : Tendsto (fun m : ℕ => (2 * L + 3) * ‖x - proj (J m) x‖ +
+      (1 + L) * ((1 / 2) ^ m * ‖x‖)) atTop (𝓝 0) := by
+    have h := ((proj_tendsto hJ x).const_mul (2 * L + 3)).add
+      ((half_pow_tendsto.mul_const ‖x‖).const_mul (1 + L))
     rwa [mul_zero, zero_mul, mul_zero, add_zero] at h
   obtain ⟨M0, hM0⟩ :=
     (hlim.eventually (gt_mem_nhds (show (0 : ℝ) < ε / 2 by linarith))).exists_forall_of_atTop
-  obtain ⟨m, hmM, hm3, hca, hcb⟩ := 𝔗.conv_dense a b hab ε₁ hε₁pos M0
+  obtain ⟨m, hmM, hm3, hdeg, hl1⟩ := 𝔗.conv_dense q ε₁ hε₁pos M0
   have hm := hM0 m hmM
   refine ⟨(T ^ 𝔗.cexp m) x, ⟨𝔗.cexp m, rfl⟩, ?_⟩
   rw [dist_eq_norm, norm_sub_rev]
-  have hvx : ‖adj (J m) x‖ ≤ ‖x‖ := norm_adj_le _ _
-  have hna : ‖a‖ ≤ 2 := by linarith [norm_nonneg b]
-  have hnb : ‖b‖ ≤ 2 := by linarith [norm_nonneg a]
-  have hca' : ‖𝔗.ca m‖ ≤ 3 := by
-    have := norm_le_norm_add_norm_sub' (𝔗.ca m) a
+  set N := 𝔗.cN m
+  -- bounds for the target `N`
+  have hXq : l1 (X * q) = l1 q := by
+    have := l1_X_pow_mul 1 q
+    rwa [pow_one] at this
+  have hXqd : (X * q).natDegree ≤ D :=
+    (natDegree_mul_le).trans (by rw [natDegree_X]; omega)
+  have hl1N : l1 N ≤ l1 q + 1 := by
+    have h := l1_add_le (N - X * q) (X * q)
+    rw [sub_add_cancel, hXq] at h
     linarith
-  have hcb' : ‖𝔗.cb m‖ ≤ 3 := by
-    have := norm_le_norm_add_norm_sub' (𝔗.cb m) b
-    linarith
+  have hNT : ‖aeval T N‖ ≤ L :=
+    (norm_aeval_le_three_pow T hT.norm_le N hdeg).trans
+      (mul_le_mul_of_nonneg_right hl1N (by positivity))
+  have hNTm : ‖aeval (𝔗.T m) N‖ ≤ L :=
+    (norm_aeval_le_three_pow (𝔗.T m) (𝔗.norm_T m) N hdeg).trans
+      (mul_le_mul_of_nonneg_right hl1N (by positivity))
+  have hTc : ‖T ^ 𝔗.cexp m‖ ≤ L + 3 := (conv_norm_le hT m hm3).trans (by linarith)
   -- `z = P_m x`
-  have p1 : ‖(T ^ 𝔗.cexp m) (x - proj (J m) x)‖ ≤ 31 * ‖x - proj (J m) x‖ :=
-    (T ^ 𝔗.cexp m).le_of_opNorm_le (conv_norm_le hT m hm3) _
-  have p2 : ‖(T ^ 𝔗.cexp m) (proj (J m) x) -
-      (𝔗.ca m • proj (J m) x + 𝔗.cb m • T (proj (J m) x))‖ ≤ 4 * ((1 / 2) ^ m * ‖x‖) := by
+  have hvx : ‖adj (J m) x‖ ≤ ‖x‖ := norm_adj_le _ _
+  have p1 : ‖(T ^ 𝔗.cexp m) (x - proj (J m) x)‖ ≤ (L + 3) * ‖x - proj (J m) x‖ :=
+    (T ^ 𝔗.cexp m).le_of_opNorm_le hTc _
+  have p2 : ‖(T ^ 𝔗.cexp m) (proj (J m) x) - aeval T N (proj (J m) x)‖ ≤
+      (1 + L) * ((1 / 2) ^ m * ‖x‖) := by
     refine (conv_step hJ hT m hm3 (adj (J m) x)).trans ?_
-    have h1 : (1 + ‖𝔗.cb m‖) * (1 / 2) ^ m ≤ 4 * (1 / 2) ^ m :=
+    have h1 : (1 + l1 N) * (1 / 2) ^ m ≤ (1 + L) * (1 / 2) ^ m :=
       mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    calc (1 + ‖𝔗.cb m‖) * (1 / 2) ^ m * ‖adj (J m) x‖ ≤ 4 * (1 / 2) ^ m * ‖x‖ :=
-          mul_le_mul h1 hvx (norm_nonneg _) (by positivity)
-      _ = 4 * ((1 / 2) ^ m * ‖x‖) := by ring
-  have p3 : ‖𝔗.ca m • proj (J m) x - a • x‖ ≤ 3 * ‖x - proj (J m) x‖ + ε₁ * ‖x‖ := by
-    have e : 𝔗.ca m • proj (J m) x - a • x =
-        (𝔗.ca m - a) • x - 𝔗.ca m • (x - proj (J m) x) := by
-      rw [smul_sub, sub_smul]; abel
-    rw [e]
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul, norm_smul]
-    have h1 := mul_le_mul_of_nonneg_right hca' (norm_nonneg (x - proj (J m) x))
-    have h2 := mul_le_mul_of_nonneg_right hca (norm_nonneg x)
-    linarith
-  have p4 : ‖𝔗.cb m • T (proj (J m) x) - b • T x‖ ≤ 9 * ‖x - proj (J m) x‖ + 3 * (ε₁ * ‖x‖) := by
-    have e : 𝔗.cb m • T (proj (J m) x) - b • T x =
-        (𝔗.cb m - b) • T x - 𝔗.cb m • T (x - proj (J m) x) := by
-      rw [map_sub, smul_sub, sub_smul]; abel
-    rw [e]
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul, norm_smul]
-    have h1 : ‖T (x - proj (J m) x)‖ ≤ 3 * ‖x - proj (J m) x‖ := T.le_of_opNorm_le hT.norm_le _
-    have h2 : ‖T x‖ ≤ 3 * ‖x‖ := T.le_of_opNorm_le hT.norm_le _
-    have h3 := mul_le_mul hcb' h1 (norm_nonneg _) (by norm_num)
-    have h4 := mul_le_mul hcb h2 (norm_nonneg _) hε₁pos.le
-    linarith
+    calc (1 + l1 N) * (1 / 2) ^ m * ‖adj (J m) x‖ ≤ (1 + L) * (1 / 2) ^ m * ‖x‖ :=
+          mul_le_mul h1 hvx (norm_nonneg _) (by have := l1_nonneg q; positivity)
+      _ = (1 + L) * ((1 / 2) ^ m * ‖x‖) := by ring
+  have p3 : ‖aeval T N (proj (J m) x - x)‖ ≤ L * ‖x - proj (J m) x‖ := by
+    rw [← norm_neg, ← map_neg, neg_sub]
+    exact (aeval T N).le_of_opNorm_le hNT _
+  have p4 : ‖aeval T N x - aeval T (X * q) x‖ ≤ 3 ^ D * ε₁ * ‖x‖ := by
+    rw [← _root_.sub_apply, ← map_sub]
+    refine ((aeval T (N - X * q)).le_opNorm x).trans (mul_le_mul_of_nonneg_right ?_ hx0)
+    refine (norm_aeval_le_three_pow T hT.norm_le _
+      ((natDegree_sub_le _ _).trans (max_le hdeg hXqd))).trans ?_
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left hl1 (by positivity)
   -- combine
-  have e : (T ^ 𝔗.cexp m) x - (a • x + b • T x) =
+  have e : (T ^ 𝔗.cexp m) x - aeval T (X * q) x =
       (T ^ 𝔗.cexp m) (x - proj (J m) x) +
-      ((T ^ 𝔗.cexp m) (proj (J m) x) - (𝔗.ca m • proj (J m) x + 𝔗.cb m • T (proj (J m) x))) +
-      (𝔗.ca m • proj (J m) x - a • x) + (𝔗.cb m • T (proj (J m) x) - b • T x) := by
-    rw [map_sub]; abel
+      ((T ^ 𝔗.cexp m) (proj (J m) x) - aeval T N (proj (J m) x)) +
+      aeval T N (proj (J m) x - x) + (aeval T N x - aeval T (X * q) x) := by
+    rw [map_sub, map_sub]; abel
   rw [e]
   have t1 := norm_add_le ((T ^ 𝔗.cexp m) (x - proj (J m) x) +
-      ((T ^ 𝔗.cexp m) (proj (J m) x) - (𝔗.ca m • proj (J m) x + 𝔗.cb m • T (proj (J m) x))) +
-      (𝔗.ca m • proj (J m) x - a • x)) (𝔗.cb m • T (proj (J m) x) - b • T x)
+      ((T ^ 𝔗.cexp m) (proj (J m) x) - aeval T N (proj (J m) x)) +
+      aeval T N (proj (J m) x - x)) (aeval T N x - aeval T (X * q) x)
   have t2 := norm_add_le ((T ^ 𝔗.cexp m) (x - proj (J m) x) +
-      ((T ^ 𝔗.cexp m) (proj (J m) x) - (𝔗.ca m • proj (J m) x + 𝔗.cb m • T (proj (J m) x))))
-      (𝔗.ca m • proj (J m) x - a • x)
+      ((T ^ 𝔗.cexp m) (proj (J m) x) - aeval T N (proj (J m) x)))
+      (aeval T N (proj (J m) x - x))
   have t3 := norm_add_le ((T ^ 𝔗.cexp m) (x - proj (J m) x))
-      ((T ^ 𝔗.cexp m) (proj (J m) x) - (𝔗.ca m • proj (J m) x + 𝔗.cb m • T (proj (J m) x)))
-  have hx0 := norm_nonneg x
+      ((T ^ 𝔗.cexp m) (proj (J m) x) - aeval T N (proj (J m) x))
   nlinarith
 
-/-- Every non-zero vector has a dense orbit under a limit operator of a generalized tower: cyclicity and
-conversion are the hypotheses of the hypercyclicity criterion {name}`dense_orbit_of`. -/
+/-- If $`H` is infinite-dimensional, every non-zero vector has a dense orbit under a limit operator of a
+generalized tower: cyclicity and conversion are the hypotheses of the hypercyclicity criterion
+{name}`dense_orbit_of`. -/
 @[blueprint]
 theorem dense_orbit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
-    (hT : 𝔗.IsLimit J T) : ∀ x : H, x ≠ 0 → Dense (orbit T x) :=
-  dense_orbit_of T (𝔗.cyclic J hJ T hT) (𝔗.conversion J hJ T hT)
+    (hT : 𝔗.IsLimit J T) (hH : ¬ FiniteDimensional ℂ H) : ∀ x : H, x ≠ 0 → Dense (orbit T x) :=
+  dense_orbit_of T hH (𝔗.cyclic J hJ T hT) (𝔗.conversion J hJ T hT)
 
 end GTower
 
@@ -368,6 +381,6 @@ theorem GTower.exists_hypercyclic (𝔗 : GTower) :
     ∃ T : ℓ2 →L[ℂ] ℓ2, ∀ x : ℓ2, x ≠ 0 → Dense (orbit T x) := by
   obtain ⟨J, hJ⟩ := IspMinimal.exists_embed 𝔗.K 𝔗.V 𝔗.rank_lt
   obtain ⟨T, hT⟩ := 𝔗.exists_limit J hJ
-  exact ⟨T, 𝔗.dense_orbit J hJ T hT⟩
+  exact ⟨T, 𝔗.dense_orbit J hJ T hT IspMinimal.ℓ2_not_finiteDimensional⟩
 
 end Hyp

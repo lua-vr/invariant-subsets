@@ -4,12 +4,13 @@ The recursion: a generalized tower exists.
 Levels `n = 0, 1, 2, …`; the step `n → n + 1` is
 * an A-step if `n % 3 = 0` (the new level `n + 1` is a Reach level),
 * an A-step with tiny new class radius if `n % 3 = 1`,
-* a C-step (conversion) if `n % 3 = 2`, for the pair `(α, β)` number `(Nat.unpair (n / 3)).1`
-  of a fixed sequence which is dense in `{|α| + |β| ≤ 2}`.
+* a C-step (conversion) if `n % 3 = 2`, for the target polynomial `N_n = cN n`: the polynomial
+  `tgt (Nat.unpair (n / 3)).1` (of the form `X · Σ_{j<D} a_j X^j` with `(a_j)` from a dense sequence of
+  `ℂ^D`), truncated below degree `d_n`.
 
 Bookkeeping (everything auxiliary lives in the namespace `Hyp.Construction`):
-* `Level n` : the block `(K_n, T_n)` of size `d_n`, the class radius `0 < θ_n ≤ 1` and the running minimum
-  `μmin_n > 0` of the Reach constants obtained so far, with the invariants `‖T_n‖ ≤ 3 - 2^{-n}` and
+* `Level n` : the block `(K_n, T_n)` of size `d_n > n`, the class radius `0 < θ_n ≤ 1` and the running
+  minimum `μmin_n > 0` of the Reach constants obtained so far, with the invariants `‖T_n‖ ≤ 3 - 2^{-n}` and
   `6 θ_n ≤ 2^{-n-3} μmin_n` if `n % 3 = 2` (so that the Split error `6 θ_n` of the C-step is admissible).
 * `Link n a b` : what joins level `n` to level `n + 1` (the embedding, `V^±`, the constants `η, μ, γ, c` of
   the step and the conclusions of the step theorems, restated for the two levels).
@@ -18,8 +19,8 @@ Bookkeeping (everything auxiliary lives in the namespace `Hyp.Construction`):
     `μmin_{n+1} = min μmin_n μ`, where `μ` is the Reach constant of the step;
   - `n % 3 = 1` : A-step with `η0 = 2^{-n-1}`, `θ0 = 2^{-n-4} μmin_n / 6`, `γ0 = 2^{-n-3} μmin_n`;
     the Reach output is discarded and `μmin_{n+1} = μmin_n`;
-  - `n % 3 = 2` : C-step for `(α, β) = cseq n` with `η0 = 2^{-n-1}`; `θ_{n+1} = θ_n`, `γ = 6 θ_n`,
-    `μmin_{n+1} = μmin_n`, and `‖T_{n+1}^c‖ ≤ 2 max(‖T_n‖, 2) + 22 ≤ 28`.
+  - `n % 3 = 2` : C-step for the target `N_n` with `η0 = 2^{-n-1}`; `θ_{n+1} = θ_n`, `γ = 6 θ_n`,
+    `μmin_{n+1} = μmin_n`, and `‖T_{n+1}^c‖ ≤ ‖N_n(T_n)‖ + 2`.
 * `levelSeq`, `linkSeq` : the recursion, with `Classical.choice`; `tower` : the resulting `GTower`.
 -/
 
@@ -36,91 +37,99 @@ open IspMinimal (l1 l1_nonneg IsBlock Alg2)
 
 namespace Construction
 
-/-! ### The dense sequence of conversion targets -/
+/-! ### The conversion targets -/
 
-/-- Keep `p` if it lies in `{|α| + |β| ≤ 2}`, otherwise replace it by `(0, 0)`. -/
-def sel (p : ℂ × ℂ) : ℂ × ℂ := if ‖p.1‖ + ‖p.2‖ ≤ 2 then p else (0, 0)
-
-theorem sel_le (p : ℂ × ℂ) : ‖(sel p).1‖ + ‖(sel p).2‖ ≤ 2 := by
-  unfold sel
-  split_ifs with h
-  · exact h
-  · change ‖(0 : ℂ)‖ + ‖(0 : ℂ)‖ ≤ 2
-    rw [norm_zero]
-    norm_num
-
-/-- The conversion target $`(a_n, b_n)` of the step from level $`n` (used for $`n \equiv 2 \pmod 3`): the
-member number $`k` of a fixed dense sequence of $`\mathbb C^2`, where $`(k, j)` is the pair encoded by
-$`\lfloor n/3 \rfloor`, if it lies in $`\{|a| + |b| \le 2\}`, and $`(0, 0)` otherwise. Thus every
-member of the dense sequence in that set is the target of infinitely many conversion steps. -/
+/-- The polynomial $`X\sum_{j<D} a_jX^j` for coefficients $`a \in \mathbb C^D`. -/
 @[blueprint]
-def cseq (n : ℕ) : ℂ × ℂ := sel (TopologicalSpace.denseSeq (ℂ × ℂ) (Nat.unpair (n / 3)).1)
+def xpoly {D : ℕ} (a : Fin D → ℂ) : ℂ[X] := X * ∑ j : Fin D, C (a j) * X ^ (j : ℕ)
 
-theorem cseq_le (n : ℕ) : ‖(cseq n).1‖ + ‖(cseq n).2‖ ≤ 2 := sel_le _
-
-/-- If `x` is within `r` of `(1 - δ) • a`, then `|x| ≤ (1 - δ) |a| + r` and `|x - a| ≤ r + δ |a|`. -/
-theorem shrink_est {δ r : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (a x : ℂ) (hx : ‖(1 - δ) • a - x‖ ≤ r) :
-    ‖x‖ ≤ (1 - δ) * ‖a‖ + r ∧ ‖x - a‖ ≤ r + δ * ‖a‖ := by
-  have hn : ‖(1 - δ) • a‖ = (1 - δ) * ‖a‖ := by
-    rw [norm_smul, Real.norm_of_nonneg (by linarith)]
-  have hd : ‖(1 - δ) • a - a‖ = δ * ‖a‖ := by
-    have : (1 - δ) • a - a = -(δ • a) := by rw [sub_smul, one_smul]; abel
-    rw [this, norm_neg, norm_smul, Real.norm_of_nonneg hδ0]
-  constructor
-  · have := norm_sub_le ((1 - δ) • a) ((1 - δ) • a - x)
-    rw [sub_sub_cancel] at this
-    linarith
-  · have := norm_sub_le_norm_sub_add_norm_sub x ((1 - δ) • a) a
-    rw [norm_sub_rev x ((1 - δ) • a)] at this
-    linarith
-
-/-- Every $`(a, b)` with $`|a| + |b| \le 2` is approximated by $`(a_n, b_n)` for arbitrarily large
-$`n \equiv 2 \pmod 3`. -/
+/-- The polynomial $`X\sum_{j<D} a_jX^j` for the member $`a` number $`s` of a fixed dense sequence
+of $`\mathbb C^D`. -/
 @[blueprint]
-theorem cseq_dense (a b : ℂ) (hab : ‖a‖ + ‖b‖ ≤ 2) (ε : ℝ) (hε : 0 < ε) (N : ℕ) :
-    ∃ n, N ≤ n ∧ n % 3 = 2 ∧ ‖(cseq n).1 - a‖ ≤ ε ∧ ‖(cseq n).2 - b‖ ≤ ε := by
-  have ha0 := norm_nonneg a
-  have hb0 := norm_nonneg b
-  -- shrink `(a, b)` by the factor `1 - δ`; the points within `r` of `(1 - δ) • (a, b)` (sup metric) are
-  -- within `ε` of `(a, b)` and still satisfy `|x| + |y| ≤ 2`
-  obtain ⟨δ, hδ0, hδ1, hδ2⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ δ ≤ ε / 4 :=
-    ⟨min (1 / 2) (ε / 4), lt_min (by norm_num) (by positivity), min_le_left _ _, min_le_right _ _⟩
-  obtain ⟨r, hr0, hr1, hr2⟩ : ∃ r : ℝ, 0 < r ∧ r ≤ ε / 2 ∧ r ≤ δ :=
-    ⟨min (ε / 2) δ, lt_min (by positivity) hδ0, min_le_left _ _, min_le_right _ _⟩
-  have hδa : δ * ‖a‖ ≤ ε / 2 :=
-    (mul_le_mul hδ2 (by linarith : ‖a‖ ≤ 2) ha0 (by positivity)).trans_eq (by ring)
-  have hδb : δ * ‖b‖ ≤ ε / 2 :=
-    (mul_le_mul hδ2 (by linarith : ‖b‖ ≤ 2) hb0 (by positivity)).trans_eq (by ring)
-  have hδab : (1 - δ) * (‖a‖ + ‖b‖) ≤ (1 - δ) * 2 :=
-    mul_le_mul_of_nonneg_left hab (by linarith)
-  -- a member `p` of the dense sequence in that ball
-  obtain ⟨k, hk⟩ := (TopologicalSpace.denseRange_denseSeq (ℂ × ℂ)).exists_dist_lt
-    ((1 - δ) • a, (1 - δ) • b) hr0
-  set p : ℂ × ℂ := TopologicalSpace.denseSeq (ℂ × ℂ) k
-  rw [Prod.dist_eq, max_lt_iff, dist_eq_norm, dist_eq_norm] at hk
-  obtain ⟨hk1, hk2⟩ : ‖(1 - δ) • a - p.1‖ < r ∧ ‖(1 - δ) • b - p.2‖ < r := hk
-  obtain ⟨hp1, hq1⟩ := shrink_est hδ0.le (by linarith) a p.1 hk1.le
-  obtain ⟨hp2, hq2⟩ := shrink_est hδ0.le (by linarith) b p.2 hk2.le
-  have hsel : sel p = p := by
-    unfold sel
-    split_ifs with h
-    · rfl
-    · exact absurd (by linarith) h
-  -- `p` is the target of the step `n = 3 * Nat.pair k N + 2`
-  have hc : cseq (3 * Nat.pair k N + 2) = p := by
-    unfold cseq
-    rw [show (3 * Nat.pair k N + 2) / 3 = Nat.pair k N by omega, Nat.unpair_pair, hsel]
-  refine ⟨3 * Nat.pair k N + 2, ?_, by omega, ?_, ?_⟩
-  · have := Nat.right_le_pair k N
-    omega
-  · rw [hc]; linarith
-  · rw [hc]; linarith
+def tgt₂ (D s : ℕ) : ℂ[X] := xpoly (TopologicalSpace.denseSeq (Fin D → ℂ) s)
+
+/-- The target number $`k`: {name}`tgt₂` for the pair $`(D, s)` encoded by $`k`. Every polynomial
+$`N` with $`N(0) = 0` is approximated by targets. -/
+@[blueprint]
+def tgt (k : ℕ) : ℂ[X] := tgt₂ (Nat.unpair k).1 (Nat.unpair k).2
+
+/-- The conversion target of the step from level $`n` (used for $`n \equiv 2 \pmod 3`): the target
+number $`k` ({name}`tgt`), where $`(k, j)` is the pair encoded by $`\lfloor n/3 \rfloor`. Thus every
+target is the target of infinitely many conversion steps. The step from level $`n` converts to its
+truncation $`N_n` below degree $`d_n`. -/
+@[blueprint]
+def cseq (n : ℕ) : ℂ[X] := tgt (Nat.unpair (n / 3)).1
+
+theorem coeff_cseq_zero (n : ℕ) : (cseq n).coeff 0 = 0 := coeff_X_mul_zero _
+
+theorem natDegree_xpoly_le {D : ℕ} (a : Fin D → ℂ) : (xpoly a).natDegree ≤ D := by
+  rcases Nat.eq_zero_or_pos D with hD | hD
+  · subst hD
+    simp [xpoly]
+  have h : (∑ j : Fin D, C (a j) * X ^ (j : ℕ)).natDegree ≤ D - 1 :=
+    natDegree_sum_le_of_forall_le _ _ fun j _ =>
+      (natDegree_C_mul_X_pow_le _ _).trans (by have := j.2; omega)
+  refine natDegree_mul_le.trans ?_
+  rw [natDegree_X]
+  omega
+
+theorem tgt_pair (D s : ℕ) : tgt (Nat.pair D s) = tgt₂ D s := by
+  rw [tgt, Nat.unpair_pair]
+
+/-- $`\|X\sum_{j<D}a_jX^j - Xq\|_1 \le D\,\|a - (q_j)_j\|_\infty` if $`\deg q < D`. -/
+theorem l1_xpoly_sub_le {D : ℕ} (q : ℂ[X]) (hqD : q.natDegree < D) (a : Fin D → ℂ) :
+    l1 (xpoly a - X * q) ≤ D * ‖a - fun j : Fin D => q.coeff j‖ := by
+  have hq : q = ∑ j : Fin D, C (q.coeff j) * X ^ (j : ℕ) := by
+    conv_lhs => rw [as_sum_range' q D hqD]
+    rw [← Fin.sum_univ_eq_sum_range (fun j => monomial j (q.coeff j)) D]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [C_mul_X_pow_eq_monomial]
+  have e : xpoly a - X * q =
+      X * ∑ j : Fin D, C ((a - fun j : Fin D => q.coeff j) j) * X ^ (j : ℕ) := by
+    have h2 : ∑ j : Fin D, C ((a - fun j : Fin D => q.coeff j) j) * X ^ (j : ℕ) =
+        ∑ j : Fin D, C (a j) * X ^ (j : ℕ) - ∑ j : Fin D, C (q.coeff j) * X ^ (j : ℕ) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Pi.sub_apply, map_sub, sub_mul]
+    rw [h2, ← hq, mul_sub, xpoly]
+  rw [e]
+  have hX := l1_X_pow_mul 1
+    (∑ j : Fin D, C ((a - fun j : Fin D => q.coeff j) j) * X ^ (j : ℕ))
+  rw [pow_one] at hX
+  rw [hX]
+  refine (l1_finset_sum_le _ _).trans ?_
+  calc ∑ j : Fin D, l1 (C ((a - fun j : Fin D => q.coeff j) j) * X ^ (j : ℕ))
+      = ∑ j : Fin D, ‖(a - fun j : Fin D => q.coeff j) j‖ := by
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [l1_C_mul, l1_X_pow, mul_one]
+    _ ≤ ∑ _j : Fin D, ‖a - fun j : Fin D => q.coeff j‖ :=
+        Finset.sum_le_sum fun j _ => norm_le_pi_norm _ j
+    _ = D * ‖a - fun j : Fin D => q.coeff j‖ := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+/-- Every polynomial $`Xq` is approximated in $`\|\cdot\|_1` by targets of degree at most
+$`\deg q + 1`. -/
+@[blueprint]
+theorem tgt_dense (q : ℂ[X]) (ε : ℝ) (hε : 0 < ε) :
+    ∃ k, (tgt k).natDegree ≤ q.natDegree + 1 ∧ l1 (tgt k - X * q) ≤ ε := by
+  obtain ⟨D, hD⟩ : ∃ D, D = q.natDegree + 1 := ⟨_, rfl⟩
+  have hD0 : (0 : ℝ) < D := by rw [hD]; positivity
+  obtain ⟨s, hs⟩ := (TopologicalSpace.denseRange_denseSeq (Fin D → ℂ)).exists_dist_lt
+    (fun j : Fin D => q.coeff j) (div_pos hε hD0)
+  refine ⟨Nat.pair D s, ?_, ?_⟩
+  · rw [tgt_pair, tgt₂, ← hD]
+    exact natDegree_xpoly_le _
+  · rw [tgt_pair, tgt₂]
+    refine (l1_xpoly_sub_le q (by omega) _).trans ?_
+    rw [dist_comm, dist_eq_norm] at hs
+    have := (mul_lt_mul_of_pos_left hs hD0).le
+    rwa [mul_div_cancel₀ _ hD0.ne'] at this
 
 /-! ### Levels and links -/
 
 /-- Level $`n` of the recursion: a block $`(K_n, T_n)` of size $`d_n`, the class radius
 $`0 < \theta_n \le 1`, and the running minimum $`\mu^{\min}_n > 0` of the Reach constants obtained so
-far, with the invariants $`\|T_n\| \le 3 - 2^{-n}` and, before a conversion step
+far, with the invariants $`d_n > n`, $`\|T_n\| \le 3 - 2^{-n}` and, before a conversion step
 ($`n \equiv 2 \pmod 3`), $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n`. -/
 @[blueprint]
 structure Level (n : ℕ) where
@@ -142,6 +151,8 @@ structure Level (n : ℕ) where
   μmin : ℝ
   /-- $`d_n \ge 1` -/
   d_pos : 0 < d
+  /-- $`d_n > n` -/
+  d_gt : n < d
   /-- $`(K_n, T_n)` is a block of size $`d_n` -/
   block : IsBlock t d
   /-- $`\theta_n > 0` -/
@@ -166,6 +177,7 @@ def baseLevel : Level 0 where
   θ := 1
   μmin := 1
   d_pos := one_pos
+  d_gt := one_pos
   block := by
     refine IspMinimal.isBlock_of_cyclic (x0 := (1 : ℂ)) (Module.finrank_self ℂ) (pow_one _)
       fun ξ => ⟨C ξ, ?_⟩
@@ -213,9 +225,9 @@ structure Link (n : ℕ) (a : Level n) (b : Level (n + 1)) where
     ∃ G ∈ Cls b.t b.d b.θ, ∀ v w : b.K,
       ‖⟪w, G v⟫_ℂ - (⟪Vp w, Ap (Vp v)⟫_ℂ + ⟪Vm w, Am (Vm v)⟫_ℂ) / 2‖ ≤ γ * ‖v‖ * ‖w‖
   conv_lt : n % 3 = 2 → c < b.d
-  conv_norm : n % 3 = 2 → ‖b.t ^ c‖ ≤ 30
+  conv_norm : n % 3 = 2 → ‖b.t ^ c‖ ≤ ‖aeval a.t (ptrunc a.d (cseq n))‖ + 2
   conv_apx : n % 3 = 2 → ∀ v : a.K,
-    ‖(b.t ^ c) (V v) - V ((cseq n).1 • v + (cseq n).2 • a.t v)‖ ≤ η * ‖v‖
+    ‖(b.t ^ c) (V v) - V (aeval a.t (ptrunc a.d (cseq n)) v)‖ ≤ η * ‖v‖
 
 /-- The invariant `‖T_n‖ ≤ 3 - 2^{-n}` is preserved by a step with error `η ≤ 2^{-n-1}`. -/
 theorem norm_next {n : ℕ} {x y η : ℝ} (hx : x ≤ 3 - (1 / 2) ^ n) (hη : η ≤ (1 / 2) ^ (n + 1))
@@ -227,8 +239,8 @@ theorem norm_next {n : ℕ} {x y η : ℝ} (hx : x ≤ 3 - (1 / 2) ^ n) (hη : �
 
 /-- A step from level $`n` with error $`\eta \le 2^{-(n+1)}`, new class radius $`\theta' \le \theta_n`,
 Split error $`\gamma \le 2^{-(n+3)}\mu^{\min}_n`, Reach if $`n \equiv 0`, the smallness
-$`6\theta' \le 2^{-(n+4)}\mu^{\min}_n` if $`n \equiv 1`, and the conversion for $`(a_n, b_n)` with
-$`\|S^c\| \le 30` if $`n \equiv 2 \pmod 3`, yields level $`n + 1` together with the link between the
+$`6\theta' \le 2^{-(n+4)}\mu^{\min}_n` if $`n \equiv 1`, and the conversion for $`N_n` with
+$`\|S^c\| \le \|N_n(T_n)\| + 2` if $`n \equiv 2 \pmod 3`, yields level $`n + 1` together with the link between the
 two levels. The running minimum becomes $`\min(\mu^{\min}_n, \mu)` if $`n \equiv 0` and stays the
 same otherwise. -/
 @[blueprint]
@@ -237,12 +249,13 @@ theorem Level.next_of_step {n : ℕ} (a : Level n) (X : StepData a.K a.t a.d) (�
     (hγ : γ ≤ (1 / 2) ^ (n + 3) * a.μmin) (hsplit : X.HasSplit a.θ θ' γ)
     (hreach : n % 3 = 0 → X.HasReach θ' μ')
     (hsmall : n % 3 = 1 → 6 * θ' ≤ (1 / 2) ^ (n + 4) * a.μmin)
-    (hconv : n % 3 = 2 → c < X.Q ∧ ‖X.S ^ c‖ ≤ 30 ∧
-      ∀ v : a.K, ‖(X.S ^ c) (X.V v) - X.V ((cseq n).1 • v + (cseq n).2 • a.t v)‖ ≤ X.η * ‖v‖) :
+    (hconv : n % 3 = 2 → c < X.Q ∧ ‖X.S ^ c‖ ≤ ‖aeval a.t (ptrunc a.d (cseq n))‖ + 2 ∧
+      ∀ v : a.K, ‖(X.S ^ c) (X.V v) - X.V (aeval a.t (ptrunc a.d (cseq n)) v)‖ ≤ X.η * ‖v‖) :
     Nonempty (Σ b : Level (n + 1), Link n a b) := by
   refine ⟨⟨{ K := X.E, t := X.S, d := X.Q, θ := θ'
              μmin := if n % 3 = 0 then min a.μmin μ' else a.μmin
              d_pos := lt_of_le_of_lt (Nat.zero_le _) X.lt
+             d_gt := by have := a.d_gt; have := X.lt; omega
              block := X.block
              θ_pos := hθ'0
              θ_le := hθ'.trans a.θ_le
@@ -292,9 +305,9 @@ theorem Level.next_of_step {n : ℕ} (a : Level n) (X : StepData a.K a.t a.d) (�
 * a two-ended step with new class radius $`\theta_{n+1}` so small that
   $`6\theta_{n+1} \le 2^{-(n+4)}\mu^{\min}_n` if
   $`n \equiv 1`;
-* a conversion step for the pair $`(a_n, b_n)` if $`n \equiv 2`; then $`\theta_{n+1} = \theta_n` and
-  the Split error is $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n`, and
-  $`\|T_{n+1}^{c}\| \le 2 \cdot 3 + 22 \le 30`.
+* a conversion step for the polynomial $`N_n` if $`n \equiv 2` (note $`d_n \ge 2`, $`N_n(0) = 0`
+  and $`\deg N_n < d_n`); then $`\theta_{n+1} = \theta_n`, the Split error is
+  $`6\theta_n \le 2^{-(n+3)}\mu^{\min}_n`, and $`\|T_{n+1}^{c}\| \le \|N_n(T_n)\| + 2`.
 
 All parameters of the step are chosen after level $`n` is fixed. The step with
 $`n \equiv 1` breaks a circular dependence: the Reach constant of a two-ended step depends on its own
@@ -320,18 +333,17 @@ theorem Level.exists_next {n : ℕ} (a : Level n) : Nonempty (Σ b : Level (n + 
         ((1 / 2) ^ (n + 4) * a.μmin / 6) ((1 / 2) ^ (n + 3) * a.μmin) hη0 hθ0 hγ0
     exact a.next_of_step X θ' 1 γ 0 hη hθ'0 hθ' one_pos hγ hγle hsplit (fun h' => by omega)
       (fun _ => by linarith) (fun h' => by omega)
-  · -- C-step for the pair `cseq n`; the Split error `6 θ_n` is admissible by `θ_small`
+  · -- C-step for the target `ptrunc d_n (cseq n)`; the Split error `6 θ_n` is admissible by
+    -- `θ_small`
+    have hd1 : 1 < a.d := by have := a.d_gt; omega
+    have hN0 : (ptrunc a.d (cseq n)).coeff 0 = 0 := by
+      rw [coeff_ptrunc, coeff_cseq_zero, ite_self]
     obtain ⟨X, c, hη, hsplit, hc, hnorm, hconv⟩ :=
-      exists_C_step a.block a.d_pos a.θ a.θ_pos a.θ_le (cseq n).1 (cseq n).2 (cseq_le n)
-        ((1 / 2) ^ (n + 1)) hη0
+      exists_C_step a.block hd1 a.θ a.θ_pos a.θ_le (ptrunc a.d (cseq n)) hN0
+        (natDegree_ptrunc_lt a.d a.d_pos _) ((1 / 2) ^ (n + 1)) hη0
     have hθ := a.θ_pos
-    refine a.next_of_step X a.θ 1 (6 * a.θ) c hη hθ le_rfl one_pos (by positivity) (a.θ_small h)
-      hsplit (fun h' => by omega) (fun h' => by omega) (fun _ => ⟨hc, ?_, hconv⟩)
-    -- `‖S ^ c‖ ≤ 2 max(‖t‖, 2) + 22 ≤ 28`, as `‖t‖ ≤ 3`
-    have h1 := a.norm_t
-    have h2 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
-    have h3 : max ‖a.t‖ 2 ≤ 3 := max_le (by linarith) (by norm_num)
-    linarith
+    exact a.next_of_step X a.θ 1 (6 * a.θ) c hη hθ le_rfl one_pos (by positivity) (a.θ_small h)
+      hsplit (fun h' => by omega) (fun h' => by omega) (fun _ => ⟨hc, hnorm, hconv⟩)
 
 /-! ### The recursion -/
 
@@ -369,6 +381,29 @@ theorem μmin_le_μ (k n : ℕ) (h : k ≤ n) (hk : k % 3 = 0) :
   | base => exact (linkSeq k).μmin_le_μ hk
   | succ n _ ih => exact ((linkSeq (n + 1)).μmin_le).trans ih
 
+/-- Every polynomial $`Xq` is approximated by the conversion targets $`N_n` of arbitrarily late
+steps, of degree at most $`\deg q + 1`: the target {name}`tgt` number $`k` is the target of the steps
+from the levels $`n = 3\langle k, j\rangle + 2`, and $`N_n` is that target itself once
+$`d_n > n > \deg q + 1`. This gives condition (T8). -/
+@[blueprint]
+theorem cN_dense (q : ℂ[X]) (ε : ℝ) (hε : 0 < ε) (M : ℕ) :
+    ∃ n, M ≤ n ∧ n % 3 = 2 ∧ (ptrunc (levelSeq n).d (cseq n)).natDegree ≤ q.natDegree + 1 ∧
+      l1 (ptrunc (levelSeq n).d (cseq n) - X * q) ≤ ε := by
+  obtain ⟨k, hkd, hkl⟩ := tgt_dense q ε hε
+  obtain ⟨n, hn⟩ : ∃ n, n = 3 * Nat.pair k (M + q.natDegree + 1) + 2 := ⟨_, rfl⟩
+  have hc : cseq n = tgt k := by
+    unfold cseq
+    rw [show n / 3 = Nat.pair k (M + q.natDegree + 1) by omega, Nat.unpair_pair]
+  have hnM : M + q.natDegree + 1 ≤ n := by
+    have := Nat.right_le_pair k (M + q.natDegree + 1)
+    omega
+  have ht : ptrunc (levelSeq n).d (cseq n) = tgt k := by
+    rw [hc]
+    exact ptrunc_of_natDegree_lt _ _ (by have := (levelSeq n).d_gt; omega)
+  refine ⟨n, by omega, by omega, ?_, ?_⟩
+  · rw [ht]; exact hkd
+  · rw [ht]; exact hkl
+
 /-- *The construction*, packaged as a generalized tower: $`K_n`, $`T_n`, $`d_n`, $`\theta_n` from the
 levels, and $`V_n, V_n^\pm`, $`\eta_n`, $`\mu_n`, $`\gamma_n`, $`c_n` from the links between them. -/
 @[blueprint]
@@ -387,8 +422,7 @@ def tower : GTower where
   μ := μseq
   γ := γseq
   cexp := fun n => (linkSeq n).c
-  ca := fun n => (cseq n).1
-  cb := fun n => (cseq n).2
+  cN := fun n => ptrunc (levelSeq n).d (cseq n)
   d_pos := fun n => (levelSeq n).d_pos
   d_mono := fun n => (linkSeq n).d_lt.le
   η_pos := fun n => by
@@ -431,9 +465,10 @@ def tower : GTower where
     rw [(levelSeq n).block.finrank_eq, (levelSeq (n + 1)).block.finrank_eq]
     exact (linkSeq n).d_lt
   conv_lt := fun n => (linkSeq n).conv_lt
+  conv_deg := fun n _ => natDegree_ptrunc_lt _ (levelSeq n).d_pos _
   conv_norm := fun n => (linkSeq n).conv_norm
   conv_apx := fun n => (linkSeq n).conv_apx
-  conv_dense := cseq_dense
+  conv_dense := cN_dense
 
 end Construction
 

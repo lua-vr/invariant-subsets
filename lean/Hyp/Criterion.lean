@@ -1,13 +1,13 @@
 /-
 The hypercyclicity criterion.
 
-If every non-zero vector is cyclic for `T` (in the weak form: no non-zero `y` is orthogonal to all
-`p(T) x`) and the closure of every orbit is invariant under all `a + b T` with `|a| + |b| ≤ 2`,
-then every non-zero vector has a dense orbit.
+If the space is infinite-dimensional, every non-zero vector is cyclic for `T` (in the weak form: no
+non-zero `y` is orthogonal to all `p(T) x`), and the closure of the orbit of every `x` contains `N(T) x`
+for every polynomial `N` with `N(0) = 0`, i.e. `N = X q`, then every non-zero vector has a dense orbit.
 
-Proof idea: `𝒜 = {A : A x ∈ closure (orbit x) for all x}` is a multiplicative semigroup containing `T`
-and all `a + bT`, `|a| + |b| ≤ 2`; hence all constants, all `T − λ`, and so all polynomials in `T`
-(ℂ is algebraically closed).  So `closure (orbit x) ⊇ ℂ[T] x`, which is dense by cyclicity.
+Proof: for `x ≠ 0` also `T x ≠ 0` (otherwise `p(T) x = p(0) x` for all `p`, and a non-zero `y ⊥ x` would
+contradict the cyclicity of `x`).  So `ℂ[T] (T x) = {(X q)(T) x}` is dense (cyclicity of `T x`), and it
+lies in the closure of the orbit of `x`.
 -/
 
 import Mathlib
@@ -28,146 +28,58 @@ $`T`. -/
 def orbit (T : H →L[ℂ] H) (x : H) : Set H := Set.range fun n : ℕ => (T ^ n) x
 
 omit [CompleteSpace H] in
-/-- $`T^n` maps the closure of the orbit of $`x` into itself. -/
-theorem pow_apply_mem_closure_orbit (T : H →L[ℂ] H) (n : ℕ) {x y : H}
-    (hy : y ∈ closure (orbit T x)) : (T ^ n) y ∈ closure (orbit T x) := by
-  have hmaps : Set.MapsTo (T ^ n) (orbit T x) (orbit T x) := by
-    rintro _ ⟨m, rfl⟩
-    exact ⟨n + m, by simp only [pow_add, mul_apply_eq_comp]⟩
-  exact hmaps.closure (T ^ n).continuous hy
+/-- For every polynomial $`q`, $`(Xq)(T)x = q(T)(Tx)`: the vectors $`N(T)x` with $`N(0) = 0` are
+exactly the vectors of the polynomial orbit of $`Tx`. -/
+@[blueprint]
+theorem aeval_X_mul_apply (T : H →L[ℂ] H) (q : ℂ[X]) (x : H) :
+    aeval T (X * q) x = aeval T q (T x) := by
+  rw [mul_comm, map_mul, aeval_X]
+  rfl
 
 omit [CompleteSpace H] in
-/-- If $`y \in \overline{\operatorname{Orb}}(T,x)`, then
-$`\overline{\operatorname{Orb}}(T,y) \subseteq \overline{\operatorname{Orb}}(T,x)`: each $`T^n` is
-continuous and maps $`\operatorname{Orb}(T,x)` into itself. -/
+/-- If $`H` is infinite-dimensional, then for every $`x \in H` there is a non-zero $`y \in H` with
+$`\langle y, x\rangle = 0`. -/
 @[blueprint]
-theorem closure_orbit_subset_of_mem_closure (T : H →L[ℂ] H) {x y : H}
-    (hy : y ∈ closure (orbit T x)) : closure (orbit T y) ⊆ closure (orbit T x) := by
-  refine closure_minimal ?_ isClosed_closure
-  rintro _ ⟨n, rfl⟩
-  exact pow_apply_mem_closure_orbit T n hy
+theorem exists_orth_ne_zero (hH : ¬ FiniteDimensional ℂ H) (x : H) :
+    ∃ y : H, y ≠ 0 ∧ ⟪y, x⟫_ℂ = 0 := by
+  have h1 : (ℂ ∙ x) ≠ ⊤ := fun h => hH ⟨h ▸ Submodule.fg_span_singleton x⟩
+  have h2 : (ℂ ∙ x)ᗮ ≠ ⊥ := fun h => h1 (Submodule.orthogonal_eq_bot_iff.1 h)
+  obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h2
+  refine ⟨y, hy0, ?_⟩
+  rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hy
+  rw [inner_eq_zero_symm]
+  exact hy
 
-/-- The set $`\mathcal A` of bounded operators $`A` with $`Ax \in \overline{\operatorname{Orb}}(T,x)`
-for every $`x \in H`. It contains the identity and is closed under products, since
-$`ABx \in \overline{\operatorname{Orb}}(T,Bx) \subseteq \overline{\operatorname{Orb}}(T,x)`. -/
-@[blueprint]
-def orbitMonoid (T : H →L[ℂ] H) : Submonoid (H →L[ℂ] H) where
-  carrier := {A | ∀ x, A x ∈ closure (orbit T x)}
-  one_mem' := fun x => subset_closure ⟨0, by simp⟩
-  mul_mem' := fun {_ B} hA hB x => closure_orbit_subset_of_mem_closure T (hB x) (hA (B x))
-
-omit [CompleteSpace H] in
-theorem mem_orbitMonoid {T A : H →L[ℂ] H} :
-    A ∈ orbitMonoid T ↔ ∀ x, A x ∈ closure (orbit T x) := Iff.rfl
-
-omit [CompleteSpace H] in
-/-- Assume that $`ax + bTx \in \overline{\operatorname{Orb}}(T,x)` for all $`x` and all
-$`a, b \in \mathbb C` with $`|a| + |b| \le 2`. Then $`p(T) \in \mathcal A` for every polynomial
-$`p`: the monoid $`\mathcal A` contains all constants and all $`T - \lambda`, and every polynomial
-splits into linear factors over $`\mathbb C`. -/
-@[blueprint]
-theorem aeval_mem_orbitMonoid (T : H →L[ℂ] H)
-    (hP1 : ∀ (x : H) (a b : ℂ), ‖a‖ + ‖b‖ ≤ 2 → a • x + b • T x ∈ closure (orbit T x))
-    (p : ℂ[X]) : aeval T p ∈ orbitMonoid T := by
-  -- all `a + b T` with `|a| + |b| ≤ 2`
-  have hab : ∀ a b : ℂ, ‖a‖ + ‖b‖ ≤ 2 → a • (1 : H →L[ℂ] H) + b • T ∈ orbitMonoid T := by
-    intro a b h x
-    simpa using hP1 x a b h
-  -- constants of modulus `≤ 2`
-  have hconst2 : ∀ c : ℂ, ‖c‖ ≤ 2 → c • (1 : H →L[ℂ] H) ∈ orbitMonoid T := by
-    intro c hc
-    have h := hab c 0 (by simpa using hc)
-    rwa [zero_smul, add_zero] at h
-  -- the constants `2 ^ k`
-  have hpow2 : ∀ k : ℕ, ((2 : ℂ) ^ k) • (1 : H →L[ℂ] H) ∈ orbitMonoid T := by
-    intro k
-    induction k with
-    | zero =>
-      rw [pow_zero, one_smul]
-      exact (orbitMonoid T).one_mem
-    | succ k ih =>
-      have h2 := hconst2 2 (by simp)
-      have h3 := (orbitMonoid T).mul_mem h2 ih
-      have e : ((2 : ℂ) ^ (k + 1)) • (1 : H →L[ℂ] H)
-          = ((2 : ℂ) • (1 : H →L[ℂ] H)) * (((2 : ℂ) ^ k) • (1 : H →L[ℂ] H)) := by
-        rw [smul_mul_smul_comm, one_mul, pow_succ']
-      rw [e]
-      exact h3
-  -- all constants
-  have hconst : ∀ c : ℂ, c • (1 : H →L[ℂ] H) ∈ orbitMonoid T := by
-    intro c
-    obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt ‖c‖ (one_lt_two : (1 : ℝ) < 2)
-    have h2k : (0 : ℝ) < 2 ^ k := by positivity
-    have h1 : (c / 2 ^ k) • (1 : H →L[ℂ] H) ∈ orbitMonoid T := by
-      refine hconst2 _ ?_
-      rw [norm_div, norm_pow, Complex.norm_ofNat, div_le_iff₀ h2k]
-      linarith
-    have h3 := (orbitMonoid T).mul_mem h1 (hpow2 k)
-    have e : c • (1 : H →L[ℂ] H)
-        = ((c / 2 ^ k) • (1 : H →L[ℂ] H)) * (((2 : ℂ) ^ k) • (1 : H →L[ℂ] H)) := by
-      rw [smul_mul_smul_comm, one_mul, div_mul_cancel₀ _ (pow_ne_zero k two_ne_zero)]
-    rw [e]
-    exact h3
-  -- all `T − μ`
-  have hsub : ∀ μ : ℂ, T - μ • (1 : H →L[ℂ] H) ∈ orbitMonoid T := by
-    intro μ
-    by_cases hμ : ‖μ‖ ≤ 1
-    · have h1 := hab (-μ) 1 (by rw [norm_neg, norm_one]; linarith)
-      have e : T - μ • (1 : H →L[ℂ] H) = (-μ) • (1 : H →L[ℂ] H) + (1 : ℂ) • T := by
-        rw [one_smul, neg_smul]
-        abel
-      rw [e]
-      exact h1
-    · have hμ1 : 1 ≤ ‖μ‖ := (not_le.1 hμ).le
-      have hμ0 : μ ≠ 0 := by
-        rintro rfl
-        rw [norm_zero] at hμ1
-        linarith
-      have h1 := hab 1 (-μ⁻¹) (by
-        rw [norm_neg, norm_one, norm_inv]
-        have : ‖μ‖⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hμ1
-        linarith)
-      have h3 := (orbitMonoid T).mul_mem (hconst (-μ)) h1
-      have e : T - μ • (1 : H →L[ℂ] H)
-          = ((-μ) • (1 : H →L[ℂ] H)) * ((1 : ℂ) • (1 : H →L[ℂ] H) + (-μ⁻¹) • T) := by
-        rw [smul_mul_assoc, one_mul, smul_add, smul_smul, smul_smul, mul_one, neg_mul_neg,
-          mul_inv_cancel₀ hμ0, one_smul, neg_smul]
-        abel
-      rw [e]
-      exact h3
-  -- products of linear factors
-  have hroots : ∀ m : Multiset ℂ, aeval T (m.map fun a => X - C a).prod ∈ orbitMonoid T := by
-    intro m
-    induction m using Multiset.induction_on with
-    | empty =>
-      rw [Multiset.map_zero, Multiset.prod_zero, map_one]
-      exact (orbitMonoid T).one_mem
-    | cons a m ih =>
-      rw [Multiset.map_cons, Multiset.prod_cons, map_mul]
-      refine (orbitMonoid T).mul_mem ?_ ih
-      rw [map_sub, aeval_X, aeval_C, Algebra.algebraMap_eq_smul_one]
-      exact hsub a
-  -- every polynomial splits
-  rw [(IsAlgClosed.splits p).eq_prod_roots, map_mul, aeval_C, Algebra.algebraMap_eq_smul_one]
-  exact (orbitMonoid T).mul_mem (hconst _) (hroots _)
-
-/-- *The hypercyclicity criterion.* Let $`T` be a bounded operator on a complex Hilbert space
-$`H`. Assume that
+/-- *The hypercyclicity criterion.* Let $`T` be a bounded operator on an infinite-dimensional
+complex Hilbert space $`H`. Assume that
 1. for all non-zero $`x, y \in H` there is a polynomial $`p` with
    $`\langle y, p(T)x \rangle \ne 0`, and
-2. $`ax + bTx \in \overline{\operatorname{Orb}}(T,x)` for all $`x \in H` and all
-   $`a, b \in \mathbb C` with $`|a| + |b| \le 2`.
+2. $`Tq(T)x \in \overline{\operatorname{Orb}}(T,x)` for all $`x \in H` and all polynomials
+   $`q`.
 
-Then the orbit of every non-zero vector is dense in $`H`. -/
+Then the orbit of every non-zero vector is dense in $`H`.
+
+Let $`x \ne 0`. If $`Tx = 0`, then $`p(T)x = p(0)x` for every $`p`, and a non-zero $`y` orthogonal
+to $`x` contradicts the first hypothesis for $`x`; so $`Tx \ne 0`. By the first hypothesis for
+$`Tx`, the vectors $`q(T)Tx = (Xq)(T)x` are dense in $`H`, and by the second they lie in the closed
+set $`\overline{\operatorname{Orb}}(T,x)`. -/
 @[blueprint]
-theorem dense_orbit_of (T : H →L[ℂ] H)
+theorem dense_orbit_of (T : H →L[ℂ] H) (hH : ¬ FiniteDimensional ℂ H)
     (hcyc : ∀ x y : H, x ≠ 0 → y ≠ 0 → ∃ p : ℂ[X], ⟪y, aeval T p x⟫_ℂ ≠ 0)
-    (hP1 : ∀ (x : H) (a b : ℂ), ‖a‖ + ‖b‖ ≤ 2 → a • x + b • T x ∈ closure (orbit T x)) :
+    (hconv : ∀ (x : H) (q : ℂ[X]), aeval T (X * q) x ∈ closure (orbit T x)) :
     ∀ x : H, x ≠ 0 → Dense (orbit T x) := by
   intro x hx
-  -- the cyclic subspace `ℂ[T] x`
+  -- `T x ≠ 0`
+  have hTx : T x ≠ 0 := by
+    intro h0
+    obtain ⟨y, hy0, hyx⟩ := exists_orth_ne_zero hH x
+    obtain ⟨p, hp⟩ := hcyc x y hx hy0
+    apply hp
+    rw [← X_mul_divX_add p, map_add, add_apply, aeval_X_mul_apply, h0, map_zero, zero_add, aeval_C,
+      Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self, inner_smul_right, hyx, mul_zero]
+  -- the cyclic subspace `ℂ[T] (T x)`
   let M : Submodule ℂ H :=
-    { carrier := {y | ∃ p : ℂ[X], aeval T p x = y}
+    { carrier := {y | ∃ p : ℂ[X], aeval T p (T x) = y}
       add_mem' := by
         rintro _ _ ⟨p, rfl⟩ ⟨q, rfl⟩
         exact ⟨p + q, by rw [map_add, add_apply]⟩
@@ -177,7 +89,8 @@ theorem dense_orbit_of (T : H →L[ℂ] H)
         exact ⟨c • p, by rw [map_smul, smul_apply]⟩ }
   have hM : (M : Set H) ⊆ closure (orbit T x) := by
     rintro _ ⟨p, rfl⟩
-    exact aeval_mem_orbitMonoid T hP1 p x
+    rw [← aeval_X_mul_apply]
+    exact hconv x p
   have hMc : (M.topologicalClosure : Set H) ⊆ closure (orbit T x) := by
     rw [Submodule.topologicalClosure_coe]
     exact closure_minimal hM isClosed_closure
@@ -185,7 +98,7 @@ theorem dense_orbit_of (T : H →L[ℂ] H)
     rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
     intro y hy
     by_contra hy0
-    obtain ⟨p, hp⟩ := hcyc x y hx hy0
+    obtain ⟨p, hp⟩ := hcyc (T x) y hTx hy0
     exact hp ((Submodule.mem_orthogonal' M y).1 hy _ ⟨p, rfl⟩)
   intro y
   refine hMc ?_

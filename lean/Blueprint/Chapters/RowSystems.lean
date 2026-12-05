@@ -55,7 +55,8 @@ _head_ of the row; the other positions form the _gap_.
 Solving the defining relations of the chain for the standard basis gives the action of $`S`: inside a
 gap $`S\varphi_{r,i} = \rho\,\varphi_{r,i+1}`; inside the head of a shade row
 ($`i + 1 < n`) $`S\varphi_{r,i} = \varphi_{r,i+1}`; at the end of the head of a shade row
-$`S\varphi_{r,n-1} = \Gamma^{-1}(h_{r,n} - a\,h_{r-1,n} - c\,h_{r-1,n+1})`; at the end of a row
+$`S\varphi_{r,n-1} = \Gamma^{-1}(h_{r,n} - \sum_k N_k\,h_{r-1,n+k})` for the polynomial $`N` of
+the row; at the end of a row
 $`S\varphi_{r,\pi-1} = (\varepsilon_r\rho^{\pi-1})^{-1}h_{r+1,0}`; and on a copy row as follows.
 
 {blueprint_decl Hyp.S_ι}
@@ -109,7 +110,8 @@ following lemma.
 Under these hypotheses, the perturbation lemma with $`n = d + 1` and $`R = S - D` gives the following
 estimates. The first three are what condition (T2) of a generalized tower requires. The constant $`2`
 in the polynomial bound is the reason for the condition $`\rho^d \le 2`: the gaps must grow, to make
-the row ends large, but slowly.
+the row ends large, but slowly. (The steps use $`\rho^{2d} \le 2`, since the shade rows look up to
+$`d` positions beyond the end of a head.)
 
 {blueprint_decl Hyp.Small.norm_S}
 

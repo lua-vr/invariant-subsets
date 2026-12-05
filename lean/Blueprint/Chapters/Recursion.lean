@@ -23,9 +23,22 @@ The two kinds of step are first restated in the form in which the recursion uses
 
 # Conversion targets
 
+The conversion steps run through a countable dense set of polynomials $`N` with $`N(0) = 0`, each
+of them infinitely often. A conversion step from level $`n` can only produce polynomials of degree
+less than $`d_n`, so it converts to the truncation $`N_n` of its target below degree $`d_n`; as
+$`d_n > n`, the truncation changes nothing from some level on.
+
+{blueprint_decl Hyp.Construction.xpoly}
+
+{blueprint_decl Hyp.Construction.tgt₂}
+
+{blueprint_decl Hyp.Construction.tgt}
+
+{blueprint_decl Hyp.Construction.tgt_dense}
+
 {blueprint_decl Hyp.Construction.cseq}
 
-{blueprint_decl Hyp.Construction.cseq_dense}
+{blueprint_decl Hyp.ptrunc}
 
 # Levels
 
@@ -50,10 +63,13 @@ is fixed.
 
 {blueprint_decl Hyp.Construction.μmin_le_μ}
 
+{blueprint_decl Hyp.Construction.cN_dense}
+
 # The tower
 
 {blueprint_decl Hyp.Construction.tower}
 
 The operator norms satisfy $`\|T_n\| \le 3 - 2^{-n} \le 3`, and the conversion powers satisfy
-$`\|T_{n+1}^{c_n}\| \le 2 \cdot 3 + 22 \le 30`, as required by (T1) and (T7). This proves
+$`\|T_{n+1}^{c_n}\| \le \|N_n(T_n)\| + 2`, as required by (T1) and (T7); condition (T8) is
+{bpref "Hyp.Construction.cN_dense"}[]. This proves
 {bpref "Hyp.exists_tower"}[], and with it the main theorem {bpref "Hyp.exists_all_hypercyclic"}[].

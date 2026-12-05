@@ -27,7 +27,7 @@ theorem tabD_copy {r : Fin P.R} {sc : ℝ} (hk : P.kind r = .copy sc) (i : Fin P
   simp only [tabD, hk]
 
 /-- The table of `D` on a shade row. -/
-theorem tabD_shade {r : Fin P.R} {n : ℕ} {a c : ℂ} {Γ : ℝ} (hk : P.kind r = .shade n a c Γ)
+theorem tabD_shade {r : Fin P.R} {n : ℕ} {N : ℂ[X]} {Γ : ℝ} (hk : P.kind r = .shade n N Γ)
     (i : Fin P.per) : tabD b P (r, i) = P.tabDf d (r, i) := by
   simp only [tabD, hk]
 
@@ -37,7 +37,7 @@ theorem Rows.tabDf_copy {r : Fin P.R} {sc : ℝ} (hk : P.kind r = .copy sc) (i :
   simp only [Rows.tabDf, hk]
 
 /-- The table of `Df` on a shade row. -/
-theorem Rows.tabDf_shade {r : Fin P.R} {n : ℕ} {a c : ℂ} {Γ : ℝ} (hk : P.kind r = .shade n a c Γ)
+theorem Rows.tabDf_shade {r : Fin P.R} {n : ℕ} {N : ℂ[X]} {Γ : ℝ} (hk : P.kind r = .shade n N Γ)
     (i : Fin P.per) :
     P.tabDf d (r, i) = if (i : ℕ) + 1 < n then P.φ r ((i : ℕ) + 1)
       else if (i : ℕ) + 1 = n then 0 else P.gapD r i := by
@@ -85,7 +85,7 @@ theorem Rows.tabDf_eq_smul (hρ : 1 ≤ P.ρ) (p : Fin P.R × Fin P.per) :
     split_ifs with h
     · exact ⟨0, le_rfl, h0, by simp⟩
     · exact ⟨P.ρ, h0, le_rfl, P.gapD_eq _ _⟩
-  | shade n a c Γ =>
+  | shade n N Γ =>
     rw [P.tabDf_shade hk]
     split_ifs with h h'
     · exact ⟨1, zero_le_one, hρ, by simp⟩
@@ -127,7 +127,7 @@ theorem D_eq_Df_of_ιa {x : P.E} (hx : ∀ r ∈ P.copies, ιa b P r x = 0) :
     by_cases hi : (i : ℕ) < d
     · rw [coord_eq_zero_of_ιa b P hx hk hi, zero_smul, zero_smul]
     · rw [dite_eq_right hi, ite_eq_right hi]
-  | shade n a c Γ =>
+  | shade n N Γ =>
     rw [tabD_shade b P hk]
 
 /-- The values of the table of `Df` are orthogonal to all copies. -/
@@ -142,7 +142,7 @@ theorem ιa_tabDf {r : ℕ} (hr : r ∈ P.copies) (p : Fin P.R × Fin P.per) :
     · exact map_zero _
     · have hdi : d ≤ (i : ℕ) + 1 := by omega
       rw [P.gapD_eq, map_smul, ιa_φ_eq_zero b P (Or.inr hdi), smul_zero]
-  | shade n a c Γ =>
+  | shade n N Γ =>
     have hne : r ≠ (r' : ℕ) := by
       intro h
       rw [h, hk'] at hk
@@ -228,15 +228,16 @@ theorem norm_aeval_D_sub_le (hP : P.Valid d) (hρ : P.ρ ^ d ≤ 2) (p : ℂ[X])
 /-- The size $`\mathrm{err}_r` of the couplings of row $`r`, that is, of $`S - D` on the standard basis
 vectors of row $`r`: the end of the row, of size $`\|h_{r+1,0}\| / (\varepsilon_r\rho^{\pi-1})`,
 plus the end of the head, of size $`\sum_i |\tau(u_i)|\,\varepsilon_r\rho^d/\sigma` for a copy row
-and $`\|\varepsilon_r\rho^n\varphi_{r,n} - a\,h_{r-1,n} - c\,h_{r-1,n+1}\|/\Gamma` for a shade row. -/
+and $`\|\varepsilon_r\rho^n\varphi_{r,n} - \sum_k N_k\,h_{r-1,n+k}\|/\Gamma` for a shade row with
+polynomial $`N`. -/
 @[blueprint]
 def rerr (r : ℕ) : ℝ :=
   ‖hh b P (r + 1) 0‖ / (P.ε r * P.ρ ^ (P.per - 1)) +
     match P.kind r with
     | .copy sc => (∑ i : Fin d, ‖b.top (b.u i)‖) * (P.ε r * P.ρ ^ d) / sc
-    | .shade n a c Γ =>
+    | .shade n N Γ =>
         if n = 0 then 0
-        else ‖P.gapv r n - a • hh b P (r - 1) n - c • hh b P (r - 1) (n + 1)‖ / Γ
+        else ‖shendv b P r n N‖ / Γ
 
 /-- A sum of indicators of the single position `i + 1 = n` is at most the value. -/
 theorem sum_fin_ite_succ_eq_le (m n : ℕ) (V : ℝ) (hV : 0 ≤ V) :
@@ -300,12 +301,12 @@ theorem tabS_sub_tabD_copy (r : Fin P.R) (i : Fin P.per) {sc : ℝ} (hk : P.kind
   · rfl
 
 /-- The table of `S − D` on a shade row. -/
-theorem tabS_sub_tabD_shade (r : Fin P.R) (i : Fin P.per) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) :
+theorem tabS_sub_tabD_shade (r : Fin P.R) (i : Fin P.per) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) :
     tabS b P (r, i) - tabD b P (r, i) =
       if (i : ℕ) + 1 < n then 0
       else if (i : ℕ) + 1 = n then
-        (Γ : ℂ)⁻¹ • (P.gapv r n - a • hh b P (r - 1) n - c • hh b P (r - 1) (n + 1))
+        (Γ : ℂ)⁻¹ • shendv b P r n N
       else gapS b P r i - P.gapD r i := by
   simp only [tabS, tabD, Rows.tabDf, hk]
   split_ifs with h1 h2
@@ -347,13 +348,13 @@ theorem norm_tabS_sub_tabD_copy_le (hP : P.Valid d) (r : Fin P.R) (i : Fin P.per
     exact norm_gapS_sub_gapD_le b P hP r i.2
 
 theorem norm_tabS_sub_tabD_shade_le (hP : P.Valid d) (r : Fin P.R) (i : Fin P.per) {n : ℕ}
-    {a c : ℂ} {Γ : ℝ} (hk : P.kind r = .shade n a c Γ) :
+    {N : ℂ[X]} {Γ : ℝ} (hk : P.kind r = .shade n N Γ) :
     ‖tabS b P (r, i) - tabD b P (r, i)‖ ≤
       (if (i : ℕ) + 1 = P.per then ‖hh b P ((r : ℕ) + 1) 0‖ / (P.ε r * P.ρ ^ (P.per - 1)) else 0) +
         (if (i : ℕ) + 1 = n then
-          ‖P.gapv r n - a • hh b P ((r : ℕ) - 1) n - c • hh b P ((r : ℕ) - 1) (n + 1)‖ / Γ
+          ‖shendv b P r n N‖ / Γ
         else 0) := by
-  have hΓ : 0 < Γ := (hP.shade_ok r n a c Γ hk).2
+  have hΓ : 0 < Γ := (hP.shade_ok r n N Γ hk).2.2
   have hE : 0 ≤ (if (i : ℕ) + 1 = P.per then
       ‖hh b P ((r : ℕ) + 1) 0‖ / (P.ε r * P.ρ ^ (P.per - 1)) else 0) := by
     split_ifs
@@ -389,22 +390,22 @@ theorem rowsum_tabS_sub_tabD_le (hP : P.Valid d) (r : Fin P.R) :
       sum_fin_dite_lt_eq P.per d (by have := hP.per_ge; omega)
         (fun j => ‖b.top (b.u j)‖ * (P.ε r * P.ρ ^ d) / sc), hsum]
     linarith
-  | shade n a c Γ =>
-    have hΓ : 0 < Γ := (hP.shade_ok r n a c Γ hk).2
+  | shade n N Γ =>
+    have hΓ : 0 < Γ := (hP.shade_ok r n N Γ hk).2.2
     have hrerr : rerr b P r = ‖hh b P ((r : ℕ) + 1) 0‖ / (P.ε r * P.ρ ^ (P.per - 1)) +
         (if n = 0 then 0
           else
-            ‖P.gapv r n - a • hh b P ((r : ℕ) - 1) n - c • hh b P ((r : ℕ) - 1) (n + 1)‖ / Γ) := by
+            ‖shendv b P r n N‖ / Γ) := by
       simp only [rerr, hk]
     have hV : 0 ≤
-        ‖P.gapv r n - a • hh b P ((r : ℕ) - 1) n - c • hh b P ((r : ℕ) - 1) (n + 1)‖ / Γ :=
+        ‖shendv b P r n N‖ / Γ :=
       div_nonneg (norm_nonneg _) hΓ.le
     have h2 : ∑ i : Fin P.per, (if (i : ℕ) + 1 = n then
-          ‖P.gapv r n - a • hh b P ((r : ℕ) - 1) n - c • hh b P ((r : ℕ) - 1) (n + 1)‖ / Γ
+          ‖shendv b P r n N‖ / Γ
         else 0) ≤
         (if n = 0 then 0
           else
-            ‖P.gapv r n - a • hh b P ((r : ℕ) - 1) n - c • hh b P ((r : ℕ) - 1) (n + 1)‖ / Γ) := by
+            ‖shendv b P r n N‖ / Γ) := by
       by_cases hn : n = 0
       · rw [ite_eq_left hn]
         exact le_of_eq (Finset.sum_eq_zero fun i _ => ite_eq_right (by omega))

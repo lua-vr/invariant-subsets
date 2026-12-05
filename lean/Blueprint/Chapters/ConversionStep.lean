@@ -14,58 +14,40 @@ set_option verso.blueprint.foldCodeBlocks true
 htmlSplit := .never
 %%%
 
-The conversion step produces a power of the new operator that acts on the copy of $`K` as
-$`\alpha + \beta t`, with a bound on its norm that does not depend on $`(\alpha, \beta)`.
+The conversion step produces a power of the new operator that acts on the copy of $`K` as a given
+polynomial $`N(t)` with $`N(0) = 0`, and whose norm exceeds $`\|N(t)\|` by at most $`2`. Its row
+system is a single {bpref "Hyp.Fan"}[fan] with polynomial $`N`: the copy row $`0` with scale $`1`,
+followed by $`d - 1` shade rows with head lengths $`d - 1, \dots, 1`. It is the same construction as
+each of the two fans of the two-ended step, which use $`N = \mp\lambda X`.
 
-{blueprint_decl Hyp.cRows}
+# The row system
 
-The shade rows all have the coefficients $`(\alpha, \beta)`, so $`S^\pi` maps the head of row $`s` to
-$`\alpha` times itself plus $`\beta` times itself shifted by one, plus a multiple of the new basis
-vectors of row $`s + 1`. The scales $`\Gamma_s` grow by the factor $`4`, which exceeds
-$`|\alpha| + |\beta|`, so the chain vectors remain bounded relative to the scales.
+{blueprint_decl Hyp.CParams}
 
-{blueprint_decl Hyp.CSys.norm_hh_le}
+{blueprint_decl Hyp.exists_CParams}
 
-{blueprint_decl Hyp.CSys.sum_rerr_le}
+{blueprint_decl Hyp.CParams.rows}
 
-{blueprint_decl Hyp.CSys.small}
+{blueprint_decl Hyp.CParams.fan}
 
-# Conversion on the copy
+{blueprint_decl Hyp.CParams.small}
 
-{blueprint_decl Hyp.CSys.Sper_ι}
+# The conversion power
 
-{blueprint_decl Hyp.CSys.norm_hh_one_sub_le}
+Since nothing follows the fan, $`S^\pi` maps the chain vectors of the last row $`d - 1` to $`0`,
+and the junction term of {bpref "Hyp.Fan.dev_le"}[] vanishes. Thus $`S^\pi` is
+$`\iota_0N(t)\iota_0^*` plus a partial shift from each row to the next, up to small errors.
 
-{blueprint_decl Hyp.CSys.conv}
+{blueprint_decl Hyp.CParams.Cop}
 
-# The norm of the conversion power
+{blueprint_decl Hyp.CParams.dev_le}
 
-To bound $`\|S^\pi\|` on all of $`E`, $`S^\pi` is split into three parts.
+{blueprint_decl Hyp.CParams.norm_Cop_le}
 
-{blueprint_decl Hyp.Rows.restOp}
-
-{blueprint_decl Hyp.copyOp}
-
-{blueprint_decl Hyp.lastOp}
-
-{blueprint_decl Hyp.CSys.Sper_eq}
-
-The part on the last row involves the chain vectors $`h_{m,i}`, which are controlled through the
-operator that collects them.
-
-{blueprint_decl Hyp.chainOp}
-
-{blueprint_decl Hyp.CSys.chainOp_succ}
-
-{blueprint_decl Hyp.CSys.norm_chainOp_le}
-
-{blueprint_decl Hyp.CSys.norm_chainOp_last}
-
-{blueprint_decl Hyp.CSys.norm_Sper_le}
+On the copy, $`S^\pi\iota_0 v` is close to $`\iota_0N(t)v` by
+{bpref "Hyp.Fan.norm_Sper_ι_sub_le"}[], again because $`h_{d,0} = 0`.
 
 # The step
-
-{blueprint_decl Hyp.exists_CSys}
 
 {blueprint_decl Hyp.exists_COut}
 
@@ -74,5 +56,5 @@ operator that collects them.
 {blueprint_decl Hyp.COut.hasSplit}
 
 The conversion step does not reduce the class radius and gives no Reach. The bound
-$`\|S^c\| \le 2\max(\|t\|, 2) + 22` is uniform in $`(\alpha, \beta)`, which is what condition (T7)
-needs.
+$`\|S^c\| \le \|N(t)\| + 2` is what condition (T7) needs: along the conversion levels whose
+targets $`N_n` approximate a fixed polynomial $`Xq`, the norms $`\|N_n(T_n)\|` stay bounded.

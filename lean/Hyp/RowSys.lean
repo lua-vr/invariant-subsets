@@ -8,7 +8,8 @@ Given a block `(K, t)` of size `d` with cyclic vector `e`, a *row system* `P` de
 Each row `r` is of one of two kinds:
 * `copy sc`: positions `i < d` carry an isometric copy `ι r` of `K`, with chain vectors
   `hh r i = sc • ι r (t^i e)`;
-* `shade n a c Γ` (`n ≤ d`): for `i < n`, `hh r i = a • hh (r-1) i + c • hh (r-1) (i+1) + Γ • φ r i`.
+* `shade n N Γ` (`n ≤ d`, `N` a polynomial): for `i < n`, `hh r i = Σ_k N_k • hh (r-1) (i+k) + Γ • φ r i`
+  (written `psum N (fun k => hh (r-1) (i+k)) + Γ • φ r i`).
 The remaining positions of every row are *gap* positions with `hh r i = ε_r ρ^i • φ r i`.
 
 `S` is defined by its table on the standard basis; `S = D + (small)` where `D` is `t` on the copies and a
@@ -159,18 +160,18 @@ end Blk
 /-! ### Row systems -/
 
 /-- The kind of a row of a row system: a *copy* row with scale $`\sigma > 0`, or a *shade* row with head
-length $`n \le d`, coefficients $`a, c \in \mathbb C` and scale $`\Gamma > 0`. -/
+length $`n \le d`, a polynomial $`N \in \mathbb C[X]` and scale $`\Gamma > 0`. -/
 @[blueprint]
 inductive RowKind
   /-- a copy row with scale $`\sigma` -/
   | copy (sc : ℝ)
-  /-- a shade row with head length $`n`, coefficients $`a, c` and scale $`\Gamma` -/
-  | shade (n : ℕ) (a c : ℂ) (Γ : ℝ)
+  /-- a shade row with head length $`n`, polynomial $`N` and scale $`\Gamma` -/
+  | shade (n : ℕ) (N : ℂ[X]) (Γ : ℝ)
 
 /-- Is the row a copy row? -/
 def RowKind.isCopy : RowKind → Prop
   | .copy _ => True
-  | .shade _ _ _ _ => False
+  | .shade _ _ _ => False
 
 instance : DecidablePred RowKind.isCopy := fun k => by
   cases k <;> simp only [RowKind.isCopy] <;> infer_instance
@@ -202,7 +203,7 @@ variable (P : Rows)
 def hl (d r : ℕ) : ℕ :=
   match P.kind r with
   | .copy _ => d
-  | .shade n _ _ _ => n
+  | .shade n _ _ => n
 
 /-- The index set of the copy rows. -/
 def copies : Finset ℕ := (Finset.range P.R).filter fun r => (P.kind r).isCopy
@@ -211,8 +212,8 @@ theorem mem_copies {r : ℕ} : r ∈ P.copies ↔ r < P.R ∧ ∃ sc, P.kind r =
   simp [copies, RowKind.isCopy_iff]
 
 /-- The conditions on a row system for a block of size $`d`: $`d \ge 1`, $`R \ge 1`, $`\pi \ge d + 2`,
-row $`0` is a copy row, all scales are positive, shade heads have length at most $`d`, and
-$`\rho \ge 1`. -/
+row $`0` is a copy row, all scales are positive, a shade head of length $`n` with polynomial $`N`
+has $`n \le d` and $`n + \deg N < \pi`, and $`\rho \ge 1`. -/
 @[blueprint]
 structure Valid (d : ℕ) : Prop where
   /-- $`d \ge 1` -/
@@ -225,8 +226,9 @@ structure Valid (d : ℕ) : Prop where
   row0 : ∃ sc, P.kind 0 = .copy sc
   /-- the scales of the copy rows are positive -/
   copy_pos : ∀ r sc, P.kind r = .copy sc → 0 < sc
-  /-- shade heads have length at most $`d` and positive scale -/
-  shade_ok : ∀ r n a c Γ, P.kind r = .shade n a c Γ → n ≤ d ∧ 0 < Γ
+  /-- shade heads have length at most $`d`, fit with their polynomial into a row, and have positive
+  scale -/
+  shade_ok : ∀ r n N Γ, P.kind r = .shade n N Γ → n ≤ d ∧ n + N.natDegree < P.per ∧ 0 < Γ
   /-- the gap scales are positive -/
   ε_pos : ∀ r, 0 < P.ε r
   /-- $`\rho \ge 1` -/
@@ -299,7 +301,7 @@ theorem hl_copy {d r : ℕ} {sc : ℝ} (hk : P.kind r = .copy sc) : P.hl d r = d
   rw [hl, hk]
 
 /-- The head length of a shade row. -/
-theorem hl_shade {d r n : ℕ} {a c : ℂ} {Γ : ℝ} (hk : P.kind r = .shade n a c Γ) :
+theorem hl_shade {d r n : ℕ} {N : ℂ[X]} {Γ : ℝ} (hk : P.kind r = .shade n N Γ) :
     P.hl d r = n := by
   rw [hl, hk]
 
@@ -314,14 +316,14 @@ theorem Valid.d_lt_per {d : ℕ} (hP : P.Valid d) : d < P.per := by
   omega
 
 theorem Valid.hl_le {d : ℕ} (hP : P.Valid d) (r : ℕ) : P.hl d r ≤ d := by
-  rcases hk : P.kind r with sc | ⟨n, a, c, Γ⟩
+  rcases hk : P.kind r with sc | ⟨n, N, Γ⟩
   · rw [P.hl_copy hk]
   · rw [P.hl_shade hk]
-    exact (hP.shade_ok _ _ _ _ _ hk).1
+    exact (hP.shade_ok _ _ _ _ hk).1
 
 /-- A shade row is not the first row. -/
-theorem Valid.shade_pos {d : ℕ} (hP : P.Valid d) {r n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) : 0 < r := by
+theorem Valid.shade_pos {d : ℕ} (hP : P.Valid d) {r n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) : 0 < r := by
   rcases Nat.eq_zero_or_pos r with rfl | h
   · obtain ⟨sc, h0⟩ := hP.row0
     rw [h0] at hk
@@ -341,9 +343,9 @@ theorem Valid.copy_ne {d : ℕ} (hP : P.Valid d) {r : ℕ} {sc : ℝ} (hk : P.ki
     (sc : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.2 (hP.copy_pos r sc hk).ne'
 
-theorem Valid.shade_ne {d : ℕ} (hP : P.Valid d) {r n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) : (Γ : ℂ) ≠ 0 :=
-  Complex.ofReal_ne_zero.2 (hP.shade_ok _ _ _ _ _ hk).2.ne'
+theorem Valid.shade_ne {d : ℕ} (hP : P.Valid d) {r n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) : (Γ : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.2 (hP.shade_ok _ _ _ _ hk).2.2.ne'
 
 variable (P)
 
@@ -355,7 +357,7 @@ def gapD (r i : ℕ) : P.E := if i + 1 < P.per then (P.ρ : ℂ) • P.φ r (i +
 def tabDf (d : ℕ) (p : Fin P.R × Fin P.per) : P.E :=
   match P.kind p.1 with
   | .copy _ => if (p.2 : ℕ) < d then 0 else P.gapD p.1 p.2
-  | .shade n _ _ _ =>
+  | .shade n _ _ =>
       if (p.2 : ℕ) + 1 < n then P.φ p.1 (p.2 + 1)
       else if (p.2 : ℕ) + 1 = n then 0 else P.gapD p.1 p.2
 
@@ -515,13 +517,13 @@ def rowv (prev : ℕ → P.E) (r i : ℕ) : P.E :=
   if P.R ≤ r then 0 else
     match P.kind r with
     | .copy sc => if i < d then (sc : ℂ) • ι b P r ((t ^ i) b.e) else P.gapv r i
-    | .shade n a c Γ =>
-        if i < n then a • prev i + c • prev (i + 1) + (Γ : ℂ) • P.φ r i else P.gapv r i
+    | .shade n N Γ =>
+        if i < n then psum N (fun k => prev (i + k)) + (Γ : ℂ) • P.φ r i else P.gapv r i
 
 /-- The *chain* $`h_{r,i} \in E`, defined by recursion on the row $`r`:
 * $`h_{r,i} = \sigma\,\iota_r(t^i e)` on the head $`i < d` of a copy row with scale $`\sigma`;
-* $`h_{r,i} = a\,h_{r-1,i} + c\,h_{r-1,i+1} + \Gamma\,\varphi_{r,i}` on the head $`i < n` of a
-  shade row with head length $`n`, coefficients $`a, c` and scale $`\Gamma`;
+* $`h_{r,i} = \sum_k N_k\,h_{r-1,i+k} + \Gamma\,\varphi_{r,i}` on the head $`i < n` of a
+  shade row with head length $`n`, polynomial $`N = \sum_k N_kX^k` and scale $`\Gamma`;
 * $`h_{r,i} = \varepsilon_r \rho^i\,\varphi_{r,i}` at all other positions (the *gap*).
 
 Modulo the rows before $`r`, the vectors $`h_{r,i}` form a basis of row $`r`. -/
@@ -541,15 +543,15 @@ theorem rowv_copy (prev : ℕ → P.E) {r : ℕ} (hr : r < P.R) {sc : ℝ} (hk :
     rowv b P prev r i = if i < d then (sc : ℂ) • ι b P r ((t ^ i) b.e) else P.gapv r i := by
   rw [rowv, ite_eq_right (not_le.2 hr), hk]
 
-theorem rowv_shade (prev : ℕ → P.E) {r : ℕ} (hr : r < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) (i : ℕ) :
+theorem rowv_shade (prev : ℕ → P.E) {r : ℕ} (hr : r < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) (i : ℕ) :
     rowv b P prev r i =
-      if i < n then a • prev i + c • prev (i + 1) + (Γ : ℂ) • P.φ r i else P.gapv r i := by
+      if i < n then psum N (fun k => prev (i + k)) + (Γ : ℂ) • P.φ r i else P.gapv r i := by
   rw [rowv, ite_eq_right (not_le.2 hr), hk]
 
 theorem rowv_gap (prev : ℕ → P.E) {r : ℕ} (hr : r < P.R) {i : ℕ} (hi : P.hl d r ≤ i) :
     rowv b P prev r i = P.gapv r i := by
-  rcases hk : P.kind r with sc | ⟨n, a, c, Γ⟩
+  rcases hk : P.kind r with sc | ⟨n, N, Γ⟩
   · rw [P.hl_copy hk] at hi
     rw [rowv_copy b P prev hr hk, ite_eq_right (not_lt.2 hi)]
   · rw [P.hl_shade hk] at hi
@@ -571,9 +573,9 @@ theorem hh_gap {r : ℕ} (hr : r < P.R) {i : ℕ} (hi : P.hl d r ≤ i) : hh b P
   | zero => rw [hh, rowv_gap b P _ hr hi]
   | succ r => rw [hh, rowv_gap b P _ hr hi]
 
-theorem hh_shade {r : ℕ} (hr : r + 1 < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind (r + 1) = .shade n a c Γ) {i : ℕ} (hi : i < n) :
-    hh b P (r + 1) i = a • hh b P r i + c • hh b P r (i + 1) + (Γ : ℂ) • P.φ (r + 1) i := by
+theorem hh_shade {r : ℕ} (hr : r + 1 < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind (r + 1) = .shade n N Γ) {i : ℕ} (hi : i < n) :
+    hh b P (r + 1) i = psum N (fun k => hh b P r (i + k)) + (Γ : ℂ) • P.φ (r + 1) i := by
   rw [hh, rowv_shade b P _ hr hk, ite_eq_left hi]
 
 theorem hh_eq_zero_of_le (hP : P.Valid d) (r : ℕ) {i : ℕ} (hi : P.per ≤ i) : hh b P r i = 0 := by
@@ -593,10 +595,10 @@ theorem hh_eq_zero_of_per (hper : P.per = 0) (r i : ℕ) : hh b P r i = 0 := by
   have key : ∀ prev : ℕ → P.E, (∀ i, prev i = 0) → ∀ r i, rowv b P prev r i = 0 := by
     intro prev hprev r i
     by_cases hr : r < P.R
-    · rcases hk : P.kind r with sc | ⟨n, a, c, Γ⟩
+    · rcases hk : P.kind r with sc | ⟨n, N, Γ⟩
       · rw [rowv_copy b P prev hr hk, hι, hg, smul_zero, ite_self]
-      · rw [rowv_shade b P prev hr hk, hprev, hprev, hφ, hg, smul_zero, smul_zero, smul_zero,
-          add_zero, add_zero, ite_self]
+      · rw [rowv_shade b P prev hr hk, hφ, hg, smul_zero, add_zero]
+        simp only [hprev, psum_zero, ite_self]
     · exact rowv_of_le b P prev (not_lt.1 hr) i
   induction r generalizing i with
   | zero =>
@@ -617,6 +619,10 @@ theorem ch_mul_add (r : ℕ) {i : ℕ} (hi : i < P.per) : ch b P (r * P.per + i)
   rw [ch, mul_comm, Nat.mul_add_div hper, Nat.div_eq_of_lt hi, add_zero, Nat.mul_add_mod,
     Nat.mod_eq_of_lt hi]
 
+/-- The value of $`\Gamma S` at the last head position $`n - 1` of a shade row $`r` with polynomial
+$`N`: $`\varepsilon_r\rho^n\varphi_{r,n} - \sum_k N_k\,h_{r-1,n+k}`. -/
+def shendv (r n : ℕ) (N : ℂ[X]) : P.E := P.gapv r n - psum N (fun k => hh b P (r - 1) (n + k))
+
 /-! ### The operator `S` (by its table) -/
 
 /-- The value of `S` at a gap position `(r, i)`. -/
@@ -631,10 +637,9 @@ def tabS (p : Fin P.R × Fin P.per) : P.E :=
       if h : (p.2 : ℕ) < d then
         ι b P p.1 (t (b.u ⟨p.2, h⟩)) + (b.top (b.u ⟨p.2, h⟩) / (sc : ℂ)) • P.gapv p.1 d
       else gapS b P p.1 p.2
-  | .shade n a c Γ =>
+  | .shade n N Γ =>
       if (p.2 : ℕ) + 1 < n then P.φ p.1 (p.2 + 1)
-      else if (p.2 : ℕ) + 1 = n then
-        (Γ : ℂ)⁻¹ • (P.gapv p.1 n - a • hh b P (p.1 - 1) n - c • hh b P (p.1 - 1) (n + 1))
+      else if (p.2 : ℕ) + 1 = n then (Γ : ℂ)⁻¹ • shendv b P p.1 n N
       else gapS b P p.1 p.2
 
 /-- The operator $`S` of a row system: it maps each chain vector to the next one in the order
@@ -649,7 +654,7 @@ def S : P.E →L[ℂ] P.E := tab (tabS b P)
 def tabD (p : Fin P.R × Fin P.per) : P.E :=
   match P.kind p.1 with
   | .copy _ => if h : (p.2 : ℕ) < d then ι b P p.1 (t (b.u ⟨p.2, h⟩)) else P.gapD p.1 p.2
-  | .shade _ _ _ _ => P.tabDf d p
+  | .shade _ _ _ => P.tabDf d p
 
 /-- The main part $`D` of $`S`: $`t` on each copy $`\iota_r K`, and the weighted shift
 $`\varphi_{r,i} \mapsto \rho\,\varphi_{r,i+1}` (gaps) or $`\varphi_{r,i} \mapsto \varphi_{r,i+1}`
@@ -673,19 +678,18 @@ theorem tabS_copy {r i : ℕ} (hr : r < P.R) (hi : i < P.per) {sc : ℝ} (hk : P
   simp only [tabS, hk]
 
 /-- The table of `S` on a shade row. -/
-theorem tabS_shade {r i : ℕ} (hr : r < P.R) (hi : i < P.per) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) :
+theorem tabS_shade {r i : ℕ} (hr : r < P.R) (hi : i < P.per) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) :
     tabS b P (⟨r, hr⟩, ⟨i, hi⟩) =
       if i + 1 < n then P.φ r (i + 1)
-      else if i + 1 = n then
-        (Γ : ℂ)⁻¹ • (P.gapv r n - a • hh b P (r - 1) n - c • hh b P (r - 1) (n + 1))
+      else if i + 1 = n then (Γ : ℂ)⁻¹ • shendv b P r n N
       else gapS b P r i := by
   simp only [tabS, hk]
 
 /-- At a gap position the table entry is `gapS`. -/
 theorem tabS_gap {r i : ℕ} (hr : r < P.R) (hi : i < P.per) (hl : P.hl d r ≤ i) :
     tabS b P (⟨r, hr⟩, ⟨i, hi⟩) = gapS b P r i := by
-  rcases hk : P.kind r with sc | ⟨n, a, c, Γ⟩
+  rcases hk : P.kind r with sc | ⟨n, N, Γ⟩
   · rw [P.hl_copy hk] at hl
     rw [tabS_copy b P hr hi hk, dite_eq_right (not_lt.2 hl)]
   · rw [P.hl_shade hk] at hl
@@ -702,18 +706,17 @@ theorem S_φ_rowend (hP : P.Valid d) {r : ℕ} (hr : r < P.R) :
   have h2 := hP.per_ge
   rw [S_φ b P hr (by omega), tabS_gap b P hr _ (by omega), gapS, ite_eq_right (by omega)]
 
-theorem S_φ_shade (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) {i : ℕ} (hi : i + 1 < n) :
+theorem S_φ_shade (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) {i : ℕ} (hi : i + 1 < n) :
     S b P (P.φ r i) = P.φ r (i + 1) := by
-  have h1 := (hP.shade_ok _ _ _ _ _ hk).1
+  have h1 := (hP.shade_ok _ _ _ _ hk).1
   have h2 := hP.per_ge
   rw [S_φ b P hr (by omega), tabS_shade b P hr _ hk, ite_eq_left hi]
 
-theorem S_φ_shend (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) (hn : 0 < n) :
-    S b P (P.φ r (n - 1)) =
-      (Γ : ℂ)⁻¹ • (P.gapv r n - a • hh b P (r - 1) n - c • hh b P (r - 1) (n + 1)) := by
-  have h1 := (hP.shade_ok _ _ _ _ _ hk).1
+theorem S_φ_shend (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) (hn : 0 < n) :
+    S b P (P.φ r (n - 1)) = (Γ : ℂ)⁻¹ • shendv b P r n N := by
+  have h1 := (hP.shade_ok _ _ _ _ hk).1
   have h2 := hP.per_ge
   rw [S_φ b P hr (by omega), tabS_shade b P hr _ hk, ite_eq_right (by omega),
     ite_eq_left (by omega)]
@@ -782,20 +785,24 @@ theorem S_hh (hP : P.Valid d) (r : ℕ) {i : ℕ} (hi : i + 1 < P.per) :
     exact S_hh_copy b P hP hP.R_pos hk hi
   | succ r ih =>
     by_cases hr : r + 1 < P.R
-    · rcases hk : P.kind (r + 1) with sc | ⟨n, a, c, Γ⟩
+    · rcases hk : P.kind (r + 1) with sc | ⟨n, N, Γ⟩
       · exact S_hh_copy b P hP hr hk hi
-      · have hn := (hP.shade_ok _ _ _ _ _ hk).1
-        have hper := hP.per_ge
+      · have hn := hP.shade_ok _ _ _ _ hk
         by_cases hin : i < n
-        · rw [hh_shade b P hr hk hin, map_add, map_add, map_smul, map_smul, map_smul, ih hi,
-            ih (by omega : i + 1 + 1 < P.per)]
+        · have e : psum N (fun k => S b P (hh b P r (i + k))) =
+              psum N (fun k => hh b P r (i + 1 + k)) :=
+            psum_congr N fun k hk' => by
+              rw [ih (by omega : i + k + 1 < P.per)]
+              congr 1
+              omega
+          rw [hh_shade b P hr hk hin, map_add, map_smul, map_psum, e]
           by_cases hin' : i + 1 < n
           · rw [S_φ_shade b P hP hr hk hin', hh_shade b P hr hk hin']
           · obtain rfl : n = i + 1 := by omega
             have h := S_φ_shend b P hP hr hk (Nat.succ_pos i)
             simp only [Nat.add_sub_cancel] at h
             rw [h, smul_smul, mul_inv_cancel₀ (hP.shade_ne hk), one_smul,
-              hh_gap b P hr (P.hl_shade hk).le]
+              hh_gap b P hr (P.hl_shade hk).le, shendv, Nat.add_sub_cancel]
             abel
         · exact S_hh_gap b P hP hr (by rw [P.hl_shade hk]; omega) hi
     · rw [hh_of_le b P (not_lt.1 hr), hh_of_le b P (not_lt.1 hr), map_zero]
@@ -855,12 +862,11 @@ theorem φ_eq_gap (hP : P.Valid d) {r i : ℕ} (hr : r < P.R) (hi : P.hl d r ≤
   rw [hh_gap b P hr hi, Rows.gapv, smul_smul, inv_mul_cancel₀ (hP.gap_ne r i), one_smul]
 
 /-- A shade-head basis vector in terms of the chain. -/
-theorem φ_eq_shade (hP : P.Valid d) {r : ℕ} (hr : r + 1 < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind (r + 1) = .shade n a c Γ) {i : ℕ} (hi : i < n) :
+theorem φ_eq_shade (hP : P.Valid d) {r : ℕ} (hr : r + 1 < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind (r + 1) = .shade n N Γ) {i : ℕ} (hi : i < n) :
     P.φ (r + 1) i =
-      (Γ : ℂ)⁻¹ • (hh b P (r + 1) i - a • hh b P r i - c • hh b P r (i + 1)) := by
-  have h : hh b P (r + 1) i - a • hh b P r i - c • hh b P r (i + 1) =
-      (Γ : ℂ) • P.φ (r + 1) i := by
+      (Γ : ℂ)⁻¹ • (hh b P (r + 1) i - psum N (fun k => hh b P r (i + k))) := by
+  have h : hh b P (r + 1) i - psum N (fun k => hh b P r (i + k)) = (Γ : ℂ) • P.φ (r + 1) i := by
     rw [hh_shade b P hr hk hi]
     abel
   rw [h, smul_smul, inv_mul_cancel₀ (hP.shade_ne hk), one_smul]
@@ -898,7 +904,7 @@ theorem φ_mem_span_ch (hP : P.Valid d) (r i : ℕ) :
   by_cases hi : P.hl d r ≤ i
   · rw [φ_eq_gap b P hP hr hi]
     exact Submodule.smul_mem _ _ (hm r i)
-  · rcases hk : P.kind r with sc | ⟨n, a, c, Γ⟩
+  · rcases hk : P.kind r with sc | ⟨n, N, Γ⟩
     · rw [P.hl_copy hk] at hi
       have h := ι_u b P r ⟨i, not_le.1 hi⟩
       rw [← h, ι_eq_sum_hh b P hP hr hk]
@@ -906,8 +912,8 @@ theorem φ_mem_span_ch (hP : P.Valid d) (r i : ℕ) :
     · rw [P.hl_shade hk] at hi
       obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := hP.shade_pos hk; omega⟩
       rw [φ_eq_shade b P hP hr hk (not_le.1 hi)]
-      exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (Submodule.sub_mem _ (hm _ _)
-        (Submodule.smul_mem _ _ (hm _ _))) (Submodule.smul_mem _ _ (hm _ _)))
+      exact Submodule.smul_mem _ _ (Submodule.sub_mem _ (hm _ _)
+        (Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (hm _ _)))
 
 theorem span_ch (hP : P.Valid d) :
     Submodule.span ℂ (Set.range fun j : Fin (P.R * P.per) => ch b P j) = ⊤ := by
@@ -975,16 +981,16 @@ theorem Sper_φ_gap (hP : P.Valid d) {r i : ℕ} (hr : r < P.R) (hi : P.hl d r �
     (S b P ^ P.per) (P.φ r i) = ((P.ε r * P.ρ ^ i : ℝ) : ℂ)⁻¹ • hh b P (r + 1) i := by
   rw [φ_eq_gap b P hP hr hi, map_smul, S_pow_per_hh b P hP r hi']
 
-theorem Sper_φ_shade (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {a c : ℂ} {Γ : ℝ}
-    (hk : P.kind r = .shade n a c Γ) {i : ℕ} (hi : i < n) :
+theorem Sper_φ_shade (hP : P.Valid d) {r : ℕ} (hr : r < P.R) {n : ℕ} {N : ℂ[X]} {Γ : ℝ}
+    (hk : P.kind r = .shade n N Γ) {i : ℕ} (hi : i < n) :
     (S b P ^ P.per) (P.φ r i) =
-      (Γ : ℂ)⁻¹ • (hh b P (r + 1) i - a • hh b P r i - c • hh b P r (i + 1)) := by
+      (Γ : ℂ)⁻¹ • (hh b P (r + 1) i - psum N (fun k => hh b P r (i + k))) := by
   obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := hP.shade_pos hk; omega⟩
-  have hn := (hP.shade_ok _ _ _ _ _ hk).1
-  have hper := hP.per_ge
-  rw [φ_eq_shade b P hP hr hk hi, map_smul, map_sub, map_sub, map_smul, map_smul,
-    S_pow_per_hh b P hP _ (by omega : i < P.per), S_pow_per_hh b P hP _ (by omega : i < P.per),
-    S_pow_per_hh b P hP _ (by omega : i + 1 < P.per)]
+  have hn := hP.shade_ok _ _ _ _ hk
+  rw [φ_eq_shade b P hP hr hk hi, map_smul, map_sub, map_psum,
+    S_pow_per_hh b P hP _ (by omega : i < P.per)]
+  congr 2
+  exact psum_congr N fun k hk' => S_pow_per_hh b P hP _ (by omega)
 
 /-- On a copy row $`r` with scale $`\sigma`,
 $`S^\pi \iota_r v = \sum_{l<d} \sigma^{-1} c_l(v)\, h_{r+1,l}`, where $`c_l(v)` are the coordinates

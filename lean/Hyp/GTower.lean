@@ -8,8 +8,9 @@ It differs from `IspMinimal.Tower` (the record of the reference development, `Mi
 * "T_{n+1} is close to T_n ⊗ 1" is replaced by the polynomial bounds `poly_le`, `spill`
   for polynomials of degree `< d n`;
 * Reach is only available at levels `n + 1` with `n % 3 = 0`;
-* the steps `n → n + 1` with `n % 3 = 2` are *conversion* steps: a power `T_{n+1}^{cexp n}` is bounded
-  by `30` and acts on the embedded `K_n` almost as `ca n + cb n • T_n`.
+* the steps `n → n + 1` with `n % 3 = 2` are *conversion* steps: for a polynomial `N_n = cN n` with
+  `N_n(0) = 0`, a power `T_{n+1}^{cexp n}` is bounded by `‖N_n(T_n)‖ + 2` and acts on the embedded `K_n`
+  almost as `N_n(T_n)`; every `X q` is approximated by infinitely many `N_n`.
 -/
 
 import Hyp.Poly
@@ -37,7 +38,7 @@ def Cls {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] (t : E →L[ℂ] E
 $`\dim K_n < \dim K_{n+1}`, operators $`T_n` on $`K_n`, linear isometries
 $`V_n \colon K_n \to K_{n+1}`, linear maps $`V_n^-, V_n^+ \colon K_{n+1} \to K_n`, integers
 $`1 \le d_0 \le d_1 \le \cdots`, reals $`\eta_n \in (0, 2^{-n}]`, $`\theta_n \in (0,1]`,
-$`\mu_n > 0`, $`\gamma_n \ge 0`, integers $`c_n` and complex numbers $`a_n, b_n`. With
+$`\mu_n > 0`, $`\gamma_n \ge 0`, integers $`c_n` and polynomials $`N_n`. With
 $`\mathcal C_n = \mathcal C(T_n, d_n, \theta_n)`, the following hold for all $`n`.
 * (T1) $`\|T_n\| \le 3` and $`\|T_{n+1}V_n v - V_nT_n v\| \le \eta_{n+1}\|v\|`.
 * (T2) For every polynomial $`p` with $`\deg p < d_n` and $`v \in K_n`:
@@ -52,10 +53,12 @@ $`\mathcal C_n = \mathcal C(T_n, d_n, \theta_n)`, the following hold for all $`n
   $`|\langle w, Gv\rangle - \tfrac12(\langle V_n^+w, A^+V_n^+v\rangle + \langle V_n^-w, A^-V_n^-v\rangle)|
   \le \gamma_{n+1}\|v\|\|w\|`.
 * (T6) $`\gamma_{n+1} \le 2^{-(n+3)}\mu_k` for all $`k \le n` with $`k \equiv 1 \pmod 3`.
-* (T7) *Conversion.* If $`n \equiv 2 \pmod 3`: $`c_n < d_{n+1}`, $`\|T_{n+1}^{c_n}\| \le 30` and
-  $`\|T_{n+1}^{c_n}V_n v - V_n(a_n v + b_n T_n v)\| \le \eta_{n+1}\|v\|`.
-* (T8) Every $`(a,b)` with $`|a| + |b| \le 2` is approximated by $`(a_n, b_n)` for arbitrarily large
-  $`n \equiv 2 \pmod 3`. -/
+* (T7) *Conversion.* If $`n \equiv 2 \pmod 3`: $`\deg N_n < d_n`, $`c_n < d_{n+1}`,
+  $`\|T_{n+1}^{c_n}\| \le \|N_n(T_n)\| + 2` and
+  $`\|T_{n+1}^{c_n}V_n v - V_n N_n(T_n)v\| \le \eta_{n+1}\|v\|`.
+* (T8) For every polynomial $`q`, every $`\varepsilon > 0` and every $`M` there is
+  $`n \ge M` with $`n \equiv 2 \pmod 3`, $`\deg N_n \le \deg q + 1` and
+  $`\|N_n - Xq\|_1 \le \varepsilon`. -/
 @[blueprint]
 structure GTower where
   /-- the spaces $`K_n` -/
@@ -87,10 +90,9 @@ structure GTower where
   /-- the conversion exponent $`c_n` of the step from $`n` to $`n + 1` (meaningful for
   $`n \equiv 2 \pmod 3`) -/
   cexp : ℕ → ℕ
-  /-- the constant term $`a_n` of the conversion of the step from $`n` to $`n + 1` -/
-  ca : ℕ → ℂ
-  /-- the linear coefficient $`b_n` of the conversion of the step from $`n` to $`n + 1` -/
-  cb : ℕ → ℂ
+  /-- the conversion target $`N_n` of the step from $`n` to $`n + 1` (meaningful for
+  $`n \equiv 2 \pmod 3`) -/
+  cN : ℕ → ℂ[X]
   /-- $`d_n \ge 1` -/
   d_pos : ∀ n, 0 < d n
   /-- $`d_n \le d_{n+1}` -/
@@ -137,14 +139,16 @@ structure GTower where
   rank_lt : ∀ n, finrank ℂ (K n) < finrank ℂ (K (n + 1))
   /-- (T7) $`c_n < d_{n+1}` -/
   conv_lt : ∀ n, n % 3 = 2 → cexp n < d (n + 1)
-  /-- (T7) $`\|T_{n+1}^{c_n}\| \le 30` -/
-  conv_norm : ∀ n, n % 3 = 2 → ‖T (n + 1) ^ cexp n‖ ≤ 30
-  /-- (T7) $`T_{n+1}^{c_n}` acts on $`V_n K_n` almost as $`a_n + b_n T_n` -/
+  /-- (T7) $`\deg N_n < d_n` -/
+  conv_deg : ∀ n, n % 3 = 2 → (cN n).natDegree < d n
+  /-- (T7) $`\|T_{n+1}^{c_n}\| \le \|N_n(T_n)\| + 2` -/
+  conv_norm : ∀ n, n % 3 = 2 → ‖T (n + 1) ^ cexp n‖ ≤ ‖aeval (T n) (cN n)‖ + 2
+  /-- (T7) $`T_{n+1}^{c_n}` acts on $`V_n K_n` almost as $`N_n(T_n)` -/
   conv_apx : ∀ n, n % 3 = 2 → ∀ v : K n,
-    ‖(T (n + 1) ^ cexp n) (V n v) - V n (ca n • v + cb n • T n v)‖ ≤ η (n + 1) * ‖v‖
-  /-- (T8) the pairs $`(a_n, b_n)` are dense in $`\{|a| + |b| \le 2\}` along $`n \equiv 2 \pmod 3` -/
-  conv_dense : ∀ a b : ℂ, ‖a‖ + ‖b‖ ≤ 2 → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ,
-    ∃ n, N ≤ n ∧ n % 3 = 2 ∧ ‖ca n - a‖ ≤ ε ∧ ‖cb n - b‖ ≤ ε
+    ‖(T (n + 1) ^ cexp n) (V n v) - V n (aeval (T n) (cN n) v)‖ ≤ η (n + 1) * ‖v‖
+  /-- (T8) every $`Xq` is approximated by the targets $`N_n` of arbitrarily late conversion steps -/
+  conv_dense : ∀ q : ℂ[X], ∀ ε : ℝ, 0 < ε → ∀ M : ℕ, ∃ n, M ≤ n ∧ n % 3 = 2 ∧
+    (cN n).natDegree ≤ q.natDegree + 1 ∧ l1 (cN n - X * q) ≤ ε
 
 attribute [instance] GTower.nacg GTower.ips GTower.fd
 

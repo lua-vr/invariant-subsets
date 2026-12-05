@@ -119,7 +119,13 @@ with the Reach level $`b + 1 \equiv 1 \pmod 3`:
 # Conversion
 
 The conversion conditions (T7) and (T8) give the second hypothesis of the
-{bpref "Hyp.dense_orbit_of"}[hypercyclicity criterion].
+{bpref "Hyp.dense_orbit_of"}[hypercyclicity criterion]. At a conversion level $`m`, the power
+$`T^{c_m}` of the limit operator acts on $`J_mK_m` approximately as $`N_m(T)`, with norm bounded in
+terms of $`N_m`; since the targets $`N_m` approximate every polynomial $`Xq` with bounded degree, the
+norms $`\|N_m(T)\|` and $`\|N_m(T_m)\|` stay bounded along the relevant levels by the following
+crude estimate, which uses $`\|T\|, \|T_m\| \le 3`.
+
+{blueprint_decl Hyp.norm_aeval_le_three_pow}
 
 {blueprint_decl Hyp.GTower.conv_norm_le}
 

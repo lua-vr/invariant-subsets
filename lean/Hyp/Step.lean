@@ -87,19 +87,20 @@ theorem exists_A_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0
 
 -- The hypotheses `hθ`, `hθ1` are not needed for the conversion step (Split holds for every `θ`).
 set_option linter.unusedVariables false in
-/-- *Conversion step with chosen parameters.* Let $`(K, t)` be a block of size $`d \ge 1`,
-$`0 < \theta \le 1` and $`|\alpha| + |\beta| \le 2`. For every $`\eta_0 > 0` there is a step with
-error $`\eta \le \eta_0`, Split from $`\mathcal C(t, d, \theta)` to $`\mathcal C(S, Q, \theta)` with
-error $`6\theta`, and an exponent $`c < Q` with $`\|S^c\| \le 2\max(\|t\|, 2) + 22` and
-$`\|S^cVv - V(\alpha v + \beta tv)\| \le \eta\|v\|`. -/
+/-- *Conversion step with chosen parameters.* Let $`(K, t)` be a block of size $`d \ge 2`,
+$`0 < \theta \le 1`, and let $`N` be a polynomial with $`N(0) = 0` and $`\deg N < d`. For every
+$`\eta_0 > 0` there is a step with error $`\eta \le \eta_0`, Split from $`\mathcal C(t, d, \theta)`
+to $`\mathcal C(S, Q, \theta)` with error $`6\theta`, and an exponent $`c < Q` with
+$`\|S^c\| \le \|N(t)\| + 2` and $`\|S^cVv - V N(t)v\| \le \eta\|v\|`. -/
 @[blueprint]
-theorem exists_C_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 0 < d)
-    (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (α β : ℂ) (hαβ : ‖α‖ + ‖β‖ ≤ 2) (η0 : ℝ) (hη0 : 0 < η0) :
+theorem exists_C_step {t : K →L[ℂ] K} {d : ℕ} (hblk : IsBlock t d) (hd : 1 < d)
+    (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (N : ℂ[X]) (hN0 : N.coeff 0 = 0) (hNd : N.natDegree < d)
+    (η0 : ℝ) (hη0 : 0 < η0) :
     ∃ (X : StepData K t d) (c : ℕ), X.η ≤ η0 ∧ X.HasSplit θ θ (6 * θ) ∧ c < X.Q ∧
-      ‖X.S ^ c‖ ≤ 2 * max ‖t‖ 2 + 22 ∧
-      ∀ v : K, ‖(X.S ^ c) (X.V v) - X.V (α • v + β • t v)‖ ≤ X.η * ‖v‖ := by
+      ‖X.S ^ c‖ ≤ ‖aeval t N‖ + 2 ∧
+      ∀ v : K, ‖(X.S ^ c) (X.V v) - X.V (aeval t N v)‖ ≤ X.η * ‖v‖ := by
   have hη : 0 < min η0 1 := lt_min hη0 one_pos
-  obtain ⟨O⟩ := exists_COut hblk hd α β hαβ (min η0 1) hη (min_le_right _ _)
+  obtain ⟨O⟩ := exists_COut hblk hd N hN0 hNd.le (min η0 1) hη (min_le_right _ _)
   exact ⟨O.stepData hη, O.c, min_le_left _ _, O.hasSplit hη (min_le_right _ _) θ, O.c_lt,
     O.norm_pow, O.conv⟩
 

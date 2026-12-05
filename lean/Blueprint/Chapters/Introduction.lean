@@ -82,12 +82,12 @@ human expert.
 
 The proof has three parts.
 
-_A criterion_ (chapter "The hypercyclicity criterion"). If every non-zero vector is cyclic for $`T`,
-and if $`\alpha x + \beta Tx \in \overline{\operatorname{Orb}}(T,x)` for all $`x` and all
-$`\alpha, \beta \in \mathbb C` with $`|\alpha| + |\beta| \le 2`, then every non-zero vector is
-hypercyclic ({bpref "Hyp.dense_orbit_of"}[]). This reduces hypercyclicity to cyclicity plus the
-statement that the operators $`\alpha + \beta T` are, in the strong operator topology, limits of
-_powers_ of $`T` of bounded norm. Conditions of this kind are at the heart of Read's construction
+_A criterion_ (chapter "The hypercyclicity criterion"). If the space is infinite-dimensional, every
+non-zero vector is cyclic for $`T`, and $`Tq(T)x \in \overline{\operatorname{Orb}}(T,x)` for all $`x`
+and all polynomials $`q`, then every non-zero vector is hypercyclic ({bpref "Hyp.dense_orbit_of"}[]):
+for $`x \ne 0` also $`Tx \ne 0`, and the vectors $`q(T)Tx` are dense by cyclicity of $`Tx`. This
+reduces hypercyclicity to cyclicity plus the statement that the operators $`N(T)` with $`N(0) = 0`
+are, on each vector, limits of _powers_ of $`T`, with norms bounded in terms of $`N`. Conditions of this kind are at the heart of Read's construction
 {citep Rea88}[] and of its analysis in {citet GR14}[].
 
 _A tower_ (chapters "Generalized towers" and "From a tower to the operator"). As in
@@ -101,8 +101,8 @@ a bound $`\theta_n` on the $`\ell^1` norm of the coefficients of $`q`, and each 
 control all polynomials of degree less than $`\dim K_n` in terms of that $`\ell^1` norm. The steps
 come in three kinds, in periodic order: a two-ended step that provides Reach, a two-ended step that
 makes $`\theta_n` very small, and a one-ended _conversion step_, in which a power $`T_{n+1}^{c}` of
-norm at most $`30` acts on $`K_n` as $`\alpha + \beta T_n` up to a small error, where
-$`(\alpha, \beta)` runs through a dense sequence.
+norm at most $`\|N_n(T_n)\| + 2` acts on $`K_n` as $`N_n(T_n)` up to a small error, where the
+polynomials $`N_n` with $`N_n(0) = 0` run through a dense sequence.
 
 _The steps_ (chapters "Row systems" to "The recursion"). Both kinds of step are instances of one
 finite-dimensional construction, a _row system_. The new space is $`\mathbb C^{R \times \pi}`, the
