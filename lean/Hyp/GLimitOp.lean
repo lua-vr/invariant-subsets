@@ -9,8 +9,10 @@ of degree `< d n`) instead of from `‖p(A) − p(B)‖ ≤ (Σ i|c_i|)‖A − 
 `H` is any complete inner product space with compatible isometries `J n : K n → H` of dense union
 (`IspMinimal.IsEmbed 𝔗.V J`).  Main statements:
 * `proj_tendsto`: `‖x − P_N x‖ → 0` (generic);
-* `GTower.exists_limit_op`: there is `T` with `‖T‖ ≤ 3` and `‖T (J n v) − J n (T_n v)‖ ≤ 2^{-n} ‖v‖`;
-* `GTower.aeval_tendsto`: `J m (p(T_m) (J m)* x) → p(T) x` for every polynomial `p` and every `x ∈ H`;
+* `GTower.exists_limit_op`: the compressions `J_m T_m J_m*` converge strongly to some `T` with `‖T‖ ≤ 3`
+  and `‖T (J n v) − J n (T_n v)‖ ≤ 2^{-n} ‖v‖`;
+* `GTower.aeval_tendsto`: `J m (p(T_m) (J m)* x) → p(T) x` for every polynomial `p` and every `x ∈ H`,
+  since `J_m T_m^k J_m* = (J_m T_m J_m*)^k` for `k ≥ 1`;
 * `GTower.aeval_chain`: `‖p(T_m)‖ ≤ max ‖p(T_n)‖ (2 l1 p) + l1 p (2^{-n} − 2^{-m})` for `n ≤ m`, `deg p < d n`;
 * `GTower.IsLimit` (what the rest of the proof uses about `T`) and `GTower.exists_limit`:
   for `deg p < d n`,
@@ -55,6 +57,21 @@ theorem proj_tendsto' (hJ : IsEmbed V J) (x : H) :
   rw [tendsto_iff_norm_sub_tendsto_zero]
   simpa only [norm_sub_rev] using proj_tendsto hJ x
 
+/-- Powers of a uniformly bounded, strongly convergent family of operators converge strongly:
+$`S_i^{k+1}x - T^{k+1}x = S_i(S_i^kx - T^kx) + (S_iT^kx - T^{k+1}x)`. -/
+theorem tendsto_pow_apply_of_tendsto {𝕜 E ι : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {l : Filter ι} {S : ι → E →L[𝕜] E} {T : E →L[𝕜] E}
+    {C : ℝ} (hC : ∀ i, ‖S i‖ ≤ C) (h : ∀ x, Tendsto (fun i => S i x) l (𝓝 (T x))) (k : ℕ)
+    (x : E) : Tendsto (fun i => (S i ^ k) x) l (𝓝 ((T ^ k) x)) := by
+  induction k generalizing x with
+  | zero => simpa using tendsto_const_nhds
+  | succ k ih =>
+    simp only [pow_succ', mul_apply_eq_comp]
+    have h1 : Tendsto (fun i => S i ((S i ^ k) x - (T ^ k) x)) l (𝓝 0) := by
+      refine squeeze_zero_norm (fun i => (S i).le_of_opNorm_le (hC i) _) ?_
+      simpa using (tendsto_iff_norm_sub_tendsto_zero.mp (ih x)).const_mul C
+    simpa using h1.add (h ((T ^ k) x))
+
 end Generic
 
 namespace GTower
@@ -73,15 +90,6 @@ variable (𝔗 : GTower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace �
 
 theorem d_le {n m : ℕ} (h : n ≤ m) : 𝔗.d n ≤ 𝔗.d m :=
   monotone_nat_of_le_succ 𝔗.d_mono h
-
-/-- `‖(T_m)^i u‖ ≤ 3^i ‖u‖`. -/
-theorem norm_pow_apply_le (m i : ℕ) (u : 𝔗.K m) : ‖(𝔗.T m ^ i) u‖ ≤ 3 ^ i * ‖u‖ := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    rw [pow_succ', mul_apply_eq_comp, pow_succ]
-    have h := (𝔗.T m).le_of_opNorm_le (𝔗.norm_T m) ((𝔗.T m ^ i) u)
-    linarith
 
 /-! ### The limit operator -/
 
@@ -107,31 +115,49 @@ private theorem exists_up' (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 
     rw [half_pow_succ] at h1 ⊢
     linarith
 
-/-- The operator `J_n T_n J_n*` on `H`, i.e. `T_n` extended by zero. -/
-private theorem exists_compress (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ) :
-    ∃ A : H →L[ℂ] H, (∀ x, ‖A x‖ ≤ 3 * ‖x‖) ∧ ∀ v, A (J n v) = J n (𝔗.T n v) := by
-  refine ⟨(J n).toContinuousLinearMap ∘L 𝔗.T n ∘L adj (J n), ?_, ?_⟩
-  · intro x
+/-- The compression $`J_nT_nJ_n^*` of $`T_n` to $`H`, i.e. $`T_n` extended by zero. -/
+def compress (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ) : H →L[ℂ] H :=
+  (J n).toContinuousLinearMap ∘L 𝔗.T n ∘L adj (J n)
+
+theorem compress_apply (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ) (x : H) :
+    𝔗.compress J n x = J n (𝔗.T n (adj (J n) x)) :=
+  rfl
+
+theorem norm_compress_le (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ) : ‖𝔗.compress J n‖ ≤ 3 :=
+  ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun x => by
     have h3 := (𝔗.T n).le_of_opNorm_le (𝔗.norm_T n) (adj (J n) x)
     have h2 := norm_adj_le (J n) x
-    simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
-      LinearIsometry.norm_map]
+    rw [compress_apply, LinearIsometry.norm_map]
     linarith
-  · intro v
-    simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, adj_J]
+
+theorem compress_apply_J (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (n : ℕ) (v : 𝔗.K n) :
+    𝔗.compress J n (J n v) = J n (𝔗.T n v) := by
+  rw [compress_apply, adj_J]
+
+/-- Since $`J_m^*J_m = 1`, the powers of the compression are the compressions of the powers. -/
+theorem compress_pow_apply (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (m k : ℕ) (x : H) :
+    (𝔗.compress J m ^ (k + 1)) x = J m ((𝔗.T m ^ (k + 1)) (adj (J m) x)) := by
+  induction k with
+  | zero => simp [compress_apply]
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ' (𝔗.T m) (k + 1), mul_apply_eq_comp,
+      compress_apply, adj_J]
 
 /-- *(L1)* Let $`J_n \colon K_n \to H` be linear isometries into a complete inner product space with
-$`J_{n+1}V_n = J_n` and $`\bigcup_n J_nK_n` dense. There is a bounded operator $`T` on $`H` with
-$`\|T\| \le 3` and $`\|TJ_n v - J_nT_n v\| \le 2^{-n}\|v\|` for all $`n` and $`v \in K_n`.
+$`J_{n+1}V_n = J_n` and $`\bigcup_n J_nK_n` dense. The compressions $`J_mT_mJ_m^*` converge strongly
+to a bounded operator $`T` on $`H` with $`\|T\| \le 3` and $`\|TJ_n v - J_nT_n v\| \le 2^{-n}\|v\|`
+for all $`n` and $`v \in K_n`.
 
-The operator $`T` is the strong limit of the compressions $`J_mT_mJ_m^*`: for $`v \in K_n` the
-vectors $`J_mT_mv^{(m)}` form a Cauchy sequence by (T1), with increments at most
-$`\eta_{m+1}\|v\|` and $`\sum_{m>n}\eta_m \le 2^{-n}`. -/
+For $`v \in K_n` the vectors $`J_mT_mv^{(m)}` form a Cauchy sequence by (T1), with increments at
+most $`\eta_{m+1}\|v\|` and $`\sum_{m>n}\eta_m \le 2^{-n}`. -/
 @[blueprint (uses := ["IspMinimal.IsEmbed"])]
 theorem exists_limit_op (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) :
     ∃ T : H →L[ℂ] H, ‖T‖ ≤ 3 ∧
-      ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖ := by
-  choose A hA hAJ using 𝔗.exists_compress J
+      (∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) ∧
+      ∀ x, Tendsto (fun m => 𝔗.compress J m x) atTop (𝓝 (T x)) := by
+  set A := 𝔗.compress J
+  have hA : ∀ m x, ‖A m x‖ ≤ 3 * ‖x‖ := fun m => (A m).le_of_opNorm_le (𝔗.norm_compress_le J m)
+  have hAJ : ∀ m v, A m (J m v) = J m (𝔗.T m v) := 𝔗.compress_apply_J J
   have key : ∀ n (v : 𝔗.K n) m, n ≤ m →
       ‖A m (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖ := by
     intro n v m hm
@@ -180,49 +206,34 @@ theorem exists_limit_op (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed �
   have hL : ∀ x, ‖L x‖ ≤ 3 * ‖x‖ := by
     intro x
     exact le_of_tendsto' (hf x).norm (fun m => hA m x)
-  refine ⟨L.mkContinuous 3 hL, L.mkContinuous_norm_le (by norm_num) hL, fun n v => ?_⟩
+  refine ⟨L.mkContinuous 3 hL, L.mkContinuous_norm_le (by norm_num) hL, fun n v => ?_, hf⟩
   refine le_of_tendsto ((hf (J n v)).sub_const (J n (𝔗.T n v))).norm ?_
   filter_upwards [eventually_ge_atTop n] with m hm using key n v m hm
 
-/-! ### Powers and polynomials of the limit operator as strong limits -/
+/-! ### Polynomials of the limit operator as strong limits -/
 
-/-- `J_m T_m^i J_m* x → T^i x`. -/
-theorem pow_tendsto (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
-    (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) (i : ℕ) (x : H) :
-    Tendsto (fun m => J m ((𝔗.T m ^ i) (adj (J m) x))) atTop (𝓝 ((T ^ i) x)) := by
-  induction i with
-  | zero =>
-    simp only [pow_zero, one_apply_eq_self]
-    exact proj_tendsto' hJ x
-  | succ i ih =>
-    have h1 : Tendsto (fun m => T (J m ((𝔗.T m ^ i) (adj (J m) x)))) atTop
-        (𝓝 ((T ^ (i + 1)) x)) := by
-      rw [pow_succ', mul_apply_eq_comp]
-      exact (T.continuous.tendsto _).comp ih
-    have h2 : Tendsto (fun m => J m ((𝔗.T m ^ (i + 1)) (adj (J m) x)) -
-        T (J m ((𝔗.T m ^ i) (adj (J m) x)))) atTop (𝓝 0) := by
-      refine squeeze_zero_norm (a := fun m => (1 / 2 : ℝ) ^ m * (3 ^ i * ‖x‖)) (fun m => ?_) ?_
-      · rw [pow_succ', mul_apply_eq_comp, norm_sub_rev]
-        refine (hi m _).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-        exact (𝔗.norm_pow_apply_le m i _).trans
-          (mul_le_mul_of_nonneg_left (norm_adj_le _ _) (by positivity))
-      · simpa using half_pow_tendsto.mul_const (3 ^ i * ‖x‖)
-    have h3 := h2.add h1
-    simpa using h3
+/-- Let $`T` be the strong limit of the compressions $`J_mT_mJ_m^*`. For every polynomial $`p` and
+$`x \in H`, $`J_m\,p(T_m)\,J_m^*x \to p(T)x` as $`m \to \infty`.
 
-/-- For every polynomial $`p` and $`x \in H`, $`J_m\,p(T_m)\,J_m^*x \to p(T)x` as $`m \to \infty`. -/
+For $`k \ge 1`, $`J_mT_m^kJ_m^* = (J_mT_mJ_m^*)^k` since $`J_m^*J_m = 1`, and these powers converge
+strongly to $`T^k` since $`\|J_mT_mJ_m^*\| \le 3`; for $`k = 0`, $`J_mJ_m^* = P_m \to 1`. -/
 @[blueprint]
 theorem aeval_tendsto (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) (T : H →L[ℂ] H)
-    (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) (p : ℂ[X]) (x : H) :
+    (hS : ∀ x, Tendsto (fun m => 𝔗.compress J m x) atTop (𝓝 (T x))) (p : ℂ[X]) (x : H) :
     Tendsto (fun m => J m (aeval (𝔗.T m) p (adj (J m) x))) atTop (𝓝 (aeval T p x)) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
     simp only [map_add, add_apply]
     exact hp.add hq
   | monomial i a =>
-    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, smul_apply,
-      map_smul]
-    exact (𝔗.pow_tendsto J hJ T hi i x).const_smul a
+    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
+      smul_apply, map_smul]
+    refine Tendsto.const_smul ?_ a
+    rcases i with _ | k
+    · simp only [pow_zero, one_apply_eq_self]
+      exact proj_tendsto' hJ x
+    · simpa only [compress_pow_apply] using
+        tendsto_pow_apply_of_tendsto (𝔗.norm_compress_le J) hS (k + 1) x
 
 omit [CompleteSpace H] in
 /-- A vector of level `n` seen at a higher level `m`: the accumulated `spill` for a polynomial of degree
@@ -289,17 +300,18 @@ structure IsLimit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (T : H →L[ℂ] H) : P
   aeval_norm : ∀ n (p : ℂ[X]), p.natDegree < 𝔗.d n →
     ‖aeval T p‖ ≤ max ‖aeval (𝔗.T n) p‖ (2 * l1 p) + l1 p * (1 / 2) ^ n
 
-/-- An operator $`T` with property (L1) also has property (L2), by {name}`aeval_tendsto` and
-{name}`aeval_chain`. -/
+/-- An operator $`T` with property (L1) that is the strong limit of the compressions $`J_mT_mJ_m^*`
+also has property (L2), by {name}`aeval_tendsto` and {name}`aeval_chain`. -/
 @[blueprint]
 theorem isLimit_of_inter (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J)
     (T : H →L[ℂ] H) (hT : ‖T‖ ≤ 3)
-    (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖) :
+    (hi : ∀ n (v : 𝔗.K n), ‖T (J n v) - J n (𝔗.T n v)‖ ≤ (1 / 2) ^ n * ‖v‖)
+    (hS : ∀ x, Tendsto (fun m => 𝔗.compress J m x) atTop (𝓝 (T x))) :
     𝔗.IsLimit J T := by
   have hinter : ∀ n (p : ℂ[X]), p.natDegree < 𝔗.d n → ∀ v : 𝔗.K n,
       ‖aeval T p (J n v) - J n (aeval (𝔗.T n) p v)‖ ≤ l1 p * (1 / 2) ^ n * ‖v‖ := by
     intro n p hp v
-    have hlim := ((𝔗.aeval_tendsto J hJ T hi p (J n v)).sub_const (J n (aeval (𝔗.T n) p v))).norm
+    have hlim := ((𝔗.aeval_tendsto J hJ T hS p (J n v)).sub_const (J n (aeval (𝔗.T n) p v))).norm
     refine le_of_tendsto' ((tendsto_add_atTop_iff_nat n).mpr hlim) fun k => ?_
     obtain ⟨w, hw, hb⟩ := 𝔗.exists_up_aeval J hJ n p hp v (k + n) (Nat.le_add_left n k)
     have hw' : adj (J (k + n)) (J n v) = w := by rw [← hw, adj_J]
@@ -340,8 +352,8 @@ $`T` on $`H` with the properties (L1) and (L2). -/
 @[blueprint]
 theorem exists_limit (J : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed 𝔗.V J) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimit J T := by
-  obtain ⟨T, hT, hi⟩ := 𝔗.exists_limit_op J hJ
-  exact ⟨T, 𝔗.isLimit_of_inter J hJ T hT hi⟩
+  obtain ⟨T, hT, hi, hS⟩ := 𝔗.exists_limit_op J hJ
+  exact ⟨T, 𝔗.isLimit_of_inter J hJ T hT hi hS⟩
 
 /-! ### Consequences for the class `cls n` -/
 

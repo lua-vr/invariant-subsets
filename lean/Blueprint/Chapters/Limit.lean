@@ -35,8 +35,10 @@ $`J_n`, and $`H = \ell^2` only at the end.
 {blueprint_decl Hyp.GTower.exists_limit_op}
 
 To control polynomials of the limit operator, one iterates (T2) from level $`n` to level $`m`, and
-passes to the strong limit of the compressions $`J_m\,p(T_m)\,J_m^*`; this works because $`T_m` and
-$`T` are uniformly bounded and nearly intertwined by $`J_m`.
+passes to the strong limit of the compressions $`J_m\,p(T_m)\,J_m^*`. These converge strongly to
+$`p(T)`: for $`k \ge 1`, $`J_mT_m^kJ_m^* = (J_mT_mJ_m^*)^k` since $`J_m^*J_m = 1`, and powers of a
+uniformly bounded strongly convergent sequence converge strongly; for $`k = 0`,
+$`J_mJ_m^* = P_m \to 1`.
 
 {blueprint_decl Hyp.GTower.aeval_chain}
 
