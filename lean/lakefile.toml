@@ -1,5 +1,7 @@
 name = "invariant-subsets"
 defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal"]
+# Non-module files import Mathlib, which sets `requiresModuleSystem`.
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false
@@ -7,11 +9,12 @@ weak.verso.blueprint.project = "InvariantSubsets"
 
 # verso-blueprint's v4.37.0 branch pins the Lean 4.37.0-rc1 stack; the pins below select the rc2
 # releases matching this project's toolchain. Its library is not a `module`, so the files using
-# `@[blueprint]` (Hyp/, Solution.lean) are not modules either.
+# `@[blueprint]` (Hyp/, Solution.lean) are not modules either. The fork adds `allowNonModules` to
+# upstream's v4.37.0, silencing Lake's module-system warnings for its files.
 [[require]]
 name = "verso-blueprint"
-git = "https://github.com/leanprover/verso-blueprint"
-rev = "v4.37.0"
+git = "https://github.com/lua-vr/verso-blueprint"
+rev = "allow-non-modules-v4.37.0"
 
 [[require]]
 name = "verso"
