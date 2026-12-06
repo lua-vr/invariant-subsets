@@ -1,0 +1,1209 @@
+%DIF 1-2c1-2
+%DIF LATEXDIFF DIFFERENCE FILE
+%DIF DEL paper-old.tex   Sun Dec  6 13:00:20 2026
+%DIF ADD ../paper.tex    Sun Dec  6 13:16:40 2026
+%DIF < % Snapshot of paper/paper.tex at commit 982f791 (the first account), the base of paper-diff.tex.
+%DIF < % An exposition of the Lean development in lean/Hyp.
+%DIF -------
+% A Hilbert space operator for which every nonzero vector has a dense orbit. %DIF > 
+% Simplified version: conversion to polynomials without constant term, by a single fan of rows. %DIF > 
+%DIF -------
+% Compile with:  pdflatex paper.tex  (twice, for references).
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+%DIF 11c11
+%DIF < \hypersetup{pdftitle={A bounded operator on l2 without non-trivial closed invariant subsets},pdfauthor={Claude (Anthropic)}}
+%DIF -------
+\hypersetup{pdftitle={A Hilbert space operator for which every nonzero vector has a dense orbit}} %DIF > 
+%DIF -------
+
+%DIF 13a13-14
+\numberwithin{equation}{section} %DIF > 
+ %DIF > 
+%DIF -------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+%DIF 25-26c27-28
+%DIF < \newcommand{\lone}[1]{\|#1\|_{1}}
+%DIF < \newcommand{\norm}[1]{\|#1\|}
+%DIF -------
+\newcommand{\norm}[1]{\lVert #1\rVert} %DIF > 
+\newcommand{\lone}[1]{\lVert #1\rVert_{1}} %DIF > 
+%DIF -------
+\newcommand{\ip}[2]{\langle #1, #2\rangle}
+\newcommand{\Orb}{\operatorname{Orb}}
+%DIF 29c31
+%DIF < \newcommand{\cl}{\operatorname{cl}}
+%DIF -------
+\newcommand{\Pol}{\mathcal{P}} %DIF > 
+%DIF -------
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Cls}{\mathcal{C}}
+%DIF 34a36
+\newcommand{\E}{\mathbb{E}} %DIF > 
+%DIF -------
+\newcommand{\lean}[1]{\texttt{#1}}
+%DIF 35d38
+%DIF < \setlength{\emergencystretch}{3em}
+%DIF -------
+
+%DIF 37-38c39-43
+%DIF < \title[No non-trivial closed invariant subsets on $\ell^2$]{A bounded operator on $\ell^2$ without\\non-trivial closed invariant subsets}
+%DIF < \author[Claude]{Claude\\Anthropic}
+%DIF -------
+\title[Every nonzero vector has a dense orbit]{A Hilbert space operator for which\\ every nonzero vector has a dense orbit} %DIF > 
+\author{Claude} %DIF > 
+\author{Francisco} %DIF > 
+\author{Lua} %DIF > 
+\author{Waleed} %DIF > 
+%DIF -------
+\date{4 December 2026}
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+%DIF UNDERLINE PREAMBLE %DIF PREAMBLE
+\RequirePackage[normalem]{ulem} %DIF PREAMBLE
+\RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
+\providecommand{\DIFaddtex}[1]{{\protect\color{blue}\uwave{#1}}} %DIF PREAMBLE
+\providecommand{\DIFdeltex}[1]{{\protect\color{red}\sout{#1}}} %DIF PREAMBLE
+%DIF SAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
+\providecommand{\DIFaddend}{} %DIF PREAMBLE
+\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
+\providecommand{\DIFdelend}{} %DIF PREAMBLE
+\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
+\providecommand{\DIFmodend}{} %DIF PREAMBLE
+%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
+\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
+\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
+%DIF HYPERREF PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFadd}[1]{\texorpdfstring{\DIFaddtex{#1}}{#1}} %DIF PREAMBLE
+\providecommand{\DIFdel}[1]{\texorpdfstring{\DIFdeltex{#1}}{}} %DIF PREAMBLE
+%DIF AMSMATHULEM PREAMBLE %DIF PREAMBLE
+\makeatletter %DIF PREAMBLE
+\let\sout@orig\sout %DIF PREAMBLE
+\renewcommand{\sout}[1]{\ifmmode\text{\sout@orig{\ensuremath{#1}}}\else\sout@orig{#1}\fi} %DIF PREAMBLE
+\makeatother %DIF PREAMBLE
+%DIF COLORLISTINGS PREAMBLE %DIF PREAMBLE
+\RequirePackage{listings} %DIF PREAMBLE
+\RequirePackage{color} %DIF PREAMBLE
+\lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
+%DIF DIFCODE_UNDERLINE %DIF PREAMBLE
+  moredelim=[il][\color{red}\sout]{\%DIF\ <\ }, %DIF PREAMBLE
+  moredelim=[il][\color{blue}\uwave]{\%DIF\ >\ } %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstdefinestyle{DIFverbatimstyle}{ %DIF PREAMBLE
+	language=DIFcode, %DIF PREAMBLE
+	basicstyle=\ttfamily, %DIF PREAMBLE
+	columns=fullflexible, %DIF PREAMBLE
+	keepspaces=true %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim}[1][]{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim*}[1][]{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstset{extendedchars=\true,inputencoding=utf8}
+
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
+
+% Added by fixdiff.py: macros and labels of the old version that occur in deleted text.
+\usepackage{array}
+\providecommand{\cl}{\operatorname{cl}}
+\setlength{\emergencystretch}{3em}
+\hypersetup{hypertexnames=false}
+\makeatletter
+\newlabel{cor:main}{{1.2}{1}{}{}{}}
+\newlabel{sec:criterion}{{2}{2}{}{}{}}
+\newlabel{thm:criterion}{{2.1}{2}{}{}{}}
+\newlabel{rem:growth}{{2.2}{3}{}{}{}}
+\newlabel{sec:tower}{{3}{3}{}{}{}}
+\newlabel{def:tower}{{3.2}{3}{}{}{}}
+\newlabel{thm:exists}{{3.4}{4}{}{}{}}
+\newlabel{sec:rows}{{5}{5}{}{}{}}
+\newlabel{eq:Spi}{{2}{6}{}{}{}}
+\newlabel{lem:P}{{5.1}{6}{}{}{}}
+\newlabel{eq:off}{{5}{7}{}{}{}}
+\newlabel{sec:astep}{{6}{7}{}{}{}}
+\newlabel{thm:astep}{{6.1}{7}{}{}{}}
+\newlabel{sec:cstep}{{7}{8}{}{}{}}
+\newlabel{sec:recursion}{{8}{10}{}{}{}}
+\newlabel{sec:lean}{{9}{10}{}{}{}}
+\makeatother
+\begin{document}
+
+\begin{abstract}
+We describe a bounded \DIFdelbegin \DIFdel{linear operator $T$ on the Hilbert space $\ell^2$ such that the orbit $\{T^n x : n \ge 0\}$ of every non-zero vector $x$ is dense. Equivalently, the only closed sets $C \subseteq \ell^2$ with $T(C) \subseteq C$ are $\emptyset$, $\{0\}$ and $\ell^2$. This answers the invariant subset problem for Hilbert spacein the negative. The }\DIFdelend operator \DIFdelbegin \DIFdel{is a limit of nilpotent operators $T_n$ on finite-dimensional spaces $K_0 \subset K_1 \subset \cdots$}\DIFdelend \DIFaddbegin \DIFadd{on complex $\ell^2$ whose only closed invariant subsets are the empty set, the origin and the whole space}\DIFaddend . \DIFaddbegin \DIFadd{The construction arranges two properties in a single operator. Every nonzero vector is cyclic, and for every polynomial $q$ selected powers of the operator approximate $Tq(T)$ on every vector. }\DIFaddend Cyclicity of \DIFdelbegin \DIFdel{every non-zero vector is obtained as in the recent counterexample to the invariant subspace problem on $\ell^2$; the new ingredient, in the spirit of Read's construction on $\ell^1$, is a family of }\emph{\DIFdel{conversion steps}}%DIFAUXCMD
+\DIFdel{, in which a uniformly bounded power of $T$ acts on $K_n$ almost as $\alpha + \beta T$. The complete proof has been formalized in Lean~4 with Mathlib; this paper is an exposition of that formal proof and has not been refereed}\DIFdelend \DIFaddbegin \DIFadd{$Tx$ then turns into density of the orbit of $x$. Both properties come from one finite device, a fan of rows in a nilpotent chain: it makes a single long power act on an old block as a prescribed polynomial without constant term, while keeping that power bounded on the whole new block. We explain the finite construction through truncated polynomials, prove the estimates for the passage to the Hilbert space limit, and give a realisation on a closed subspace of the classical Hardy space}\DIFaddend .
+\end{abstract}
+
+\maketitle
+
+\section{\DIFdelbegin \DIFdel{Introduction}\DIFdelend \DIFaddbegin \DIFadd{From invariant subspaces to invariant sets}\DIFaddend }\DIFaddbegin \label{sec:intro}
+\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{The problem}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Let $X$ be a separable infinite-dimensional complex Banach space and $T$ a }\DIFdelend \DIFaddbegin \DIFadd{For a }\DIFaddend bounded linear operator \DIFdelbegin \DIFdel{on $X$. A closed set $C \subseteq X$ is }\emph{\DIFdel{invariant}} %DIFAUXCMD
+\DIFdel{if $T(C) \subseteq C$, and }\emph{\DIFdel{non-trivial}} %DIFAUXCMD
+\DIFdel{if $C \notin \{\emptyset, \{0\}, X\}$. The }\emph{\DIFdel{invariant subspace problem}} %DIFAUXCMD
+\DIFdel{asks whether every $T$ has a non-trivial closed invariant linear subspace; the }\emph{\DIFdel{invariant subset problem}} %DIFAUXCMD
+\DIFdel{asks the same for closed invariant sets. Since the closure of an orbit
+}\[ \DIFdel{\Orb(T,x) = \{T^n x : n \ge 0\} }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$T$ on a complex Hilbert space $H$ and a vector $x \in H$, set
+}\[ \DIFadd{\Orb(T,x) = \{T^n x : n \ge 0\}, \qquad \Pol(T,x) = \{p(T)x : p \in \C[z]\}. }\]\DIFaddend 
+\DIFdelbegin \DIFdel{is }\DIFdelend \DIFaddbegin \DIFadd{Their norm closures are, respectively, }\DIFaddend the smallest closed invariant set \DIFdelbegin \DIFdel{containing }\DIFdelend \DIFaddbegin \DIFadd{and the smallest closed invariant linear subspace containing }\DIFaddend $x$\DIFdelbegin \DIFdel{, the operator $T$ has no non-trivial closed invariant subset if and only if every non-zero }\DIFdelend \DIFaddbegin \DIFadd{. A }\DIFaddend vector is \emph{hypercyclic} \DIFdelbegin \DIFdel{, that is , has a dense orbit. It has no non-trivial closed invariant subspace if and only if every non-zero vector is }\emph{\DIFdel{cyclic}}%DIFAUXCMD
+\DIFdel{, that is, the linear span }\DIFdelend \DIFaddbegin \DIFadd{if the first closure is $H$, and }\emph{\DIFadd{cyclic}} \DIFadd{if the second closure is $H$. The distinction is already visible in $Tx + T^2x$. It always belongs to the polynomial orbit. What could force a single iterate $T^n x$ to approximate it?
+}
+
+\begin{theorem}\label{thm:main}
+\DIFadd{There exists a bounded linear operator $T$ on $\ell^2(\N_0;\C)$, with $\norm{T} \le 3$, for which every nonzero vector is hypercyclic. Its only closed invariant subsets are $\emptyset$, $\{0\}$ and $\ell^2$.
+}\end{theorem}
+
+\DIFadd{The assertion about closed sets follows from the assertion about orbits: any closed invariant set containing $x$ contains the closure }\DIFaddend of its orbit\DIFdelbegin \DIFdel{is dense. }\DIFdelend \DIFaddbegin \DIFadd{. The example transports by a unitary map to any separable infinite-dimensional complex Hilbert space.
+}\DIFaddend 
+
+\DIFdelbegin \DIFdel{For Banach spaces both problems have negative answers. Enflo~\mbox{%DIFAUXCMD
+\cite{Enf87} }\hskip0pt%DIFAUXCMD
+and Read ~\mbox{%DIFAUXCMD
+\cite{Rea84,Rea85} }\hskip0pt%DIFAUXCMD
+constructed operators without non-trivial closed invariant subspaces, and Read~\mbox{%DIFAUXCMD
+\cite{Rea88} }\hskip0pt%DIFAUXCMD
+constructed }\DIFdelend \DIFaddbegin \DIFadd{The two equalities needed for the theorem have different histories. On Banach spaces, the work of Enflo and Read provided operators with no nontrivial closed invariant subspace~\mbox{%DIFAUXCMD
+\cite{Enf87,Rea84,Rea85}}\hskip0pt%DIFAUXCMD
+. Read later produced }\DIFaddend an operator on $\ell^1$ for which every \DIFdelbegin \DIFdel{non-zero vector is hypercyclic. }\DIFdelend \DIFaddbegin \DIFadd{nonzero orbit is dense~\mbox{%DIFAUXCMD
+\cite{Rea88}}\hskip0pt%DIFAUXCMD
+; }\DIFaddend Grivaux and Roginskaya \DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
+\cite{GR14} }\hskip0pt%DIFAUXCMD
+gave a unified treatment of the constructions of }\DIFdelend \DIFaddbegin \DIFadd{developed a general account of the construction~\mbox{%DIFAUXCMD
+\cite{GR14}}\hskip0pt%DIFAUXCMD
+. For a further dynamical consequence of }\DIFaddend Read's \DIFdelbegin \DIFdel{type; see also~\mbox{%DIFAUXCMD
+\cite{GR20}}\hskip0pt%DIFAUXCMD
+. These constructions use the geometry of $\ell^1$-like or non-reflexive spaces in an essential way. On Hilbert space, a }\DIFdelend \DIFaddbegin \DIFadd{method, see Grivaux~\mbox{%DIFAUXCMD
+\cite{Gri20}}\hskip0pt%DIFAUXCMD
+. On a Hilbert space they constructed an operator for which the closure of each orbit equals the closed linear span of that orbit~\mbox{%DIFAUXCMD
+\cite[Theorem~1.1]{GR08}}\hskip0pt%DIFAUXCMD
+. The recent Hilbert-space }\DIFaddend counterexample to the invariant subspace problem \DIFdelbegin \DIFdel{was recently given in~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+, together with a formalization in Lean.
+}\DIFdelend \DIFaddbegin \DIFadd{gives an operator for which the polynomial orbit of every nonzero vector is dense~\mbox{%DIFAUXCMD
+\cite{ISP}}\hskip0pt%DIFAUXCMD
+. The construction studied here~\mbox{%DIFAUXCMD
+\cite{Orig} }\hskip0pt%DIFAUXCMD
+arranges both equalities for the same operator:
+}\[ \DIFadd{\overline{\Orb(T,x)} = \overline{\Pol(T,x)} = H \qquad (x \ne 0). }\]
+\DIFadd{The operator of~\mbox{%DIFAUXCMD
+\cite{ISP} }\hskip0pt%DIFAUXCMD
+is a contraction, so every closed ball centred at zero is invariant. Passing from subspaces to sets requires changing the construction itself.
+}\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{Result}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Throughout, $\ell^2 = \ell^2(\N,\C)$.
+}\DIFdelend \DIFaddbegin \DIFadd{The argument of Sections~\ref{sec:plan}--\ref{sec:assembly} has been checked in the Lean proof assistant; see the note at the end of the paper.
+}\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{theorem}[\lean{HypSolution.allHypercyclic}]\label{thm:main}
+%DIFDELCMD < %%%
+\DIFdel{There is a bounded linear operator $T$ on $\ell^2$ such that $\Orb(T,x)$ is dense in $\ell^2$ for every $x \ne 0$. }%DIFDELCMD < \end{theorem}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \section{\DIFadd{Plan of the proof}}\label{sec:plan}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{corollary}[\lean{HypSolution.onL2}, \lean{HypSolution.not\_ISubsetP}]\label{cor:main}
+%DIFDELCMD < %%%
+\DIFdel{For the operator $T$ ofTheorem~\ref{thm:main}, every closed set $C \subseteq \ell^2$ with $T(C) \subseteq C$ is $\emptyset$, $\{0\}$ or $\ell^2$. Consequently it is not true that every bounded operator on every separable infinite-dimensional complex Hilbert space has a non-trivial closed invariant subset.
+}%DIFDELCMD < \end{corollary}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \subsection{\DIFadd{Why polynomials without constant term suffice}}
+\DIFadd{Suppose that a bounded sequence of powers $T^{n_j}$ converges strongly to $T + T^2$. Then $T^{n_j}x \to Tx + T^2x$ for every $x$: a single iterate recovers a sum of two orbit vectors. We shall arrange the same for every polynomial without constant term. The polynomial orbit of $Tx$ consists of exactly the vectors $q(T)Tx = (zq)(T)x$, so cyclicity of $Tx$ does the rest.
+}\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{lemma}\label{lem:criterion}
+\DIFaddend Let \DIFdelbegin \DIFdel{$C$ be closed and invariant. If $C$ contains some $x \ne 0$, then $C \supseteq \cl \Orb(T,x) = \ell^2$. Otherwise $C \subseteq \{0\}$.
+}%DIFDELCMD < \end{proof}
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{Since a closed subspace is a closed set, $T$ has no non-trivial closed invariantsubspace either, so Theorem~\ref{thm:main} strengthens the main theorem of~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+.
+The operator constructed here satisfies $\norm{T} \le 3$; it is necessarily not a contraction (Remark~\ref{rem:growth}).
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Status of the proof}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{The proof was found and written by an AI system (Claude, Anthropic), working with a proof assistant, at the request of a user who suggested combining the ideas of ~\mbox{%DIFAUXCMD
+\cite{ISP26} }\hskip0pt%DIFAUXCMD
+and~\mbox{%DIFAUXCMD
+\cite{Rea88}}\hskip0pt%DIFAUXCMD
+. Every statement labelled with a Lean name below is a theorem of the Lean development described in Section~\ref{sec:lean}, which compiles without \lean{sorry} and uses only the three standard axioms of Lean and Mathlib. The statements of Theorem~\ref{thm:main} and Corollary~\ref{cor:main} are formulated in a short file that depends on Mathlib only, so that they can be read independently of the proof.
+The present text is an account of the mathematics behind the formal proof. It gives complete proofs of the soft parts and describes the constructions and the main estimates of the two inductive steps; for the full details of those estimates the Lean files are the reference. Neither the text nor the formal development has been reviewed by a human expert at the time of writing.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Idea of the proof}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{The proof has three parts.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\emph{\DIFdel{A criterion}} %DIFAUXCMD
+\DIFdel{(Section~\ref{sec:criterion}). If every non-zero }\DIFdelend \DIFaddbegin \DIFadd{$\dim H \ge 2$, and suppose that every nonzero }\DIFaddend vector is cyclic for $T$\DIFdelbegin \DIFdel{, and if $\alpha x + \beta T x \in \cl\Orb(T,x)$ for all $x$ and all $\alpha, \beta \in \C$ with $|\alpha| + |\beta| \le 2$}\DIFdelend \DIFaddbegin \DIFadd{. If $Tq(T)x \in \overline{\Orb(T,x)}$ for every $x \in H$ and every polynomial $q$}\DIFaddend , then every non\DIFdelbegin \DIFdel{-}\DIFdelend zero vector is hypercyclic.
+\DIFdelbegin \DIFdel{This reduces hypercyclicity to cyclicity plus the statement that the operators $\alpha + \beta T$ are, in the strong operator topology, limits of }\emph{\DIFdel{powers}} %DIFAUXCMD
+\DIFdel{of $T$ of bounded norm. Conditions of this kind are at the heart of Read's construction~\mbox{%DIFAUXCMD
+\cite{Rea88} }\hskip0pt%DIFAUXCMD
+and of its analysis in ~\mbox{%DIFAUXCMD
+\cite{GR14}}\hskip0pt%DIFAUXCMD
+. }\DIFdelend \DIFaddbegin \end{lemma}
+\DIFaddend 
+
+\DIFdelbegin \emph{\DIFdel{A tower}} %DIFAUXCMD
+\DIFdel{(Sections~\ref{sec:tower} and ~\ref{sec:limit}).
+As in~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+, $T$ is the limit of nilpotent operators $T_n$ with cyclic vectors on finite-dimensional spaces $K_0 \subset K_1 \subset \cdots$, and cyclicity of every non-zero vector is proved by contradiction from two properties of the steps, }\emph{\DIFdel{Reach}} %DIFAUXCMD
+\DIFdelend \DIFaddbegin \begin{proof}
+\DIFadd{Let $x \ne 0$. If $Tx = 0$, then $p(T)x = p(0)x$ for every polynomial $p$, so $\Pol(T,x) = \C x$, which is not dense because $\dim H \ge 2$. This contradicts the cyclicity of $x$. Hence $Tx \ne 0$, }\DIFaddend and \DIFdelbegin \emph{\DIFdel{Split}}%DIFAUXCMD
+\DIFdel{. The operators of ~\mbox{%DIFAUXCMD
+\cite{ISP26} }\hskip0pt%DIFAUXCMD
+are contractions, and a contraction leaves every closed ball centred at $0$ invariant.
+We therefore need a tower with growth, and the argument of ~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+, which uses contractivity to control polynomials of $T$ on the far part of the space, has to be reorganised. The class of ``admissible'' polynomials $q(T_n)$ at level $n$ now carries a bound $\theta_n$ on the $\ell^1$ norm of the coefficients of $q$,
+and each step is required to control all polynomials of degree less than $\dim K_n$ in terms of that $\ell^1$ norm. The steps come in three kinds, in periodic order: a two-ended step that provides Reach, a two-ended step that makes $\theta_n$ very small, and a one-ended }\emph{\DIFdel{conversion step}}%DIFAUXCMD
+\DIFdel{, in which a power $T_{n+1}^{c}$ of norm at most $30$ acts on $K_n$ as $\alpha + \beta T_n$ up to a small error, where $(\alpha,\beta)$ runs through a dense sequence. }%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\emph{\DIFdel{The steps}} %DIFAUXCMD
+\DIFdel{(Sections~\ref{sec:rows}--\ref{sec:recursion}). Both kinds of step are instances of one finite-dimensional construction, a }\emph{\DIFdel{row system}}%DIFAUXCMD
+\DIFdel{. The new space is $\C^{R \times \pi}$, the new operator $S$ is a nilpotent shift along an explicitly prescribed basis (the }\emph{\DIFdel{chain}}%DIFAUXCMD
+\DIFdel{), and the chain is designed so that $S$ is a tiny perturbation of the direct sum of copies of the old operator and of weighted shifts with weights between $1$ and $2^{1/d}$, while $S^{\pi}$ maps each row to the next one. The freedom in prescribing how the chain vectors of a row are expressed through those of the previous row gives $S^{\pi}$ the required form}\DIFdelend \DIFaddbegin \DIFadd{$Tx$ is cyclic: the vectors $q(T)Tx$, $q \in \C[z]$, are dense in $H$. Each of them lies in the closed set $\overline{\Orb(T,x)}$ by hypothesis. Therefore $\overline{\Orb(T,x)} = H$}\DIFaddend .
+\DIFaddbegin \end{proof}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \subsection{%%%
+\DIFdel{Notation}%DIFDELCMD < \MBLOCKRIGHTBRACE
+%DIFDELCMD < %%%
+\DIFdel{Inner products are linear in the second variable. For a polynomial $p = \sum_k p_k X^k \in \C[X]$ we write $\lone{p} = \sum_k |p_k|$. Operator norms are denoted $\norm{\cdot}$. A }\emph{\DIFdel{block}} %DIFAUXCMD
+\DIFdel{of size $d \ge 1$ is a pair $(K,t)$ of a }\DIFdelend \DIFaddbegin \DIFadd{Targets without constant term are also the natural ones for the finite construction. Section~\ref{sec:conv} shows that a single group of rows, the same device that separates two copies in Section~\ref{sec:sep}, makes one long power act as any such target. The first account of the construction~\mbox{%DIFAUXCMD
+\cite{Orig} }\hskip0pt%DIFAUXCMD
+used affine targets $aI + bT$ and recovered all polynomials by factorisation into affine factors; affine targets with $a \ne 0$ required many additional rows with growing scales (Remark~\ref{rem:affine}).
+}
+
+\subsection{\DIFadd{What is built at a finite stage}}
+\DIFadd{A }\emph{\DIFadd{block}} \DIFadd{is a }\DIFaddend $d$-dimensional \DIFdelbegin \DIFdel{complex Hilbert space $K$ and }\DIFdelend \DIFaddbegin \DIFadd{Hilbert space $K$ with }\DIFaddend a nilpotent operator \DIFdelbegin \DIFdel{$t$ on $K$ with a cyclic vector }\DIFdelend \DIFaddbegin \DIFadd{$t$ and a vector }\DIFaddend $e$ \DIFdelbegin \DIFdel{; thus }\DIFdelend \DIFaddbegin \DIFadd{for which }\DIFaddend $e, te, \dots, t^{d-1}e$ is \DIFdelbegin \DIFdel{a basis of $K$ and $t^d = 0$. }\DIFdelend \DIFaddbegin \DIFadd{a basis. A larger block contains one or two isometric copies of $K$. It has a new chain basis $h_{s,i}$ arranged in rows of length $L$. Its operator $S$ advances by one place in the chain; hence $S^L$ advances by one row. Figure~\ref{fig:rows} shows the part of the construction responsible for conversion.
+}\DIFaddend 
+
+\DIFdelbegin \section{\DIFdel{The criterion}}%DIFAUXCMD
+\addtocounter{section}{-1}%DIFAUXCMD
+%DIFDELCMD < \label{sec:criterion}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{figure}[ht]
+\[
+\DIFaddFL{\begin{array}{ccccccc}
+h_{0,0} & \xrightarrow{\ S\ } & h_{0,1} & \xrightarrow{\ S\ } & h_{0,2} & \longrightarrow & \cdots \\[2pt]
+\Big\downarrow{\scriptstyle S^L} & & \Big\downarrow{\scriptstyle S^L} & & \Big\downarrow{\scriptstyle S^L} & & \\[2pt]
+h_{1,0} & \xrightarrow{\ S\ } & h_{1,1} & \xrightarrow{\ S\ } & h_{1,2} & \longrightarrow & \cdots
+\end{array}
+}\]
+\caption{\DIFaddFL{The beginning of two successive rows. The horizontal arrows specify the dynamics. Choosing the new row vectors specifies the action of the vertical arrows on the old block.}}\label{fig:rows}
+\end{figure}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{theorem}[\lean{Hyp.dense\_orbit\_of}]\label{thm:criterion}
+%DIFDELCMD < %%%
+\DIFdel{Let $T$ be a bounded operator on a complex Hilbert space $H$. Assume that
+}%DIFDELCMD < \begin{enumerate}
+\begin{enumerate}%DIFAUXCMD
+%DIFDELCMD < \item[(i)] %%%
+\item[\DIFdel{(i)}]%DIFAUXCMD
+\DIFdel{for all non-zero $x, y \in H$ there is a polynomial $p$ with $\ip{y}{p(T)x} \ne 0$;
+}%DIFDELCMD < \item[(ii)] %%%
+\item[\DIFdel{(ii)}]%DIFAUXCMD
+\DIFdel{for all $x \in H$ and all $\alpha,\beta \in \C$ with $|\alpha| + |\beta| \le 2$, the vector $\alpha x + \beta T x$ lies in $\cl\Orb(T,x)$. }
+\end{enumerate}%DIFAUXCMD
+%DIFDELCMD < \end{enumerate}
+%DIFDELCMD < %%%
+\DIFdel{Then $\Orb(T,x)$ is dense in $H$ for every $x \ne 0$. }%DIFDELCMD < \end{theorem}
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{proof}
+%DIFDELCMD < %%%
+\DIFdel{Let $\mathcal A$ be the set of bounded operators $A$ on $H$ such that $Ax \in \cl\Orb(T,x)$ for every $x \in H$.
+If $y \in \cl\Orb(T,x)$ then $T^n y \in \cl\Orb(T,x)$ for all $n$, by continuity of $T^n$, so $\cl\Orb(T,y) \subseteq \cl\Orb(T,x)$. Hence if $A, B \in \mathcal A$ then $ABx \in \cl\Orb(T,Bx) \subseteq \cl\Orb(T,x)$: the set $\mathcal A$ is closed under products. It contains the identity, and by (ii) it contains $\alpha + \beta T$ whenever $|\alpha| + |\beta| \le 2$}\DIFdelend \DIFaddbegin \DIFadd{For a first example take an old orthonormal pair $e_0, e_1$ with $te_0 = e_1$ and $te_1 = 0$, and the target $N(z) = z$. Identify this pair with the first two positions of row zero, let $\varphi_{s,i}$ denote orthonormal coordinate vectors, and fill the rest of row zero with the small vectors $h_{0,i} = g\rho^i\varphi_{0,i}$. The first new row has a head of length one,
+}\[ \DIFadd{h_{1,0} = h_{0,1} + \Gamma\varphi_{1,0}, }\]
+\DIFadd{and the rest of the row is again filled with $h_{1,i} = g\rho^i\varphi_{1,i}$. Thus
+}\[ \DIFadd{S^L e_0 = e_1 + \Gamma\varphi_{1,0}, \qquad S^L e_1 = g\rho\,\varphi_{1,1}. }\]
+\DIFadd{Small $\Gamma, g$ make $S^L$ close to $t$ on the old pair. The difficult requirement concerns the entire enlarged space: the norm of this same high power must remain bounded independently of the stage. In this example it can be checked by hand. Since $\varphi_{1,0} = \Gamma^{-1}(h_{1,0} - h_{0,1})$, the power $S^L$ maps it to $-\Gamma^{-1}h_{1,1} = -(g\rho/\Gamma)\varphi_{1,1}$, which is small when $g \ll \Gamma$. It moves the rest of row zero onto the rest of row one, and it kills the rest of row one, where the chain ends. Section~\ref{sec:conv} shows that one group of $d$ rows achieves the same for every target without constant term}\DIFaddend .
+
+\DIFdelbegin \DIFdel{Taking $\beta = 0$, all constants of modulus }\DIFdelend \DIFaddbegin \subsection{\DIFadd{How the pieces fit together}}
+\DIFadd{First, preserve cyclicity. Given two nonzero vectors $x, y$, we need a polynomial $q$ with $\ip{y}{q(T)x} \ne 0$. One finite step supplies a positive inner product whenever the input meets its first copy and the test vector meets its last copy. This is Reach. At later levels a polynomial must still act in two copies as two independently chosen old polynomials. This is Split. Averaging over the possible sequences of copies keeps a fixed fraction of the original positive inner product. The errors incurred after that stage can be made smaller than this fraction.
+}
+
+\DIFadd{Second, recover polynomials by powers. At recurring stages a single large power acts on the old block almost as a prescribed $N(t)$ with $N(0) = 0$, and its norm on the whole new block exceeds $\norm{N(t)}$ by }\DIFaddend at most $2$\DIFdelbegin \DIFdel{lie in $\mathcal A$, and since every $c \in \C$ is a product of such constants, all constants lie in $\mathcal A$. Let $\lambda \in \C$. If $|\lambda| \le 1$ then $T - \lambda \in \mathcal A$ directly. If $|\lambda| > 1$ then $\lambda^{-1}T - 1 \in \mathcal A$, and multiplying by the constant $\lambda$ gives $T - \lambda \in \mathcal A$. Every non-zero polynomial is a constant times a product of factors $X - \lambda$, so $p(T) \in \mathcal A$ for every polynomial $p$.
+}\DIFdelend \DIFaddbegin \DIFadd{. The targets come back, at arbitrarily late stages, arbitrarily close to every polynomial $zq$. The uniform bound for each selected power permits passage from old vectors to any vector in the limit. The full family of powers is unbounded, as it must be for a dense orbit.
+}\DIFaddend 
+
+\DIFdelbegin \DIFdel{Now let $x \ne 0$. The closed set $\cl\Orb(T,x)$ contains the linear subspace $\{p(T)x : p \in \C[X]\}$, hence its closure $M$. If $M \ne H$ there is a non-zero $y$ orthogonal to $M$, contradicting (i). So $\cl\Orb(T,x) = H$.
+}%DIFDELCMD < \end{proof}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{Third, choose the parameters in the right order. A Reach step gives a positive margin $\mu$ by compactness. The next step shrinks the permitted coefficient size $\theta$ of the test polynomials. Only then do we perform conversion, whose splitting error is bounded by $6\theta$. This intermediate step is needed because $\mu$ depends on the choice of test polynomials at the stage where it is obtained. Once $\mu$ is fixed, all later errors can be chosen relative to it. Section~\ref{sec:assembly} gives the full induction.
+}\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{remark}\label{rem:growth}
+%DIFDELCMD < %%%
+\DIFdel{If $\norm{T} \le 1$ then every closed ball centred at $0$ is invariant. More generally a hypercyclic operator has unbounded powers. This is reflected in condition (ii), which involves constants $\alpha$ of modulus larger than $1$.
+}%DIFDELCMD < \end{remark}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{We first show exactly which finite estimates are sufficient, in Section~\ref{sec:limit}. Sections~\ref{sec:blocks}--\ref{sec:sep} build blocks satisfying them. Inner products are linear in the second argument; all vector closures and all unqualified norms are Hilbert-space or operator norms as appropriate.
+}\DIFaddend 
+
+\section{\DIFdelbegin \DIFdel{Generalized towers}\DIFdelend \DIFaddbegin \DIFadd{Passing from finite blocks to the limiting operator}\DIFaddend }\DIFdelbegin %DIFDELCMD < \label{sec:tower}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{sec:limit}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{definition}[\lean{Hyp.Cls}]
+%DIFDELCMD < %%%
+\DIFdel{For an operator $t$ on a normed space, an integer $d$ and $\theta > 0$ let
+}\[ \DIFdel{\Cls(t,d,\theta) = \bigl\{ q(t) : q \in \C[X],\ X^2 \mid q,\ \deg q < d,\ \lone{q} \le \theta,\ \norm{q(t)} \le 1 \bigr\}. }\]%DIFAUXCMD
+%DIFDELCMD < \end{definition}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{An early level of the construction will detect two given nonzero vectors. Later levels must preserve the resulting positive matrix coefficient while approximating the vectors ever more closely. A second use of the same levels is to approximate a prescribed polynomial by a single power. We record the estimates needed for these two arguments together.
+}\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{definition}[\lean{Hyp.GTower}]\label{def:tower}
+%DIFDELCMD < %%%
+\DIFdel{A }\emph{\DIFdel{generalized tower}} %DIFAUXCMD
+\DIFdel{consists of finite-dimensional complex Hilbert spaces }\DIFdelend \DIFaddbegin \DIFadd{Let }\DIFaddend $K_n$ \DIFdelbegin \DIFdel{$(n \ge 0)$ with $\dim K_n < \dim K_{n+1}$, operators $T_n$ on $K_n$, linear isometries }\DIFdelend \DIFaddbegin \DIFadd{be finite-dimensional Hilbert spaces of strictly increasing dimension, let }\DIFaddend $V_n \colon K_n \to K_{n+1}$ \DIFdelbegin \DIFdel{, linear maps $V_n^{-}, V_n^{+} \colon K_{n+1} \to K_n$, integers }\DIFdelend \DIFaddbegin \DIFadd{be isometries, and let $t_n$ act on $K_n$. Suppose }\DIFaddend $1 \le d_0 \le d_1 \le \cdots$ \DIFdelbegin \DIFdel{, real numbers $\eta_n \in (0, 2^{-n}]$, $\theta_n \in (0,1]$, $\mu_n > 0$, $\gamma_n \ge 0$, integers$c_n$ and complex numbers $a_n, b_n$, such that the following hold for all $n$. We write $\Cls_n = \Cls(T_n, d_n, \theta_n)$.
+}%DIFDELCMD < \begin{enumerate}
+%DIFDELCMD < \item[(T1)] %%%
+\DIFdel{$\norm{T_n} \le 3$, and $\norm{T_{n+1} V_n v - V_n T_n v} \le \eta_{n+1} \norm{v}$ for $v \in K_n$. }%DIFDELCMD < \item[(T2)] %%%
+\DIFdel{For every polynomial $p$ with $\deg p < d_n$ and every }\DIFdelend \DIFaddbegin \DIFadd{are integers. For $p(z) = \sum_j p_j z^j$ put $\lone{p} = \sum_j |p_j|$. At level $n$ we use the class of operators
+}\[ \DIFadd{\Cls_n = \bigl\{ q(t_n) : z^2 \mid q,\ \deg q < d_n,\ \lone{q} \le \theta_n,\ \norm{q(t_n)} \le 1 \bigr\}. }\]
+\DIFadd{Here $0 < \theta_n \le 1$ and the zero polynomial is admissible. The coefficient bound will allow a polynomial chosen at a finite level to act with controlled norm on the whole Hilbert space.
+}
+
+\emph{\DIFadd{Compatibility of successive levels.}} \DIFadd{Assume $\norm{t_n} \le 3$ and $0 < \eta_n \le 2^{-n}$. For }\DIFaddend $v \in K_n$ \DIFdelbegin \DIFdel{,
+}\begin{align*}
+ \DIFdel{\norm{p(T_{n+1})} }&\DIFdel{\le \max\bigl(\norm{p(T_n)},\, 2\lone{p}\bigr) + \eta_{n+1}\lone{p},}\\
+ \DIFdel{\norm{p(T_{n+1}) V_n v - V_n\, p(T_n) v} }&\DIFdel{\le \eta_{n+1} \lone{p}\, \norm{v}.
+}\end{align*}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{require
+}\[ \DIFadd{\norm{t_{n+1}V_n v - V_n t_n v} \le \eta_{n+1}\norm{v}. }\]\DIFaddend 
+\DIFdelbegin %DIFDELCMD < \item[(T3)] %%%
+\DIFdel{$V_n^{\pm} V_n = \mathrm{id}_{K_n}$, and $\tfrac12\bigl(\norm{V_n^{-}v}^2 + \norm{V_n^{+}v}^2\bigr) \le \norm{v}^2$ for $v \in K_{n+1}$. }%DIFDELCMD < \item[(T4)] %%%
+\DIFdelend \DIFaddbegin \DIFadd{For every polynomial of degree less than $d_n$ require also
+}\begin{align}
+ \DIFadd{\norm{p(t_{n+1})} }&\DIFadd{\le \max\{\norm{p(t_n)},\, 2\lone{p}\} + \eta_{n+1}\lone{p}, \label{eq:polyle}}\\
+ \DIFadd{\norm{p(t_{n+1})V_n v - V_n\, p(t_n) v} }&\DIFadd{\le \eta_{n+1}\lone{p}\,\norm{v}. \label{eq:spill}
+}\end{align}
+
+\emph{\DIFadd{Detection and propagation.}} \DIFadd{Two maps $V_n^{-}, V_n^{+} \colon K_{n+1} \to K_n$ recover the embedded old space and satisfy the mean-square bound
+}\[ \DIFadd{V_n^{-}V_n = V_n^{+}V_n = I, \qquad \tfrac12\bigl(\norm{V_n^{-}v}^2 + \norm{V_n^{+}v}^2\bigr) \le \norm{v}^2. }\]
+\DIFadd{Write $F_n v = (V_n^{-}v, V_n^{+}v)$, giving the two-point space $\{-,+\}$ the uniform probability measure. Thus $F_n$ is a contraction from $K_{n+1}$ into $L^2(\{-,+\}; K_n)$. For operators $A^{-}, A^{+}$ on $K_n$ let $M_A$ apply $A^{-}$ and $A^{+}$ in the respective coordinates. We need the following two properties.
+}\begin{itemize}
+\item \DIFaddend \emph{Reach.} If $n \equiv 0 \pmod 3$\DIFaddbegin \DIFadd{, there is a number $\mu_{n+1} > 0$ such that whenever $\norm{v}, \norm{w} \le 2$ in $K_{n+1}$ }\DIFaddend and \DIFdelbegin \DIFdel{$v, w \in K_{n+1}$ satisfy $\norm{v}, \norm{w} \le 2$, $\norm{V_n^{-}v} \ge \tfrac12$ and $\norm{V_n^{+}w} \ge \tfrac12$, then there is }\DIFdelend \DIFaddbegin \DIFadd{$\norm{V_n^{-}v}, \norm{V_n^{+}w} \ge \frac{1}{2}$, some }\DIFaddend $A \in \Cls_{n+1}$ \DIFdelbegin \DIFdel{with }\DIFdelend \DIFaddbegin \DIFadd{satisfies }\DIFaddend $\re\ip{w}{Av} \ge \mu_{n+1}$.
+\DIFdelbegin %DIFDELCMD < \item[(T5)] %%%
+\item[\DIFdel{(T5)}]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \item \DIFaddend \emph{Split.} \DIFdelbegin \DIFdel{For all $A^{+}, A^{-} \in \Cls_n$ there is }\DIFdelend \DIFaddbegin \DIFadd{At every level, for any $A^{-}, A^{+} \in \Cls_n$ there is a }\DIFaddend $G \in \Cls_{n+1}$ \DIFdelbegin \DIFdel{such that for all $v, w \in K_{n+1}$
+}\[ \DIFdel{\Bigl| \ip{w}{Gv} - \tfrac12\bigl( \ip{V_n^{+}w}{A^{+}V_n^{+}v} + \ip{V_n^{-}w}{A^{-}V_n^{-}v} \bigr) \Bigr| \le \gamma_{n+1} \norm{v}\norm{w}. }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{with $\norm{G - F_n^{*}M_AF_n} \le \gamma_{n+1}$. The errors $\gamma_j \ge 0$ satisfy
+}\[ \DIFadd{\gamma_{n+1} \le 2^{-(n+3)}\mu_k \qquad (k \le n,\ k \equiv 1 \pmod 3). }\]\DIFaddend 
+\DIFdelbegin %DIFDELCMD < \item[(T6)] %%%
+\item[\DIFdel{(T6)}]%DIFAUXCMD
+\DIFdel{$\gamma_{n+1} \le 2^{-(n+3)} \mu_k$ for all $k \le n$ with $k \equiv 1 \pmod 3$. }%DIFDELCMD < \item[(T7)] %%%
+\item[\DIFdel{(T7)}]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \end{itemize}
+\DIFadd{Reach provides one positive matrix coefficient. Split allows the polynomial to be chosen separately on each branch and transports the average back to the next level.
+}
+
+\DIFaddend \emph{Conversion \DIFaddbegin \DIFadd{of a power to a polynomial}\DIFaddend .} \DIFdelbegin \DIFdel{If }\DIFdelend \DIFaddbegin \DIFadd{At levels }\DIFaddend $n \equiv 2 \pmod 3$ \DIFdelbegin \DIFdel{then $c_n < d_{n+1}$, $\norm{T_{n+1}^{c_n}} \le 30$, and for $v \in K_n$
+}\[ \DIFdel{\norm{T_{n+1}^{c_n} V_n v - V_n(a_n v + b_n T_n v)} \le \eta_{n+1}\norm{v}. }\]%DIFAUXCMD
+%DIFDELCMD < \item[(T8)] %%%
+\DIFdel{For all $a, b \in \C$ }\DIFdelend \DIFaddbegin \DIFadd{assume there are a polynomial $N_n$ }\DIFaddend with \DIFdelbegin \DIFdel{$|a| + |b| \le 2$, all $\eps > 0$ }\DIFdelend \DIFaddbegin \DIFadd{$N_n(0) = 0$ }\DIFaddend and \DIFdelbegin \DIFdel{all $N$ there is $n \ge N$ with
+$n \equiv 2 \pmod 3$, $|a_n - a| \le \eps$ }\DIFdelend \DIFaddbegin \DIFadd{$\deg N_n < d_n$, }\DIFaddend and \DIFdelbegin \DIFdel{$|b_n - b| \le \eps$.
+}%DIFDELCMD < \end{enumerate}
+%DIFDELCMD < \end{definition}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{a nonnegative integer $c_n < d_{n+1}$, such that
+}\begin{equation}\DIFadd{\label{eq:conv}
+ \norm{t_{n+1}^{c_n}} \le \norm{N_n(t_n)} + 2, \qquad \norm{t_{n+1}^{c_n}V_n v - V_n N_n(t_n) v} \le \eta_{n+1}\norm{v} \quad (v \in K_n).
+}\end{equation}
+\DIFadd{Require also that the targets approximate every polynomial without constant term at arbitrarily late levels: for every polynomial $q$, every $\eps > 0$ and every $M$ there is a level $n \ge M$ with
+}\begin{equation}\DIFadd{\label{eq:dense}
+ n \equiv 2 \pmod 3, \qquad \deg N_n \le \deg q + 1, \qquad \lone{N_n - zq} \le \eps.
+}\end{equation}
+\DIFaddend 
+
+\DIFdelbegin \DIFdel{Compared with the towers of~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+, the operators are not contractions, the unit ball of the ideal $T_n^2\C[T_n]$ is replaced by the smaller class $\Cls_n$, the requirement that $T_{n+1}$ be close in norm to an ampliation of $T_n$ is replaced by (T2), Reach is required only at every third level, and (T7), (T8) are new. The role of the three residues modulo $3$ is explained in Section~\ref{sec:recursion}.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{The two main results are:
+}%DIFDELCMD < 
+
+%DIFDELCMD < \begin{theorem}[\lean{Hyp.GTower.exists\_hypercyclic}]%%%
+\DIFdelend \DIFaddbegin \begin{theorem}\DIFaddend \label{thm:abstract}
+\DIFdelbegin \DIFdel{If a generalized tower exists, then there is a bounded }\DIFdelend \DIFaddbegin \DIFadd{Under these assumptions the Hilbert space obtained by completing the union of the embedded $K_n$ carries an }\DIFaddend operator $T$\DIFdelbegin \DIFdel{on $\ell^2$}\DIFdelend , with $\norm{T} \le 3$, \DIFdelbegin \DIFdel{such that every non-zero vector has a }\DIFdelend \DIFaddbegin \DIFadd{for which every nonzero vector has }\DIFaddend dense orbit. \DIFdelbegin %DIFDELCMD < \end{theorem}
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{theorem}[\lean{Hyp.exists\_tower}]\label{thm:exists}
+%DIFDELCMD < %%%
+\DIFdel{A generalized tower exists}\DIFdelend \DIFaddbegin \DIFadd{For every polynomial $q$ there is a sequence of powers of $T$, bounded in norm, that converges strongly to $Tq(T)$}\DIFaddend .
+\end{theorem}
+
+\DIFdelbegin \DIFdel{Theorem~\ref{thm:abstract} is proved in Section~\ref{sec:limit} and Theorem~\ref{thm:exists} in Sections~\ref{sec:rows}--\ref{sec:recursion}. Together they give Theorem~\ref{thm:main}. }%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\section{\DIFdel{From a tower to the operator}}%DIFAUXCMD
+\addtocounter{section}{-1}%DIFAUXCMD
+%DIFDELCMD < \label{sec:limit}
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{Fix a generalized tower. Since $\dim K_n$ is strictly increasing, there are linear isometries $J_n \colon K_n \to \ell^2$ with $J_{n+1}V_n = J_n$ and $\bigcup_n J_n K_n$ dense in }\DIFdelend \DIFaddbegin \DIFadd{Let $H$ be this completion and let $J_n \colon K_n \to H$ be the canonical isometries, so $J_{n+1}V_n = J_n$. Write $P_n = J_nJ_n^{*}$. Then $P_n \to I$ strongly. The space $H$ is separable and infinite-dimensional, hence unitarily isomorphic to }\DIFaddend $\ell^2$.
+\DIFdelbegin \DIFdel{Let $P_n = J_n J_n^{*}$ be the orthogonal projection onto $J_n K_n$.
+}\DIFdelend 
+
+\DIFdelbegin \subsection{\DIFdel{The limit operator}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{lemma}[\lean{Hyp.GTower.exists\_limit}]%%%
+\DIFdelend \DIFaddbegin \begin{lemma}\DIFaddend \label{lem:limit}
+There is \DIFdelbegin \DIFdel{a bounded }\DIFdelend \DIFaddbegin \DIFadd{an }\DIFaddend operator $T$ \DIFdelbegin \DIFdel{on $\ell^2$ such that }%DIFDELCMD < \begin{enumerate}
+%DIFDELCMD < \item[(L1)] %%%
+\DIFdel{$\norm{T} \le 3$ and $\norm{T J_n v - J_n T_n v} \le 2^{-n}\norm{v}$ for all $n$ and $v \in K_n$;
+}%DIFDELCMD < \item[(L2)] %%%
+\DIFdel{for every $n$, every polynomial $p$ with }\DIFdelend \DIFaddbegin \DIFadd{of norm at most $3$ such that $\norm{TJ_n v - J_n t_n v} \le 2^{-n}\norm{v}$. For }\DIFaddend $\deg p < d_n$ \DIFdelbegin \DIFdel{and every $v \in K_n$,
+}\begin{align*}
+\DIFdel{\norm{p(T) J_n v - J_n\, p(T_n) v} }&\DIFdel{\le 2^{-n}\lone{p}\,\norm{v}, }\\
+\DIFdel{\norm{p(T)} }&\DIFdel{\le \max\bigl(\norm{p(T_n)},\, 2\lone{p}\bigr) + 2^{-n}\lone{p}.
+}\end{align*}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{one has
+}\begin{align*}
+ \DIFadd{\norm{p(T)J_n v - J_n\, p(t_n) v} }&\DIFadd{\le 2^{-n}\lone{p}\,\norm{v},}\\
+ \DIFadd{\norm{p(T)} }&\DIFadd{\le \max\{\norm{p(t_n)},\, 2\lone{p}\} + 2^{-n}\lone{p}.
+}\end{align*}\DIFaddend 
+\DIFdelbegin %DIFDELCMD < \end{enumerate}
+%DIFDELCMD < %%%
+\DIFdelend \end{lemma}
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}[Sketch of proof]
+%DIFDELCMD < %%%
+\DIFdel{For $v \in K_n$ and $m \ge n$ let $v^{(m)} \in K_m$ }\DIFdelend \DIFaddbegin \begin{proof}
+\DIFadd{Let $v_m$ }\DIFaddend be the image \DIFdelbegin \DIFdel{of $v$ under $V_{m-1}\cdots V_n$. By (T1) the vectors $J_m T_m v^{(m)}$ form a Cauchy sequence, with increments bounded by $\eta_{m+1}\norm{v}$, and $\sum_{m > n} \eta_m \le 2^{-n}$. The compressions $J_m T_m J_m^{*}$ }\DIFdelend \DIFaddbegin \DIFadd{in $K_m$ of $v \in K_n$, for $m \ge n$. The successive differences of $J_m t_m v_m$ }\DIFaddend have norm at most \DIFdelbegin \DIFdel{$3$ and therefore converge strongly on $\ell^2$ }\DIFdelend \DIFaddbegin \DIFadd{$\eta_{m+1}\norm{v}$, and $\sum_{j > n}\eta_j \le 2^{-n}$. Hence $J_m t_m J_m^{*}$ converges on $\bigcup_n J_nK_n$. The uniform norm bound $3$ gives strong convergence on all of $H$ }\DIFaddend to an operator $T$ \DIFdelbegin \DIFdel{satisfying (L1). For (L2), iterating (T2) from level $n$ to level $m$ gives , for $\deg p < d_n \le d_m$}\DIFdelend \DIFaddbegin \DIFadd{and the stated estimate for $TJ_nv$. For fixed $p$, uniform boundedness also gives $p(J_mt_mJ_m^{*}) \to p(T)$ strongly}\DIFaddend , \DIFdelbegin \begin{gather*} \DIFdel{\norm{p(T_m)} \le \max\bigl(\norm{p(T_n)}, 2\lone{p}\bigr) + \lone{p} \sum_{n < j \le m}\eta_j, }\\ \DIFdel{\norm{p(T_m) v^{(m)} - (p(T_n)v)^{(m)}} \le \lone{p}\norm{v}\sum_{n < j \le m}\eta_j, }\end{gather*}%DIFAUXCMD
+\DIFdel{and $J_m p(T_m) J_m^{*} \to p(T)$ stronglyas $m \to \infty$, because $T_m$ and $T$ are uniformly bounded and nearly intertwined by $J_m$. }\DIFdelend \DIFaddbegin \DIFadd{by induction on powers. Subtracting $p(0)(I - P_m)$ shows that $J_m p(t_m) J_m^{*} \to p(T)$ strongly. Iterate~\eqref{eq:spill} on $v_m$ and~\eqref{eq:polyle} in norm. In each estimate the accumulated error is at most $\lone{p}\sum_{j>n}\eta_j$, with the additional factor $\norm{v}$ in the vector estimate. Passing to the limit proves both claims.
+}\DIFaddend \end{proof}
+
+In particular, if \DIFdelbegin \DIFdel{$A = q(T_n) \in \Cls_n$, then, since $\lone{q} \le \theta_n \le 1$ and $\norm{q(T_n)} \le 1$, }\begin{displaymath}\DIFdel{%DIFDELCMD < %%%
+ \norm{q(T)} \le 3, \qquad \norm{q(T)J_n v - J_n A v} \le 2^{-n}\norm{v} \quad (v \in K_n).
+}\end{displaymath}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$A = q(t_n) \in \Cls_n$ and $q$ is a polynomial witnessing membership, then
+}\begin{equation}\DIFadd{\label{eq:cls}
+ \norm{q(T)} \le 3, \qquad \norm{q(T)J_n - J_nA} \le 2^{-n}.
+}\end{equation}\DIFaddend 
+\DIFdelbegin \DIFdel{This is the point at which the $\ell^1$ bound inthe definition of $\Cls_n$ replaces the contractivity used in~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+: the operator $q(T)$ is bounded on the whole of $\ell^2$ by a constant independent of $n$, although it is only known explicitly on $K_n$}\DIFdelend \DIFaddbegin \DIFadd{The uniform bound in~\eqref{eq:cls} permits us to choose a different polynomial at every late level}\DIFaddend .
+
+\DIFdelbegin \subsection{\DIFdel{Cyclicity}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{proposition}[\lean{Hyp.GTower.cyclic}]%%%
+\DIFdelend \DIFaddbegin \begin{proposition}\DIFaddend \label{prop:cyclic}
+For \DIFdelbegin \DIFdel{all non-zero $x, y \in \ell^2$ there is a }\DIFdelend \DIFaddbegin \DIFadd{nonzero $\xi, \zeta \in H$ some }\DIFaddend polynomial $q$ \DIFdelbegin \DIFdel{with $\ip{y}{q(T)x} \ne 0$. }\DIFdelend \DIFaddbegin \DIFadd{satisfies $\re\ip{\zeta}{q(T)\xi} > 0$. Consequently every nonzero vector is cyclic for $T$.
+}\DIFaddend \end{proposition}
+
+\DIFdelbegin \DIFdel{The proof follows the three steps Fibers, Splitting and Limit of~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+; we recall it because the bookkeeping is different.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelend \begin{proof}
+\DIFdelbegin \DIFdel{Suppose that $\xi, \zeta$ are unit vectorswith $\ip{\zeta}{q(T)\xi} = 0$ for all polynomials $q$. Choose }\DIFdelend \DIFaddbegin \DIFadd{Normalise both vectors. Fix an early level }\DIFaddend $b \equiv 0 \pmod 3$ \DIFdelbegin \DIFdel{with $\norm{\xi - P_b\xi} \le \tfrac18$ }\DIFdelend \DIFaddbegin \DIFadd{at which $\norm{\xi - P_b\xi}, \norm{\zeta - P_b\zeta} \le 1/8$. Put $k = b + 1$, $u = V_bJ_b^{*}\xi$ and $u' = V_bJ_b^{*}\zeta$. These two vectors in $K_k$ have norms between $7/8$ }\DIFaddend and \DIFdelbegin \DIFdel{$\norm{\zeta - P_b\zeta} \le \tfrac18$, and put $a_0 = J_b^{*}\xi$, $b_0 = J_b^{*}\zeta \in K_b$, so that $\tfrac78 \le \norm{a_0}, \norm{b_0} \le 1$. Let $k \ge 0$, $N = b + 1 + k$, and $v = J_N^{*}\xi$, $w = J_N^{*}\zeta \in K_N$. Write $u^{(N)}$ for the image in $K_N$ of a vector $u$ of a lower level }\DIFdelend \DIFaddbegin \DIFadd{$1$. We will preserve a fixed fraction of the Reach constant $\mu_k$ at every later level $N \ge k$}\DIFaddend .
+
+\DIFdelbegin \emph{\DIFdel{Fibers}} %DIFAUXCMD
+\DIFdel{(\lean{Hyp.GTower.fibers}). For a string $s = (s_1,\dots,s_k)$ of signs let $V^{s} \colon K_N \to K_{b+1}$ }\DIFdelend \DIFaddbegin \DIFadd{Give the words $s \in \{-,+\}^{N-k}$ equal probability, including the empty word if $N = k$. Let $V_s \colon K_N \to K_k$ }\DIFaddend be the composition of the \DIFdelbegin \DIFdel{maps $V_{j}^{s_i}$ from level }\DIFdelend \DIFaddbegin \DIFadd{indicated maps, choosing one sign at each descent from }\DIFaddend $N$ \DIFdelbegin \DIFdel{down to level $b+1$. By (T3), $V^{s} u^{(N)} = u$ }\DIFdelend \DIFaddbegin \DIFadd{to $k$. The map $Fv(s) = V_sv$ is a contraction into $L^2(\{-,+\}^{N-k}; K_k)$, by repeated application of the mean-square bound. It sends the image of any vector from $K_k$ to the corresponding constant function. In particular, }\DIFaddend for \DIFdelbegin \DIFdel{$u \in K_{b+1}$, and $2^{-k}\sum_s \norm{V^{s}u}^2 \le \norm{u}^2$ for $u \in K_N$. Let $a = V_b a_0$ and $b' = V_b b_0$ in $K_{b+1}$. Since $\norm{v - a^{(N)}} \le \tfrac18$,
+the average over $s$ of $\norm{V^{s}v - a}^2$ }\DIFdelend \DIFaddbegin \DIFadd{$v = J_N^{*}\xi$ and $w = J_N^{*}\zeta$,
+}\[ \DIFadd{\E_s\norm{V_sv - u}^2 \le 1/64, \qquad \E_s\norm{V_sw - u'}^2 \le 1/64. }\]
+\DIFadd{Indeed, the norm of the difference at level $N$ in the first estimate }\DIFaddend is at most \DIFdelbegin \DIFdel{$\tfrac1{64}$, so the proportion of strings with $\norm{V^{s}v - a} \ge \tfrac14$ is at most $\tfrac14$; the same holds for $w$ and $b'$. Call $s$ }\emph{\DIFdel{good}} %DIFAUXCMD
+\DIFdel{if $\norm{V^{s}v - a} < \tfrac14$ and $\norm{V^{s}w - b'} < \tfrac14$; }\DIFdelend \DIFaddbegin \DIFadd{$\norm{\xi - P_b\xi}$, and the second estimate follows likewise. By Chebyshev's inequality each difference has norm at least $1/4$ on at most one quarter of the words. On }\DIFaddend at least half \DIFdelbegin \DIFdel{of the strings are good. For a good string, $\norm{V^{s}v}, \norm{V^{s}w} \le 2$, and since $V_b^{-}a = a_0$ and $\norm{V_b^{-}} \le \sqrt2$, }\[ \DIFdel{\norm{V_b^{-}V^{s}v} \ge \tfrac78 - \tfrac{\sqrt2}{4} \ge \tfrac12, }\]%DIFAUXCMD
+\DIFdel{and likewise $\norm{V_b^{+}V^{s}w} \ge \tfrac12$. By Reach (T4) at level $b+1$ there is $A_s \in \Cls_{b+1}$ with $\re\ip{V^{s}w}{A_sV^{s}v} \ge \mu_{b+1}$. For the other strings put }\DIFdelend \DIFaddbegin \DIFadd{the words, both differences have norm less than $1/4$. For these words the two vectors have norm at most $2$. Since $\norm{V_b^{\pm}} \le \sqrt2$ and $V_b^{-}u = J_b^{*}\xi$, we have $\norm{V_b^{-}V_sv} \ge 7/8 - \sqrt2/4 > 1/2$. The same estimate gives $\norm{V_b^{+}V_sw} > 1/2$.
+}
+
+\DIFadd{Reach now supplies $A_s \in \Cls_k$ with $\re\ip{V_sw}{A_sV_sv} \ge \mu_k$ on these words. Take }\DIFaddend $A_s = 0$ \DIFdelbegin \DIFdel{. Let $C$ be the operator on $K_N$ with $\ip{w'}{Cv'} = 2^{-k}\sum_s \ip{V^{s}w'}{A_sV^{s}v'}$. Then $\re\ip{w}{Cv} \ge \mu_{b+1}/2$. }%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\emph{\DIFdel{Splitting}} %DIFAUXCMD
+\DIFdel{(\lean{Hyp.GTower.splitting}). Applying Split (T5) $k$ times, along the binary tree of sign strings, }\DIFdelend \DIFaddbegin \DIFadd{on the others. The average is at least $\mu_k/2$. In operator notation this says $\re\ip{w}{F^{*}M_AFv} \ge \mu_k/2$, where $M_A$ sends the value on branch $s$ through $A_s$. Repeated use of Split }\DIFaddend gives $A' \in \Cls_N$ \DIFdelbegin \DIFdel{with $\norm{A' - C} \le \sum_{j<k} \gamma_{b+2+j}$. By (T6), applied with the Reach level $b+1 \equiv 1 \pmod 3$, this sum is at most $\mu_{b+1}\sum_{j<k}2^{-(j+3)} < \mu_{b+1}/4$.
+As $\norm{v},\norm{w} \le 1$,
+}\[ \DIFdel{\re\ip{w}{A'v} \ge \mu_{b+1}/4. }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{such that
+}\[ \DIFadd{\norm{A' - F^{*}M_AF} \le \sum_{j=k+1}^{N}\gamma_j \le \mu_k/4. }\]\DIFaddend 
+\DIFaddbegin \DIFadd{To see why the errors add, combine the two child operators at each vertex. The norm of the error on the direct sum of the children is the larger of their two errors. Compression by the contraction $F_n$ does not increase that norm, and Split adds at most $\gamma_{n+1}$ at the next level.
+}\DIFaddend 
+
+\DIFdelbegin \emph{\DIFdel{Limit}} %DIFAUXCMD
+\DIFdel{(\lean{Hyp.GTower.limit\_step}). Write $A' = q(T_N)$ as in the definition of }\DIFdelend \DIFaddbegin \DIFadd{Write $A' = q_N(t_N)$ with the bounds defining }\DIFaddend $\Cls_N$. \DIFdelbegin \DIFdel{By~\eqref{eq:cls} , with }\DIFdelend \DIFaddbegin \DIFadd{Set }\DIFaddend $\delta_N = \norm{\xi - P_N\xi} + \norm{\zeta - P_N\zeta}$\DIFdelbegin \DIFdel{,
+}\[ \DIFdel{\bigl| \ip{\zeta}{q(T)\xi} - \ip{w}{A'v} \bigr| \le 3\delta_N + 2^{-N}. }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{. Projection of both vectors and~\eqref{eq:cls} give
+}\[ \DIFadd{\re\ip{\zeta}{q_N(T)\xi} \ge \mu_k/4 - 3\delta_N - 2^{-N}. }\]\DIFaddend 
+\DIFdelbegin \DIFdel{Since $\ip{\zeta}{q(T)\xi} = 0$, we get $\mu_{b+1}/4 \le 3\delta_N + 2^{-N}$ for every $k$. The right-hand side tends to $0$ as $k \to \infty$, while $\mu_{b+1} > 0$ does not depend on $k$: a contradiction}\DIFdelend \DIFaddbegin \DIFadd{The right side is positive for all sufficiently large $N$. Thus the polynomial orbit of $\xi$ has zero orthogonal complement. Being a linear space, it is dense}\DIFaddend .
+\end{proof}
+
+\DIFdelbegin \subsection{\DIFdel{Conversion}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{proposition}[\lean{Hyp.GTower.conversion}]%%%
+\DIFdelend \DIFaddbegin \begin{proposition}\DIFaddend \label{prop:conv}
+\DIFdelbegin \DIFdel{For all $x \in \ell^2$ and all $a, b \in \C$ with $|a| + |b| \le 2$, the vector $ax + bTx$ belongs to $\cl\Orb(T,x)$}\DIFdelend \DIFaddbegin \DIFadd{Let $q$ be a polynomial and $D = \deg q + 1$. If $m \to \infty$ through conversion levels with $\deg N_m \le D$ and $\lone{N_m - zq} \to 0$, then $T^{c_m} \to Tq(T)$ strongly, and $\norm{T^{c_m}} \le 3^D(\lone{q} + 1) + 3$ as soon as $\lone{N_m - zq} \le 1$}\DIFaddend .
+\end{proposition}
+
+\begin{proof}
+\DIFdelbegin \DIFdel{Let $m \equiv 2 \pmod 3$. The polynomial $X^{c_m}$ has degree less than $d_{m+1}$ and $\ell^1$ norm $1$, so (L2) }\DIFdelend \DIFaddbegin \DIFadd{For a polynomial $p$ of degree at most $D$ and an operator $A$ with $\norm{A} \le 3$ one has $\norm{p(A)} \le 3^D\lone{p}$. Put $\Lambda = 3^D(\lone{q} + 1)$. Once $\lone{N_m - zq} \le 1$ we have $\lone{N_m} \le \lone{q} + 1$, hence $\norm{N_m(T)}, \norm{N_m(t_m)} \le \Lambda$.
+}
+
+\DIFadd{Apply Lemma~\ref{lem:limit} }\DIFaddend at level $m+1$ \DIFdelbegin \DIFdel{and (T7) give $\norm{T^{c_m}} \le 31$. Combining (L2) }\DIFdelend \DIFaddbegin \DIFadd{to $z^{c_m}$, whose coefficient norm is one. With~\eqref{eq:conv} this gives
+}\[ \DIFadd{\norm{T^{c_m}} \le \max\{\norm{N_m(t_m)} + 2,\, 2\} + 2^{-(m+1)} \le \Lambda + 3. }\]
+\DIFadd{On the embedded old space write $J_m = J_{m+1}V_m$ and use in turn Lemma~\ref{lem:limit} }\DIFaddend at level $m+1$ \DIFdelbegin \DIFdel{, (T7) and (L1) gives, for $v \in K_m$, }\[ \DIFdel{\norm{T^{c_m}J_m v - (a_m J_m v + b_m T J_m v)} \le (1 + |b_m|)\,2^{-m}\norm{v}. }\]%DIFAUXCMD
+\DIFdel{Hence, }\DIFdelend for \DIFdelbegin \DIFdel{$x \in \ell^2$,
+}\[ \DIFdel{\norm{T^{c_m}x - (a_m x + b_m T x)} \le (31 + |a_m| + 3|b_m|)\norm{x - P_m x} + (1 + |b_m|)2^{-m}\norm{x}. }\]%DIFAUXCMD
+\DIFdel{By (T8) there are arbitrarily large }\DIFdelend \DIFaddbegin \DIFadd{$z^{c_m}$, the approximation in~\eqref{eq:conv}, and Lemma~\ref{lem:limit} at level }\DIFaddend $m$ for \DIFdelbegin \DIFdel{which $(a_m, b_m)$ is arbitrarily close to $(a,b)$; along these $m$ the vectors $T^{c_m}x$ converge to $ax + bTx$. }\DIFdelend \DIFaddbegin \DIFadd{$N_m$:
+}\[ \DIFadd{\norm{T^{c_m}J_m v - N_m(T)J_m v} \le \bigl(2^{-(m+1)} + \eta_{m+1} + 2^{-m}\lone{N_m}\bigr)\norm{v} \le (1 + \Lambda)\,2^{-m}\norm{v}. }\]
+\DIFadd{For $x \in H$ split $x = P_mx + (x - P_mx)$ and compare $N_m(T)$ with $Tq(T) = (zq)(T)$:
+}\[ \DIFadd{\norm{T^{c_m}x - Tq(T)x} \le (2\Lambda + 3)\norm{x - P_mx} + (1 + \Lambda)2^{-m}\norm{x} + 3^D\lone{N_m - zq}\,\norm{x}. }\]
+\DIFadd{All three terms tend to zero. This proves strong convergence.
+}\DIFaddend \end{proof}
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}[Proof of Theorem~\ref{thm:abstract}]
+%DIFDELCMD < %%%
+\DIFdel{Propositions~\ref{prop:cyclic} and ~\ref{prop:conv} are the hypotheses (i) and (ii) of Theorem~\ref{thm:criterion}. }\DIFdelend \DIFaddbegin \begin{proof}[Completion of the proof of Theorem~\ref{thm:abstract}]
+\DIFadd{By~\eqref{eq:dense}, applied with $\eps = 1/j$ and $M = j$ for $j = 1, 2, \dots$, every polynomial $q$ admits conversion levels as in Proposition~\ref{prop:conv}. Hence $Tq(T)x$ lies in the closure of the orbit of $x$ for every $x \in H$. Proposition~\ref{prop:cyclic} gives cyclicity of each nonzero vector, and $H$ is infinite-dimensional. Lemma~\ref{lem:criterion} now gives the conclusion.
+}\DIFaddend \end{proof}
+
+\section{\DIFdelbegin \DIFdel{Row systems}\DIFdelend \DIFaddbegin \DIFadd{Finite blocks as truncated polynomial spaces}\DIFaddend }\DIFdelbegin %DIFDELCMD < \label{sec:rows}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{sec:blocks}
+\DIFaddend 
+
+\DIFdelbegin \DIFdel{Both kinds of step are obtained from the following construction (\lean{Hyp/RowSys.lean}, \lean{Hyp/RowLow.lean}). Fix a block $(K,t)$ of size $d$ with cyclic vector $e$, and a constant $B \ge 2$ with $\norm{t^k} \le B$ for all $k$. }\DIFdelend \DIFaddbegin \subsection{\DIFadd{One basis for iteration and another for the norm}}
+\DIFadd{Fix an old block $(K,t,e)$ of dimension $d \ge 3$. The functional $\ell_i \colon K \to \C$ extracts the coefficient of $t^ie$ in the cyclic basis. The vectors $t^ie$ need not be orthogonal. All the numbers $\norm{\ell_i}$ are finite, and the parameters of a new block may depend on them. Put
+}\[ \DIFadd{B = \max\Bigl\{2,\, \max_{k \ge 0}\norm{t^k}\Bigr\}, \qquad \kappa = \sum_{i<d}\norm{\ell_i}, \qquad M = \max_{i<d}\norm{t^ie}. }\]
+\DIFadd{The first is finite because $t^d = 0$.
+}\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{Definition}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{A }\emph{\DIFdel{row system}} %DIFAUXCMD
+\DIFdel{is given by a }\DIFdelend \DIFaddbegin \DIFadd{Choose a row length $L \ge 2d + 2$, a }\DIFaddend number of rows \DIFdelbegin \DIFdel{$R \ge 1$, a period $\pi \ge d+2$, a growth rate $\rho \ge 1$, gap scales $\eps_r > 0$ and a }\emph{\DIFdel{kind}} %DIFAUXCMD
+\DIFdel{for each row $r < R$:
+}\DIFdelend \DIFaddbegin \DIFadd{$R$, and a rate $1 < \rho \le 2^{1/(2d)}$. Give $E = \C^{R \times L}$ its usual Hilbert norm and write $\varphi_{r,i}$ for its orthonormal coordinate vectors ($0 \le r < R$, $0 \le i < L$). The following rules prescribe a new basis $h_{r,i}$ row by row.
+}\DIFaddend \begin{itemize}
+\item \DIFdelbegin \DIFdel{a }\emph{\DIFdel{copy}} %DIFAUXCMD
+\DIFdel{row with }\DIFdelend \DIFaddbegin \DIFadd{A }\emph{\DIFadd{copy row}} \DIFadd{has a }\DIFaddend scale $\sigma > 0$ \DIFdelbegin \DIFdel{(row $0$ }\DIFdelend \DIFaddbegin \DIFadd{and an isometry $\iota_r \colon K \to \spn\{\varphi_{r,i} : i < d\}$ onto the first $d$ positions. Its head consists of $h_{r,i} = \sigma\iota_r(t^ie)$ for $i < d$. Row zero }\DIFaddend is always a copy row\DIFdelbegin \DIFdel{);
+}\DIFdelend \DIFaddbegin \DIFadd{.
+}\DIFaddend \item \DIFaddbegin \DIFadd{A }\emph{\DIFadd{shade row}} \DIFadd{encodes a chosen polynomial without constant term on the previous row. Given a head length $1 \le n \le d$, a polynomial $N(z) = \sum_{k=1}^{d}N_kz^k$ and }\DIFaddend a \DIFdelbegin \emph{\DIFdel{shade}} %DIFAUXCMD
+\DIFdel{rowwith head length $n \le d$, coefficients $a, c \in \C$ and }\DIFdelend scale $\Gamma > 0$\DIFdelbegin \DIFdel{.
+}%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{The space is $E = \C^{R\times\pi}$ with its standard orthonormal basis $\varphi_{r,i}$ ($r < R$, $i < \pi$). For a copy row $r$ let $\iota_r \colon K \to E$ be a linear isometry onto $\spn\{\varphi_{r,i} : i < d\}$.
+The }\emph{\DIFdel{chain}} %DIFAUXCMD
+\DIFdel{is the family $h_{r,i} \in E$ defined by recursion on $r$:
+}\begin{align*}
+ \DIFdel{h_{r,i} }&\DIFdel{= \sigma\,\iota_r(t^i e) }&& \DIFdel{\text{($r$ a copy row, $i < d$)},}\\
+ \DIFdel{h_{r,i} }&\DIFdel{= a\,h_{r-1,i} + c\,h_{r-1,i+1} + \Gamma\,\varphi_{r,i} }&& \DIFdel{\text{($r$ a shade row, $i < n$)},}\\
+ \DIFdel{h_{r,i} }&\DIFdel{= \eps_r\rho^{i}\,\varphi_{r,i} }&& \DIFdel{\text{(all other positions, the \emph{gap})}.
+}\end{align*}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{, put
+}\[ \DIFadd{h_{r,i} = \sum_{k=1}^{d}N_k\,h_{r-1,i+k} + \Gamma\varphi_{r,i} \qquad (i < n). }\]\DIFaddend 
+The positions \DIFdelbegin \DIFdel{$i < d$ of a copy row and $i < n$ of a shade row form the }\DIFdelend \DIFaddbegin \DIFadd{$i + k < 2d$ stay inside the previous row. The last summand supplies a new independent coordinate for each vector.
+}\item \DIFadd{The remaining positions of a row are its }\DIFaddend \emph{\DIFdelbegin \DIFdel{head}%DIFDELCMD < \MBLOCKRIGHTBRACE %%%
+\DIFdel{of the row. The chain is a basis of $E$, because modulo the rows before $r$ the vectors }\DIFdelend \DIFaddbegin \DIFadd{gap}}\DIFadd{. For a positive scale $g_r$, put $h_{r,i} = g_r\rho^i\varphi_{r,i}$ at every gap position.
+}\end{itemize}
+\DIFadd{Modulo the earlier rows, the head spans the first coordinate positions and the gap spans the rest. Induction on the row number proves that the }\DIFaddend $h_{r,i}$ \DIFdelbegin \DIFdel{are a basisof row $r$. Order the positions by $(r,i) \mapsto r\pi + i$ and let }\DIFdelend \DIFaddbegin \DIFadd{form a basis. Order them by the index $rL + i$, and define }\DIFaddend $S$ \DIFdelbegin \DIFdel{be the operator that maps each chain vector to the next one }\DIFdelend \DIFaddbegin \DIFadd{to advance by one position and to kill the final vector. Then $S$ is nilpotent, $h_{0,0}$ is cyclic, }\DIFaddend and
+\DIFdelbegin \DIFdel{the last one to $0$. Then $(E,S)$ is a block of size $R\pi$ with cyclicvector $h_{0,0} = \sigma\iota_0(e)$, and
+}\begin{displaymath}\DIFdel{%DIFDELCMD < %%%
+ S^{\pi}h_{r,i} = h_{r+1,i} \qquad (h_{R,i} := 0).
+}\end{displaymath}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \begin{equation}\DIFadd{\label{eq:SL}
+ S^Lh_{r,i} = h_{r+1,i}, \qquad h_{R,i} := 0.
+}\end{equation}\DIFaddend 
+
+\DIFdelbegin \subsection{%DIFDELCMD < \texorpdfstring{$S$}{S} %%%
+\DIFdel{on the standard basis}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Solving the defining relations for the standard basis gives the action of }\DIFdelend \DIFaddbegin \DIFadd{For $Q = RL$, the correspondence $z^{rL+i} \longmapsto h_{r,i}$ identifies $E$ algebraically with $\C[z]/(z^Q)$, with the Hilbert norm transported from $E$. In these coordinates }\DIFaddend $S$ \DIFdelbegin \DIFdel{:
+}%DIFDELCMD < \begin{itemize}
+%DIFDELCMD < \item %%%
+\DIFdel{inside a gap, $S\varphi_{r,i} = \rho\,\varphi_{r,i+1}$;
+}%DIFDELCMD < \item %%%
+\DIFdel{inside the head }\DIFdelend \DIFaddbegin \DIFadd{is multiplication by $z$ modulo $z^Q$. The rule for a shade head is the exact identity
+}\[ \DIFadd{z^{(r-1)L+i}\bigl(z^L - N(z)\bigr) \quad\longleftrightarrow\quad \Gamma\varphi_{r,i}. }\]
+\DIFadd{Thus the norm of the expression on the left is $\Gamma$. To estimate a polynomial on a whole copy }\DIFaddend of \DIFdelbegin \DIFdel{a shade row ($i + 1 < n$), $S\varphi_{r,i} = \varphi_{r,i+1}$;
+}%DIFDELCMD < \item %%%
+\DIFdel{on a copy row, $S\iota_r v = \iota_r(tv) + \sigma^{-1}\tau(v)\,h_{r,d}$, where $\tau(v)$ is the coefficient of $t^{d-1}e$ in $v$;
+}%DIFDELCMD < \item %%%
+\DIFdel{at the end of the head of a shade row, $S\varphi_{r,n-1} = \Gamma^{-1}\bigl(h_{r,n} - a\,h_{r-1,n} - c\,h_{r-1,n+1}\bigr)$;
+}%DIFDELCMD < \item %%%
+\DIFdel{at the end of a row, $S\varphi_{r,\pi-1} = (\eps_r\rho^{\pi-1})^{-1}h_{r+1,0}$. }%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{Let }\DIFdelend \DIFaddbegin \DIFadd{$K$ one also needs the norms of its coordinate functionals $\ell_i$. Replacing this Hilbert norm by the usual coefficient norm of a Hardy polynomial would erase the relation that the rows encode.
+}
+
+\subsection{\DIFadd{Short powers and the gap estimates}}\label{sec:short}
+\DIFadd{Define }\DIFaddend $D$ \DIFdelbegin \DIFdel{be the operator given by }\DIFdelend \DIFaddbegin \DIFadd{on the orthogonal coordinate decomposition as follows. On each copy head let $D\iota_r = \iota_rt$. On a shade head it is the truncated shift of weight one, and on each gap it is the truncated shift of weight $\rho$. Each shift kills the final coordinate of its own segment. Advancing the chain by one position gives the following complete list of the discrepancies between $S$ and $D$:
+}\begin{align*}
+ \DIFadd{(S - D)\iota_rv }&\DIFadd{= \sigma^{-1}\ell_{d-1}(v)\,h_{r,d} }&& \DIFadd{\text{on a copy head},}\\
+ \DIFadd{(S - D)\varphi_{r,n-1} }&\DIFadd{= \Gamma^{-1}\Bigl(h_{r,n} - \sum_{k=1}^{d}N_k\,h_{r-1,n+k}\Bigr) }&& \DIFadd{\text{at the end of a shade head},}\\
+ \DIFadd{(S - D)\varphi_{r,L-1} }&\DIFadd{= (g_r\rho^{L-1})^{-1}h_{r+1,0} }&& \DIFadd{\text{at the end of a row}.
+}\end{align*}
+\DIFadd{For example, applying $S$ to }\DIFaddend the \DIFdelbegin \DIFdel{first two rules and by $D\iota_r v = \iota_r(tv)$, and equal to $0$ at the remaining basis vectors. Thus $D$ is the orthogonal sum of copies of $t$ and of truncated weighted shifts with weights $1$ or $\rho$}\DIFdelend \DIFaddbegin \DIFadd{defining relation for $h_{r,i}$ and subtracting the relation for $h_{r,i+1}$ gives $S\varphi_{r,i} = \varphi_{r,i+1}$ inside a shade head. Within a gap the same calculation gives $S\varphi_{r,i} = \rho\varphi_{r,i+1}$. This verifies that the list is exhaustive. Each listed discrepancy extends by zero from its coordinate subspace; the sum of their norms, the }\emph{\DIFadd{couplings}}\DIFadd{, therefore bounds $\norm{S - D}$}\DIFaddend . The last \DIFdelbegin \DIFdel{three rules show that $S - D$ consists of }\emph{\DIFdel{couplings}}%DIFAUXCMD
+\DIFdel{, which are small as soon as the scales are well separated: the gap scale $\eps_r\rho^{d}$ after a copy must be small compared with $\sigma$, the gap scales after a shade head small compared with $\Gamma$, and the end of each row , of size $\eps_r\rho^{\pi-1}$, large compared with the first vectorof the next row.
+Let $\mathrm{err}_r$ denote the sum of the norms of the couplings of row $r$ (\lean{Hyp.rerr}); then $\norm{S - D} \le \sum_r \mathrm{err}_r$}\DIFdelend \DIFaddbegin \DIFadd{denominator explains the long rows: a very small gap scale at the start of a row can coexist with a very large final gap vector}\DIFaddend .
+
+\DIFdelbegin \subsection{\DIFdel{Low-degree polynomials}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{lemma}[\lean{Hyp.norm\_aeval\_add\_sub\_le}]\label{lem:P}
+%DIFDELCMD < %%%
+\DIFdel{Let $D, R$ }\DIFdelend \DIFaddbegin \begin{lemma}\label{lem:pert}
+\DIFadd{Let $D$ and $A$ }\DIFaddend be bounded operators\DIFdelbegin \DIFdel{on a normed space}\DIFdelend , $n \ge 1$\DIFaddbegin \DIFadd{, }\DIFaddend and \DIFdelbegin \DIFdel{$B \ge 1$, with $\norm{D^i} \le B$ for $i < n$ and $2nB\norm{R} \le 1$. Then for every polynomial $p$ of degree less than $n$, }\[ \DIFdel{\norm{p(D+R) - p(D)} \le 2nB^2\norm{R}\,\lone{p}. }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$\max_{0 \le j < n}\norm{D^j} \le B$. If $2nB\norm{A} \le 1$, then
+}\[ \DIFadd{\norm{p(D + A) - p(D)} \le 2nB^2\norm{A}\,\lone{p} \qquad (\deg p < n). }\]\DIFaddend 
+\end{lemma}
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}[Sketch of proof]
+%DIFDELCMD < %%%
+\DIFdel{Expand $(D+R)^k - D^k = \sum_{j<k}(D+R)^{j}RD^{k-1-j}$ and show by induction on $k < n$ that $\norm{(D+R)^k} \le 2B$}\DIFdelend \DIFaddbegin \begin{proof}
+\DIFadd{Put $S = D + A$. The identity $S^k - D^k = \sum_{j=0}^{k-1}S^jAD^{k-1-j}$ gives $\norm{S^k - D^k} \le 2kB^2\norm{A}$ whenever $\norm{S^j} \le 2B$ for $j < k < n$. It then gives $\norm{S^k} \le B + 2kB^2\norm{A} \le 2B$. Induction starts at $k = 0$. Multiply each difference by the corresponding coefficient of $p$ and sum}\DIFaddend .
+\end{proof}
+
+\DIFdelbegin %DIFDELCMD < \begin{proposition}[\lean{Hyp.Small}]%%%
+\DIFdelend \DIFaddbegin \begin{proposition}\DIFaddend \label{prop:small}
+\DIFdelbegin \DIFdel{Let }\DIFdelend \DIFaddbegin \DIFadd{If }\DIFaddend $0 < \eta \le 1$\DIFdelbegin \DIFdel{. Assume }\DIFdelend \DIFaddbegin \DIFadd{, }\DIFaddend $\rho^d \le 2$ and \DIFdelbegin \DIFdel{$\sum_{r<R}\mathrm{err}_r \le \eta/(2(d+1)B^2)$. Then $\norm{S} \le \max(\norm{t},2) + \eta$, and for every polynomial $p$ of degree at most $d$,
+every copy row $r$, every $v \in K$ and $x \in E$:
+}\begin{align*}
+ \DIFdel{\norm{p(S)} }&\DIFdel{\le \max\bigl(\norm{p(t)},\, 2\lone{p}\bigr) + \eta\lone{p}, }\\
+ \DIFdel{\norm{p(S)\iota_r v - \iota_r\,p(t)v} }&\DIFdel{\le \eta\lone{p}\,\norm{v}, }\\
+ \DIFdel{\Bigl\| p(S)x - \sum_{r'\ \mathrm{copy}} \iota_{r'}\,p(t)\,\iota_{r'}^{*}x \Bigr\| }&\DIFdel{\le (2 + \eta)\lone{p}\,\norm{x}. %DIFDELCMD < %%%
+}\end{align*}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$\norm{S - D} \le \eta/[2(d+1)B^2]$, then $\norm{S} \le \max(\norm{t}, 2) + \eta$. For every $\deg p \le d$,
+}\begin{align}
+ \DIFadd{\norm{p(S)} }&\DIFadd{\le \max\bigl(\norm{p(t)},\, 2\lone{p}\bigr) + \eta\lone{p}, \label{eq:lowle}}\\
+ \DIFadd{\norm{p(S)\iota_r - \iota_r\,p(t)} }&\DIFadd{\le \eta\lone{p} \qquad \text{for each copy } r, \label{eq:lowspill}}\\
+ \DIFadd{\Bigl\| p(S) - \sum_{r\ \mathrm{copy}}\iota_r\,p(t)\,\iota_r^{*} \Bigr\| }&\DIFadd{\le (2 + \eta)\lone{p}. \label{eq:lowoff}
+}\end{align}\DIFaddend 
+\end{proposition}
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}[Sketch of proof]
+%DIFDELCMD < %%%
+\DIFdel{On the copies $p(D)$ is $p(t)$. On the orthogonal complement of the copies $D$ is a sum of weighted shifts with weights in $[1,\rho]$, so $\norm{D^k} \le \rho^k \le 2$ for }\DIFdelend \DIFaddbegin \begin{proof}
+\DIFadd{For }\DIFaddend $k \le d$\DIFdelbegin \DIFdel{and $\norm{p(D)} \le 2\lone{p}$ there. Now apply Lemma~\ref{lem:P} with $n = d+1$ and $R = S - D$}\DIFdelend \DIFaddbegin \DIFadd{, each shifted coordinate strand of $D^k$ has norm at most $\rho^k \le 2$. On a copy its norm is at most $B$. Lemma~\ref{lem:pert}, with $n = d + 1$, therefore gives $\norm{p(S) - p(D)} \le \eta\lone{p}$. On a copy $p(D)$ equals $p(t)$ in the copy coordinates; on the orthogonal complement its norm is at most $2\lone{p}$. The three bounds follow. Finally $\norm{D} \le \max(\norm{t}, \rho)$ and $\norm{S - D} \le \eta$}\DIFaddend .
+\end{proof}
+
+\DIFdelbegin \DIFdel{The estimates \eqref{eq:polyle} and \eqref{eq:spill} are exactly what (T2) requires. The constant $2$ in \eqref{eq:polyle} is the reason for the condition $\rho^d \le 2$: the gaps must grow, to make the row ends large, but slowly}\DIFdelend \DIFaddbegin \DIFadd{There is a Hardy-space interpretation even at this local level. A gap of length $s$ carries $\rho F_s$, where $F_s$ is multiplication by $z$ followed by truncation to $\spn\{1, z, \dots, z^{s-1}\}$ in $H^2$. Thus $p(\rho F_s)$ is the compression of multiplication by $p(\rho z)$. For $\deg p \le d$ the maximum principle applied to $z^dp(1/z)$ gives
+}\[ \DIFadd{\norm{p(\rho F_s)} \le \max_{|z|=1}|p(\rho z)| \le \rho^d\max_{|z|=1}|p(z)| \le 2\lone{p}. }\]
+\DIFadd{This describes why growth on a long gap leaves short polynomials under control. On the entire chain the nonorthogonal basis and the coupling estimates are still needed}\DIFaddend .
+
+\section{\DIFdelbegin \DIFdel{The two-ended step}\DIFdelend \DIFaddbegin \DIFadd{Making a power act as a polynomial}\DIFaddend }\DIFdelbegin %DIFDELCMD < \label{sec:astep}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{sec:conv}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{theorem}[\lean{Hyp.exists\_AOut}]\label{thm:astep}
+%DIFDELCMD < %%%
+\DIFdel{Let $(K,t)$ be a block of size }\DIFdelend \DIFaddbegin \DIFadd{Fix a block $(K,t)$ of dimension }\DIFaddend $d$ \DIFdelbegin \DIFdel{, $\lambda \ge 1$ and $0 < \eta \le 1$. There are a block $(E,S)$ of size $Q > d$, linear isometries $\iota_0, \iota_F \colon K \to E$ with orthogonal ranges, }\DIFdelend \DIFaddbegin \DIFadd{with cyclic vector $e$, }\DIFaddend and \DIFdelbegin \DIFdel{an integer $\pi \ge 1$ such that , with $P_0 = \iota_0^{*}$ and $P_F = \iota_F^{*}$:
+}%DIFDELCMD < \begin{enumerate}
+\begin{enumerate}%DIFAUXCMD
+%DIFDELCMD < \item[(a)] %%%
+\item[\DIFdel{(a)}]%DIFAUXCMD
+\DIFdel{$\norm{S} \le \max(\norm{t},2) + \eta$, and \eqref{eq:polyle}, \eqref{eq:spill} hold for $\deg p < d$ and both copies;
+}%DIFDELCMD < \item[(b)] %%%
+\item[\DIFdel{(b)}]%DIFAUXCMD
+\DIFdel{$\norm{S^{\pi}x - \lambda\bigl(\iota_F\,t\,P_F x - \iota_0\,t\,P_0 x\bigr)} \le 2\norm{x}$ for all $x \in E$;
+}%DIFDELCMD < \item[(c)] %%%
+\item[\DIFdel{(c)}]%DIFAUXCMD
+\DIFdel{if $P_0 v \ne 0$ and $P_F w \ne 0$ then there is $A \in S^2\C[S]$ with $\ip{w}{Av} \ne 0$.
+}
+\end{enumerate}%DIFAUXCMD
+%DIFDELCMD < \end{enumerate}
+%DIFDELCMD < \end{theorem}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{keep the constants $B$, $\kappa$, $M$ of Section~\ref{sec:blocks}. A conversion step specifies what a single power does on the old space and controls that same power on the whole enlarged space. Both tasks are done by one group of $d$ rows, which we call a fan. The first new row gives the prescribed action. Each later row is one position shorter than the previous one, so the fan ends by itself after $d$ rows.
+}\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{The rows}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Take the row system with $R = 2d$ rows: }%DIFDELCMD < \begin{itemize}
+%DIFDELCMD < \item %%%
+\DIFdel{row $0$}\DIFdelend \DIFaddbegin \begin{definition}\label{def:fan}
+\DIFadd{Let $N$ be a polynomial with $N(0) = 0$ and $\deg N \le d$, and let $\sigma, \Gamma, g > 0$. A }\emph{\DIFadd{fan}} \DIFadd{with base row $b$, target $N$ and scales $(\sigma, \Gamma, g)$ consists of the rows $b, b+1, \dots, b+d-1$ of a row system}\DIFaddend : \DIFaddbegin \DIFadd{row $b$ is }\DIFaddend a copy row with scale \DIFdelbegin \DIFdel{$1$ (the copy $\iota_0$);
+}%DIFDELCMD < \item %%%
+\DIFdel{rows $r = 1,\dots,d-1$: shade rows with head length $d-r$, coefficients $(0,-\lambda)$ and scale }\DIFdelend \DIFaddbegin \DIFadd{$\sigma$, and row $b+j$, for $1 \le j \le d-1$, is a shade row with head length $d - j$, polynomial $N$ and scale }\DIFaddend $\Gamma$\DIFdelbegin \DIFdel{;
+}%DIFDELCMD < \item %%%
+\DIFdel{row $d$: a copy row with }\DIFdelend \DIFaddbegin \DIFadd{. All rows of the fan have the gap }\DIFaddend scale \DIFdelbegin \DIFdel{$\sigma_F$ (the copy $\iota_F$);
+}%DIFDELCMD < \item %%%
+\DIFdel{rows $d+r$, $r = 1,\dots,d-1$: shade rows with head length $d-r$, coefficients $(0,+\lambda)$ and scale $\Gamma_F$;
+}%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{with gap scales $\eps_r = \eps_0$ for $r < d$ }\DIFdelend \DIFaddbegin \DIFadd{$g$.
+}\end{definition}
+
+\DIFadd{Thus the head of row $b+j$ occupies the positions $i < d - j$. Write $\iota = \iota_b$ and $\lambda = \lone{N}$, and let $h_{b+d,i}$ denote the chain vectors of the row following the fan, with $h_{b+d,i} = 0$ if the fan ends the chain. Throughout we assume $\sigma \le 1$, $\Gamma \le 1$, $2g \le 1$ and $\rho^{2d} \le 2$.
+}
+
+\begin{lemma}\label{lem:fan}
+\DIFadd{For a fan as above the following hold.
+}\begin{enumerate}
+\item[\DIFadd{(a)}] \DIFadd{Gap vectors of the fan at positions $i \le 2d$ have norm at most $2g$, and every chain vector $h_{b+j,i}$ with $j < d$ }\DIFaddend and \DIFdelbegin \DIFdel{$\eps_r = \eps_F$ for $r \ge d$.
+The parameters are chosen in the order
+}\[ \DIFdel{1 \gg \Gamma \gg \eps_0 \gg \sigma_F \gg \Gamma_F \gg \eps_F > 0, \qquad \rho = 2^{1/d}, \qquad \pi \text{ very large}, }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$i \le 2d$ has norm at most $(1+\lambda)^j(M+1)$.
+}\item[\DIFadd{(b)}] \DIFadd{For every $v \in K$,
+}\[ \DIFadd{\norm{S^L\iota v - \iota N(t)v} \le \sigma^{-1}\kappa\bigl(\Gamma + 2(1+\lambda)g\bigr)\norm{v}. }\]\DIFaddend 
+\DIFdelbegin \DIFdel{each small enough, in terms of $d$}\DIFdelend \DIFaddbegin \item[\DIFadd{(c)}] \DIFadd{For $j \le d-2$}\DIFaddend , \DIFdelbegin \DIFdel{$B$}\DIFdelend \DIFaddbegin \DIFadd{$S^L\varphi_{b+j,i} = \varphi_{b+j+1,i}$ at every gap position $i$ of row $b+j$, and}\DIFaddend , \DIFdelbegin \DIFdel{$\lambda$, $\eta$, the norms $\norm{t^ie}$ and }\DIFdelend \DIFaddbegin \DIFadd{if $j \ge 1$, at every head position $i < d - j - 1$.
+}\item[\DIFadd{(d)}] \DIFadd{For $1 \le j \le d-1$ and }\DIFaddend the \DIFdelbegin \DIFdel{coordinate functionals of the basis $(t^ie)$, for the estimates below. With such a choice all couplings are small, Proposition~\ref{prop:small} applies, and (a) follows}\DIFdelend \DIFaddbegin \DIFadd{last head position $i = d - j - 1$ of row $b+j$,
+}\[ \DIFadd{S^L\varphi_{b+j,i} = \Gamma^{-1}\Bigl(h_{b+j+1,i} - \sum_{k=1}^{d}N_k\,h_{b+j,i+k}\Bigr). }\]
+\DIFadd{Its norm is at most $2(1+\lambda)g/\Gamma$ if $j \le d-2$, and at most $(\norm{h_{b+d,0}} + 2\lambda g)/\Gamma$ if $j = d-1$}\DIFaddend .
+\DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{The power }%DIFDELCMD < \texorpdfstring{$S^{\pi}$}{S\textasciicircum pi}%%%
+}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{By \eqref{eq:Spi} and the definition of the first shade row, }\DIFdelend \DIFaddbegin \item[\DIFadd{(e)}] \DIFadd{In the last row of the fan, $S^L\varphi_{b+d-1,i} = (g\rho^i)^{-1}h_{b+d,i}$ }\DIFaddend for \DIFdelbegin \DIFdel{$i < d - 1$,
+}\[ \DIFdel{S^{\pi}\iota_0(t^ie) = h_{1,i} = -\lambda\,\iota_0(t^{i+1}e) + \Gamma\varphi_{1,i}, }\]%DIFAUXCMD
+\DIFdel{while $S^{\pi}\iota_0(t^{d-1}e) = h_{1,d-1}$ is a gap vector of size $\eps_0\rho^{d-1}$ and$t^d e = 0$. Hence $S^{\pi}\iota_0 v = -\lambda\,\iota_0(tv) + O(\Gamma)\norm{v}$, and in the same way $S^{\pi}\iota_F v = +\lambda\,\iota_F(tv) + O(\Gamma_F/\sigma_F)\norm{v}$. On the other basis vectors $S^{\pi}$ is nearly a partial shift of the rows: if $(r,i)$ and $(r+1,i)$ both lie in shade heads then $S^{\pi}\varphi_{r,i} = \varphi_{r+1,i}$ exactly, because the multiples of $\lambda$ cancel; if both are gap positions then $S^{\pi}\varphi_{r,i} = (\eps_{r+1}/\eps_r)\varphi_{r+1,i}$, with a factor $1$ or $\eps_F/\eps_0$, and $S^{\pi}\varphi_{2d-1,i} = 0$.
+The remaining positions all have $i < d$, and there the deviation of $S^{\pi}$ from this pattern is small by the choice of the scales; for instance, }\DIFdelend \DIFaddbegin \DIFadd{$1 \le i < L$.
+}\item[\DIFadd{(f)}] \DIFadd{The couplings of Section~\ref{sec:short} inside the fan have norms at most $2\kappa g/\sigma$ at the copy head, $2(1+\lambda)g/\Gamma$ at each shade head end, and $\norm{h_{b+j+1,0}}/(g\rho^{L-1})$ }\DIFaddend at the \DIFdelbegin \DIFdel{junction of the two halves, $S^{\pi}\varphi_{d-1,i} = (\eps_0\rho^{i})^{-1}\sigma_F\,\iota_F(t^ie)$ for $1 \le i < d$.
+Therefore
+}\[ \DIFdel{S^{\pi} = \lambda\bigl(\iota_F\,t\,P_F - \iota_0\,t\,P_0\bigr) + G + (\text{an operator of norm at most } 1), }\]%DIFAUXCMD
+\DIFdel{where $G$ maps }\DIFdelend \DIFaddbegin \DIFadd{end of row $b+j$.
+}\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\DIFadd{(a) A gap vector at position $i \le 2d$ has norm $g\rho^i \le 2g \le 1$. Copy head vectors have norm $\sigma\norm{t^ie} \le M$. For a head vector of row $b+j$ with $j \ge 1$, }\DIFaddend the \DIFdelbegin \DIFdel{standard basis to pairwise orthogonal vectors of }\DIFdelend \DIFaddbegin \DIFadd{defining relation involves only positions $i + k < 2d$ of row $b+j-1$, so induction on $j$ gives $\norm{h_{b+j,i}} \le \lambda(1+\lambda)^{j-1}(M+1) + \Gamma \le (1+\lambda)^j(M+1)$.
+}
+
+\DIFadd{(b) Let $l < d$. By~\eqref{eq:SL}, $S^L$ maps $h_{b,l} = \sigma\iota(t^le)$ to $h_{b+1,l}$. If $l \le d-2$, position $l$ lies in the head of row $b+1$, and $h_{b+1,l} = \sum_kN_kh_{b,l+k} + \Gamma\varphi_{b+1,l}$. The terms with $l + k < d$ sum to $\sigma\iota(N(t)t^le)$. The terms with $l + k \ge d$ are gap vectors of row $b$ at positions at most $2d$, of total }\DIFaddend norm at most \DIFdelbegin \DIFdel{$1$, so $\norm{G} \le 1$. This is }\DIFdelend \DIFaddbegin \DIFadd{$2\lambda g$, and $t^{l+k}e = 0$ for them. If $l = d-1$, then $h_{b+1,l}$ is a gap vector of norm at most $2g$, while $N(t)t^{d-1}e = 0$ because $N(0) = 0$. In both cases
+}\[ \DIFadd{\norm{S^L\iota(t^le) - \iota N(t)t^le} \le \sigma^{-1}\bigl(\Gamma + 2(1+\lambda)g\bigr). }\]
+\DIFadd{Expanding $v = \sum_l\ell_l(v)\,t^le$ gives }\DIFaddend (b).
+
+\DIFdelbegin \subsection{\DIFdel{Qualitative Reach}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Let $k = (d-1)\pi + 1$. The chain vectors with a non-zero component in $\iota_0K$ are those of row $0$ and of the heads of rows $1,\dots,d-1$; the last of them is $h_{d-1,0}$, at chain index $(d-1)\pi$. Hence $\ran S^{k}$,
+which is spanned by the chain vectors of index at least $k$, }\DIFdelend \DIFaddbegin \DIFadd{(c)--(e) Inside a shade head the defining relation gives $\varphi_{b+j,i} = \Gamma^{-1}\bigl(h_{b+j,i} - \sum_kN_kh_{b+j-1,i+k}\bigr)$. Applying $S^L$ and~\eqref{eq:SL},
+}\[ \DIFadd{S^L\varphi_{b+j,i} = \Gamma^{-1}\Bigl(h_{b+j+1,i} - \sum_{k}N_k\,h_{b+j,i+k}\Bigr). }\]
+\DIFadd{If $i < d - j - 1$, position $i$ also }\DIFaddend lies in the \DIFdelbegin \DIFdel{kernel of $P_0$, and $P_0v \ne 0$ implies $v \notin \ran S^{k}$. On the other hand $\iota_FK$ is spanned by the chain vectors of indices $d\pi, \dots, d\pi + d - 1$, so $\iota_FK \subseteq \ran S^{k+1}$. Now use the following fact about a block $(E,S)$ (\lean{IsBlock.reach'}): }\emph{\DIFdel{if $\xi \notin \ran S^{k}$ and $u \in \ran S^{k+1}$ then $u = A\xi$ for some $A \in S^2\C[S]$}}%DIFAUXCMD
+\DIFdel{. Indeed, writing $\xi = S^{j}f(S)x_0$ with $j < k$ and $f(0) \ne 0$, and $u = S^{k+1}g(S)x_0$, where $x_0$ is the cyclic vector , one can take $A = S^{k+1-j}g(S)f(S)^{-1}$, and $f(S)^{-1}$ is a polynomial in the nilpotent operator $S$. Applying this with $\xi = v$ and $u = \iota_FP_Fw$ gives $\ip{w}{Av} = \norm{P_Fw}^2 \ne 0$, which is (c}\DIFdelend \DIFaddbegin \DIFadd{head of row $b+j+1$, whose defining relation turns the right side into $\varphi_{b+j+1,i}$. If $i = d - j - 1$, this is the formula in (d). Since $N(0) = 0$, only $k \ge 1$ occurs, so the positions $i + k \ge d - j$ lie in the gap of row $b+j$ and are at most $2d$; by (a) the sum has norm at most $2\lambda g$. For $j \le d-2$ the vector $h_{b+j+1,i}$ is a gap vector of the fan, of norm at most $2g$. At a gap position of row $b+j$, $S^L\varphi_{b+j,i} = (g\rho^i)^{-1}h_{b+j+1,i}$. For $j \le d-2$ the position $i$ is also a gap position of row $b+j+1$, so the image is $\varphi_{b+j+1,i}$; for $j = d-1$ this is (e}\DIFaddend ).
+
+\DIFdelbegin \DIFdel{It is essential here that the second copy $\iota_FK$ comes after every chain vector that meets the first copy : this is what makes the step }\emph{\DIFdel{two-ended}}%DIFAUXCMD
+\DIFdel{, as in~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+.
+}\DIFdelend \DIFaddbegin \DIFadd{(f) By Section~\ref{sec:short}, the coupling at the copy head is $v \mapsto \sigma^{-1}\ell_{d-1}(v)h_{b,d}$, of norm at most $\sigma^{-1}\kappa g\rho^d \le 2\kappa g/\sigma$. At the end of the head of row $b+j$, of length $n = d - j$, it is $\Gamma^{-1}\bigl(h_{b+j,n} - \sum_kN_kh_{b+j-1,n+k}\bigr)$; again only gap vectors at positions at most $2d$ occur, so its norm is at most $2(1+\lambda)g/\Gamma$. The row ends are as listed in Section~\ref{sec:short}.
+}\end{proof}
+\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{From the step to the tower data}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Given the output of Theorem~\ref{thm:astep}, put (\lean{Hyp/StepAux.lean}) }\[ \DIFdel{V = \tfrac{1}{\sqrt2}(\iota_0 + \iota_F), \qquad V^{-} = \sqrt2\,P_0, \qquad V^{+} = \sqrt2\,P_F. }\]%DIFAUXCMD
+\DIFdel{Then (T3) holds, and (T1}\DIFdelend \DIFaddbegin \DIFadd{The hypothesis $N(0) = 0$ enters in (b) for $l = d-1$ and in (d}\DIFaddend ), (\DIFdelbegin \DIFdel{T2)hold with error $2\eta$. }\DIFdelend \DIFaddbegin \DIFadd{f). With a constant term, the expressions in (d) and (f) would contain $\Gamma^{-1}N_0h_{b+j,i}$, a head vector divided by the small scale $\Gamma$, and the heads could not shrink from row to row.
+}\DIFaddend 
+
+\DIFdelbegin \emph{\DIFdel{Split}} %DIFAUXCMD
+\DIFdel{(\lean{Hyp.AOut.hasSplit}) . Let $W = \lambda^{-1}S^{\pi}$ and $W_{\pm} = \tfrac12(W^2 \pm SW)$. By (b) }\DIFdelend \DIFaddbegin \begin{theorem}\label{thm:cstep}
+\DIFadd{Let $N$ be a polynomial with $N(0) = 0$ and $\deg N \le d$, and let $0 < \eta \le 1$. There are a cyclic nilpotent block $(E,S)$ of dimension $Q > d$, an isometry $\iota \colon K \to E$, and an integer $L < Q$ such that
+}\[ \DIFadd{\norm{S^L\iota - \iota N(t)} \le \eta, \qquad \norm{S^L - \iota N(t)\iota^{*}} \le 2. }\]
+\DIFadd{In particular $\norm{S^L} \le \norm{N(t)} + 2$. Moreover, $\norm{S} \le \max\{\norm{t}, 2\} + \eta$, and for every polynomial $p$ of degree at most $d$}\DIFaddend ,
+\DIFdelbegin \DIFdel{$W$ is $\iota_FtP_F - \iota_0tP_0$ up to $2/\lambda$, and a computation using (a) shows that
+}\[ \DIFdel{W_{+} \approx \iota_F\,t^2P_F, \qquad W_{-} \approx \iota_0\,t^2P_0, }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \begin{equation}\DIFadd{\label{eq:cstep}
+ \norm{p(S)} \le \max\{\norm{p(t)}, 2\lone{p}\} + \eta\lone{p}, \quad \norm{p(S)\iota - \iota p(t)} \le \eta\lone{p}, \quad \norm{p(S) - \iota p(t)\iota^{*}} \le (2 + \eta)\lone{p}.
+}\end{equation}\DIFaddend 
+\DIFdelbegin \DIFdel{with errors of order $B^2/\lambda + \eta B$. Given $A^{\pm} = q_{\pm}(t) \in \Cls(t,d,\theta)$, write $q_{\pm} = X^2r_{\pm}$ and let
+}\[ \DIFdel{g = \tfrac12\,r_{+}(X)\bigl(\lambda^{-2}X^{2\pi} + \lambda^{-1}X^{\pi+1}\bigr) + \tfrac12\,r_{-}(X)\bigl(\lambda^{-2}X^{2\pi} - \lambda^{-1}X^{\pi+1}\bigr), }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \end{theorem}
+
+\begin{proof}
+\emph{\DIFadd{The rows.}} \DIFadd{The row system is a single fan with base row $0$, target $N$ and scales $(1, \Gamma, g)$. Thus $R = d$, $Q = dL$ and $L < Q$. Put $\lambda = \lone{N}$ and $\theta = \eta/[4d(d+1)B^2]$, and fix $1 < \rho \le 2^{1/(2d)}$. Choose $\Gamma \in (0,1]$ with $\kappa\Gamma \le \theta/2$. Then choose $g \in (0, 1/2]$ with
+}\[ \DIFadd{2\kappa(1+\lambda)g \le \theta/2, \qquad 2(1+\lambda)g \le \theta\Gamma. }\]\DIFaddend 
+\DIFdelbegin \DIFdel{so that $g(S) = r_{+}(S)W_{+} + r_{-}(S)W_{-}$. Then $X^2 \mid g$ and $\lone{g} \le 2\theta/\lambda$, and by \eqref{eq:spill}, $g(S)$ is close to $\iota_FA^{+}P_F + \iota_0A^{-}P_0$, whose sesquilinear form is the average required in (T5). After reducing $g$ modulo $X^{Q}$ and dividing by a constant slightly larger than $1$ to restore $\norm{G} \le 1$, one obtains Split from $\Cls(t,d,\theta)$ to $\Cls(S,Q,\theta')$ }\DIFdelend \DIFaddbegin \DIFadd{Finally choose $L \ge 2d + 2$ }\DIFaddend with \DIFdelbegin \[ \DIFdel{\theta' = \frac{2\theta}{\lambda}, \qquad \gamma = 4\theta\Bigl((B+1)\Bigl(\frac{5B+3}{\lambda} + \eta B\Bigr) + \eta B\Bigr). }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$(1+\lambda)^d(M+1) \le \theta g\rho^{L-1}$. The first choices do not depend on $L$, and neither do the bounds of Lemma~\ref{lem:fan}(a).
+}
+
+\emph{\DIFadd{The prescribed action.}} \DIFadd{Lemma~\ref{lem:fan}(b) gives $\norm{S^L\iota v - \iota N(t)v} \le \kappa(\Gamma + 2(1+\lambda)g)\norm{v} \le \theta\norm{v} \le \eta\norm{v}$.
+}
+
+\emph{\DIFadd{The whole new space.}} \DIFadd{Let $G$ map $\varphi_{r,i}$ to $\varphi_{r+1,i}$ at the positions listed in Lemma~\ref{lem:fan}(c), and every other coordinate vector to zero. It sends distinct coordinate vectors to distinct coordinate vectors, so $\norm{G} \le 1$. Put $\Delta = S^L - \iota N(t)\iota^{*} - G$. By Lemma~\ref{lem:fan}(c) and (e), and since $h_{d,i} = 0$, the operator $\Delta$ vanishes on every coordinate vector except two kinds. The first are the $d$ vectors $\varphi_{0,i} = \iota u_i$ ($i < d$) of the copy, where $(u_i)$ is an orthonormal basis of $K$; there $\Delta\varphi_{0,i} = S^L\iota u_i - \iota N(t)u_i$ has norm at most $\theta$ by the previous paragraph. The second are the last head positions of the $d-1$ shade rows; there Lemma~\ref{lem:fan}(d) gives norm at most $2(1+\lambda)g/\Gamma \le \theta$. Hence
+}\[ \DIFadd{\norm{\Delta} \le \sum_{r,i}\norm{\Delta\varphi_{r,i}} \le (2d-1)\theta \le 1, \qquad \norm{S^L - \iota N(t)\iota^{*}} \le \norm{G} + \norm{\Delta} \le 2. }\]\DIFaddend 
+\DIFdelbegin \DIFdel{Both $\theta'$ }\DIFdelend \DIFaddbegin 
+
+\emph{\DIFadd{Short powers.}} \DIFadd{By Lemma~\ref{lem:fan}(f) and the choice of the parameters, the coupling at the copy head is at most $2\kappa g \le \theta$, each of the $d-1$ shade head ends contributes at most $\theta$, and each of the $d-1$ row ends that are followed by a row contributes at most $(1+\lambda)^d(M+1)/(g\rho^{L-1}) \le \theta$, by Lemma~\ref{lem:fan}(a). Hence $\norm{S - D} \le (2d-1)\theta \le \eta/[2(d+1)B^2]$, and Proposition~\ref{prop:small} gives the remaining assertions.
+}\end{proof}
+
+\emph{\DIFadd{Passing a splitting estimate through a conversion.}} \DIFadd{Set $V = \iota$ }\DIFaddend and \DIFdelbegin \DIFdel{$\gamma$ can be made as small as we wish by taking $\lambda$ large and $\eta$ small. }\DIFdelend \DIFaddbegin \DIFadd{$V^{+} = V^{-} = \iota^{*}$. Suppose $A^{\pm} = q_{\pm}(t)$ are old admissible operators at coefficient radius $\theta$. The polynomial $q = (q_{+} + q_{-})/2$ is divisible by $z^2$, has degree less than $d$, and satisfies $\lone{q} \le \theta$ and $\norm{q(t)} \le 1$. The target on $E$ is $P = \iota q(t)\iota^{*}$. By~\eqref{eq:cstep}, $\norm{q(S) - P} \le 3\theta$ and $\norm{q(S)} \le 1 + 3\theta$. Hence
+}\[ \DIFadd{G = \frac{q(S)}{1 + 3\theta} \quad\text{satisfies}\quad \norm{G} \le 1, \qquad \norm{G - P} \le \norm{G - q(S)} + \norm{q(S) - P} \le 6\theta. }\]
+\DIFadd{The polynomial defining $G$ still has coefficient norm at most $\theta$. Thus a conversion keeps the radius $\theta' = \theta$ and incurs splitting error at most $6\theta$. This is the reason for reducing the coefficient radius just before a conversion.
+}\DIFaddend 
+
+\DIFdelbegin \emph{\DIFdel{Reach}} %DIFAUXCMD
+\DIFdel{(\lean{Hyp.AOut.exists\_hasReach}) . For any $\theta' > 0$: multiplying the operator $A$ of (c) by a small constant of suitable phase gives an element of $\Cls(S,Q,\theta')$ }\DIFdelend \DIFaddbegin \begin{remark}\label{rem:affine}
+\DIFadd{In the first account~\mbox{%DIFAUXCMD
+\cite{Orig} }\hskip0pt%DIFAUXCMD
+the target of a conversion step was an affine polynomial $aI + bt$ }\DIFaddend with \DIFdelbegin \DIFdel{$\re\ip{w}{Av} > 0$. The set of pairs $(v,w)$ with $\norm{v},\norm{w} \le 2$, $\norm{V^{-}v} \ge \tfrac12$, $\norm{V^{+}w} \ge \tfrac12$ is compact, and an operator that works for one pair, with real part bounded below by a positive constant, works on a neighbourhood of it. Finitely many operators therefore suffice, and }\DIFdelend \DIFaddbegin \DIFadd{$|a| + |b| \le 2$. A constant term forces the shade rows to keep heads of full length $d$. The chain then does not die out within $d$ rows, and keeping $S^L$ bounded near the end of the chain required many further shade rows with geometrically growing scales, together with a separate recursion for }\DIFaddend the \DIFdelbegin \DIFdel{minimum of their constants is a $\mu > 0$ for which (T4) holds; this is the compactness argument of ~\mbox{%DIFAUXCMD
+\cite{ISP26}}\hskip0pt%DIFAUXCMD
+. }\DIFdelend \DIFaddbegin \DIFadd{size of their heads. Lemma~\ref{lem:criterion} shows that targets without constant term suffice. The two groups of rows in the separating step of Section~\ref{sec:sep} were fans already, with the targets $\mp\lambda z$; the conversion step is now the same construction with a general target.
+}\end{remark}
+\DIFaddend 
+
+\section{\DIFdelbegin \DIFdel{The conversion step}\DIFdelend \DIFaddbegin \DIFadd{Separating the two copies of a block}\DIFaddend }\DIFdelbegin %DIFDELCMD < \label{sec:cstep}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{sec:sep}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{theorem}[\lean{Hyp.exists\_COut}]\label{thm:cstep}
+%DIFDELCMD < %%%
+\DIFdel{Let $(K,t)$ be a }\DIFdelend \DIFaddbegin \DIFadd{Fix a cyclic nilpotent block $(K,t,e)$ of dimension $d \ge 3$, with $B$, $\kappa$, $M$ as in Section~\ref{sec:blocks}. We shall embed two orthogonal copies of $K$ in a larger cyclic }\DIFaddend block \DIFdelbegin \DIFdel{of size $d$, let $\alpha, \beta \in \C$ with $|\alpha| + |\beta| \le 2$, }\DIFdelend \DIFaddbegin \DIFadd{$(E,S)$. Ordinary powers of $S$ of small degree will see essentially the same operator $t$ on both copies. One long power will distinguish them by acting approximately as $-\lambda t$ on the first copy and $+\lambda t$ on the second. This sign change is what allows one polynomial in $S$ to prescribe two different polynomials in $t$. The construction consists of two fans, with the targets $-\lambda z$ }\DIFaddend and \DIFdelbegin \DIFdel{$0 < \eta \le 1$. There are a block }\DIFdelend \DIFaddbegin \DIFadd{$+\lambda z$.
+}
+
+\begin{theorem}\label{thm:sep}
+\DIFadd{Given $\lambda \ge 1$ and $0 < \eps \le 1$, there are a cyclic nilpotent block }\DIFaddend $(E,S)$\DIFdelbegin \DIFdel{of size $Q > d$, a linear isometry $\iota \colon K \to E$ }\DIFdelend \DIFaddbegin \DIFadd{, isometries $\iota_{-}, \iota_{+} \colon K \to E$ with orthogonal ranges, }\DIFaddend and an integer \DIFdelbegin \DIFdel{$c < Q$ such that :
+}%DIFDELCMD < \begin{enumerate}
+\begin{enumerate}%DIFAUXCMD
+%DIFDELCMD < \item[(a)] %%%
+\item[\DIFdel{(a)}]%DIFAUXCMD
+\DIFdel{$\norm{S} \le \max(\norm{t},2) + \eta$, and \eqref{eq:polyle}, \eqref{eq:spill}, \eqref{eq:off} hold for $\deg p < d$;
+}%DIFDELCMD < \item[(b)] %%%
+\item[\DIFdel{(b)}]%DIFAUXCMD
+\DIFdel{$\norm{S^{c}\iota v - \iota(\alpha v + \beta tv)} \le \eta\norm{v}$ for all $v \in K$;
+}%DIFDELCMD < \item[(c)] %%%
+\item[\DIFdel{(c)}]%DIFAUXCMD
+\DIFdel{$\norm{S^{c}} \le 2\max(\norm{t},2) + 22$.
+}
+\end{enumerate}%DIFAUXCMD
+%DIFDELCMD < \end{enumerate}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{$L \ge 2d + 2$ with $\dim E = Q = 2dL$ such that the low-degree bounds of Proposition~\ref{prop:small} hold with error $\eps$ for both copies. Moreover, writing $P_{\pm} = \iota_{\pm}^{*}$, we have
+}\[ \DIFadd{\bigl\| S^L - \lambda(\iota_{+}tP_{+} - \iota_{-}tP_{-}) \bigr\| \le 2. }\]
+\DIFadd{Whenever $P_{-}v \ne 0$ and $P_{+}w \ne 0$, there is a polynomial $q$ divisible by $z^2$ for which $\ip{w}{q(S)v} \ne 0$.
+}\DIFaddend \end{theorem}
+
+\DIFdelbegin \subsection{\DIFdel{The rows}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Take the row system with $R = m+1$ rows :
+}%DIFDELCMD < \begin{itemize}
+%DIFDELCMD < \item %%%
+\DIFdel{row $0$: a copy row with scale $1$;
+}%DIFDELCMD < \item %%%
+\DIFdel{rows $s = 1,\dots,m$: shade rows with full head }\DIFdelend \DIFaddbegin \begin{proof}
+\emph{\DIFadd{The rows.}} \DIFadd{Take two fans of $d$ rows each, with row }\DIFaddend length \DIFdelbegin \DIFdel{$d$, coefficients $(\alpha,\beta)$ and scale $\Gamma_s = 4^{s-1}\Gamma_1$;
+}%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{with all gap scales equal to $\eps_0$, $\rho = 2^{1/d}$, and $c = \pi$. The parameters are chosen in the order $\Gamma_1$, $\eps_0 \ll \Gamma_1$, then $m$ large, then $\pi$ large.
+Again Proposition~\ref{prop:small} gives (a).
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Conversion}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{By \eqref{eq:Spi} and the definition of row $1$, }\DIFdelend \DIFaddbegin \DIFadd{$L$ and $1 < \rho \le 2^{1/(2d)}$. Index them by $s = -, +$ and write $b_{-} = 0$, $b_{+} = d$ for their base rows. Fan $s$ has the target $c_sz$, where $c_{-} = -\lambda$ and $c_{+} = \lambda$, and the scales of the following table, for a number $0 < \delta \le 1/2$ to be fixed below.
+}\begin{center}
+\begin{tabular}{cccc}
+ & \DIFadd{copy scale $\sigma_s$ }& \DIFadd{head scale $\Gamma_s$ }& \DIFadd{gap scale $g_s$ }\\ \hline
+\DIFadd{$-$ }& \DIFadd{$1$ }& \DIFadd{$\delta$ }& \DIFadd{$\delta^2$ }\\
+\DIFadd{$+$ }& \DIFadd{$\delta^3$ }& \DIFadd{$\delta^4$ }& \DIFadd{$\delta^5$
+}\end{tabular}
+\end{center}
+\DIFadd{Thus $h_{b_s,i} = \sigma_s\iota_s(t^ie)$ }\DIFaddend for $i < d$, \DIFdelbegin \[ \DIFdel{S^{\pi}h_{0,i} = h_{1,i} = \alpha\,h_{0,i} + \beta\,h_{0,i+1} + \Gamma_1\varphi_{1,i} = (\alpha + \beta S)h_{0,i} + \Gamma_1\varphi_{1,i}. }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{and on a subsequent head of length $n$
+}\[ \DIFadd{h_{r,i} = c_s\,h_{r-1,i+1} + \Gamma_s\varphi_{r,i} \qquad (i < n). }\]\DIFaddend 
+\DIFdelbegin \DIFdel{Since $h_{0,i} = \iota(t^ie)$, this says that
+}\[ \DIFdel{S^{\pi}\iota v = \alpha\,\iota v + \beta\,S\iota v + \Gamma_1\sum_{l<d}c_l(v)\varphi_{1,l} }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{Throughout fan $s$ a gap vector is $h_{r,i} = g_s\rho^i\varphi_{r,i}$. As usual $S$ advances one position in the chain, with terminal value zero. Both fans satisfy the standing assumptions of Lemma~\ref{lem:fan}, with $\lone{c_sz} = \lambda$. Below, $C_0, C_1, \dots$ denote constants depending only on the old block and $\lambda$.
+}
+
+\emph{\DIFadd{The low-degree estimate.}} \DIFadd{Lemma~\ref{lem:fan}(f), applied to both fans, bounds the couplings at the copy heads by $2\kappa g_s/\sigma_s = 2\kappa\delta^2$ and those at the shade head ends by $2(1+\lambda)g_s/\Gamma_s = 2(1+\lambda)\delta$. The coupling at a row end is $\norm{h_{r+1,0}}/(g_s\rho^{L-1})$, interpreted as zero at the last row. By Lemma~\ref{lem:fan}(a) its numerator is at most $(1+\lambda)^d(M+1)$, also at the junction, where $h_{d,0} = \sigma_{+}\iota_{+}e$. Thus
+}\[ \DIFadd{\norm{S - D} \le C_0\bigl(\delta + \delta^{-5}\rho^{1-L}\bigr). }\]\DIFaddend 
+\DIFdelbegin \emph{\DIFdel{exactly}}%DIFAUXCMD
+\DIFdel{, where $c_l(v)$ are the coordinates of $v$ in the basis $(t^le)$. As $S\iota v$ is close to $\iota(tv)$ and $\Gamma_1$ is small, }\DIFdelend \DIFaddbegin \DIFadd{Since $\rho > 1$, we may first make $\delta$ small and then $L$ large enough to meet the small-coupling hypothesis of Proposition~\ref{prop:small} with error $\eps$. The next estimate asks only that $\delta$ be sufficiently small, independently of $L$, so both choices can be made in this order.
+}
+
+\emph{\DIFadd{Following a vector for one full row.}} \DIFadd{On each copy Lemma~\ref{lem:fan}}\DIFaddend (b) \DIFdelbegin \DIFdel{follows. This is the mechanism by which a power of the operator is converted into a polynomial of low degree on the head; it is the Hilbert space counterpart of the ``(c) -part'' of the constructions of Read's type as analysed in~\mbox{%DIFAUXCMD
+\cite{GR14}}\hskip0pt%DIFAUXCMD
+. }\DIFdelend \DIFaddbegin \DIFadd{gives
+}\[ \DIFadd{\norm{S^L\iota_sv - c_s\iota_stv} \le \kappa\Bigl(\frac{\Gamma_s}{\sigma_s} + 2(1+\lambda)\frac{g_s}{\sigma_s}\Bigr)\norm{v} = \kappa\bigl(\delta + 2(1+\lambda)\delta^2\bigr)\norm{v}. }\]
+\DIFadd{By Lemma~\ref{lem:fan}(c), $S^L$ maps $\varphi_{r,i}$ to $\varphi_{r+1,i}$ at all interior head positions and at all gap positions of the rows $r \ne d-1, 2d-1$. By Lemma~\ref{lem:fan}(d), the last head position of each shade row $r \ne d-1, 2d-1$ is mapped to a vector of norm at most $2(1+\lambda)\delta$. It remains to look at the last row of each fan.
+}\DIFaddend 
+
+\DIFdelbegin \subsection{\DIFdel{The norm of }%DIFDELCMD < \texorpdfstring{$S^{\pi}$}{S\textasciicircum pi}%%%
+}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{The point of the shade rows is that $S^{\pi}$ stays bounded on the rest of the space, although the definition of the chain forces $S^{\pi}h_{s,i} = h_{s+1,i}$ everywhere. On the head of a shade row $s < m$, the same cancellation as above gives
+}\[ \DIFdel{S^{\pi}\varphi_{s,i} = \frac{\Gamma_{s+1}}{\Gamma_s}\varphi_{s+1,i} = 4\,\varphi_{s+1,i}, }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{At $r = d-1$ the last head of the first fan has length one, and the following row is the second copy. By Lemma~\ref{lem:fan}(d) and (e) its coordinates have the following images:
+}\[ \DIFadd{S^L\varphi_{r,i} = \begin{cases} (\sigma_{+}/\Gamma_{-})\,\iota_{+}e - c_{-}(g_{-}/\Gamma_{-})\rho\,\varphi_{r,1}, & i = 0,\\ (\sigma_{+}/g_{-})\rho^{-i}\,\iota_{+}(t^ie), & 1 \le i < d,\\ (g_{+}/g_{-})\,\varphi_{d,i}, & d \le i < L. \end{cases} }\]\DIFaddend 
+\DIFdelbegin \DIFdel{and on gap positions $S^{\pi}\varphi_{s,i} = \varphi_{s+1,i}$.
+The factor $4$ exceeds $|\alpha| + |\beta|$, and this is what keeps }\DIFdelend \DIFaddbegin \DIFadd{The first line has norm at most $\delta^2M + 2\lambda\delta$, the second at most $\delta M$, and the last coefficient is $\delta^3$. At $r = 2d-1$ the chain ends. Here $S^L\varphi_{r,i} = 0$ for $i \ge 1$, whereas $S^L\varphi_{r,0} = -c_{+}(g_{+}/\Gamma_{+})\rho\,\varphi_{r,1}$ has norm at most $2\lambda\delta$.
+}
+
+\DIFadd{Collect the exact coordinate shifts just listed, including those with coefficient $\delta^3$, in an operator $G$ which is zero on the copies and on the exceptional columns. Its nonzero columns have distinct target coordinates, hence $\norm{G} \le 1$. The remaining nonzero columns of $S^L - \lambda(\iota_{+}tP_{+} - \iota_{-}tP_{-}) - G$ are the $2d$ columns of the two copies and at most $3d$ exceptional columns, independently of $L$, and each has norm at most $C_1\delta$. Summing the column norms gives
+}\[ \DIFadd{\bigl\| S^L - \lambda(\iota_{+}tP_{+} - \iota_{-}tP_{-}) - G \bigr\| \le 5dC_1\delta. }\]
+\DIFadd{Taking $5dC_1\delta \le 1$ gives the claimed bound on the entire new space.
+}
+
+\emph{\DIFadd{Reaching the second copy.}} \DIFadd{Number }\DIFaddend the chain vectors \DIFdelbegin \DIFdel{of the shade rows comparable to their leading terms: if $U_s$ denotes the operator sending $\varphi_{s,i}$ }\DIFdelend \DIFaddbegin \DIFadd{from $0$ }\DIFaddend to \DIFdelbegin \DIFdel{$\Gamma_s^{-1}h_{s,i}$ ($i < d$), }\DIFdelend \DIFaddbegin \DIFadd{$Q - 1$ and put $k = (d-1)L + 1$. Every chain vector of index at least $k$ is orthogonal to $\iota_{-}K$: }\DIFaddend the \DIFdelbegin \DIFdel{recursion for the chain gives
+}\[ \DIFdel{\norm{U_s} \le 1 + \tfrac12\norm{U_{s-1}} + (\text{small}), }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{head in row $d-1$ ends at index $k - 1$, and the fan beginning at row $d$ starts afresh. Thus $\ran S^k \subset \ker P_{-}$. The second copy is spanned by the chain vectors of indices $dL$ through $dL + d - 1$, }\DIFaddend so \DIFdelbegin \DIFdel{$\norm{U_s}$ is bounded by an absolute constant once $s$ is large, however large $\norm{U_1} \approx \Gamma_1^{-1}$ is. Only on the last row does the chain end, }\DIFdelend \DIFaddbegin \DIFadd{$\iota_{+}K \subset \ran S^{k+1}$. Identify the cyclic block algebraically with $\C[z]/(z^Q)$. If $P_{-}v \ne 0$, the polynomial representing $v$ is $z^jf(z)$ with $j < k$ and $f(0) \ne 0$. The polynomial $f$ is a unit modulo $z^Q$. It follows that every vector in $\ran S^{k+1}$ can be written $q(S)v$ with $z^2 \mid q$, because $k + 1 - j \ge 2$. Taking this vector to be $\iota_{+}P_{+}w$ gives $\ip{w}{q(S)v} = \norm{P_{+}w}^2 > 0$.
+}\end{proof}
+
+\emph{\DIFadd{How the sign separates two polynomials.}} \DIFadd{Fix an old coefficient radius $0 < \theta \le 1$. Define
+}\[ \DIFadd{Z = \iota_{+}tP_{+} - \iota_{-}tP_{-}, \qquad W = \lambda^{-1}S^L, \qquad W_{\pm} = \tfrac12\bigl(W^2 \pm SW\bigr). }\]
+\DIFadd{Squaring $Z$ gives the sum of the two copies of $t^2$. Applying $S$ to $Z$ gives their difference, up to the low-degree error. Here are explicit bounds to make the order of choices transparent. Write $a = 2/\lambda$. Then $\norm{W - Z} \le a$, $\norm{W^2 - Z^2} \le a(2B + a)$, and
+}\[ \DIFadd{\bigl\| SW - (\iota_{+}t^2P_{+} - \iota_{-}t^2P_{-}) \bigr\| \le (B+1)a + 2\eps B. }\]
+\DIFadd{Indeed $\norm{S} \le B + 1$, }\DIFaddend and \DIFdelbegin \DIFdel{there
+}\[ \DIFdel{S^{\pi}\varphi_{m,i} = -\Gamma_m^{-1}\bigl(\alpha\,h_{m,i} + \beta\,h_{m,i+1}\bigr), }\]%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{$\norm{S\iota_s - \iota_st} \le \eps$ on each copy. Consequently
+}\[ \DIFadd{\norm{W_s - \iota_st^2P_s} \le b, \qquad b = \tfrac12a(3B + a + 1) + \eps B \qquad (s = -, +). }\]\DIFaddend 
+\DIFdelbegin \DIFdel{which is bounded in terms of $\norm{U_m}$; this is why $m$ must be large.
+Collecting the pieces, which act between mutually orthogonal parts of $E$, gives (c). }\DIFdelend 
+
+\DIFdelbegin \subsection{\DIFdel{From the step to the tower data}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{Here $V = \iota$ and
+$V^{+} = V^{-} = \iota^{*}$, so (T3) is Bessel's inequality. For Split (\lean{Hyp.COut.hasSplit}), given $A^{\pm} = q_{\pm}(t) \in \Cls(t,d,\theta)$ let $\bar q = \tfrac12(q_{+} + q_{-})$. By \eqref{eq:off}, $\bar q(S)$ differs from $\iota\,\bar q(t)\,\iota^{*}$ by at most $(2+\eta)\lone{\bar q} \le 3\theta$, }\DIFdelend \DIFaddbegin \DIFadd{Given admissible $A_s = q_s(t)$ on the two copies, write $q_s = z^2r_s$, so that $\lone{r_s} \le \theta$. Set
+}\[ \DIFadd{G_0 = r_{+}(S)W_{+} + r_{-}(S)W_{-}, \qquad H_0 = \iota_{+}A_{+}P_{+} + \iota_{-}A_{-}P_{-}. }\]
+\DIFadd{Proposition~\ref{prop:small} gives $\norm{r_s(S)} \le (B+1)\theta$ }\DIFaddend and \DIFdelbegin \DIFdel{$G = \bar q(S)/(1 + 3\theta)$ lies in $\Cls(S,Q,\theta)$ and satisfies (T5) with
+}\[ \DIFdel{\theta' = \theta, \qquad \gamma = 6\theta. }\]%DIFAUXCMD
+\DIFdel{Thus the conversion step does not change the class radius , and its Split error is small only if }\DIFdelend \DIFaddbegin \DIFadd{$\norm{r_s(S)\iota_s - \iota_sr_s(t)} \le \eps\theta$. Since $\norm{t^2} \le B$, we obtain
+}\[ \DIFadd{\norm{G_0 - H_0} \le E_0, \qquad E_0 = 2\theta\bigl((B+1)b + \eps B\bigr). }\]
+\DIFadd{The displayed definition of $G_0$ writes it as a polynomial in $S$ divisible by $z^2$, with coefficient norm at most $\theta(\lambda^{-2} + \lambda^{-1}) \le 2\theta/\lambda$. Discard powers of degree at least $Q$, since $S^Q = 0$. As $\norm{H_0} \le 1$, the normalised operator $G = G_0/(1 + E_0)$ has norm at most one and $\norm{G - H_0} \le 2E_0$. Thus the new coefficient radius and splitting error can be taken to be
+}\[ \DIFadd{\theta' = 2\theta/\lambda, \qquad \gamma = 2E_0. }\]
+\DIFadd{Choosing $\lambda \ge 2$ large and then $\eps$ small makes both quantities as small as desired. The constants in these last estimates involve $B$ and }\DIFaddend $\theta$\DIFdelbegin \DIFdel{is already small. There is no selection mechanism in this step: the same polynomial is used on }\DIFdelend \DIFaddbegin \DIFadd{, and are independent of the row length and of $\delta$.
+}
+
+\emph{\DIFadd{Encoding and testing vectors.}} \DIFadd{Use $V = (\iota_{-} + \iota_{+})/\sqrt2$ and $V^{\pm} = \sqrt2P_{\pm}$. Then $V^{\pm}V = I$ and $\frac{1}{2}(\norm{V^{-}x}^2 + \norm{V^{+}x}^2) \le \norm{x}^2$ by orthogonality. The matrix coefficient of $H_0$ is the required average of the two copy coefficients. The low-degree intertwining error on $V$ is at most $\sqrt2\eps\lone{p}$, by adding the two copy errors.
+}
+
+\DIFadd{Finally fix any positive coefficient radius $u$ at the new level. For each pair $(v,w)$ in }\DIFaddend the \DIFdelbegin \DIFdel{copy and off it, and the error is controlled purely by the $\ell^1$ norm}\DIFdelend \DIFaddbegin \DIFadd{compact set
+}\[ \DIFadd{\norm{v}, \norm{w} \le 2, \qquad \norm{V^{-}v}, \norm{V^{+}w} \ge \tfrac12, }\]
+\DIFadd{the last part of Theorem~\ref{thm:sep} supplies a polynomial of degree less than $Q$, divisible by $z^2$, with a positive matrix coefficient. Multiplying it by a sufficiently small positive constant ensures that its coefficient norm is at most $u$ and its operator norm at most one. The real part of that matrix coefficient stays greater than half its value on a neighbourhood of the pair. Finitely many such neighbourhoods cover the compact set. The smallest of the corresponding positive lower bounds is a single $\mu > 0$ that works for every pair, with the polynomial chosen to suit the pair. This is the quantitative Reach property}\DIFaddend .
+
+\section{\DIFdelbegin \DIFdel{The recursion}\DIFdelend \DIFaddbegin \DIFadd{Assembling the blocks}\DIFaddend }\DIFdelbegin %DIFDELCMD < \label{sec:recursion}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \label{sec:assembly}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{proof}[Proof of Theorem~\ref{thm:exists}]
+%DIFDELCMD < %%%
+\DIFdel{Start with a block $(K_0,T_0)$ and }\DIFdelend \DIFaddbegin \DIFadd{We now choose the parameters and prove Theorem~\ref{thm:main}. Start with $K_0 = \C^3$, with its orthonormal basis $e_0, e_1, e_2$, and let $t_0$ advance along the basis and kill $e_2$. Then $d_0 = 3$, $\norm{t_0} = 1$ and $e_0$ is cyclic. Set }\DIFaddend $\theta_0 = 1$. \DIFdelbegin \DIFdel{Suppose that the levels up to $n$ have been constructed, }\DIFdelend \DIFaddbegin \DIFadd{At every subsequent level let $d_n = \dim K_n$. The finite constructions preserve cyclic nilpotence and strictly increase dimension; in particular $d_n > n$.
+}
+
+\DIFadd{Choose in advance the error budgets $\eta_j = 2^{-j}$ for $j \ge 1$. Fix also the conversion targets. Enumerate as $q_1, q_2, \dots$ the polynomials whose coefficients have rational real and imaginary parts, and let $k(0), k(1), \dots$ be the sequence $1;\ 1, 2;\ 1, 2, 3;\ \dots$, in which every positive integer occurs infinitely often. For a polynomial $p$ write $p^{<d} = \sum_{j<d}p_jz^j$. The conversion step from level $n = 3m + 2$ uses the target
+}\[ \DIFadd{N_n = \bigl(z\,q_{k(m)}\bigr)^{<d_n}. }\]
+\DIFadd{Thus $N_n(0) = 0$ and $\deg N_n < d_n$, and since $d_n > n$ the truncation changes nothing once $n > \deg q_{k(m)} + 1$. Given $q$, $\eps > 0$ and $M$, choose $q_k$ }\DIFaddend with \DIFdelbegin \DIFdel{$(K_n,T_n)$ a block of size $d_n$, and let $\mu^{\min}_n$ be the minimum of the Reach constants obtained so far. The }\DIFdelend \DIFaddbegin \DIFadd{$\deg q_k \le \deg q$ and $\lone{q_k - q} \le \eps$, and then $m$ with $k(m) = k$ and $n = 3m + 2 \ge \max\{M, \deg q + 2\}$. Then $N_n = zq_k$, so $\deg N_n \le \deg q + 1$ and $\lone{N_n - zq} = \lone{q_k - q} \le \eps$. This is condition~\eqref{eq:dense}.
+}
+
+\DIFadd{At the beginning of the }\DIFaddend step from $n$ to \DIFdelbegin \DIFdel{$n+1$ depends on $n$ modulo $3$ (\lean{Hyp/Construction.lean}). }%DIFDELCMD < \begin{itemize}
+%DIFDELCMD < \item %%%
+\DIFdel{$n \equiv 0$: a }\DIFdelend \DIFaddbegin \DIFadd{$n + 1$ write
+}\[ \DIFadd{m_n = \min\bigl(\{1\} \cup \{\mu_k : 1 \le k \le n,\ k \equiv 1 \pmod 3\}\bigr) > 0. }\]
+\DIFadd{All the constants in this minimum are already known.
+}\begin{enumerate}
+\item[\DIFadd{(1)}] \emph{\DIFadd{Obtain a positive matrix coefficient}} \DIFadd{($n \equiv 0 \pmod 3$). Apply Theorem~\ref{thm:sep} to $t_n$ at radius $\theta_n$. Choose $\lambda \ge 2$ large and then $\eps \le \eta_{n+1}/2$ small so that the splitting error satisfies $\gamma_{n+1} \le 2^{-(n+3)}m_n$. The estimates at the end of Section~\ref{sec:sep} permit this order. Use $\theta_{n+1} = 2\theta_n/\lambda$. Reach at this positive radius now gives $\mu_{n+1} > 0$. Record this number for all subsequent steps.
+}\item[\DIFadd{(2)}] \emph{\DIFadd{Reduce the coefficient radius}} \DIFadd{($n \equiv 1 \pmod 3$). Use a second }\DIFaddend two-ended \DIFdelbegin \DIFdel{step with $\eta$ so small and $\lambda$ so large that $\eta_{n+1} \le 2^{-(n+1)}$ and $\gamma_{n+1} \le 2^{-(n+3)}\mu^{\min}_n$. Its Reach constant $\mu_{n+1}$ is recorded: $\mu^{\min}_{n+1} = \min(\mu^{\min}_n,\mu_{n+1})$. }%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{$n \equiv 1$: a two-ended }\DIFdelend step\DIFdelbegin \DIFdel{with $\lambda$ so large that, in addition, $6\theta_{n+1} \le 2^{-(n+4)}\mu^{\min}_n$. Its Reach property is not used. }%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{$n \equiv 2$: a conversion step for the pair $(\alpha,\beta) = (a_n,b_n)$, where $(a_n,b_n)_{n\equiv 2}$ is a fixed sequence in which every term of a dense sequence of $\{|\alpha| + |\beta| \le 2\}$ occurs infinitely often. Then }\DIFdelend \DIFaddbegin \DIFadd{. Make the same choices of error bounds, with the additional requirement
+}\[ \DIFadd{6\theta_{n+1} = 12\theta_n/\lambda \le 2^{-(n+4)}m_n. }\]
+\DIFadd{Here the preceding Reach margin is part of $m_n$. The present step needs only its Split property; it adds no new recorded margin.
+}\item[\DIFadd{(3)}] \emph{\DIFadd{Prescribe a polynomial action}} \DIFadd{($n \equiv 2 \pmod 3$). Use Theorem~\ref{thm:cstep} for the target $N_n$ with tolerance $\eta_{n+1}$. Set $c_n = L$, }\DIFaddend $\theta_{n+1} = \theta_n$ and \DIFdelbegin \DIFdel{$\gamma_{n+1} = 6\theta_n \le 2^{-(n+3)}\mu^{\min}_n$. }%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{In every case all parameters of the step are chosen after level $n$ is completely fixed, so there is no circularity.
+Condition (T6) holds because $\gamma_{n+1}$ is bounded by $2^{-(n+3)}$ times the minimum of all Reach constants of levels at most $n$. The norms satisfy $\norm{T_{n+1}} \le \max(\norm{T_n},2) + \eta_{n+1}$, hence $\norm{T_n} \le 3$ for all $n$, and in }\DIFdelend \DIFaddbegin \DIFadd{$\gamma_{n+1} = 6\theta_n$. The previous step imposed exactly $6\theta_n \le 2^{-(n+3)}m_n$, since no new margin was recorded during that step.
+}\end{enumerate}
+
+\DIFadd{For completeness, the norm and compatibility requirements follow as well. In each two-ended step, $\sqrt2\eps \le \eta_{n+1}$ gives the polynomial intertwining estimate on $V_n$, and the global polynomial error is at most $\eps$. In }\DIFaddend a conversion step \DIFdelbegin \DIFdel{$\norm{T_{n+1}^{c_n}} \le 2\cdot 3 + 22 \le 30$. The remaining conditions of Definition~\ref{def:tower} are the conclusions of Sections~\ref{sec:astep} and ~\ref{sec:cstep}. }%DIFDELCMD < \end{proof}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{both errors are at most $\eta_{n+1}$. Taking the polynomial $z$ gives the required one-step intertwining. The embeddings and the two maps out of each new space have the mean-square property by their explicit formulas. The choice $\lambda \ge 2$ keeps every radius in $(0,1]$. At every step
+}\[ \DIFadd{\norm{t_{n+1}} \le \max(\norm{t_n}, 2) + \eta_{n+1}, \qquad \norm{t_n} \le 2 + \sum_{j=1}^{n}\eta_j \le 3. }\]
+\DIFadd{At conversion levels $c_n = L < d_{n+1}$, and Theorem~\ref{thm:cstep} gives both parts of~\eqref{eq:conv}: $\norm{t_{n+1}^{c_n}} \le \norm{N_n(t_n)} + 2$, and $t_{n+1}^{c_n}$ acts on the embedded $K_n$ as $N_n(t_n)$ up to $\eta_{n+1}$. This proves all the hypotheses of Theorem~\ref{thm:abstract}. The resulting limit has all its nonzero orbits dense, and the argument after Theorem~\ref{thm:main} identifies its closed invariant sets. }\qed
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{remark}
+%DIFDELCMD < %%%
+\DIFdel{The intermediate step $n \equiv 1$ is there to break a circular dependence. The Split error $6\theta$ of a conversion step must be small compared with the Reach constants of all earlier Reach levels.
+The Reach constant $\mu_{n+1}$ of a two-ended step is obtained by compactness and depends on the class radius $\theta_{n+1}$ of that same step, so $\theta_{n+1}$ cannot be chosen small in terms of $\mu_{n+1}$.
+A second two-ended step, performed after $\mu_{n+1}$ is known, reduces the radius by the factor $2/\lambda$. }%DIFDELCMD < \end{remark}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \section{\DIFadd{A realisation on the classical Hardy space}}\label{sec:hardy}
+\DIFaddend 
+
+\DIFdelbegin %DIFDELCMD < \begin{remark}
+%DIFDELCMD < %%%
+\DIFdel{In a two-ended step the first row after each copy starts at }\DIFdelend \DIFaddbegin \DIFadd{A finite Hardy shift helped explain the polynomial estimates in Section~\ref{sec:blocks}. The completed construction also gives a realisation inside the usual scalar Hardy space. Recall that $H^2(\mathbb{D})$ consists of the analytic series $f(z) = \sum_{j\ge0}a_jz^j$ with $\norm{f}_{H^2}^2 = \sum_j|a_j|^2$. For an inner function $\Theta$, multiplication $M_\Theta f = \Theta f$ is an isometry. Its model space $K_\Theta = H^2 \ominus \Theta H^2$ is the kernel of $M_\Theta^{*}$~\mbox{%DIFAUXCMD
+\cite{CGP}}\hskip0pt%DIFAUXCMD
+.
+}
+
+\begin{corollary}\label{cor:hardy}
+\DIFadd{Fix an infinite Blaschke product $\Theta$ with infinitely many distinct zeros. The classical Hardy-space operator $4M_\Theta^{*}$ has a closed infinite-dimensional invariant subspace $\mathcal{M}$ on which the orbit of every nonzero function is dense in $\mathcal{M}$.
+}\end{corollary}
+
+\begin{proof}
+\DIFadd{For each zero $a$ of $\Theta$, }\DIFaddend the \DIFdelbegin \DIFdel{tiny scale $\eps_0$ or $\eps_F$, and each row then regrows by the factor $\rho^{\pi - 1}$.
+Thus the chain of $T_{n+1}$ repeatedly collapses and regrows. No growth has to be carried from one level to the next, which is why the parameters of each level can be chosen independently of the later ones.
+}%DIFDELCMD < \end{remark}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{reproducing kernel $k_a(z) = 1/(1 - \bar a z)$ belongs to $K_\Theta$, because $\ip{k_a}{\Theta g} = (\Theta g)(a) = 0$. The kernels at any finite list of distinct points are linearly independent: test a linear relation against polynomials interpolating the coordinate values at those points. Thus $K_\Theta$ is infinite dimensional. For example, one may fix from the outset the Blaschke product with zeros $a_j = 1 - 2^{-j}$, $j \ge 1$; the Blaschke condition holds since $\sum_j(1 - a_j) = 1$.
+}\DIFaddend 
+
+\DIFdelbegin \section{\DIFdel{The formalization}}%DIFAUXCMD
+\addtocounter{section}{-1}%DIFAUXCMD
+%DIFDELCMD < \label{sec:lean}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{Take the space $H$ and operator $T$ of Theorem~\ref{thm:main}, and choose an isometry $W \colon H \to K_\Theta$. Put $A = T/4$, so $\norm{A} \le 3/4$. The spaces $\Theta^kK_\Theta$ are mutually orthogonal. Indeed, for $j < k$ cancel $\Theta^j$ using the isometry $M_\Theta$ and use $K_\Theta \perp \Theta H^2$. Hence
+}\[ \DIFadd{Jx = \sum_{k=0}^{\infty}\Theta^kWA^kx \quad\text{satisfies}\quad \norm{x}^2 \le \norm{Jx}_{H^2}^2 = \sum_{k=0}^{\infty}\norm{A^kx}^2 \le \frac{16}{7}\norm{x}^2. }\]
+\DIFadd{The series converges and $J$ is a bounded isomorphism onto its closed range $\mathcal{M}$. The zeroth layer is killed by $M_\Theta^{*}$; on every other layer $M_\Theta^{*}$ removes one power of $\Theta$. Applying this to the series gives $4M_\Theta^{*}J = JT$. For $x \ne 0$, the orbit of $Jx$ under $4M_\Theta^{*}$ is therefore $J\Orb(T,x)$ and is dense in $\mathcal{M}$.
+}\end{proof}
+\DIFaddend 
+
+\DIFaddbegin \DIFadd{One can make this an isometric realisation in the same formula. Replace $WA^kx$ by $W(I - A^{*}A)^{1/2}A^kx$. The squared norms of these terms are $\norm{A^kx}^2 - \norm{A^{k+1}x}^2$, whose sum is $\norm{x}^2$. The intertwining identity remains valid. The explicit ambient operator can thus be fixed before the construction begins; the subspace $\mathcal{M}$ is determined using the completed counterexample.
+}
+
+\section*{\DIFadd{Formal verification}}
+
+\DIFaddend The \DIFdelbegin \DIFdel{proof is formalized in }\DIFdelend \DIFaddbegin \DIFadd{argument of Sections~\ref{sec:plan}--\ref{sec:assembly} has been formalised in the }\DIFaddend Lean~4 \DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
+\cite{Lean} }\hskip0pt%DIFAUXCMD
+with Mathlib~\mbox{%DIFAUXCMD
+\cite{Mathlib}}\hskip0pt%DIFAUXCMD
+}\DIFdelend \DIFaddbegin \DIFadd{proof assistant with the Mathlib library}\DIFaddend , in the directory \lean{lean/} of the repository \DIFdelbegin \DIFdel{that contains }\DIFdelend \DIFaddbegin \DIFadd{containing }\DIFaddend this paper. The \DIFdelbegin \DIFdel{file \lean{HypStatement.lean} imports only Mathlib and states the results over the Mathlib type of square-summable sequences, \lean{lp (fun \_ : $\N$ => $\C$) 2}:
+}%DIFDELCMD < \begin{itemize}
+\begin{itemize}%DIFAUXCMD
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{\lean{AllHypercyclic}: there is $T$ with $\{T^nx\}$ dense for every $x \ne 0$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{\lean{OnL2}: there is $T$ whose closed invariant subsets are $\emptyset$, $\{0\}$ and the whole space;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{\lean{ISubsetP}: every bounded operator on every separable infinite-dimensional complex Hilbert space has a non-trivial closed invariant subset; }%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{\lean{HilbertSpaceForm}: the existential form of the negation of \lean{ISubsetP}.
+}
+\end{itemize}%DIFAUXCMD
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{The file \lean{HypSolution.lean} proves \lean{AllHypercyclic}, \lean{OnL2}, \lean{$\lnot$ ISubsetP} and \lean{HilbertSpaceForm}. The command \lean{\#print axioms} reports, for each of the four theorems, only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. }%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{The proof itself is in \lean{lean/Hyp/}, about $7000$ lines , organised as in this paper:
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \DIFadd{statement of Theorem~\ref{thm:main} is formulated, for the Mathlib model of $\ell^2$, in a short file that depends only on Mathlib; the formal proof uses only the three standard axioms (propositional extensionality, choice and quotient soundness). It reuses from the formal development accompanying~\mbox{%DIFAUXCMD
+\cite{ISP} }\hskip0pt%DIFAUXCMD
+the notion of a block and the embedding of a tower into $\ell^2$. The remaining files, about $6300$ lines in \lean{lean/Hyp/}, follow the present text:
+}\DIFaddend \begin{center}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\DIFdelbegin \DIFdel{Section~\ref{sec:criterion} }\DIFdelend \DIFaddbegin \DIFadd{Lemma~\ref{lem:criterion} }\DIFaddend & \lean{Criterion.lean} \\
+Section~\DIFdelbegin \DIFdel{\ref{sec:tower} }%DIFDELCMD < & %%%
+\DIFdel{\lean{GTower.lean} }%DIFDELCMD < \\
+%DIFDELCMD < %%%
+\DIFdel{Section~}\DIFdelend \ref{sec:limit} & \DIFdelbegin \DIFdel{\lean{GFibers.lean}}\DIFdelend \DIFaddbegin \DIFadd{\lean{GTower.lean}}\DIFaddend , \lean{GLimitOp.lean}, \DIFaddbegin \DIFadd{\lean{GFibers.lean}, }\DIFaddend \lean{GLimit.lean} \\
+Section~\DIFdelbegin \DIFdel{\ref{sec:rows} }\DIFdelend \DIFaddbegin \DIFadd{\ref{sec:blocks} }\DIFaddend & \lean{Poly.lean}, \lean{Tools.lean}, \lean{RowSys.lean}, \lean{RowLow.lean} \\
+Section~\DIFdelbegin \DIFdel{\ref{sec:astep} }\DIFdelend \DIFaddbegin \DIFadd{\ref{sec:conv} }\DIFaddend & \lean{AStepRows.lean} \DIFaddbegin \DIFadd{(fans), \lean{CStep.lean}}\DIFaddend , \DIFdelbegin \DIFdel{\lean{AStep.lean}, }\DIFdelend \lean{StepSpec.lean}, \lean{StepAux.lean} \\
+Section~\DIFdelbegin \DIFdel{\ref{sec:cstep} }\DIFdelend \DIFaddbegin \DIFadd{\ref{sec:sep} }\DIFaddend & \DIFdelbegin \DIFdel{\lean{CStepRows.lean}, \lean{CStepPow.lean}, \lean{CStep.lean}, }\DIFdelend \DIFaddbegin \DIFadd{\lean{AStep.lean}, }\DIFaddend \lean{StepAux.lean} \\
+Section~\DIFdelbegin \DIFdel{\ref{sec:recursion} }\DIFdelend \DIFaddbegin \DIFadd{\ref{sec:assembly} }\DIFaddend & \lean{Step.lean}, \lean{Construction.lean}, \lean{Main.lean}
+\end{tabular}
+\end{center}
+\DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{The development includes and builds on the formalization of ~\mbox{%DIFAUXCMD
+\cite{ISP26} }\hskip0pt%DIFAUXCMD
+(directory \lean{lean/Minimal/}), from which it uses the notion of a block, the embedding of a tower into $\ell^2$, and the facts that $\ell^2$ is separable and infinite-dimensional; the Fibers, Splitting and Limit arguments are adaptations of the corresponding files there}\DIFdelend \DIFaddbegin \DIFadd{The formal proof chooses some constants differently (for instance the scales of Section~\ref{sec:sep} are independent parameters rather than powers of one $\delta$), but its estimates have the same form. Section~\ref{sec:hardy} is not formalised.
+}
+
+\begin{thebibliography}{10}
+
+\bibitem{CGP} {\color{blue}I.~Chalendar, P.~Gorkin and J.~R. Partington, Inner functions and operator theory, arXiv:1503.05461.}
+
+\bibitem{ISP} {\color{blue}Claude (Anthropic), A counterexample to the invariant subspace problem on $\ell^2$, 2 December 2026, Hexagon 2612.00240v1; paper and formal development.}
+
+\bibitem{Orig} {\color{blue}Claude (Anthropic), A bounded operator on $\ell^2$ without non-trivial closed invariant subsets, manuscript dated 4 December 2026. Original account of the construction expanded here.}
+
+\bibitem{Enf87} P.~Enflo, On the invariant subspace problem for Banach spaces, \emph{Acta Math.} \textbf{158} (1987), 213--313.
+
+\bibitem{Gri20} {\color{blue}S.~Grivaux, On the Hypercyclicity Criterion for operators of Read's type, in \emph{The Mathematical Legacy of Victor Lomonosov} (2020), 139--147, arXiv:1908.06712.}
+
+\bibitem{GR08} {\color{blue}S.~Grivaux and M.~Roginskaya, On Read's type operators on Hilbert spaces, \emph{Int. Math. Res. Not. IMRN} (2008), Art. rnn083, doi:10.1093/imrn/rnn083.}
+
+\bibitem{GR14} S.~Grivaux and M.~Roginskaya, A general approach to Read's type constructions of operators without non-trivial invariant closed subspaces, \emph{Proc. Lond. Math. Soc.} (3) \textbf{109} (2014), 596--652, doi:10.1112/plms/pdu012.
+
+\bibitem{Rea84} C.~J. Read, A solution to the invariant subspace problem, \emph{Bull. Lond. Math. Soc.} \textbf{16} (1984), 337--401.
+
+\bibitem{Rea85} C.~J. Read, A solution to the invariant subspace problem on the space $\ell_1$, \emph{Bull. Lond. Math. Soc.} \textbf{17} (1985), 305--317.
+
+\bibitem{Rea88} C.~J. Read, The invariant subspace problem for a class of Banach spaces, 2: hypercyclic operators, \emph{Israel J. Math.} \textbf{63} (1988), 1--40, doi:10.1007/BF02765019.
+
+\bibitem[GR20]{GR20} {\color{red}S.~Grivaux and M.~Roginskaya, On the Hypercyclicity Criterion for operators of Read's type, preprint, arXiv:1908.06712.}
+
+\bibitem[ISP26]{ISP26} {\color{red}Claude (Anthropic), A counterexample to the invariant subspace problem on $\ell^2$, with a Lean formalization, 2026, \texttt{github.com/anthropics/formal-math}, directory \texttt{isp-hilbert-spaces}.}
+
+\bibitem[Lean]{Lean} {\color{red}L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.}
+
+\bibitem[Mathlib]{Mathlib} {\color{red}The mathlib Community, The Lean mathematical library, \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.}
+
+\end{thebibliography}
+
+\end{document}

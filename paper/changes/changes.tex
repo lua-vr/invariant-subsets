@@ -1,0 +1,271 @@
+% What changed between the first account of the construction and the shorter proof.
+% Compile with:  pdflatex changes.tex  (twice, for references).
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={What changed: the shorter proof}}
+
+\newtheorem*{oldthm}{Old criterion}
+\newtheorem*{newthm}{New criterion}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\lone}[1]{\lVert #1\rVert_{1}}
+\newcommand{\ip}[2]{\langle #1, #2\rangle}
+\newcommand{\Orb}{\operatorname{Orb}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+
+\definecolor{copyc}{gray}{0.55}
+\definecolor{shadec}{gray}{0.86}
+
+% One row of a row system: #1 = y coordinate, #2 = head length, #3 = colour of the head.
+\newcommand{\rowstrip}[3]{%
+  \fill[#3] (0,#1) rectangle (#2,#1+0.8);
+  \draw (0,#1) rectangle (10,#1+0.8);
+  \foreach \i in {1,...,9} {\draw (\i,#1) -- (\i,#1+0.8);}
+  \node[anchor=west] at (10,#1+0.4) {$\cdots$};
+}
+
+\title{What changed: the shorter proof}
+\date{6 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+This note compares the first account of the construction (the \emph{old} version, \texttt{paper.tex} as of commit \texttt{982f791}) with the revised proof (the \emph{new} version). The construction and its overall architecture are unchanged: a tower of cyclic nilpotent blocks, Reach and Split for cyclicity, and periodic conversion steps for hypercyclicity. What changes is one design decision. The conversion steps now produce every polynomial $N$ with $N(0) = 0$ instead of only affine maps $\alpha + \beta t$. This makes the hypercyclicity criterion almost trivial, and it turns the conversion step into a single \emph{fan} of rows, the same device that the two-ended step already used. We list the changes to the mathematics, to the formal proof, and to the exposition.
+\end{abstract}
+
+\maketitle
+
+\section{Overview}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth}}
+\toprule
+ & Old & New \\
+\midrule
+Criterion: hypothesis & $\alpha x + \beta Tx \in \cl\Orb(T,x)$ for $|\alpha| + |\beta| \le 2$ & $Tq(T)x \in \cl\Orb(T,x)$ for every polynomial $q$ \\
+Criterion: proof & monoid of operators, constants, factorisation into linear factors & $Tx \ne 0$, then cyclicity of $Tx$ \\
+Conversion target & $\alpha + \beta t$ & $N(t)$ with $N(0) = 0$, $\deg N < d$ \\
+Conversion rows & copy row and $m$ shade rows with full heads, scales $4^{s-1}\Gamma_1$ & one fan: copy row and $d-1$ shade rows with heads $d-1, \dots, 1$, one scale $\Gamma$ \\
+Norm of the conversion power & $\le 2\max(\norm{t}, 2) + 22 \le 30$ & $\le \norm{N(t)} + 2$ \\
+Density of targets & $(a_n, b_n)$ dense in $\{|a| + |b| \le 2\}$ & $N_n$ approximate every $zq$, with $\deg N_n \le \deg q + 1$ \\
+Two-ended step & two fans with coefficients $(0, \mp\lambda)$ & unchanged; the same fans, with targets $\mp\lambda z$ \\
+Lean code in \lean{Hyp/} & $5643$ lines of code & $5120$ lines of code \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+Throughout, $t_n$ denotes the operator at level $n$ (written $T_n$ in the old version), $T$ the limit operator, $L$ the row length (written $\pi$ in the old version), and $g$ a gap scale (written $\eps_r$ in the old version).
+
+\section{The criterion}
+
+\begin{oldthm}
+Let $T$ be a bounded operator on a complex Hilbert space $H$ such that every non-zero vector is cyclic, and $\alpha x + \beta Tx \in \cl\Orb(T,x)$ for all $x \in H$ and all $\alpha, \beta \in \C$ with $|\alpha| + |\beta| \le 2$. Then every non-zero vector is hypercyclic.
+\end{oldthm}
+
+The old proof considered the set $\mathcal A$ of operators $A$ with $Ax \in \cl\Orb(T,x)$ for every $x$. Since $\cl\Orb(T,y) \subseteq \cl\Orb(T,x)$ for $y \in \cl\Orb(T,x)$, the set $\mathcal A$ is closed under products. It contains $\alpha + \beta T$ for $|\alpha| + |\beta| \le 2$, hence every constant (a product of constants of modulus at most $2$) and every $T - \lambda$ (directly if $|\lambda| \le 1$, and as $\lambda(\lambda^{-1}T - 1)$ otherwise). By the fundamental theorem of algebra every polynomial is a constant times a product of factors $X - \lambda$, so $p(T) \in \mathcal A$ for every $p$, and cyclicity gives density.
+
+\begin{newthm}
+Let $\dim H \ge 2$ \textup{(}in Lean: $H$ infinite-dimensional\textup{)}, and suppose that every non-zero vector is cyclic for $T$. If $Tq(T)x \in \cl\Orb(T,x)$ for every $x \in H$ and every polynomial $q$, then every non-zero vector is hypercyclic.
+\end{newthm}
+
+The new proof has two steps. If $x \ne 0$ and $Tx = 0$, then $p(T)x = p(0)x$ for every $p$, so the polynomial orbit of $x$ is the line $\C x$, which contradicts the cyclicity of $x$. Hence $Tx \ne 0$, so $Tx$ is cyclic. The vectors $q(T)Tx = (zq)(T)x$ are therefore dense, and they lie in the closed set $\cl\Orb(T,x)$.
+
+The new hypothesis is stronger: it asks for all polynomials without constant term and with arbitrary coefficients. However, it is exactly what the construction can deliver most easily (Section~\ref{sec:conv}). The monoid argument, the treatment of constants of large modulus, and the factorisation into linear factors are gone. In Lean, \lean{Criterion.lean} shrank from $177$ to $101$ lines of code; the declarations \lean{orbitMonoid}, \lean{aeval\_mem\_orbitMonoid} and \lean{closure\_orbit\_subset\_of\_mem\_closure} were removed, and \lean{aeval\_X\_mul\_apply} and \lean{exists\_orth\_ne\_zero} were added.
+
+\section{The conversion step}\label{sec:conv}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=4mm,y=5mm]
+  \node[anchor=west] at (-2,6.3) {\textbf{Old:} affine target $\alpha + \beta t$};
+  \rowstrip{5}{4}{copyc}
+  \rowstrip{4}{4}{shadec}
+  \rowstrip{3}{4}{shadec}
+  \rowstrip{2}{4}{shadec}
+  \node at (5,1.4) {$\vdots$};
+  \rowstrip{0}{4}{shadec}
+  \foreach \yy/\lab in {5/0, 4/1, 3/2, 2/3, 0/m} {\node[anchor=east] at (0,\yy+0.4) {\small $\lab$};}
+  \node[anchor=west] at (11.5,5.4) {\small copy row, scale $1$};
+  \node[anchor=west] at (11.5,4.4) {\small coefficients $(\alpha,\beta)$, scale $\Gamma_1$};
+  \node[anchor=west] at (11.5,3.4) {\small coefficients $(\alpha,\beta)$, scale $4\Gamma_1$};
+  \node[anchor=west] at (11.5,2.4) {\small coefficients $(\alpha,\beta)$, scale $16\Gamma_1$};
+  \node[anchor=west] at (11.5,0.4) {\small coefficients $(\alpha,\beta)$, scale $4^{m-1}\Gamma_1$};
+\end{tikzpicture}
+
+\bigskip
+\begin{tikzpicture}[x=4mm,y=5mm]
+  \node[anchor=west] at (-2,4.3) {\textbf{New:} target $N$ with $N(0) = 0$ (one fan)};
+  \rowstrip{3}{4}{copyc}
+  \rowstrip{2}{3}{shadec}
+  \rowstrip{1}{2}{shadec}
+  \rowstrip{0}{1}{shadec}
+  \foreach \yy/\lab in {3/0, 2/1, 1/2, 0/3} {\node[anchor=east] at (0,\yy+0.4) {\small $\lab$};}
+  \node[anchor=west] at (11.5,3.4) {\small copy row, scale $1$};
+  \node[anchor=west] at (11.5,2.4) {\small polynomial $N$, scale $\Gamma$, head $d-1$};
+  \node[anchor=west] at (11.5,1.4) {\small polynomial $N$, scale $\Gamma$, head $d-2$};
+  \node[anchor=west] at (11.5,0.4) {\small polynomial $N$, scale $\Gamma$, head $1$};
+  \node[anchor=west] at (-2,-0.7) {\small the chain ends after row $d-1$: $h_{d,i} = 0$};
+\end{tikzpicture}
+\caption{The rows of the conversion step for a block of size $d = 4$, showing the first positions of each row. Dark cells: the head of the copy row, which carries $\iota K$. Light cells: shade heads. White cells: the gaps, $h_{r,i} = g\rho^i\varphi_{r,i}$. The power $S^L$ maps each row to the next one.}\label{fig:rows}
+\end{figure}
+
+Figure~\ref{fig:rows} shows the rows of the conversion step in both versions.
+
+\subsection{Old construction}
+The row system had $m + 1$ rows: a copy row $0$ with scale $1$, followed by shade rows $s = 1, \dots, m$ with full head length $d$, coefficients $(\alpha, \beta)$ and scales $\Gamma_s = 4^{s-1}\Gamma_1$:
+\[ h_{s,i} = \alpha\,h_{s-1,i} + \beta\,h_{s-1,i+1} + \Gamma_s\varphi_{s,i} \qquad (i < d). \]
+Row $1$ gave the conversion exactly: $S^L\iota v = \alpha\,\iota v + \beta\,S\iota v + \Gamma_1\sum_l c_l(v)\varphi_{1,l}$. Bounding $S^L$ on the rest of the space was the hard part. On the shade heads $S^L\varphi_{s,i} = 4\varphi_{s+1,i}$. The factor $4 > |\alpha| + |\beta|$ kept the normalised chain operators $U_s \colon \varphi_{s,i} \mapsto \Gamma_s^{-1}h_{s,i}$ bounded through the recursion $\norm{U_s} \le 1 + \tfrac12\norm{U_{s-1}} + (\text{small})$. On the last row, where the chain ends, $S^L\varphi_{m,i} = -\Gamma_m^{-1}(\alpha\,h_{m,i} + \beta\,h_{m,i+1})$, so $m$ had to be large. Splitting $S^L$ into pieces acting between orthogonal parts of $E$ (the rest of the rows, the copy, the last row) gave
+\[ \norm{S^L} \le 2\max(\norm{t}, 2) + 22. \]
+
+\subsection{New construction}
+The row system is a single fan with $d$ rows: a copy row $0$ with scale $1$, followed by shade rows $j = 1, \dots, d-1$ with head length $d - j$, polynomial $N$ and one scale $\Gamma$, all with the gap scale $g$:
+\[ h_{j,i} = \sum_{k=1}^{d} N_k\,h_{j-1,i+k} + \Gamma\varphi_{j,i} \qquad (i < d - j). \]
+Since each head is one position shorter than the previous one, the fan ends by itself after $d$ rows. On the standard basis, $S^L$ is the sum of three parts:
+\begin{itemize}
+\item $\iota N(t)\iota^{*}$ on the copy;
+\item a partial shift $G \colon \varphi_{r,i} \mapsto \varphi_{r+1,i}$ at the interior head positions and the gap positions, with $\norm{G} \le 1$;
+\item an error $\Delta$ that is non-zero only on the $d$ copy columns and the $d - 1$ head ends, each of norm at most $\theta$, so $\norm{\Delta} \le (2d-1)\theta \le 1$.
+\end{itemize}
+Hence
+\[ \norm{S^L - \iota N(t)\iota^{*}} \le 2, \qquad \norm{S^L} \le \norm{N(t)} + 2, \qquad \norm{S^L\iota v - \iota N(t)v} \le \kappa\bigl(\Gamma + 2(1 + \lambda)g\bigr)\norm{v}, \]
+where $\lambda = \lone{N}$ and $\kappa$ bounds the coordinate functionals of the basis $(t^ie)$. The norm bound comes from the same lemma as in the two-ended step: an orthogonal main part plus a small remainder.
+
+\subsection{Why the constant term was the obstacle}
+At the end of a shade head,
+\[ S^L\varphi_{j,i} = \Gamma^{-1}\Bigl(h_{j+1,i} - \sum_k N_k\,h_{j,i+k}\Bigr). \]
+If $N(0) = 0$, only $k \ge 1$ occurs, and the vectors $h_{j,i+k}$ lie in the gap of row $j$; they are small, of size at most $2g$ when $\rho^{2d} \le 2$. A constant term $N_0 \ne 0$ would add $\Gamma^{-1}N_0\,h_{j,i}$, a head vector divided by the small scale $\Gamma$. With the target $\alpha + \beta t$ the heads therefore could not shrink. The chain did not die out within $d$ rows, and the old construction needed many further rows with geometrically growing scales to keep $S^L$ bounded near the end of the chain.
+
+\subsection{One device for both steps}
+The two-ended step was already built from two fans, with coefficients $(0, -\lambda)$ and $(0, \lambda)$, that is, targets $\mp\lambda z$. The new version states the fan lemma once, for a general target $N$, and uses it in both steps. In Lean the conversion step went from three files with $865$ lines of code (\lean{CStep}, \lean{CStepRows}, \lean{CStepPow}) to one file with $275$ lines that uses the fan lemmas of \lean{AStepRows.lean}.
+
+\section{The conditions on the tower and the passage to the limit}
+
+The old conversion conditions were:
+\begin{itemize}
+\item[(T7)] if $n \equiv 2 \pmod 3$ then $c_n < d_{n+1}$, $\norm{t_{n+1}^{c_n}} \le 30$ and $\norm{t_{n+1}^{c_n}V_nv - V_n(a_nv + b_nt_nv)} \le \eta_{n+1}\norm{v}$;
+\item[(T8)] for all $|a| + |b| \le 2$, $\eps > 0$ and $M$ there is $n \ge M$, $n \equiv 2 \pmod 3$, with $|a_n - a|, |b_n - b| \le \eps$.
+\end{itemize}
+The new conditions are:
+\begin{itemize}
+\item[(T7)] if $n \equiv 2 \pmod 3$ then $\deg N_n < d_n$, $c_n < d_{n+1}$, $\norm{t_{n+1}^{c_n}} \le \norm{N_n(t_n)} + 2$ and $\norm{t_{n+1}^{c_n}V_nv - V_nN_n(t_n)v} \le \eta_{n+1}\norm{v}$;
+\item[(T8)] for every polynomial $q$, every $\eps > 0$ and every $M$ there is $n \ge M$, $n \equiv 2 \pmod 3$, with $\deg N_n \le \deg q + 1$ and $\lone{N_n - zq} \le \eps$.
+\end{itemize}
+
+The conversion powers are no longer uniformly bounded; they only need to be bounded along the levels whose targets approach a fixed $zq$. For such levels, with $D = \deg q + 1$ and $\Lambda = 3^D(\lone{q} + 1)$, the estimate $\norm{p(A)} \le 3^D\lone{p}$ for $\norm{A} \le 3$ and $\deg p \le D$ gives $\norm{N_m(T)}, \norm{N_m(t_m)} \le \Lambda$ once $\lone{N_m - zq} \le 1$. The old estimate
+\[ \norm{T^{c_m}x - (a_mx + b_mTx)} \le (31 + |a_m| + 3|b_m|)\norm{x - P_mx} + (1 + |b_m|)2^{-m}\norm{x} \]
+becomes
+\[ \norm{T^{c_m}x - Tq(T)x} \le (2\Lambda + 3)\norm{x - P_mx} + (1 + \Lambda)2^{-m}\norm{x} + 3^D\lone{N_m - zq}\,\norm{x}. \]
+The rest of the passage to the limit (the limit operator, cyclicity via fibers, Split and Reach) is unchanged.
+
+\section{The recursion}
+
+The order of the steps is unchanged: a two-ended step that provides Reach, a two-ended step that makes the class radius $\theta$ small, and a conversion step with Split error $6\theta$. Only the choice of the conversion targets changes.
+\begin{itemize}
+\item \emph{Old:} $(a_n, b_n)_{n \equiv 2}$ runs through a sequence in which every term of a dense sequence of $\{|\alpha| + |\beta| \le 2\}$ occurs infinitely often; in a conversion step $\norm{t_{n+1}^{c_n}} \le 2 \cdot 3 + 22 \le 30$.
+\item \emph{New:} the targets are polynomials $z\,q$ from a fixed countable dense family, each occurring infinitely often. A step from level $n$ can only convert to polynomials of degree less than $d_n$, so it uses the truncation $N_n$ of its target below degree $d_n$. Since $d_n > n$, the truncation has no effect from some level on. The paper enumerates polynomials with Gaussian rational coefficients; the Lean proof uses, for each $D$, a dense sequence of $\C^D$ for the coefficients, indexed through a pairing function (\lean{xpoly}, \lean{tgt}, \lean{cseq}, \lean{ptrunc}).
+\end{itemize}
+
+\section{What became more involved}
+
+The simplification is not free. The following parts are slightly longer than before.
+\begin{itemize}
+\item The targets have unbounded degree, so the recursion needs an enumeration of polynomials, a truncation below degree $d_n$, and the invariant $d_n > n$.
+\item The conversion powers are no longer uniformly bounded, so the passage to the limit needs the estimate $\norm{p(A)} \le 3^D\lone{p}$.
+\item A shade row looks up to $d$ positions beyond the end of its head into the gap of the previous row. The fans therefore need $\rho^{2d} \le 2$ and row length $L \ge 2d + 2$ (previously $\rho^{d} \le 2$ and $L \ge d + 2$).
+\item The fan lemmas sum over the coefficients of $N$ instead of using a single coefficient.
+\item The criterion needs $\dim H \ge 2$ (infinite dimension in Lean), which is free for $\ell^2$.
+\end{itemize}
+
+\section{The formal proof}
+
+The Lean proof in \lean{lean/Hyp/} still compiles without \lean{sorry}, and the main theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The revised proof is on the branch \lean{blueprint-simpler} of the repository (commit \lean{c0ea498}), together with the updated blueprint. Lines of code, without comments and docstrings:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+File & Old & New \\
+\midrule
+\lean{Criterion.lean} & 177 & 101 \\
+\lean{CStep.lean} & 119 & 275 \\
+\lean{CStepRows.lean} & 343 & --- \\
+\lean{CStepPow.lean} & 403 & --- \\
+\lean{AStepRows.lean} (fans) & 367 & 403 \\
+\lean{AStep.lean} & 500 & 513 \\
+\lean{Poly.lean} & 221 & 282 \\
+\lean{Construction.lean} & 315 & 340 \\
+\lean{GLimit.lean} & 281 & 287 \\
+other files (unchanged or nearly so) & 2917 & 2919 \\
+\midrule
+total & 5643 & 5120 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+{\sloppy
+Removed:
+\begin{itemize}
+\item \lean{orbitMonoid} and its lemmas;
+\item the conversion row system \lean{cRows} with the lemmas \lean{CSys.*}, and \lean{exists\_CSys};
+\item the operators \lean{Rows.restOp}, \lean{copyOp}, \lean{lastOp} and \lean{chainOp} used to bound the old conversion power;
+\item \lean{cseq\_dense}.
+\end{itemize}
+Added:
+\begin{itemize}
+\item \lean{aeval\_X\_mul\_apply} and \lean{exists\_orth\_ne\_zero};
+\item for the conversion step: \lean{CParams}, \lean{exists\_CParams}, and \lean{CParams.rows}, \lean{.fan}, \lean{.small}, \lean{.Cop}, \lean{.dev\_le}, \lean{.norm\_Cop\_le};
+\item the fan lemmas \lean{Fan.norm\_hh\_gap\_le} and \lean{Fan.norm\_psum\_end\_le};
+\item \lean{psum}, \lean{ptrunc} and \lean{norm\_aeval\_le\_three\_pow};
+\item the targets \lean{xpoly}, \lean{tgt}, \lean{tgt\_dense} and \lean{cN\_dense}.
+\end{itemize}
+\par}
+
+\section{The exposition}
+
+The paper was rewritten rather than edited, and only about $15\%$ of its source lines survive, so the accompanying \texttt{latexdiff} output (\texttt{paper-diff.pdf}) consists mostly of replaced paragraphs. The following map relates the sections.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.4\textwidth} >{\raggedright\arraybackslash}p{0.5\textwidth}}
+\toprule
+Old & New \\
+\midrule
+1 Introduction & 1 From invariant subspaces to invariant sets; 2 Plan of the proof \\
+2 The criterion & 2.1 Why polynomials without constant term suffice \\
+3 Generalized towers & 3 Passing from finite blocks to the limiting operator (the conditions are stated in displayed form instead of (T1)--(T8)) \\
+4 From a tower to the operator & 3 (same section) \\
+5 Row systems & 4 Finite blocks as truncated polynomial spaces \\
+7 The conversion step & 5 Making a power act as a polynomial (now before the two-ended step) \\
+6 The two-ended step & 6 Separating the two copies of a block \\
+8 The recursion & 7 Assembling the blocks \\
+9 The formalization & closing note ``Formal verification'' \\
+--- & 8 A realisation on the classical Hardy space (new, not formalised) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Other changes in the exposition:
+\begin{itemize}
+\item A worked example with a two-dimensional block (Section~2.2), and the identification of the new block with $\C[z]/(z^Q)$ (Section~4.1).
+\item A remark at the end of Section~5 comparing the conversion step with the old affine targets.
+\item The statements no longer carry Lean names; a table at the end maps sections to Lean files.
+\item The title is now ``A Hilbert space operator for which every nonzero vector has a dense orbit'', and the authors are Claude, Francisco, Lua and Waleed (previously Claude).
+\item The bibliography adds Grivaux--Roginskaya (2008) and Chalendar--Gorkin--Partington, and cites the old version as~[Orig]; the references to Lean and Mathlib were dropped.
+\end{itemize}
+
+\end{document}
