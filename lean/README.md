@@ -38,6 +38,8 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 writes the blueprint to `_out/html-multi/`. The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`; the chapters in `Blueprint/Chapters/` connect them with prose.
 
+Pushes to the `blueprint` branch publish it at <https://invariant-subsets.pages.dev/> (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
+
 ## License
 
 Apache 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,0 +1,108 @@
+name: Blueprint Pages
+
+on:
+  push:
+    branches:
+      - blueprint
+    paths:
+      - "lean/**"
+      - ".github/workflows/blueprint-pages.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/blueprint-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.repository }}-blueprint-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLOUDFLARE_PROJECT_NAME: invariant-subsets
+
+jobs:
+  build:
+    name: Build Blueprint Site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      # The `overleaf` submodule is private, so submodules are not checked out.
+      - uses: actions/checkout@v5
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore Lake package cache
+        uses: actions/cache@v5
+        with:
+          path: lean/.lake/packages
+          key: ${{ runner.os }}-lake-packages-v1-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+          restore-keys: |
+            ${{ runner.os }}-lake-packages-v1-
+      - name: Restore Lean build cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            lean/.lake/build/lib
+            lean/.lake/build/ir
+          key: ${{ runner.os }}-lean-build-v1-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-build-v1-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml') }}-
+            ${{ runner.os }}-lean-build-v1-
+      - name: Get Mathlib cache
+        run: lake exe cache get || true
+      - name: Build Blueprint site
+        run: |
+          lake exe blueprint-gen
+          test -f _out/html-multi/index.html
+          test -f _out/html-multi/-verso-data/blueprint-manifest.json
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: blueprint-site
+          path: lean/_out/html-multi
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    # Fork pull requests cannot read the Cloudflare secrets, so they only build.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'blueprint' && 'cloudflare-pages' || 'cloudflare-pages-preview' }}
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: blueprint-site
+          path: site
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy site
+            --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }}
+            --branch=${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+            --commit-hash=${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+            --commit-dirty=true
+      - name: Report deployment URL
+        run: |
+          {
+            echo "### Blueprint deployed to Cloudflare Pages"
+            echo
+            echo "- Deployment: ${{ steps.deploy.outputs.deployment-url }}"
+            if [ -n "${{ steps.deploy.outputs.pages-deployment-alias-url }}" ]; then
+              echo "- Branch alias: ${{ steps.deploy.outputs.pages-deployment-alias-url }}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
