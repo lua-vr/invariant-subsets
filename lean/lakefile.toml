@@ -1,5 +1,5 @@
 name = "invariant-subsets"
-defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal"]
+defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal", "Subset", "Convex"]
 # Non-module files import Mathlib, which sets `requiresModuleSystem`.
 allowNonModules = true
 
@@ -65,6 +65,16 @@ doc.verso = true
 weak.doc.verso.module = false
 weak.doc.verso.suggestions = false
 weak.verso.blueprint.autoDeps = true
+
+# The main text of `overleaf/subset.tex` (row grids, separation, tapered conversion, tower).
+[[lean_lib]]
+name = "Subset"
+globs = ["Subset.+"]
+
+# `convex/convex-ISP-05.tex` (invariant convex sets).
+[[lean_lib]]
+name = "Convex"
+globs = ["Convex.+"]
 
 [[lean_lib]]
 name = "Blueprint"

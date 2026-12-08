@@ -1,0 +1,462 @@
+/-
+`convex-ISP-05.tex`, §5: real blocks, real towers (end of Definition 5.1), the real subspace `H_ℝ` of the
+limit space and the restriction `T_ℝ` of the limit operator (§5.2), and the real half of
+Proposition 5.5.  The paper cites [Badea, Sections 2 and 3] for the real theory; it is not in `lean/Minimal/`.
+-/
+import Convex.TowerSA
+
+open Polynomial Module Filter Topology
+open scoped InnerProductSpace
+
+noncomputable section
+
+namespace ConvexISP
+
+open IspMinimal
+
+/-- `E = E_ℝ ⊕ iE_ℝ` for a real Hilbert space `E_ℝ` (§1.b, §5.1): `E_ℝ` is a real subspace on which the
+inner product is real, and every vector is `x + iy` with `x, y ∈ E_ℝ`.  (Then `‖x + iy‖² = ‖x‖² + ‖y‖²`, the
+decomposition is unique and `E_ℝ` is closed.) -/
+structure IsRealForm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (ER : Submodule ℝ E) : Prop where
+  inner_im : ∀ x ∈ ER, ∀ y ∈ ER, (⟪x, y⟫_ℂ).im = 0
+  exists_decomp : ∀ z : E, ∃ x ∈ ER, ∃ y ∈ ER, z = x + Complex.I • y
+
+section RealForm
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- `‖x + iy‖² = ‖x‖² + ‖y‖²` if `Im⟨x, y⟩ = 0`. -/
+theorem norm_add_I_smul_sq {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) :
+    ‖x + Complex.I • y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
+  rw [@norm_add_sq ℂ, inner_smul_right, norm_smul, Complex.norm_I, one_mul]
+  simp [h]
+
+theorem norm_le_norm_add_I_smul {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) : ‖x‖ ≤ ‖x + Complex.I • y‖ := by
+  have := norm_add_I_smul_sq h
+  nlinarith [norm_nonneg x, norm_nonneg y, norm_nonneg (x + Complex.I • y)]
+
+theorem norm_le_norm_add_I_smul' {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) : ‖y‖ ≤ ‖x + Complex.I • y‖ := by
+  have := norm_add_I_smul_sq h
+  nlinarith [norm_nonneg x, norm_nonneg y, norm_nonneg (x + Complex.I • y)]
+
+end RealForm
+
+/-- The restriction to an invariant real subspace `S` of an operator `T` on a complex space; for
+`S = H_ℝ` this is the paper's `T_ℝ`. -/
+def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
+    (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) : S →L[ℝ] S :=
+  ((T.restrictScalars ℝ).comp S.subtypeL).codRestrict S fun x => h x x.2
+
+@[simp] theorem restrictR_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (T : E →L[ℂ] E) (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) (x : S) :
+    (restrictR T S h x : E) = T x := rfl
+
+/-- `T ∈ Qtriv(Y)` for a real space `Y` (§1.b): `T` is quasinilpotent and `Lat(T_ℂ)` is trivial. -/
+def QtrivR {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : Y →L[ℝ] Y) : Prop :=
+  Quasinilpotent T ∧ Ltriv (Cx.complexify Y T)
+
+section LtrivCx
+
+/-- `Lat(S)` is trivial as soon as every member of it is `{0}` or the whole space. -/
+theorem ltriv_of_forall_Lat {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace 𝕜 X] (S : X →L[𝕜] X) (h : ∀ M ∈ Lat S, M = ⊥ ∨ M = ⊤) : Ltriv S := by
+  ext M
+  refine ⟨fun hM => h M hM, ?_⟩
+  rintro (rfl | rfl)
+  · refine ⟨by simp, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    simp only [Submodule.bot_coe, Set.mem_singleton_iff] at hy ⊢
+    rw [hy, map_zero]
+  · exact ⟨by simp, fun _ _ => trivial⟩
+
+/-- Proof of Theorem C(b): "the lattice of `T_ℝ` is trivial, because the complexification of a closed
+invariant subspace of `T_ℝ` is a closed invariant subspace of `T`"; here for `T = (T_ℝ)_ℂ` on `Y_ℂ`. -/
+theorem ltriv_of_ltriv_complexify {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (T : Y →L[ℝ] Y) (h : Ltriv (Cx.complexify Y T)) : Ltriv T := by
+  refine ltriv_of_forall_Lat T fun N ⟨hcl, hinv⟩ => ?_
+  -- the complexification `N_ℂ = {L : L w ∈ N for all w}` of `N`
+  let Nc : Submodule ℂ (Cx Y) :=
+    { carrier := {L | ∀ w, Cx.toCLM L w ∈ N}
+      add_mem' := fun ha hb w => by simpa using N.add_mem (ha w) (hb w)
+      zero_mem' := fun w => by simp
+      smul_mem' := fun z L hL w => by simpa using hL (z * w) }
+  have hNc : Nc ∈ Lat (Cx.complexify Y T) := by
+    refine ⟨?_, ?_⟩
+    · have : (Nc : Set (Cx Y)) = ⋂ w, (fun L : Cx Y => Cx.toCLM L w) ⁻¹' N := by
+        ext L; simp [Nc]
+      rw [this]
+      exact isClosed_iInter fun w => hcl.preimage
+        ((ContinuousLinearMap.apply ℝ Y w).continuous.comp continuous_id)
+    · rintro _ ⟨L, hL, rfl⟩ w
+      rw [Cx.toCLM_complexify]
+      exact hinv ⟨_, hL w, rfl⟩
+  have hι : ∀ x, x ∈ N ↔ Cx.ι x ∈ Nc := by
+    intro x
+    refine ⟨fun hx w => by simpa using N.smul_mem w.re hx, fun hx => by simpa using hx 1⟩
+  rw [h] at hNc
+  rcases hNc with hNc | hNc
+  · left
+    rw [eq_bot_iff]
+    intro x hx
+    have := (hι x).1 hx
+    rw [hNc, Submodule.mem_bot] at this
+    exact (Submodule.mem_bot ℝ).2 (Cx.ι_injective (this.trans Cx.ι_zero.symm))
+  · right
+    rw [eq_top_iff]
+    intro x _
+    exact (hι x).2 (by rw [hNc]; trivial)
+
+end LtrivCx
+
+section CxReal
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (ER : Submodule ℝ E)
+
+/-- The identification `(E_ℝ)_ℂ → E`, `x + iy ↦ x + iy`, for `E = E_ℝ ⊕ iE_ℝ` (§1.b). -/
+def cxToE : Cx ER →L[ℂ] E :=
+  LinearMap.mkContinuous
+    { toFun := fun L => (Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E)
+      map_add' := fun L M => by
+        simp only [Cx.toCLM_add, FunLike.coe_add, Pi.add_apply, Submodule.coe_add, smul_add]
+        abel
+      map_smul' := fun z L => by
+        simp only [Cx.toCLM_smul_apply, mul_one, RingHom.id_apply]
+        rw [Cx.toCLM_apply L z, Cx.toCLM_apply L (z * Complex.I)]
+        simp only [Submodule.coe_add, Submodule.coe_smul, Complex.mul_I_re, Complex.mul_I_im]
+        set a : E := (Cx.toCLM L 1 : E)
+        set b : E := (Cx.toCLM L Complex.I : E)
+        rw [← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul]
+        conv_rhs => rw [← Complex.re_add_im z]
+        have hz : ((z.re : ℂ) + z.im * Complex.I) * Complex.I = z.re * Complex.I - z.im := by
+          ring_nf; rw [Complex.I_sq]; ring
+        rw [smul_sub, smul_smul, hz]
+        module }
+
+    2 fun L => by
+      have h1 : ‖Cx.toCLM L 1‖ ≤ ‖L‖ := by
+        simpa [Cx.norm_def] using (Cx.toCLM L).le_opNorm 1
+      have h2 : ‖Cx.toCLM L Complex.I‖ ≤ ‖L‖ := by
+        simpa [Cx.norm_def] using (Cx.toCLM L).le_opNorm Complex.I
+      change ‖(Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E)‖ ≤ 2 * ‖L‖
+      refine (norm_sub_le _ _).trans ?_
+      rw [norm_smul, Complex.norm_I, one_mul]
+      change ‖Cx.toCLM L 1‖ + ‖Cx.toCLM L Complex.I‖ ≤ _
+      linarith
+
+theorem cxToE_apply (L : Cx ER) :
+    cxToE ER L = (Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E) := rfl
+
+end CxReal
+
+/-- **Proposition 5.3** (`prop:step`), the real companion step with `c = 7`: if `(K, t)` is a real block,
+then so is `(K^D, S_ε)`, with real subspace `K_ℝ^D`.  Cited ([Badea, Proposition 3.2]), not formalized. -/
+theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
+    (KR : Submodule ℝ K) (hKR : IsRealForm KR) (htR : ∀ x ∈ KR, t x ∈ KR)
+    {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
+    ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 7 t τ D R ∧
+      ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ → ∀ v : Pw (D - 1) K, (∀ s, v s ∈ KR) →
+        ∀ s, Seps t R ε v s ∈ KR := by
+  sorry
+
+namespace Tower
+
+variable (P : Tower)
+
+/-- End of Definition 5.1: a *real* tower.  All blocks `(K_n, t_n)` are real, with real subspaces `K_{n,ℝ}`,
+and `K_{n,ℝ} = K_{n-1,ℝ}^{D_n}`. -/
+structure RealStr where
+  /-- the real subspaces `K_{n,ℝ}` -/
+  KR : ∀ n, Submodule ℝ (P.K n)
+  isRealForm : ∀ n, IsRealForm (KR n)
+  /-- `t_n` maps `K_{n,ℝ}` into itself -/
+  t_mem : ∀ n, ∀ x ∈ KR n, P.t n x ∈ KR n
+  /-- `K_{n+1,ℝ} = K_{n,ℝ}^{D_{n+1}}` -/
+  slots_mem : ∀ n (v : P.K (n + 1)), v ∈ KR (n + 1) ↔ ∀ s, P.slots n v s ∈ KR n
+
+variable {P}
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  (R : P.RealStr) (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
+
+/-- §5.2: `H_ℝ`, the closure of `⋃_n K_{n,ℝ}` in the limit space. -/
+def RealStr.HR : Submodule ℝ H :=
+  (⨆ n, (R.KR n).map ((J n).toLinearMap.restrictScalars ℝ)).topologicalClosure
+
+theorem RealStr.isClosed_HR : IsClosed (R.HR J : Set H) := Submodule.isClosed_topologicalClosure _
+
+instance [CompleteSpace H] : CompleteSpace (R.HR J) := (R.isClosed_HR J).completeSpace_coe
+
+variable [CompleteSpace H]
+
+omit [CompleteSpace H] in
+theorem RealStr.J_mem (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) : J n v ∈ R.HR J :=
+  Submodule.le_topologicalClosure _
+    (Submodule.mem_iSup_of_mem n (Submodule.mem_map_of_mem (f := (J n).toLinearMap.restrictScalars ℝ) hv))
+
+/-- `ι` maps `K_{n,ℝ}` into `K_{n+1,ℝ}`. -/
+theorem RealStr.ι_mem (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) : P.ι n v ∈ R.KR (n + 1) := by
+  rw [R.slots_mem]
+  intro s
+  rw [P.ι_apply, LinearIsometryEquiv.apply_symm_apply, Vmap_apply, sing_apply, sing_apply]
+  unfold isq2
+  rw [Complex.coe_smul]
+  refine (R.KR n).smul_mem _ ((R.KR n).add_mem ?_ ?_) <;>
+    · split_ifs
+      exacts [hv, (R.KR n).zero_mem]
+
+/-- `A ⊗ I` maps `K_{n+1,ℝ}` into itself if `A` maps `K_{n,ℝ}` into itself. -/
+theorem RealStr.amp1_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.KR n, A x ∈ R.KR n) :
+    ∀ x ∈ R.KR (n + 1), P.amp1 n A x ∈ R.KR (n + 1) := by
+  intro x hx
+  rw [R.slots_mem] at hx ⊢
+  intro s
+  change P.slots n ((P.slots n).symm (IspMinimal.lift _ A (P.slots n x))) s ∈ R.KR n
+  rw [LinearIsometryEquiv.apply_symm_apply]
+  exact hA _ (hx s)
+
+theorem RealStr.ampSeq_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.KR n, A x ∈ R.KR n)
+    {m : ℕ} (hm : n ≤ m) : ∀ x ∈ R.KR m, P.ampSeq n A m x ∈ R.KR m := by
+  induction m, hm using Nat.le_induction with
+  | base => rw [P.ampSeq_self]; exact hA
+  | succ m hm ih => rw [P.ampSeq_succ n A hm]; exact R.amp1_mem m _ ih
+
+omit [CompleteSpace H] in
+include hJ in
+theorem RealStr.exists_up (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) (k : ℕ) :
+    ∃ w ∈ R.KR (n + k), J (n + k) w = J n v := by
+  induction k with
+  | zero => exact ⟨v, hv, rfl⟩
+  | succ k ih =>
+    obtain ⟨w, hw, e⟩ := ih
+    exact ⟨P.ι (n + k) w, R.ι_mem (n + k) hw, (hJ.comp (n + k) w).trans e⟩
+
+omit [CompleteSpace H] in
+include hJ in
+theorem RealStr.exists_up_le {n N : ℕ} (h : n ≤ N) {v : P.K n} (hv : v ∈ R.KR n) :
+    ∃ w ∈ R.KR N, J N w = J n v := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
+  exact R.exists_up J hJ n hv k
+
+omit [CompleteSpace H] in
+include hJ in
+/-- `⟨J_m v, J_n u⟩` is real for `v ∈ K_{m,ℝ}`, `u ∈ K_{n,ℝ}`. -/
+theorem RealStr.inner_im_J {m n : ℕ} {v : P.K m} (hv : v ∈ R.KR m) {u : P.K n} (hu : u ∈ R.KR n) :
+    (⟪J m v, J n u⟫_ℂ).im = 0 := by
+  obtain ⟨w, hw, e⟩ := R.exists_up_le J hJ (le_max_left m n) hv
+  obtain ⟨w', hw', e'⟩ := R.exists_up_le J hJ (le_max_right m n) hu
+  rw [← e, ← e', LinearIsometry.inner_map_map]
+  exact (R.isRealForm _).inner_im w hw w' hw'
+
+omit [CompleteSpace H] in
+include hJ in
+theorem RealStr.inner_im_HR {x y : H} (hx : x ∈ R.HR J) (hy : y ∈ R.HR J) :
+    (⟪x, y⟫_ℂ).im = 0 := by
+  set S := ⨆ n, (R.KR n).map ((J n).toLinearMap.restrictScalars ℝ)
+  have hS : ∀ x ∈ S, ∀ y ∈ S, (⟪x, y⟫_ℂ).im = 0 := by
+    intro x hx y hy
+    refine Submodule.iSup_induction _ (motive := fun x => (⟪x, y⟫_ℂ).im = 0) hx ?_ (by simp)
+      (fun x x' h h' => by rw [inner_add_left, Complex.add_im, h, h', add_zero])
+    intro m x hx
+    obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.1 hx
+    refine Submodule.iSup_induction _
+      (motive := fun y => (⟪(J m).toLinearMap.restrictScalars ℝ v, y⟫_ℂ).im = 0) hy ?_ (by simp)
+      (fun y y' h h' => by rw [inner_add_right, Complex.add_im, h, h', add_zero])
+    intro n y hy
+    obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.1 hy
+    exact R.inner_im_J J hJ hv hu
+  have hc : IsClosed {p : H × H | (⟪p.1, p.2⟫_ℂ).im = 0} :=
+    isClosed_eq (Complex.continuous_im.comp (continuous_fst.inner continuous_snd)) continuous_const
+  have hsub : closure ((S : Set H) ×ˢ (S : Set H)) ⊆ {p : H × H | (⟪p.1, p.2⟫_ℂ).im = 0} :=
+    closure_minimal (fun p hp => hS p.1 hp.1 p.2 hp.2) hc
+  rw [closure_prod_eq] at hsub
+  have hx' : x ∈ closure (S : Set H) := by
+    rw [← Submodule.topologicalClosure_coe]; exact hx
+  have hy' : y ∈ closure (S : Set H) := by
+    rw [← Submodule.topologicalClosure_coe]; exact hy
+  exact hsub (Set.mk_mem_prod hx' hy')
+
+/-- The real-linear map `H_ℝ × H_ℝ → H`, `(x, y) ↦ x + iy`. -/
+def RealStr.decompMap : (R.HR J × R.HR J) →ₗ[ℝ] H where
+  toFun p := (p.1 : H) + Complex.I • (p.2 : H)
+  map_add' p q := by
+    simp only [Prod.fst_add, Prod.snd_add, Submodule.coe_add, smul_add]
+    abel
+  map_smul' r p := by
+    simp only [Prod.smul_fst, Prod.smul_snd, Submodule.coe_smul, RingHom.id_apply, smul_add]
+    rw [smul_comm]
+
+include hJ in
+/-- §5.2 (limit space): in a real tower, `H = H_ℝ ⊕ iH_ℝ` ([Badea, Section 2]).  Proof: `(x, y) ↦ x + iy`
+is bounded below on the complete space `H_ℝ × H_ℝ` (`‖x + iy‖² = ‖x‖² + ‖y‖²`), so its range is closed;
+the range contains every `K_n = K_{n,ℝ} ⊕ iK_{n,ℝ}`, whose union is dense.  (`H` complete is needed: the
+limit space is the completion.) -/
+theorem RealStr.isRealForm_HR : IsRealForm (R.HR J) := by
+  refine ⟨fun x hx y hy => R.inner_im_HR J hJ hx hy, fun z => ?_⟩
+  set f := R.decompMap J
+  have hbd : ∀ p : R.HR J × R.HR J, ‖f p‖ ≤ 2 * ‖p‖ := by
+    intro p
+    change ‖(p.1 : H) + Complex.I • (p.2 : H)‖ ≤ _
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, Complex.norm_I, one_mul]
+    have h1 : ‖(p.1 : H)‖ ≤ ‖p‖ := norm_fst_le p
+    have h2 : ‖(p.2 : H)‖ ≤ ‖p‖ := norm_snd_le p
+    linarith
+  set fc := f.mkContinuous 2 hbd
+  have hanti : AntilipschitzWith 1 fc := by
+    refine ContinuousLinearMap.antilipschitz_of_bound fc fun p => ?_
+    have h : (⟪(p.1 : H), (p.2 : H)⟫_ℂ).im = 0 := R.inner_im_HR J hJ p.1.2 p.2.2
+    change ‖p‖ ≤ 1 * ‖(p.1 : H) + Complex.I • (p.2 : H)‖
+    rw [one_mul]
+    exact max_le (norm_le_norm_add_I_smul h) (norm_le_norm_add_I_smul' h)
+  have hcl : IsClosed (Set.range fc) := hanti.isClosed_range fc.uniformContinuous
+  have hlev : ∀ n (v : P.K n), J n v ∈ Set.range fc := by
+    intro n v
+    obtain ⟨a, ha, b, hb, rfl⟩ := (R.isRealForm n).exists_decomp v
+    refine ⟨(⟨J n a, R.J_mem J n ha⟩, ⟨J n b, R.J_mem J n hb⟩), ?_⟩
+    change J n a + Complex.I • J n b = J n (a + Complex.I • b)
+    rw [map_add, map_smul]
+  have hz : z ∈ closure (Set.range fc) := by
+    rw [Metric.mem_closure_iff]
+    intro δ hδ
+    obtain ⟨N, hN⟩ := hJ.dense z (δ / 2) (half_pos hδ)
+    obtain ⟨v, hv⟩ := hN N le_rfl
+    exact ⟨_, hlev N v, by rw [dist_eq_norm]; linarith⟩
+  rw [hcl.closure_eq] at hz
+  obtain ⟨p, hp⟩ := hz
+  exact ⟨p.1, p.1.2, p.2, p.2.2, hp.symm⟩
+
+/-- §5.2 (amplification): in a real tower, `\widehat A` maps `H_ℝ` into itself if `A` maps `K_{n,ℝ}` into
+itself ([Badea, Section 2]). -/
+theorem RealStr.hat_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.KR n, A x ∈ R.KR n) :
+    ∀ x ∈ R.HR J, P.hat J hJ n A x ∈ R.HR J := by
+  let f : H →ₗ[ℝ] H := ((P.hat J hJ n A).restrictScalars ℝ : H →L[ℝ] H)
+  have hcl : IsClosed ((R.HR J).comap f : Set H) :=
+    (R.isClosed_HR J).preimage (P.hat J hJ n A).continuous
+  have hle : R.HR J ≤ (R.HR J).comap f := by
+    refine Submodule.topologicalClosure_minimal _ (iSup_le fun n' => ?_) hcl
+    refine Submodule.map_le_iff_le_comap.2 fun v hv => ?_
+    change P.hat J hJ n A (J n' v) ∈ R.HR J
+    obtain ⟨w, hw, e⟩ := R.exists_up J hJ n' hv n
+    rw [← e, P.hat_apply J hJ n A (Nat.le_add_left n n')]
+    exact R.J_mem J _ (R.ampSeq_mem n A hA (Nat.le_add_left n n') w hw)
+  exact fun x hx => hle hx
+
+/-- §5.2 (limit operator): in a real tower, `T` maps `H_ℝ` into itself. -/
+theorem RealStr.limitOp_mem : ∀ x ∈ R.HR J, P.limitOp J hJ x ∈ R.HR J := by
+  intro x hx
+  have h : Tendsto (fun n => P.hat J hJ n (P.t n) x) atTop (𝓝 (P.limitOp J hJ x)) :=
+    ((ContinuousLinearMap.apply ℂ H x).continuous.tendsto _).comp (P.tendsto_limitOp J hJ)
+  exact (R.isClosed_HR J).mem_of_tendsto h
+    (Eventually.of_forall fun n => R.hat_mem J hJ n (P.t n) (R.t_mem n) x hx)
+
+/-- §5.2: `T_ℝ`, the restriction of the limit operator to `H_ℝ`. -/
+def RealStr.limitOpR : R.HR J →L[ℝ] R.HR J := restrictR (P.limitOp J hJ) (R.HR J) (R.limitOp_mem J hJ)
+
+/-- `\widehat t_n|_{H_ℝ}`. -/
+def RealStr.hatR (n : ℕ) : R.HR J →L[ℝ] R.HR J :=
+  restrictR (P.hat J hJ n (P.t n)) (R.HR J) (R.hat_mem J hJ n (P.t n) (R.t_mem n))
+
+/-- Restriction to an invariant real subspace does not increase norms (proof of Proposition 5.5). -/
+theorem norm_restrictR_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
+    (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) : ‖restrictR T S h‖ ≤ ‖T‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => T.le_opNorm x
+
+theorem restrictR_pow_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
+    (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) (k : ℕ) (x : S) :
+    ((restrictR T S h ^ k) x : E) = (T ^ k) x := by
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih =>
+    rw [pow_succ, pow_succ]
+    exact ih (restrictR T S h x)
+
+/-- `‖T_ℝ − N_ℝ‖ ≤ ‖T − N‖` for restrictions to an invariant real subspace. -/
+theorem norm_restrictR_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (T N : E →L[ℂ] E) (S : Submodule ℝ E) (hT : ∀ x ∈ S, T x ∈ S) (hN : ∀ x ∈ S, N x ∈ S) :
+    ‖restrictR T S hT - restrictR N S hN‖ ≤ ‖T - N‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => (T - N).le_opNorm x
+
+/-- **Proposition 5.5** (`prop:tower-SA`), real half, first part: if the tower is real and satisfies (T6),
+then `T_ℝ ∈ SA(H_ℝ)`, with `N_n = \widehat t_n|_{H_ℝ}`, `M = 1`, `ℓ_n = n d_n²`: "restriction to `H_ℝ` does
+not increase norms; so the same estimates hold for the restrictions". -/
+theorem RealStr.isSAData (h6 : P.T6) :
+    IsSAData (R.limitOpR J hJ) (fun j => R.hatR J hJ (j + 1)) (fun j => P.d (j + 1)) 1
+      (fun j => P.ell (j + 1)) where
+  one_le_d j := P.d_pos _
+  nilp j := by
+    ext x
+    rw [RealStr.hatR, restrictR_pow_apply, P.hat_t_pow J hJ]
+    rfl
+  le_M j := max_le ((norm_restrictR_le _ _ _).trans (P.norm_limitOp_le J hJ))
+    ((norm_restrictR_le _ _ _).trans (P.norm_hat_t_le J hJ _))
+  ℓ_pos j := P.ell_pos (by omega)
+  approx j := by
+    have h := (P.isSAData J hJ h6).approx j
+    have h1 : ‖R.limitOpR J hJ - R.hatR J hJ (j + 1)‖ ≤
+        ‖P.limitOp J hJ - P.hat J hJ (j + 1) (P.t (j + 1))‖ := norm_restrictR_sub_le _ _ _ _ _
+    have h2 : 0 ≤ P.ell (j + 1) * Real.exp (1 * P.ell (j + 1)) :=
+      mul_nonneg (P.ell_pos (by omega)).le (Real.exp_pos _).le
+    exact (mul_le_mul_of_nonneg_left h1 h2).trans h
+  tendsto := (P.isSAData J hJ h6).tendsto
+
+theorem RealStr.prop_tower_SA (h6 : P.T6) : SA (R.limitOpR J hJ) :=
+  ⟨_, _, _, _, R.isSAData J hJ h6⟩
+
+/-- **Proposition 5.5** (`prop:tower-SA`), real half, second part: `T_ℝ ∈ Qtriv(H_ℝ)`. -/
+theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
+  refine ⟨(R.prop_tower_SA J hJ h6).quasinilpotent, ?_⟩
+  -- `(T_ℝ)_ℂ = T` under `cxToE : (H_ℝ)_ℂ → H`, and `Lat(T)` is trivial (Theorem 5.2)
+  set Φ := cxToE (R.HR J)
+  have hre := R.isRealForm_HR J hJ
+  have hinj : Function.Injective Φ := by
+    rw [injective_iff_map_eq_zero]
+    intro L hL
+    rw [cxToE_apply, sub_eq_add_neg, ← smul_neg] at hL
+    have him : (⟪(Cx.toCLM L 1 : H), -(Cx.toCLM L Complex.I : H)⟫_ℂ).im = 0 :=
+      hre.inner_im _ (Cx.toCLM L 1).2 _ ((R.HR J).neg_mem (Cx.toCLM L Complex.I).2)
+    have h1 := norm_le_norm_add_I_smul him
+    have h2 := norm_le_norm_add_I_smul' him
+    rw [hL, norm_zero] at h1 h2
+    have e1 : Cx.toCLM L 1 = 0 := by
+      rw [← norm_le_zero_iff]; exact h1
+    have e2 : Cx.toCLM L Complex.I = 0 := by
+      rw [← norm_le_zero_iff, ← norm_neg]; exact h2
+    ext w
+    rw [Cx.toCLM_apply, e1, e2]
+    simp
+  have hsurj : Function.Surjective Φ := by
+    intro z
+    obtain ⟨x, hx, y, hy, rfl⟩ := hre.exists_decomp z
+    refine ⟨Cx.ι ⟨x, hx⟩ + Complex.I • Cx.ι ⟨y, hy⟩, ?_⟩
+    rw [cxToE_apply]
+    simp
+  have hcomm : ∀ L, Φ (Cx.complexify _ (R.limitOpR J hJ) L) = P.limitOp J hJ (Φ L) := by
+    intro L
+    rw [cxToE_apply, cxToE_apply, map_sub, map_smul, Cx.toCLM_complexify, Cx.toCLM_complexify,
+      RealStr.limitOpR, restrictR_apply, restrictR_apply]
+  let e := ContinuousLinearEquiv.ofBijective Φ (LinearMap.ker_eq_bot.2 hinj)
+    (LinearMap.range_eq_top.2 hsurj)
+  have hL := P.thm_tower J hJ
+  refine ltriv_of_forall_Lat _ fun M ⟨hcl, hinv⟩ => ?_
+  have hM' : M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H) ∈ Lat (P.limitOp J hJ) := by
+    refine ⟨?_, ?_⟩
+    · have : (M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H) : Set H) = e.toHomeomorph '' (M : Set _) := by
+        ext z; simp [e]
+      rw [this]
+      exact e.toHomeomorph.isClosedMap _ hcl
+    · rintro _ ⟨_, ⟨L, hLM, rfl⟩, rfl⟩
+      refine ⟨Cx.complexify _ (R.limitOpR J hJ) L, hinv ⟨L, hLM, rfl⟩, ?_⟩
+      exact hcomm L
+  rw [hL] at hM'
+  have hc : M = (M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H)).comap (Φ : Cx (R.HR J) →ₗ[ℂ] H) :=
+    (Submodule.comap_map_eq_of_injective hinj M).symm
+  rcases hM' with h | h
+  · left; rw [hc, h, Submodule.comap_bot, LinearMap.ker_eq_bot.2 hinj]
+  · right; rw [hc, h, Submodule.comap_top]
+
+end Tower
+
+-- The real case of Lemma 5.4 (`exists_real_tower_T5_T6`) is in `Convex/TowerRealConstruction.lean`.
+
+end ConvexISP
