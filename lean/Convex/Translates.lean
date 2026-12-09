@@ -1,6 +1,6 @@
 /-
-§3.e–3.f of `convex-ISP-05.tex`: Corollary 3.7 (`cor:translate`), Corollary 3.8 (`cor:affine`) and
-the example of Corollary 3.9 (`cor:additive`). Corollary 3.9 itself is in `Convex/Additive.lean`.
+§3.d of `convex-ISP-05.tex`: Corollary 3.9 (`cor:translate`) and Corollary 3.10 (`cor:affine`).
+Theorem 3.11 (`thm:additive`, §3.e) is in `Convex/Additive.lean`.
 -/
 import Convex.TheoremA
 
@@ -15,7 +15,8 @@ section Generic
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- `λ I + Q` and `Q` have the same invariant subspaces. -/
+/-- The operators $`\lambda I + Q` and $`Q` have the same invariant subspaces. -/
+@[blueprint]
 lemma Lat_smul_one_add (Q : X →L[𝕜] X) (c : 𝕜) : Lat (c • (1 : X →L[𝕜] X) + Q) = Lat Q := by
   ext M
   constructor
@@ -100,7 +101,9 @@ lemma norm_add_one_lt_of_mem_spectrum {B : Y →L[ℂ] Y} {z : ℂ} (hz : z ∈ 
     exact lt_of_le_of_lt (by gcongr) hc
   exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).1 h2
 
-/-- (P_ℂ) for a one-point spectrum `{λ}`, `λ ∉ ℝ`, with `K = {1/λ}`. -/
+/-- If $`\sigma \subset \{\lambda\}` with $`\lambda \notin \mathbb{R}`, then
+$`(\mathrm{P}_\mathbb{C})` holds with $`K = \{1/\lambda\}`. -/
+@[blueprint]
 lemma PC_singleton (σ : Set ℂ) (lam : ℂ) (hσ : σ ⊆ {lam}) (him : lam.im ≠ 0) :
     PC σ {1 / lam} := by
   have htilde : tilde ({1 / lam} : Set ℂ) ⊆ {conj (1 / lam)} := by
@@ -126,8 +129,11 @@ lemma PC_singleton (σ : Set ℂ) (lam : ℂ) (hσ : σ ⊆ {lam}) (him : lam.im
     · rw [Complex.rank_real_complex]; norm_num
     · exact (countable_singleton _).union ((countable_singleton _).mono htilde)
 
-/-- The norms of an orbit of an operator with spectrum `{λ}`, `λ ≠ 0` (proof of Corollary 3.7):
-`‖x‖/‖S⁻ⁿ‖ ≤ ‖Sⁿ x‖ ≤ ‖Sⁿ‖ ‖x‖`, and both bounds have `n`th roots tending to `|λ|`. -/
+/-- If $`\sigma(S) \subset \{\lambda\}` with $`\lambda \ne 0`, then
+$`\|S^n x\|^{1/n} \to |\lambda|` for $`x \ne 0`: we have
+$`\|x\| / \|S^{-n}\| \le \|S^n x\| \le \|S^n\| \|x\|`, and both bounds have $`n`th roots which
+tend to $`|\lambda|`. -/
+@[blueprint]
 lemma norm_pow_apply_tendsto (B : Y →L[ℂ] Y) (lam : ℂ) (hσ : spectrum ℂ B ⊆ {lam})
     (hlam : lam ≠ 0) (y : Y) (hy : y ≠ 0) :
     Tendsto (fun n : ℕ => ‖(B ^ n) y‖ ^ (1 / (n : ℝ))) atTop (𝓝 ‖lam‖) := by
@@ -197,7 +203,8 @@ section Complex
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
-/-- The hypotheses of Theorem A for `S = λ I + Q`, with `K = {1/λ}` (proof of Corollary 3.7). -/
+/-- For $`S = \lambda I + Q`, Theorem A applies with $`K = \{1/\lambda\}`. -/
+@[blueprint]
 lemma translate_complex_hyp (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (lam : ℂ)
     (hlam : lam.im ≠ 0) (hlam1 : 1 < ‖lam‖) :
     spectrum ℂ (lam • (1 : X →L[ℂ] X) + Q) ∩ 𝔻bar = ∅ ∧
@@ -213,23 +220,23 @@ lemma translate_complex_hyp (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (lam : �
     simp only [Metric.mem_ball, dist_zero_right, one_div, norm_inv]
     exact inv_lt_one_of_one_lt₀ hlam1
 
-/-- Corollary 3.7 (`cor:translate`), complex case, first assertion: for `Q` quasinilpotent with
-trivial `Lat(Q)` and `λ ∈ ℂ ∖ ℝ`, `|λ| > 1`, the operator `S = λ I + Q` has no non-trivial closed
-invariant convex set. -/
+/-- Complex case: $`S = \lambda I + Q` has no non-trivial closed invariant convex set. -/
+@[blueprint]
 theorem translate_complex (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q) (lam : ℂ)
     (hlam : lam.im ≠ 0) (hlam1 : 1 < ‖lam‖) : Ctriv (lam • (1 : X →L[ℂ] X) + Q) := by
   obtain ⟨hD, hK, hKD⟩ := translate_complex_hyp Q hQ lam hlam hlam1
   exact ctriv_of_ltriv _ (by unfold Ltriv; rw [Lat_smul_one_add]; exact hL)
     (theoremA_complex_b _ hD _ hK hKD)
 
-/-- Corollary 3.7 (`cor:translate`), complex case: every non-zero vector is convex-cyclic for `S`. -/
+/-- Complex case: every non-zero vector is convex-cyclic for $`S`. -/
+@[blueprint]
 theorem translate_complex_convexCyclic (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q)
     (lam : ℂ) (hlam : lam.im ≠ 0) (hlam1 : 1 < ‖lam‖) (x : X) (hx : x ≠ 0) :
     IsConvexCyclic (lam • (1 : X →L[ℂ] X) + Q) x := by
   exact convex_basic_i_ii _ (translate_complex Q hQ hL lam hlam hlam1) x hx
 
-/-- Corollary 3.7 (`cor:translate`), complex case: `‖Sⁿ x‖ → ∞` and `‖Sⁿ x‖^{1/n} → |λ|` for
-`x ≠ 0`. -/
+/-- Complex case: $`\|S^n x\| \to \infty` and $`\|S^n x\|^{1/n} \to |\lambda|` for $`x \ne 0`. -/
+@[blueprint]
 theorem translate_complex_norm (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q)
     (lam : ℂ) (hlam : lam.im ≠ 0) (hlam1 : 1 < ‖lam‖) (x : X) (hx : x ≠ 0) :
     Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℂ] X) + Q) ^ n) x‖) atTop atTop ∧
@@ -239,8 +246,9 @@ theorem translate_complex_norm (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (hL :
   have h := norm_pow_apply_tendsto _ lam (spectrum_translate Q hQ lam) hl0 x hx
   exact ⟨tendsto_atTop_of_root _ (fun n => norm_nonneg _) _ hlam1 h, h⟩
 
-/-- Corollary 3.8 (`cor:affine`), complex case: for `c > r(B) + 1` and `S = B + i c I`, the non-empty
-closed invariant convex sets of `S` are exactly the closed invariant subspaces of `B`. -/
+/-- Complex case: for $`c > r(B) + 1` and $`S = B + icI`, the non-empty closed invariant convex
+sets of $`S` are exactly the closed invariant subspaces of $`B`. -/
+@[blueprint]
 theorem affine_complex (B : X →L[ℂ] X) (c : ℝ) (hc : spectralRadius ℂ B + 1 < ENNReal.ofReal c)
     (C : Set X) :
     IsClosedConvexInvariant (B + (Complex.I * (c : ℂ)) • (1 : X →L[ℂ] X)) C ↔
@@ -271,49 +279,6 @@ theorem affine_complex (B : X →L[ℂ] X) (c : ℝ) (hc : spectralRadius ℂ B 
     rw [hS, add_comm]; exact Lat_smul_one_add B _
   rw [hLat]
 
-/-- Corollary 3.9 (`cor:additive`), the example: `λ = 1/10 + 2i` and `P(z) = z² + 4` satisfy the
-conditions, with `μ = 1/100 + (2/5) i`. -/
-theorem additive_example :
-    let lam : ℂ := 1 / 10 + 2 * Complex.I
-    let P : Polynomial ℕ := Polynomial.X ^ 2 + Polynomial.C 4
-    let μ : ℂ := 1 / 100 + 2 / 5 * Complex.I
-    lam.im ≠ 0 ∧ 1 < ‖lam‖ ∧ P ≠ 0 ∧ μ = (P.map (Nat.castRingHom ℂ)).eval lam ∧ 0 < ‖μ‖ ∧
-      ‖μ‖ < 1 ∧ μ.im ≠ 0 ∧ (Polynomial.derivative (P.map (Nat.castRingHom ℂ))).eval lam ≠ 0 := by
-  intro lam P μ
-  have hmap : P.map (Nat.castRingHom ℂ) = Polynomial.X ^ 2 + Polynomial.C 4 := by
-    simp only [P, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C]
-    rfl
-  have hlam_im : lam.im = 2 := by simp [lam]
-  have hlam_re : lam.re = 1 / 10 := by simp [lam]
-  have hμ_im : μ.im = 2 / 5 := by simp [μ]
-  have hμ_re : μ.re = 1 / 100 := by simp [μ]
-  have hlam0 : lam ≠ 0 := fun h => by rw [h] at hlam_im; simp at hlam_im
-  refine ⟨by rw [hlam_im]; norm_num, ?_, ?_, ?_, ?_, ?_, by rw [hμ_im]; norm_num, ?_⟩
-  · have := Complex.abs_im_le_norm lam
-    rw [hlam_im] at this
-    have h2 : |(2 : ℝ)| = 2 := abs_of_pos two_pos
-    linarith
-  · intro h
-    have := congrArg (fun p : Polynomial ℕ => p.eval 0) h
-    simp [P] at this
-  · rw [hmap]
-    simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    apply Complex.ext
-    · rw [hμ_re]; simp [lam, pow_two]; norm_num
-    · rw [hμ_im]; simp [lam, pow_two]; norm_num
-  · rw [norm_pos_iff]
-    intro h; rw [h] at hμ_im; norm_num at hμ_im
-  · have := Complex.norm_le_abs_re_add_abs_im μ
-    rw [hμ_re, hμ_im] at this
-    have h1 : |(1 / 100 : ℝ)| = 1 / 100 := abs_of_pos (by norm_num)
-    have h2 : |(2 / 5 : ℝ)| = 2 / 5 := abs_of_pos (by norm_num)
-    linarith
-  · rw [hmap]
-    simp only [Polynomial.derivative_add, Polynomial.derivative_X_pow, Polynomial.derivative_C,
-      Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-      Polynomial.eval_C, add_zero]
-    simpa using hlam0
-
 end Complex
 
 section Real
@@ -326,7 +291,9 @@ lemma complexify_translate (Q : X →L[ℝ] X) (lam : ℝ) :
       (lam : ℂ) • (1 : Cx X →L[ℂ] Cx X) + Cx.complexify X Q := by
   rw [map_add, Cx.complexify_smul, map_one]
 
-/-- The hypotheses of Theorem A for `S = λ I + Q` on a real space, `λ < -1`. -/
+/-- For $`S = \lambda I + Q` on a real space with $`\lambda < -1`, $`\sigma(S) \subset \{\lambda\}`
+and Theorem A applies. -/
+@[blueprint]
 lemma translate_real_hyp (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (lam : ℝ) (hlam : lam < -1) :
     σℝ (lam • (1 : X →L[ℝ] X) + Q) ⊆ {(lam : ℂ)} ∧
     σℝ (lam • (1 : X →L[ℝ] X) + Q) ∩ 𝔻bar = ∅ ∧
@@ -348,20 +315,24 @@ lemma translate_real_hyp (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (lam : ℝ)
     have ht' : (1 : ℝ) ≤ t := ht
     linarith
 
-/-- Corollary 3.7 (`cor:translate`), real case: `λ` real, `λ < -1`. -/
+/-- Real case: for real $`\lambda < -1`, $`S = \lambda I + Q` has no non-trivial closed invariant
+convex set. -/
+@[blueprint]
 theorem translate_real (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q) (lam : ℝ)
     (hlam : lam < -1) : Ctriv (lam • (1 : X →L[ℝ] X) + Q) := by
   obtain ⟨-, hD, hA⟩ := translate_real_hyp Q hQ lam hlam
   exact ctriv_of_ltriv _ (by unfold Ltriv; rw [Lat_smul_one_add]; exact hL)
     (theoremA_real_b _ hD hA)
 
-/-- Corollary 3.7 (`cor:translate`), real case: every non-zero vector is convex-cyclic. -/
+/-- Real case: every non-zero vector is convex-cyclic for $`S`. -/
+@[blueprint]
 theorem translate_real_convexCyclic (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q)
     (lam : ℝ) (hlam : lam < -1) (x : X) (hx : x ≠ 0) :
     IsConvexCyclic (lam • (1 : X →L[ℝ] X) + Q) x := by
   exact convex_basic_i_ii _ (translate_real Q hQ hL lam hlam) x hx
 
-/-- Corollary 3.7 (`cor:translate`), real case: norms of the orbit. -/
+/-- Real case: $`\|S^n x\| \to \infty` and $`\|S^n x\|^{1/n} \to |\lambda|` for $`x \ne 0`. -/
+@[blueprint]
 theorem translate_real_norm (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q)
     (lam : ℝ) (hlam : lam < -1) (x : X) (hx : x ≠ 0) :
     Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℝ] X) + Q) ^ n) x‖) atTop atTop ∧
@@ -377,7 +348,9 @@ theorem translate_real_norm (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Lt
   have h1 : 1 < |lam| := by rw [abs_of_neg (by linarith)]; linarith
   exact ⟨tendsto_atTop_of_root _ (fun n => norm_nonneg _) _ h1 h, h⟩
 
-/-- Corollary 3.8 (`cor:affine`), real case: `S = B - c I`, `c > r(B) + 1`. -/
+/-- Real case: for $`c > r(B) + 1` and $`S = B - cI`, the non-empty closed invariant convex sets
+of $`S` are exactly the closed invariant subspaces of $`B`. -/
+@[blueprint]
 theorem affine_real (B : X →L[ℝ] X) (c : ℝ)
     (hc : spectralRadius ℂ (Cx.complexify X B) + 1 < ENNReal.ofReal c) (C : Set X) :
     IsClosedConvexInvariant (B - c • (1 : X →L[ℝ] X)) C ↔ ∃ M ∈ Lat B, (M : Set X) = C := by
@@ -416,5 +389,50 @@ theorem affine_real (B : X →L[ℝ] X) (c : ℝ)
   rw [hLat]
 
 end Real
+
+universe u in
+/-- Let $`Q` be a quasinilpotent operator on a complex Banach space $`X` with
+$`\operatorname{Lat}(Q) = \{\{0\}, X\}`, and let $`\lambda \in \mathbb{C} \setminus \mathbb{R}`
+with $`|\lambda| > 1`. Then the operator $`S = \lambda I + Q` has no non-trivial closed invariant
+convex set, and every non-zero vector is convex-cyclic for $`S`. Nevertheless
+$`\|S^n x\| \to \infty` and $`\|S^n x\|^{1/n} \to |\lambda|` for $`x \ne 0`. If $`X` is real, the
+same statements hold for $`S = \lambda I + Q` with $`\lambda` real and $`\lambda < -1`. -/
+@[blueprint "cor:translate"]
+theorem translate :
+    (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (Q : X →L[ℂ] X),
+      Quasinilpotent Q → Ltriv Q → ∀ lam : ℂ, lam.im ≠ 0 → 1 < ‖lam‖ →
+      Ctriv (lam • (1 : X →L[ℂ] X) + Q) ∧
+      ∀ x : X, x ≠ 0 → IsConvexCyclic (lam • (1 : X →L[ℂ] X) + Q) x ∧
+        Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℂ] X) + Q) ^ n) x‖) atTop atTop ∧
+        Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℂ] X) + Q) ^ n) x‖ ^ (1 / (n : ℝ))) atTop
+          (𝓝 ‖lam‖)) ∧
+    ∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] (Q : X →L[ℝ] X),
+      Quasinilpotent Q → Ltriv Q → ∀ lam : ℝ, lam < -1 →
+      Ctriv (lam • (1 : X →L[ℝ] X) + Q) ∧
+      ∀ x : X, x ≠ 0 → IsConvexCyclic (lam • (1 : X →L[ℝ] X) + Q) x ∧
+        Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℝ] X) + Q) ^ n) x‖) atTop atTop ∧
+        Tendsto (fun n : ℕ => ‖((lam • (1 : X →L[ℝ] X) + Q) ^ n) x‖ ^ (1 / (n : ℝ))) atTop
+          (𝓝 |lam|) :=
+  ⟨fun Q hQ hL lam hlam hlam1 => ⟨translate_complex Q hQ hL lam hlam hlam1, fun x hx =>
+      ⟨translate_complex_convexCyclic Q hQ hL lam hlam hlam1 x hx,
+        translate_complex_norm Q hQ hL lam hlam hlam1 x hx⟩⟩,
+    fun Q hQ hL lam hlam => ⟨translate_real Q hQ hL lam hlam, fun x hx =>
+      ⟨translate_real_convexCyclic Q hQ hL lam hlam x hx,
+        translate_real_norm Q hQ hL lam hlam x hx⟩⟩⟩
+
+universe u in
+/-- Let $`B` be an operator on a complex Banach space, let $`c > r(B) + 1`, and put
+$`S = B + icI`. The non-empty closed invariant convex sets of $`S` are exactly the closed invariant
+subspaces of $`B`. On a real Banach space the same holds for $`S = B - cI`. -/
+@[blueprint "cor:affine"]
+theorem affine :
+    (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (B : X →L[ℂ] X)
+      (c : ℝ), spectralRadius ℂ B + 1 < ENNReal.ofReal c → ∀ C : Set X,
+      IsClosedConvexInvariant (B + (Complex.I * (c : ℂ)) • (1 : X →L[ℂ] X)) C ↔
+        ∃ M ∈ Lat B, (M : Set X) = C) ∧
+    ∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] (B : X →L[ℝ] X)
+      (c : ℝ), spectralRadius ℂ (Cx.complexify X B) + 1 < ENNReal.ofReal c → ∀ C : Set X,
+      IsClosedConvexInvariant (B - c • (1 : X →L[ℝ] X)) C ↔ ∃ M ∈ Lat B, (M : Set X) = C :=
+  ⟨fun B c hc C => affine_complex B c hc C, fun B c hc C => affine_real B c hc C⟩
 
 end ConvexISP

@@ -19,8 +19,11 @@ namespace Tower
 variable (P : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
+#exit
+
 include hJ in
 /-- The limit space has dimension at least two (it is infinite-dimensional). -/
+@[blueprint]
 theorem two_le_rank : 2 ≤ Module.rank ℂ H := by
   have h1 : Module.rank ℂ (P.K 1) ≤ Module.rank ℂ H :=
     LinearMap.rank_le_of_injective (J 1).toLinearMap (J 1).injective
@@ -30,9 +33,12 @@ theorem two_le_rank : 2 ≤ Module.rank ℂ H := by
     exact_mod_cast (by unfold Tower.d at h2; omega : 2 ≤ finrank ℂ (P.K 1))
   exact_mod_cast h3.trans h1
 
-/-- **Theorem C** (`thm:C`) (a): for the limit operator `T` of a tower satisfying (T6), `T ∈ SA(H)` and
-`Lat(T) = {{0}, H}`; consequently, for every `λ ∈ ℂ ∖ ℝ` with `|λ| ≥ 1` and every `w ∈ ℂ ∖ {0}`, neither
-`λ(I + wT)` nor its adjoint has a non-trivial closed invariant convex set. -/
+/-- Theorem C(a): for the limit operator $`T` of a tower satisfying (T6),
+$`T \in \mathrm{SA}(H)` and $`\operatorname{Lat}(T) = \{\{0\}, H\}`; consequently, for every
+$`\lambda \in \mathbb{C} \setminus \mathbb{R}` with $`|\lambda| \ge 1` and every
+$`w \in \mathbb{C} \setminus \{0\}`, neither $`\lambda(I + wT)` nor its adjoint has a non-trivial
+closed invariant convex set. -/
+@[blueprint]
 theorem thmC_a (h6 : P.T6) :
     SA (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧
       ∀ lam : ℂ, lam.im ≠ 0 → 1 ≤ ‖lam‖ → ∀ w : ℂ, w ≠ 0 →
@@ -41,14 +47,16 @@ theorem thmC_a (h6 : P.T6) :
   have hSA := P.prop_tower_SA J hJ h6
   have hL := P.thm_tower J hJ
   refine ⟨hSA, hL, fun lam hlam hlam1 w hw => ?_⟩
-  exact ⟨corB1 (P.two_le_rank J hJ) hSA hL hlam hlam1 hw,
-    corB1_adjoint (P.two_le_rank J hJ) hSA hL hlam hlam1 hw⟩
+  exact ⟨corB1 (P.two_le_rank J hJ) (Or.inl hSA) hL hlam hlam1 hw,
+    corB1_adjoint (P.two_le_rank J hJ) (Or.inl hSA) hL hlam hlam1 hw⟩
 
 variable {P}
 variable (R : P.RealStr)
 
 omit [CompleteSpace H] in
-/-- `dim H_ℝ ≥ 2` (needed for Corollary B2): `K_{1,ℝ} ⊂ H_ℝ` and `dim_ℝ K_{1,ℝ} = dim_ℂ K_1 ≥ 3`. -/
+/-- $`\dim H_\mathbb{R} \ge 2`, as needed for Corollary B2: $`K_{1,\mathbb{R}} \subset H_\mathbb{R}`
+and $`\dim_\mathbb{R} K_{1,\mathbb{R}} = \dim_\mathbb{C} K_1 \ge 3`. -/
+@[blueprint]
 theorem RealStr.two_le_rank_HR : 2 ≤ Module.rank ℝ (R.HR J) := by
   -- `dim_ℝ K_1 ≤ 2 dim_ℝ K_{1,ℝ}`, since `(x, y) ↦ x + iy` maps `K_{1,ℝ}²` onto `K_1`
   let g : (R.KR 1 × R.KR 1) →ₗ[ℝ] P.K 1 :=
@@ -82,9 +90,11 @@ theorem RealStr.two_le_rank_HR : 2 ≤ Module.rank ℝ (R.HR J) := by
   refine le_trans ?_ h4
   exact_mod_cast (by omega : 2 ≤ finrank ℝ (R.KR 1))
 
-/-- **Theorem C** (`thm:C`) (b), first assertion: if the tower consists of real blocks, then
-`T_ℝ ∈ SA(H_ℝ) ∩ Qtriv(H_ℝ)`, and `−ρ(I + wT_ℝ)` has no non-trivial closed invariant convex set for `ρ ≥ 1`
-and `w ∈ ℝ ∖ {0}`. -/
+/-- Theorem C(b), first assertion: if the tower is real, then
+$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R}) \cap \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, and
+$`-\rho(I + wT_\mathbb{R})` has no non-trivial closed invariant convex set for $`\rho \ge 1` and
+$`w \in \mathbb{R} \setminus \{0\}`. -/
+@[blueprint]
 theorem thmC_b (h6 : P.T6) :
     SA (R.limitOpR J hJ) ∧ QtrivR (R.limitOpR J hJ) ∧
       ∀ ρ : ℝ, 1 ≤ ρ → ∀ w : ℝ, w ≠ 0 → Ctriv ((-ρ) • (1 + w • R.limitOpR J hJ)) := by
@@ -95,12 +105,14 @@ theorem thmC_b (h6 : P.T6) :
   -- `T_ℝ` is a closed invariant subspace of `T`."
   have hL : Ltriv (R.limitOpR J hJ) := ltriv_of_ltriv_complexify _ hQ.2
   -- Corollary B2
-  exact ⟨hSA, hQ, fun ρ hρ w hw => corB2 (R.two_le_rank_HR J) hSA hL hρ hw⟩
+  exact ⟨hSA, hQ, fun ρ hρ w hw => corB2 (R.two_le_rank_HR J) (Or.inl hSA) hL hρ hw⟩
 
 include R in
-/-- **Theorem C** (`thm:C`) (b), "Moreover": for a tower of real blocks, `w ∈ ℝ ∖ {0}` and `λ ∈ ℂ`, the
-operator `λ(I + wT)` has no non-trivial closed invariant convex set if and only if `λ ∉ ℝ` and `|λ| ≥ 1`.
-The real structure `R` (a real tower in the sense of Definition 5.1) is a hypothesis. -/
+/-- Theorem C(b), last assertion: for a real tower, $`w \in \mathbb{R} \setminus \{0\}` and
+$`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
+convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. The real structure
+`R` is a hypothesis. -/
+@[blueprint]
 theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
     Ctriv (lam • (1 + (w : ℂ) • P.limitOp J hJ)) ↔ lam.im ≠ 0 ∧ 1 ≤ ‖lam‖ := by
   have : Nontrivial H :=
@@ -122,6 +134,30 @@ theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
   · -- `λ ∉ ℝ`, `|λ| ≥ 1`: part (a)
     rintro ⟨h1, h2⟩
     exact ((P.thmC_a J hJ h6).2.2 lam h1 h2 w (by exact_mod_cast hw)).1
+
+/-- Towers with super-decay. Let $`T` be the limit operator, on the limit space $`H`, of a tower
+satisfying (T6).
+(a) $`T \in \mathrm{SA}(H)` and $`\operatorname{Lat}(T) = \{\{0\}, H\}`. Consequently, for every
+$`\lambda \in \mathbb{C} \setminus \mathbb{R}` with $`|\lambda| \ge 1` and every
+$`w \in \mathbb{C} \setminus \{0\}`, neither $`\lambda(I + wT)` nor its adjoint has a non-trivial
+closed invariant convex set.
+(b) If the tower is real, then
+$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R}) \cap \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, and
+$`-\rho(I + wT_\mathbb{R})` has no non-trivial closed invariant convex set for $`\rho \ge 1` and
+$`w \in \mathbb{R} \setminus \{0\}`. Moreover, for $`w \in \mathbb{R} \setminus \{0\}` and
+$`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
+convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. -/
+@[blueprint "thm:C"]
+theorem theoremC (h6 : P.T6) :
+    (SA (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧
+      ∀ lam : ℂ, lam.im ≠ 0 → 1 ≤ ‖lam‖ → ∀ w : ℂ, w ≠ 0 →
+        Ctriv (lam • (1 + w • P.limitOp J hJ)) ∧
+        Ctriv (ContinuousLinearMap.adjoint (lam • (1 + w • P.limitOp J hJ)))) ∧
+    ∀ R : P.RealStr, (SA (R.limitOpR J hJ) ∧ QtrivR (R.limitOpR J hJ) ∧
+      ∀ ρ : ℝ, 1 ≤ ρ → ∀ w : ℝ, w ≠ 0 → Ctriv ((-ρ) • (1 + w • R.limitOpR J hJ))) ∧
+      ∀ w : ℝ, w ≠ 0 → ∀ lam : ℂ,
+        (Ctriv (lam • (1 + (w : ℂ) • P.limitOp J hJ)) ↔ lam.im ≠ 0 ∧ 1 ≤ ‖lam‖) :=
+  ⟨P.thmC_a J hJ h6, fun R => ⟨R.thmC_b J hJ h6, fun w hw lam => R.thmC_b_iff J hJ h6 w hw lam⟩⟩
 
 end Tower
 

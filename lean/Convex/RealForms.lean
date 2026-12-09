@@ -72,32 +72,51 @@ section RealStr
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpace ℝ H]
   [IsScalarTower ℝ ℂ H]
 
-/-- `H = H_ℝ ⊕ iH_ℝ` for a real Hilbert space `H_ℝ` (§1.b): the inner product is real on the real
-subspace `HR`, and every vector is `x + i y` with `x, y ∈ HR`. -/
+/-- $`H = H_\mathbb{R} \oplus iH_\mathbb{R}` for a real Hilbert space $`H_\mathbb{R}`: the inner
+product is real on the real subspace $`H_\mathbb{R}`, and every vector is $`x + iy` with
+$`x, y \in H_\mathbb{R}`. -/
+@[blueprint]
 structure IsRealStr (HR : Submodule ℝ H) : Prop where
+  /-- the inner product is real on `H_ℝ` -/
   inner_im : ∀ x ∈ HR, ∀ y ∈ HR, (⟪x, y⟫_ℂ).im = 0
+  /-- every vector is `x + iy` with `x, y ∈ H_ℝ` -/
   exists_decomp : ∀ z : H, ∃ x ∈ HR, ∃ y ∈ HR, z = x + Complex.I • y
 
-/-- The set `E = {c u : c ∈ ℂ, u ∈ H_ℝ}` of Proposition 6.2. -/
+/-- The set $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` of Proposition 6.2. -/
+@[blueprint]
 def realCone (HR : Submodule ℝ H) : Set H := {v | ∃ c : ℂ, ∃ u ∈ HR, v = c • u}
 
-/-- The intersection of the four open half-spaces of Proposition 6.2:
-`Re ⟨v,a⟩ > 0`, `Re ⟨v,a'⟩ > 0`, `Im ⟨v,a⟩ < 0`, `Im ⟨v,a'⟩ > 0`. -/
-def fourHalfSpaces (a a' : H) : Set H :=
-  {v | 0 < (⟪a, v⟫_ℂ).re ∧ 0 < (⟪a', v⟫_ℂ).re ∧ (⟪a, v⟫_ℂ).im < 0 ∧ 0 < (⟪a', v⟫_ℂ).im}
+/-- The vectors $`y` for which $`v \mapsto \operatorname{Re}\langle v, y\rangle` are the
+functionals $`X - Z`, $`Y - Z` and $`Z` of the proof of Proposition 6.2; see
+`mem_threeHalfSpaces`. -/
+def threeVecs (a b : H) : Fin 3 → H :=
+  ![a - (2⁻¹ : ℂ) • (b + Complex.I • a), Complex.I • b - (2⁻¹ : ℂ) • (b + Complex.I • a),
+    (2⁻¹ : ℂ) • (b + Complex.I • a)]
+
+/-- The intersection of the three open real half-spaces $`X - Z > 0`, $`Y - Z > 0` and $`Z > 0`
+of Proposition 6.2. -/
+@[blueprint]
+def threeHalfSpaces (a b : H) : Set H := ⋂ j, halfSpace (threeVecs a b j) 0
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- Each of the four sets is an open real half-space, since `Im ⟨v,a⟩ = Re ⟨v, i a⟩`
-(end of the proof of Proposition 6.2). -/
-lemma fourHalfSpaces_eq (a a' : H) :
-    fourHalfSpaces a a' = ⋂ j : Fin 4,
-      halfSpace (![a, a', -(Complex.I • a), Complex.I • a'] j) ((fun _ => (0 : ℝ)) j) := by
-  ext v
-  simp only [fourHalfSpaces, mem_ofPred_eq, mem_iInter, mem_halfSpace, Fin.forall_fin_succ,
-    Matrix.cons_val_zero, Matrix.cons_val_succ, inner_neg_left, inner_smul_left, Complex.conj_I,
-    neg_mul, neg_neg, Complex.I_mul_re, Complex.neg_re, IsEmpty.forall_iff,
-    and_true]
-  simp only [Left.neg_pos_iff]
+/-- For `v = p + iq` and `a, b ∈ H_ℝ`, write `X = ⟨p,a⟩ = Re ⟨v,a⟩`, `Y = ⟨q,b⟩ = Im ⟨v,b⟩`,
+`U = ⟨p,b⟩ = Re ⟨v,b⟩`, `V = ⟨q,a⟩ = Im ⟨v,a⟩` and `Z = (U + V)/2`. The three half-spaces are
+`X - Z > 0`, `Y - Z > 0` and `Z > 0`. -/
+lemma mem_threeHalfSpaces {a b v : H} : v ∈ threeHalfSpaces a b ↔
+    ((⟪b, v⟫_ℂ).re + (⟪a, v⟫_ℂ).im) / 2 < (⟪a, v⟫_ℂ).re ∧
+      ((⟪b, v⟫_ℂ).re + (⟪a, v⟫_ℂ).im) / 2 < (⟪b, v⟫_ℂ).im ∧
+      0 < ((⟪b, v⟫_ℂ).re + (⟪a, v⟫_ℂ).im) / 2 := by
+  simp [threeHalfSpaces, threeVecs, Fin.forall_fin_succ, mem_halfSpace, inner_sub_left,
+    inner_add_left, inner_smul_left, sub_pos]
+  constructor <;> rintro ⟨h1, h2, h3⟩ <;> refine ⟨?_, ?_, ?_⟩ <;> linarith
+
+omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
+/-- A half-space `{Re ⟨u, y⟩ > c}` with `c ≥ 0` which contains a point has `y ≠ 0`. -/
+lemma ne_zero_of_mem_halfSpace {y u : H} {c : ℝ} (hu : u ∈ halfSpace y c) (hc : 0 ≤ c) :
+    y ≠ 0 := by
+  rintro rfl
+  rw [mem_halfSpace, inner_zero_left, Complex.zero_re] at hu
+  linarith
 
 variable {HR : Submodule ℝ H}
 
@@ -109,7 +128,9 @@ lemma IsRealStr.inner_eq (h : IsRealStr HR) {x y : H} (hx : x ∈ HR) (hy : y �
   · simp [h.inner_im x hx y hy]
 
 omit [IsScalarTower ℝ ℂ H] in
-/-- Proof of Proposition 6.2: invariance of `E` under `cB`. -/
+/-- Proof of Proposition 6.2: $`E` is invariant under $`cB`, as $`cB(c'u) = (cc')Bu` with
+$`Bu \in H_\mathbb{R}`. -/
+@[blueprint]
 theorem realCone_invariant (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     IsInvariant (c • B) (realCone HR) := by
   rintro _ ⟨_, ⟨c', u, hu, rfl⟩, rfl⟩
@@ -122,7 +143,10 @@ of Proposition 6.2, written with `⟨p,b⟩ = Re ⟨v,b⟩` and `⟨q,b⟩ = Im 
 def minor (b b' v : H) : ℝ :=
   (⟪b, v⟫_ℂ).im * (⟪b', v⟫_ℂ).re - (⟪b, v⟫_ℂ).re * (⟪b', v⟫_ℂ).im
 
-/-- Proof of Proposition 6.2: `v ∈ E` iff `⟨q,b⟩⟨p,b'⟩ - ⟨p,b⟩⟨q,b'⟩ = 0` for all `b, b' ∈ H_ℝ`. -/
+/-- Proof of Proposition 6.2: for $`v = p + iq`, $`v \in E` if and only if
+$`\langle q, b\rangle\langle p, b'\rangle - \langle p, b\rangle\langle q, b'\rangle = 0` for all
+$`b, b' \in H_\mathbb{R}`. -/
+@[blueprint]
 theorem mem_realCone_iff (h : IsRealStr HR) (v : H) :
     v ∈ realCone HR ↔ ∀ b ∈ HR, ∀ b' ∈ HR, minor b b' v = 0 := by
   constructor
@@ -175,7 +199,8 @@ lemma isClosed_minor (b b' : H) : IsClosed (toWeakSpace ℂ H '' {v | minor b b'
   exact isClosed_eq (((Complex.continuous_im.comp c1).mul (Complex.continuous_re.comp c2)).sub
     ((Complex.continuous_re.comp c1).mul (Complex.continuous_im.comp c2))) continuous_const
 
-/-- Proposition 6.2 (`prop:real-forms`): `E` is weakly closed. -/
+/-- Proposition 6.2: $`E` is weakly closed. -/
+@[blueprint]
 theorem realCone_weaklyClosed (h : IsRealStr HR) : IsWeaklyClosed (realCone HR) := by
   have h1 : realCone HR = ⋂ b ∈ HR, ⋂ b' ∈ HR, {v | minor b b' v = 0} := by
     ext v
@@ -188,39 +213,37 @@ theorem realCone_weaklyClosed (h : IsRealStr HR) : IsWeaklyClosed (realCone HR) 
     isClosed_iInter fun _ => isClosed_minor b b'
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- Proposition 6.2: the vector `a + a' + i(a' - a)` lies in the intersection of the four
-half-spaces, for orthonormal `a, a'`. -/
-theorem fourHalfSpaces_nonempty {a a' : H} (ha : ‖a‖ = 1) (ha' : ‖a'‖ = 1)
-    (horth : ⟪a, a'⟫_ℂ = 0) : a + a' + Complex.I • (a' - a) ∈ fourHalfSpaces a a' := by
-  have horth' : ⟪a', a⟫_ℂ = 0 := inner_eq_zero_symm.1 horth
-  have e1 : ⟪a, a + a' + Complex.I • (a' - a)⟫_ℂ = 1 - Complex.I := by
-    simp [inner_add_right, inner_sub_right, inner_smul_right, horth, inner_self_eq_norm_sq_to_K,
-      ha]
-    ring
-  have e2 : ⟪a', a + a' + Complex.I • (a' - a)⟫_ℂ = 1 + Complex.I := by
-    simp [inner_add_right, inner_sub_right, inner_smul_right, horth', inner_self_eq_norm_sq_to_K,
-      ha']
-  simp [fourHalfSpaces, e1, e2]
+/-- Proof of Proposition 6.2: for orthonormal $`a, b`, the vector $`2a + b + i(a + 2b)` lies in the
+intersection of the three half-spaces; there $`X = Y = 2` and $`U = V = Z = 1`. -/
+@[blueprint]
+theorem threeHalfSpaces_nonempty {a b : H} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (horth : ⟪a, b⟫_ℂ = 0) :
+    (2 : ℂ) • a + b + Complex.I • (a + (2 : ℂ) • b) ∈ threeHalfSpaces a b := by
+  have horth' : ⟪b, a⟫_ℂ = 0 := inner_eq_zero_symm.1 horth
+  have e1 : ⟪a, (2 : ℂ) • a + b + Complex.I • (a + (2 : ℂ) • b)⟫_ℂ = 2 + Complex.I := by
+    simp [inner_add_right, inner_smul_right, horth, inner_self_eq_norm_sq_to_K, ha]
+  have e2 : ⟪b, (2 : ℂ) • a + b + Complex.I • (a + (2 : ℂ) • b)⟫_ℂ = 1 + 2 * Complex.I := by
+    simp [inner_add_right, inner_smul_right, horth', inner_self_eq_norm_sq_to_K, hb, mul_comm]
+  rw [mem_threeHalfSpaces, e1, e2]
+  norm_num
 
 omit [IsScalarTower ℝ ℂ H] in
-/-- Proposition 6.2 (`prop:real-forms`): `E` does not meet the intersection of the four open
-half-spaces. (Orthonormality of `a, a'` is not used here, only `a, a' ∈ H_ℝ`; it is used for the
-non-emptiness, `fourHalfSpaces_nonempty`.) -/
-theorem realCone_disjoint_fourHalfSpaces (h : IsRealStr HR) {a a' : H} (ha : a ∈ HR)
-    (ha' : a' ∈ HR) : Disjoint (realCone HR) (fourHalfSpaces a a') := by
+/-- Proof of Proposition 6.2: $`E` does not meet the intersection of the three open half-spaces,
+for any $`a, b \in H_\mathbb{R}`. On $`E`, $`p` and $`q` are linearly dependent, so
+$`XY = UV \le Z^2`; on the intersection, $`X > Z > 0` and $`Y > Z > 0`, so $`XY > Z^2`. -/
+@[blueprint]
+theorem realCone_disjoint_threeHalfSpaces (h : IsRealStr HR) {a b : H} (ha : a ∈ HR)
+    (hb : b ∈ HR) : Disjoint (realCone HR) (threeHalfSpaces a b) := by
   rw [Set.disjoint_left]
-  rintro _ ⟨c, u, hu, rfl⟩ ⟨h1, h2, h3, h4⟩
-  rw [inner_smul_right, h.inner_eq ha hu] at h1 h3
-  rw [inner_smul_right, h.inner_eq ha' hu] at h2 h4
+  rintro _ ⟨c, u, hu, rfl⟩ hv
+  rw [mem_threeHalfSpaces, inner_smul_right, inner_smul_right, h.inner_eq ha hu,
+    h.inner_eq hb hu] at hv
   simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
-    sub_zero, zero_add] at h1 h2 h3 h4
+    sub_zero, zero_add] at hv
+  obtain ⟨h1, h2, h3⟩ := hv
   set r := (⟪a, u⟫_ℂ).re
-  set r' := (⟪a', u⟫_ℂ).re
-  have k1 : 0 < c.re ^ 2 * (r * r') := by nlinarith [mul_pos h1 h2]
-  have k2 : c.im ^ 2 * (r * r') < 0 := by nlinarith [mul_pos (neg_pos.2 h3) h4]
-  rcases le_or_gt (r * r') 0 with h0 | h0
-  · nlinarith [mul_nonneg (sq_nonneg c.re) (neg_nonneg.2 h0)]
-  · nlinarith [mul_nonneg (sq_nonneg c.im) h0.le]
+  set s := (⟪b, u⟫_ℂ).re
+  nlinarith [mul_pos (sub_pos.2 h1) (sub_pos.2 h2), mul_pos h3 (sub_pos.2 h1),
+    mul_pos h3 (sub_pos.2 h2), sq_nonneg (c.re * s - c.im * r)]
 
 /-- If `dim H_ℝ ≥ 2`, there are orthonormal `a, a' ∈ H_ℝ`. -/
 lemma IsRealStr.exists_orthonormal (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) :
@@ -278,10 +301,12 @@ lemma IsRealStr.two_le_rank (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℂ H) 
   have e : ((1 : ℕ) : Cardinal) + 1 = 2 := by norm_num
   rwa [e] at h3
 
-/-- Proposition 6.2 (`prop:real-forms`): `E` is different from `∅`, `{0}` and `H`. -/
+/-- Proposition 6.2: $`E` is different from $`\emptyset`, $`\{0\}` and $`H`; for orthonormal
+$`a, b \in H_\mathbb{R}`, $`a + ib \notin E`. -/
+@[blueprint]
 theorem realCone_nontrivial (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) :
     (realCone HR).Nonempty ∧ realCone HR ≠ {0} ∧ realCone HR ≠ univ := by
-  obtain ⟨a, ha, a', ha', h1, h2, h3⟩ := h.exists_orthonormal hdim
+  obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := h.exists_orthonormal hdim
   have haE : a ∈ realCone HR := ⟨1, a, ha, by simp⟩
   refine ⟨⟨a, haE⟩, ?_, ?_⟩
   · intro h0
@@ -289,44 +314,65 @@ theorem realCone_nontrivial (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     have : a = 0 := haE
     rw [this, norm_zero] at h1
     exact zero_ne_one h1
-  · intro hu
-    have hm := fourHalfSpaces_nonempty h1 h2 h3
-    exact Set.disjoint_left.1 (realCone_disjoint_fourHalfSpaces h ha ha') (hu ▸ mem_univ _) hm
+  · -- `a + ib ∉ E`
+    intro hu
+    have hm := (mem_realCone_iff h (a + Complex.I • b)).1 (hu ▸ mem_univ _) b hb a ha
+    have h3' : ⟪b, a⟫_ℂ = 0 := inner_eq_zero_symm.1 h3
+    simp [minor, inner_add_right, inner_smul_right, h3, h3', inner_self_eq_norm_sq_to_K, h1, h2]
+      at hm
 
-/-- Proposition 6.2 (`prop:real-forms`), collected: for `B` mapping `H_ℝ` into itself and `c ∈ ℂ`,
-`E` is a non-trivial weakly closed invariant set of `cB`. -/
+/-- Proposition 6.2, collected: for $`B` mapping $`H_\mathbb{R}` into itself and
+$`c \in \mathbb{C}`, $`E` is a non-trivial weakly closed invariant set of $`cB`. -/
+@[blueprint]
 theorem realCone_nontrivialWeaklyClosedInvariant (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     IsNontrivialWeaklyClosedInvariant (c • B) (realCone HR) :=
   ⟨(realCone_nontrivial h hdim).1, realCone_weaklyClosed h, realCone_invariant B hB c,
     (realCone_nontrivial h hdim).2.1, (realCone_nontrivial h hdim).2.2⟩
 
-/-- Proposition 6.2 (`prop:real-forms`), "Consequently": `cB` does not have `(R_4)`. -/
-theorem not_hasR_four (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
-    (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) : ¬HasR (c • B) 4 := by
+/-- Proposition 6.2: $`cB` does not have $`(R_3)`. -/
+@[blueprint]
+theorem not_hasR_three (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
+    (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) : ¬HasR (c • B) 3 := by
   intro hR
-  obtain ⟨a, ha, a', ha', h1, h2, h3⟩ := h.exists_orthonormal hdim
+  obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := h.exists_orthonormal hdim
   have haE : a ∈ realCone HR := ⟨1, a, ha, by simp⟩
   have ha0 : a ≠ 0 := by rintro rfl; rw [norm_zero] at h1; exact zero_ne_one h1
-  have ha'0 : a' ≠ 0 := by rintro rfl; rw [norm_zero] at h2; exact zero_ne_one h2
-  have hne : (⋂ j : Fin 4, halfSpace (![a, a', -(Complex.I • a), Complex.I • a'] j)
-      ((fun _ => (0 : ℝ)) j)).Nonempty := by
-    rw [← fourHalfSpaces_eq]
-    exact ⟨_, fourHalfSpaces_nonempty h1 h2 h3⟩
-  have hy : ∀ j : Fin 4, (![a, a', -(Complex.I • a), Complex.I • a'] j) ≠ 0 := by
-    intro j
-    fin_cases j <;> simp [ha0, ha'0]
-  obtain ⟨v, hv1, hv2⟩ := hR a ha0 _ _ hy hne
-  rw [← fourHalfSpaces_eq] at hv2
-  exact Set.disjoint_left.1 (realCone_disjoint_fourHalfSpaces h ha ha')
+  have hv₀ := threeHalfSpaces_nonempty h1 h2 h3
+  obtain ⟨v, hv1, hv2⟩ := hR a ha0 (threeVecs a b) (fun _ => 0)
+    (fun j => ne_zero_of_mem_halfSpace (mem_iInter.1 hv₀ j) le_rfl) ⟨_, hv₀⟩
+  exact Set.disjoint_left.1 (realCone_disjoint_threeHalfSpaces h ha hb)
     (orbit_subset_of_invariant (realCone_invariant B hB c) haE hv1) hv2
 
-/-- Proposition 6.2 (`prop:real-forms`), "Consequently": not every non-zero vector is weakly
-hypercyclic for `cB`. -/
+/-- Proposition 6.2: not every non-zero vector is weakly hypercyclic for $`cB`. -/
+@[blueprint]
 theorem not_forall_weaklyHypercyclic (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     ¬∀ x : H, x ≠ 0 → IsWeaklyHypercyclic (c • B) x := fun hw =>
-  not_hasR_four h hdim B hB c (hasR_of_weaklyHypercyclic _ hw 4)
+  not_hasR_three h hdim B hB c (hasR_of_weaklyHypercyclic _ hw 3)
+
+/-- Real structures. Let $`H = H_\mathbb{R} \oplus iH_\mathbb{R}` be the complexification of a real
+Hilbert space $`H_\mathbb{R}` of dimension at least two, and let $`B` be an operator on $`H` which
+maps $`H_\mathbb{R}` into itself. The set $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` is
+weakly closed, it is different from $`\emptyset`, $`\{0\}` and $`H`, and it is invariant under
+$`cB` for every $`c \in \mathbb{C}`. There are three open real half-spaces whose intersection is
+non-empty and does not meet $`E`. Consequently $`cB` does not have $`(R_3)`, and not every
+non-zero vector is weakly hypercyclic for $`cB`. -/
+@[blueprint "prop:real-forms"]
+theorem real_forms (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) (B : H →L[ℂ] H)
+    (hB : ∀ x ∈ HR, B x ∈ HR) :
+    IsWeaklyClosed (realCone HR) ∧
+    ((realCone HR).Nonempty ∧ realCone HR ≠ {0} ∧ realCone HR ≠ univ) ∧
+    (∀ c : ℂ, IsInvariant (c • B) (realCone HR)) ∧
+    (∃ y : Fin 3 → H, (∀ j, y j ≠ 0) ∧ (⋂ j, halfSpace (y j) 0).Nonempty ∧
+      Disjoint (realCone HR) (⋂ j, halfSpace (y j) 0)) ∧
+    ∀ c : ℂ, ¬HasR (c • B) 3 ∧ ¬∀ x : H, x ≠ 0 → IsWeaklyHypercyclic (c • B) x := by
+  obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := h.exists_orthonormal hdim
+  have hv₀ := threeHalfSpaces_nonempty h1 h2 h3
+  exact ⟨realCone_weaklyClosed h, realCone_nontrivial h hdim, realCone_invariant B hB,
+    ⟨threeVecs a b, fun j => ne_zero_of_mem_halfSpace (mem_iInter.1 hv₀ j) le_rfl, ⟨_, hv₀⟩,
+      realCone_disjoint_threeHalfSpaces h ha hb⟩,
+    fun c => ⟨not_hasR_three h hdim B hB c, not_forall_weaklyHypercyclic h hdim B hB c⟩⟩
 
 end RealStr
 

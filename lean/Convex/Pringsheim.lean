@@ -45,12 +45,18 @@ lemma isPreconnected_norm_preimage {I : Set ℝ} (hI : IsPreconnected I) (h0 : I
   rw [this]
   exact (hI.prod isPreconnected_univ).image _ (by fun_prop : Continuous _).continuousOn
 
-/-- Hypothesis (P_ℂ) of Theorem 3.1 for a set `σ ⊂ ℂ` (the spectrum) and a set `K`:
-`K` is compact, `σ⁻¹ ⊂ K`, `K ∩ K̃ = ∅`, and `ℂ ∖ (K ∪ K̃)` is connected. -/
+/-- Condition $`(\mathrm{P}_\mathbb{C})` for a set $`\sigma \subset \mathbb{C}` (the spectrum):
+$`\sigma^{-1} \subset K` for a compact set $`K \subset \mathbb{C}` such that
+$`K \cap \widetilde K = \emptyset` and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected. -/
+@[blueprint]
 structure PC (σ : Set ℂ) (K : Set ℂ) : Prop where
+  /-- $`K` is compact. -/
   compact : IsCompact K
+  /-- $`\sigma^{-1} \subset K`. -/
   sub : invSet σ ⊆ K
+  /-- $`K \cap \widetilde K = \emptyset`. -/
   disj : K ∩ tilde K = ∅
+  /-- $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected. -/
   conn : IsConnected (K ∪ tilde K)ᶜ
 
 lemma tilde_tilde (E : Set ℂ) : tilde (tilde E) = E := by
@@ -140,9 +146,11 @@ lemma half_plane_path {K : Set ℂ} (hKc : IsCompact K) (hKconv : Convex ℝ K)
     · exact absurd (hρ _ hK) (not_le.2 hnorm)
     · exact absurd (hρt _ hK) (not_le.2 hnorm)
 
-/-- Lemma 3.2 (`lem:half-plane`), first part: for `E` compact in the open lower half-plane and `K`
-its closed convex hull, `K` is a compact subset of the open lower half-plane, `K ∩ K̃ = ∅`,
-`ℂ ∖ (K ∪ K̃)` is connected; and `K ⊂ 𝔻` if `E ⊂ 𝔻`. -/
+/-- Let $`E \subset \mathbb{C}` be compact and contained in the open lower half-plane, and let
+$`K` be its closed convex hull. Then $`K` is a compact subset of the open lower half-plane,
+$`K \cap \widetilde K = \emptyset`, and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
+If $`E \subset \mathbb{D}`, then $`K \subset \mathbb{D}`. -/
+@[blueprint]
 theorem half_plane (E : Set ℂ) (hE : IsCompact E) (hlow : E ⊆ {z | z.im < 0}) :
     IsCompact (closedConvexHull ℝ E) ∧ closedConvexHull ℝ E ⊆ {z | z.im < 0} ∧
     closedConvexHull ℝ E ∩ tilde (closedConvexHull ℝ E) = ∅ ∧
@@ -230,8 +238,10 @@ lemma invSet_subset_disc {σ : Set ℂ} (h : σ ∩ 𝔻bar = ∅) : invSet σ �
   simp only [Metric.mem_ball, dist_zero_right, one_div, norm_inv]
   exact inv_lt_one_of_one_lt₀ h1
 
-/-- Lemma 3.2 (`lem:half-plane`), last assertion: the same with the half-planes exchanged, i.e. if
-`σ(A)` lies in the open lower half-plane. (Stated for a compact set `σ`.) -/
+/-- If a compact set $`\sigma` lies in the open lower half-plane, then $`(\mathrm{P}_\mathbb{C})`
+holds with $`K` the closed convex hull of $`\sigma^{-1}`, and $`K \subset \mathbb{D}` if
+$`\sigma \cap \overline{\mathbb{D}} = \emptyset`. -/
+@[blueprint]
 theorem half_plane_lower (σ : Set ℂ) (hσ : IsCompact σ) (hlow : σ ⊆ {z | z.im < 0}) :
     PC σ (closedConvexHull ℝ (invSet σ)) ∧
     (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) := by
@@ -261,9 +271,10 @@ theorem half_plane_lower (σ : Set ℂ) (hσ : IsCompact σ) (hlow : σ ⊆ {z |
     have := hsub (mem_tilde.2 (show conj (conj w) ∈ K by simpa using hw))
     simpa using this
 
-/-- Lemma 3.2 (`lem:half-plane`), "in particular": if `σ(A)` lies in the open upper half-plane, then
-(P_ℂ) holds with `K` the closed convex hull of `σ(A)⁻¹`, and `K ⊂ 𝔻` if `σ(A) ∩ 𝔻̄ = ∅`.
-(Stated for a compact set `σ`.) -/
+/-- If a compact set $`\sigma` lies in the open upper half-plane, then $`(\mathrm{P}_\mathbb{C})`
+holds with $`K` the closed convex hull of $`\sigma^{-1}`, and $`K \subset \mathbb{D}` if
+$`\sigma \cap \overline{\mathbb{D}} = \emptyset`. -/
+@[blueprint]
 theorem half_plane_upper (σ : Set ℂ) (hσ : IsCompact σ) (hup : σ ⊆ {z | 0 < z.im}) :
     PC σ (closedConvexHull ℝ (invSet σ)) ∧
     (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) := by
@@ -278,6 +289,29 @@ theorem half_plane_upper (σ : Set ℂ) (hσ : IsCompact σ) (hup : σ ⊆ {z | 
     rw [neg_div]; linarith
   obtain ⟨h1, -, h3, h4, h5⟩ := half_plane _ hE hElow
   exact ⟨⟨h1, subset_closedConvexHull, h3, h4⟩, fun hD => h5 (invSet_subset_disc hD)⟩
+
+/-- Let $`E \subset \mathbb{C}` be a compact set contained in the open lower half-plane, and let
+$`K` be its closed convex hull. Then $`K` is a compact subset of the open lower half-plane,
+$`K \cap \widetilde K = \emptyset`, and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
+If $`E \subset \mathbb{D}`, then $`K \subset \mathbb{D}`. In particular, if $`\sigma(A)` lies in
+the open upper half-plane, then $`(\mathrm{P}_\mathbb{C})` holds with $`K` the closed convex hull
+of $`\sigma(A)^{-1}`, and $`K \subset \mathbb{D}` if $`\sigma(A) \cap \overline{\mathbb{D}} =
+\emptyset`; the same holds, with the roles of the half-planes exchanged, if $`\sigma(A)` lies in the
+open lower half-plane. -/
+@[blueprint "lem:half-plane"]
+theorem half_plane_lemma :
+    (∀ E : Set ℂ, IsCompact E → E ⊆ {z | z.im < 0} →
+      IsCompact (closedConvexHull ℝ E) ∧ closedConvexHull ℝ E ⊆ {z | z.im < 0} ∧
+      closedConvexHull ℝ E ∩ tilde (closedConvexHull ℝ E) = ∅ ∧
+      IsConnected (closedConvexHull ℝ E ∪ tilde (closedConvexHull ℝ E))ᶜ ∧
+      (E ⊆ 𝔻 → closedConvexHull ℝ E ⊆ 𝔻)) ∧
+    (∀ σ : Set ℂ, IsCompact σ → σ ⊆ {z | 0 < z.im} →
+      PC σ (closedConvexHull ℝ (invSet σ)) ∧
+      (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻)) ∧
+    ∀ σ : Set ℂ, IsCompact σ → σ ⊆ {z | z.im < 0} →
+      PC σ (closedConvexHull ℝ (invSet σ)) ∧
+      (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) :=
+  ⟨half_plane, half_plane_upper, half_plane_lower⟩
 
 open FormalMultilinearSeries in
 /-- The Taylor coefficients of `∑ cₙ zⁿ` at a point `x₀` of the disc of convergence:
@@ -314,9 +348,11 @@ lemma changeOrigin_coeff_hasSum (c : ℕ → ℂ) (x0 : ℂ)
   rw [e]
   exact h2
 
-/-- Lemma 3.3 (`lem:pringsheim`, Pringsheim's theorem): a power series `h(z) = ∑ cₙ zⁿ` with
-`cₙ ≥ 0` and radius of convergence `R ∈ (0, ∞)` has no holomorphic continuation to
-`D(0,R) ∪ D(R,ε)`, for any `ε > 0`. -/
+/-- Let $`h(z) = \sum_{n \ge 0} c_n z^n` be a power series with $`c_n \ge 0` and radius of
+convergence $`R \in (0, \infty)`. Then $`h` cannot be continued holomorphically to a
+neighbourhood of $`R`: for no $`\varepsilon > 0` is there a holomorphic function on
+$`D(0,R) \cup D(R,\varepsilon)` which agrees with $`h` on $`D(0,R)`. -/
+@[blueprint "lem:pringsheim"]
 theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 < R)
     (hrad : (FormalMultilinearSeries.ofScalars ℂ fun n => (c n : ℂ)).radius = ENNReal.ofReal R)
     (ε : ℝ) (hε : 0 < ε) (ht : ℂ → ℂ) (hd : DifferentiableOn ℂ ht (ball 0 R ∪ ball (R : ℂ) ε))
@@ -458,9 +494,11 @@ theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 <
   rw [htval] at h5
   linarith
 
-/-- Lemma 3.4 (`lem:pringsheim-use`): let `0 < R < ∞`, `g` holomorphic on an open set `G ⊃ [0,R]`,
-`g(z) = ∑ bₙ zⁿ` near `0` with real `bₙ ≤ M`, and `R < 1` if `M ≠ 0`. Then the radius of convergence
-of `∑ bₙ zⁿ` is not `R`. -/
+/-- Let $`0 < R < \infty`, and let $`g` be holomorphic on an open set $`G` which contains the
+segment $`[0,R]`. Suppose that $`g(z) = \sum_n b_n z^n` near $`0`, where the $`b_n` are real
+numbers with $`b_n \le M` for all $`n`, and that $`R < 1` if $`M \ne 0`. Then the radius of
+convergence of $`\sum_n b_n z^n` is not $`R`. -/
+@[blueprint "lem:pringsheim-use"]
 theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
     (hseg : ∀ t : ℝ, t ∈ Icc 0 R → (t : ℂ) ∈ G) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g G)
     (b : ℕ → ℝ)
@@ -603,8 +641,9 @@ theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
     ext n
     simp [hpc, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm]
 
-/-- Lemma 3.5 (`lem:topology`): if `L ⊂ 𝔻` is compact and `ℂ ∖ L` is connected, then `𝔻 ∖ L` is
-connected. -/
+/-- Let $`L \subset \mathbb{D}` be a compact set such that $`\mathbb{C} \setminus L` is
+connected. Then $`\mathbb{D} \setminus L` is connected. -/
+@[blueprint "lem:topology"]
 theorem topology (L : Set ℂ) (hL : IsCompact L) (hLD : L ⊆ 𝔻) (hconn : IsConnected Lᶜ) :
     IsConnected (𝔻 \ L) := by
   -- choose `r < 1` with `L ⊂ {|z| ≤ r}`

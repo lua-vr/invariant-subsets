@@ -4,3 +4,4 @@ Formalization of Badea, Calderaro, Noor, Viana Reis,
 Common imports; the definitions are in `Convex/Basic.lean`.
 -/
 import Mathlib
+import VersoBlueprint

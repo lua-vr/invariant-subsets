@@ -8,6 +8,7 @@ The vector `x + i y` of the paper is `ι x + I • ι y`, i.e. the map `w ↦ re
 operator norm is `sup_θ ‖x cos θ + y sin θ‖`, the norm chosen in the paper.
 -/
 import Mathlib
+import VersoBlueprint
 
 open Set Filter Topology
 
@@ -15,7 +16,11 @@ noncomputable section
 
 namespace ConvexISP
 
-/-- The complexification `X_ℂ` of a real normed space, realized as `ℂ →L[ℝ] X`. -/
+/-- For a real Banach space $`Y`, the complexification is $`Y_\mathbb{C} = Y \oplus iY` with the
+norm $`\|x+iy\| = \sup_\theta \|x\cos\theta + y\sin\theta\|`. It is realized as the space of
+continuous real-linear maps $`\mathbb{C} \to Y`, the vector $`x + iy` being
+$`w \mapsto (\operatorname{Re} w) x - (\operatorname{Im} w) y`. -/
+@[blueprint]
 def Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Type _ := ℂ →L[ℝ] X
 
 namespace Cx
@@ -103,8 +108,10 @@ lemma eq_ι_add (L : Cx X) : L = ι (toCLM L 1) + Complex.I • ι (-(toCLM L Co
   simp
 
 variable (X) in
-/-- The complexification `T_ℂ` of an operator `T` on a real space, `T_ℂ (x + i y) = T x + i T y`;
-as a ring homomorphism `ℬ(X) → ℬ(X_ℂ)`. -/
+/-- For an operator $`T` on a real Banach space $`Y`, the complexification $`T_\mathbb{C}` is
+$`T_\mathbb{C}(x+iy) = Tx + iTy`; here as a ring homomorphism
+$`\mathcal{B}(Y) \to \mathcal{B}(Y_\mathbb{C})`. -/
+@[blueprint]
 def complexify : (X →L[ℝ] X) →+* (Cx X →L[ℂ] Cx X) where
   toFun T :=
     { toFun := fun L => ofCLM (T.comp (toCLM L))
@@ -144,7 +151,8 @@ lemma norm_ι (x : X) : ‖ι x‖ = ‖x‖ := by
     rw [norm_def]
     simpa using this
 
-/-- `‖T_ℂ‖ = ‖T‖`, as stated in the paper. -/
+/-- $`\|T_\mathbb{C}\| = \|T\|`. -/
+@[blueprint]
 lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ := by
   apply le_antisymm
   · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun L => ?_
@@ -153,8 +161,9 @@ lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ := by
     have := (complexify X T).le_opNorm (ι x)
     rwa [complexify_ι, norm_ι, norm_ι] at this
 
-/-- The complexification `φ_ℂ` of a continuous real-linear functional,
-`φ_ℂ (x + i y) = φ x + i φ y`. -/
+/-- The complexification $`\varphi_\mathbb{C}` of a continuous real-linear functional $`\varphi`
+on $`Y`, $`\varphi_\mathbb{C}(x+iy) = \varphi(x) + i\varphi(y)`. -/
+@[blueprint]
 def dualCx (φ : X →L[ℝ] ℝ) : Cx X →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun := fun L => (φ (toCLM L 1) : ℂ) - Complex.I * (φ (toCLM L Complex.I) : ℂ)

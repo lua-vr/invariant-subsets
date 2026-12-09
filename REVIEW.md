@@ -192,105 +192,75 @@ deg q ≥ d, m = 2). The following places need a change of the text:
 
 ### Coverage
 
-- §4 (Lemma 4.1, Definition 4.4, Lemma 4.5, Lemma 4.6, Prop. 4.7, Theorem B, Corollaries B1, B2):
-  formalized completely, no `sorry` (`lean/Convex/Poisson.lean`, `SA.lean`, `Markov.lean`,
-  `TheoremB.lean`), and checked by an independent fidelity pass.
-- §5 (Definition 5.1, Theorem 5.2, Prop. 5.3, Lemma 5.4, Prop. 5.5, Theorem C(a)): formalized, no `sorry` except the cited steps of Prop. 5.3 ([Exp] with c = 18, [Badea]
-  real step) (`lean/Convex/Tower*.lean`, `TheoremC.lean`); see the real-tower item below.
-- §2 (definitions, Lemma 2.1, 2.2) and §3 (Theorem 3.1, Lemmas 3.2–3.5, Theorem A, Corollaries
-  3.6–3.9): formalized completely along the paper's proofs (`lean/Convex/Basic.lean`,
-  `Complexification`, `Pringsheim`, `HalfBounded`, `TheoremA`, `Translates`, `Additive`), over ℂ
-  and over ℝ (via the complexification with the paper's norm). No `sorry`; Step 1 of the proof of
-  Cor. 3.9 is proved without a functional calculus (see below).
-- §6 (Lemma 6.1, Props. 6.2–6.4 and the remarks around them): formalized completely along the
-  paper (`lean/Convex/Weak.lean`, `RealForms`, `TwoHalfSpaces`, `RealScalars`, `WeakTower`); the
-  existence of the example at lines 1778–1800 is cited from [Badea] and left as a `sorry`
-  (`ConvexISP.exists_SA_ltriv_rl`). No error found.
-- §5, real towers: H = H_ℝ ⊕ iH_ℝ, T_ℝ ∈ Qtriv(H_ℝ) (Prop. 5.5), the real construction lemma and
-  Theorem C(b) with its "Moreover" are proved; only the cited real step of [Badea] (c = 7) is a
-  `sorry` (`ConvexISP.prop_step_real`).
+- §2 (definitions, Lemmas 2.1, 2.2, the rotation example, Remark 2.3) and §3 (Theorem 3.1,
+  Lemmas 3.2–3.5, Theorem A, Cor. 3.6, Remark 3.7, Cor. 3.8 with the convex Stone–Weierstrass
+  theorem, Cor. 3.9, 3.10, Theorem 3.11): formalized completely (`lean/Convex/Basic.lean`,
+  `Complexification`, `Pringsheim`, `HalfBounded`, `TheoremA`, `Translates`, `Additive`,
+  `RealScalars`), over ℂ and over ℝ (via the complexification with the paper's norm). No `sorry`.
+  Not formalized: the complex variant of Stone–Weierstrass (K₀ in a half-plane) and the remark on
+  [FM15, Thm 8.1].
+- §4 (Lemma 4.1, Definition 4.4, Lemmas 4.5–4.7, Props. 4.8, 4.9, Theorem B, Corollaries B.1,
+  B.2, D_λ, Theorem 4.10 and the remark after it): formalized completely, no `sorry`
+  (`lean/Convex/Poisson.lean`, `SA.lean`, `Markov.lean`, `TheoremB.lean`). The independent
+  fidelity pass predates Lemma 4.6(b)(c) and Theorem 4.10.
+- §5 (Definition 5.1, Theorem 5.2, Prop. 5.3, Lemma 5.4, Prop. 5.5, Theorem C): formalized, no
+  `sorry` except the cited steps of Prop. 5.3 ([Exp] with c = 18, `ConvexISP.prop_step_Exp`;
+  [Badea] real step with c = 7, `ConvexISP.prop_step_real`) (`lean/Convex/Tower*.lean`,
+  `TheoremC.lean`). Real towers (H = H_ℝ ⊕ iH_ℝ, T_ℝ ∈ Qtriv(H_ℝ), Theorem C(b) with its
+  "Moreover") are proved modulo the real step.
+- §6 (Lemma 6.1, Props. 6.2–6.5): formalized along the paper (`lean/Convex/Weak.lean`,
+  `RealForms`, `TwoHalfSpaces`, `RealScalars`, `WeakTower`). Left as `sorry`: the existence of
+  the example in §6.2 (lines 2141–2196, cited from [Badea], `ConvexISP.exists_SA_ltriv_rl`), and
+  in Prop. 6.4(b) the probabilistic choice of y with |Re⟨y,uₙ⟩| ≥ δ for all n
+  (`ConvexISP.exists_forall_le_abs_re_inner`), so that step is not checked. No error found.
 
 ### Errors
 
-1. **Prop. 5.3(c), line 1398: the constant c = 18** — *suspected (citation).* The paper recalls
-   the step with Γ = c·L(t)·τ, c = 18, citing [Exp]. The formalized step of the coupled-block
-   construction (`lean/Minimal/`, on which this repository's proof rests) gives the constant 24
-   with the paper's L(t): `ConvexISP.prop_step` is proved with c = 24, and c = 18 could not be
-   confirmed (`ConvexISP.prop_step_Exp` is left as a cited `sorry`). Nothing in §5 uses more than
-   c ≥ 2 (`ConvexISP.lem_construction` is proved for an arbitrary step constant c ≥ 2), so the
-   smallest fix is to write "an absolute constant c" (or to check 18 against [Exp]).
+1. **Prop. 5.3(c), line 1743: c_step = 18 for the step of [Exp]** — *suspected (citation).* The
+   formalized step of the coupled-block construction (`lean/Minimal/`, on which this repository's
+   proof rests) gives the constant 24 with the paper's L(t): `ConvexISP.prop_step` is proved with
+   c = 24, and c = 18 could not be confirmed (`ConvexISP.prop_step_Exp` is left as a cited
+   `sorry`). Harmless, since the paper now says that only c_step ≥ 2 is used
+   (`ConvexISP.lem_construction` is proved for every c ≥ 2); it remains to check 18 against
+   [Exp, Prop. 5.1(c), Remark 5.11].
 
-2. **Theorem C(b), line 402, and the introduction, lines 377–379: "the tower consists of real
-   blocks"** — *confirmed (hypothesis too weak as worded).* Real blocks alone do not define H_ℝ and
-   T_ℝ; what the proof (Prop. 5.5) uses is a *real tower* in the sense of Definition 5.1, i.e.
-   also K_{n,ℝ} = K_{n−1,ℝ}^{D_n}; without this compatibility H_ℝ and T_ℝ are not defined. Smallest
-   fix: "If the tower is real (Definition 5.1), …". Lean: `ConvexISP.Tower.RealStr` is a
-   hypothesis of `ConvexISP.Tower.thmC_b` and `thmC_b_iff`.
-
-3. **Lemma 2.2(a), line 507: "in particular S has no eigenvalues"** — *suspected (checked by
-   hand; Lean proves the version with eigenvalues in 𝔽): false for complex eigenvalues of a real
-   operator.* On X = ℝ² the operator
-   S = 2J (J the rotation by π/2) satisfies (A_ℝ) (σ(S) = {±2i}), its only invariant subspaces are
-   {0} and ℝ², so by Theorem A(b) it has no non-trivial closed invariant convex set, but S_ℂ has the
-   eigenvalues ±2i; line 274 uses "eigenvalue" of real matrices in the complex sense. Smallest fix:
-   "no eigenvalues in 𝔽". Lean: `ConvexISP.necessary_a_eigen` (eigenvalues in 𝕜).
-
-Apart from item 3, no error was found in §2–§3 (every hypothesis is used where the paper says, see below for the
-redundant ones). No error was found in §4: all constants (4C, 2, 1 and 2C, e^{-2t} in Lemma 4.1; the factor
-e^{Mℓ_j}; (2m²/L)^k; the exponents in Prop. 5.5 with M = 1, ℓ_n = n d_n²) are confirmed by the
-compiled proofs, and the real case of Theorem B is covered by the same proof.
+No other error was found in §2–§4: every hypothesis is used where the paper says (see below for
+the redundant ones); all constants (4C, 2, 1 and 2C, e^{-2t} in Lemma 4.1; the factor e^{Mℓ_j};
+(2m²/L)^k; the exponents in Prop. 5.5 with M = 1, ℓ_n = n d_n²) are confirmed by the compiled
+proofs, and the real case of Theorem B is covered by the same proof.
 
 ### Possible improvements
 
 *Hypotheses that can be dropped*
 
-- Theorem 3.1(b) (line 575) and Theorem A (line 218), complex case: the hypothesis
-  σ(A) ∩ 𝔻̄ = ∅ follows from σ(A)⁻¹ ⊂ K ⊂ 𝔻 (it is unused in `ConvexISP.half_bounded_complex_b`);
-  likewise 0 ∉ σ(A) (line 561) follows from (P_ℝ) in the real case.
-- Lemma 2.2 (line 505): dim X ≥ 2 is used only for "S has no eigenvalues" in (a), and "r(S) ≥ 1"
-  in (b) needs only X ≠ {0}; the remaining assertions hold in every dimension
-  (`ConvexISP.necessary_a`, `necessary_b`, `necessary_c`, `necessary_d`).
+- Theorem 3.1 (line 630), real case: 0 ∉ σ(A) follows from (P_ℝ); it is needed as a separate
+  hypothesis only in the complex case, where σ(A)⁻¹ must be defined.
+- Prop. 6.3 (line 2001): the hypotheses y_k ≠ 0 and dim H_ℝ ≥ 2 are not used in the proof.
+  Lean: `ConvexISP.realCone_meets_two`.
 
 *Simpler arguments*
 
-- Theorem 3.1, real case (lines 768–776): the unbounded component U is not needed; the identity
-  theorem can be applied directly on the connected set [0,∞) ∪ {|z| > ρ} (case (a)), resp.
-  [0,1) ∪ {r < |z| < 1} (case (b)). Lean: `ConvexISP.core_real`.
-- Prop. 6.3 (lines 1648–1719): parametrising by (s,t) ∈ ℝ² and the element (s+it)u ∈ E instead
-  of e^{iθ}u, Step 1 and the finite exceptional set Z become unnecessary (written as
-  ‖w₂‖w₁ + ‖w₁‖w₂ = 0, the collinearity condition holds also where w₁ = 0 or w₂ = 0); in Step 3 the
-  rank-one case ("two open arcs of length π coincide outside a finite set") can be replaced by
-  ker Φ₁ ⊂ ker Φ₂, because t ↦ ⟨Φ₂(e+tk), Φ₁e⟩ ≤ 0 is affine, hence constant; and dim H_ℝ ≥ 2 is
-  not needed. Lean: `ConvexISP.neg_coll`, `neg_coll_const`, `realCone_meets_two`.
-- Lines 1794–1798: the step "real polynomials p_n with p_n(T) → iT² strongly, hence Lat(T_ℝ) is
-  trivial" is attributed to [Badea], but has a short self-contained proof that would make it
-  checkable: for a closed real invariant M, M ∩ iM is a closed complex invariant subspace containing
-  T²M; if it is {0} then T² = 0 on M, so M = {0} (otherwise ker T is a non-trivial invariant
-  subspace); if it is H then M = H. Lean: `ConvexISP.ltriv_rl_of_real_polys`.
-- Prop. 6.2 (lines 1608–1614): disjointness of E from the four half-spaces holds for arbitrary
-  a, a' ∈ H_ℝ; orthonormality is only used to exhibit a point of the intersection.
-- Cor. 3.9, Step 1 (lines 921–945): the paper's argument is correct; it also has an elementary
-  proof without the holomorphic functional calculus, valid without completeness of X: with g the
-  local inverse of f(z) = p(λ+z) − p(λ) and g_K its Taylor polynomials, g_K∘f − z → 0 uniformly on
-  a small circle |z| = ρ, so by Cauchy's estimate every coefficient of the polynomial g_K∘f − z is
-  at most η_K ρ^{−n} with η_K → 0, whence ‖g_K(S₂ − μ) − Q‖ ≤ η_K Σ‖Qⁿ‖ρ^{−n} → 0 (Q
-  quasinilpotent). Lean: `ConvexISP.additive_step1`.
-- Theorem 5.2, second assertion (line 1360, cited from [Exp]): it has a three-line proof from
-  (5.1): ‖T^{d_n}‖ = ‖T^{d_n} − t̂_n^{d_n}‖ ≤ 2 d_n τ_{n+1}. It could be proved instead of cited.
-  Lean: `ConvexISP.Tower.thm_tower_fast`.
-- Lemma 4.6 (Markov): Prop. 4.7 only uses derivatives at the endpoint 0 of [0, L]. For these, the
+- Remark 3.7 (lines 922–933): the topological argument showing that (A_ℂ) fails for every K is
+  not needed. Since ix lies in the closed linear span of the orbit but not in its closed convex
+  hull, the conclusion of Cor. 3.6(a) fails, so its hypothesis (A_ℂ) fails for every K.
+  Lean: `ConvexISP.connectedness_example`.
+- Convex Stone–Weierstrass (lines 962–966): Cor. 3.8 and the identity ‖p(A)‖ = max_{K₀}|p| are not
+  needed. Applying Cor. 3.6 to A = M_t and x = 1, whose orbit is {tⁿ} and whose closed span is the
+  closure of the real polynomials, gives the density directly. Lean:
+  `ConvexISP.convex_stone_weierstrass`.
+- Lemma 4.7 (Markov, line 1368): Prop. 4.8 only uses derivatives at the endpoint 0 of [0, L]. For these, the
   endpoint inequality |q^{(k)}(1)| ≤ T_m^{(k)}(1)·max|q| (V. Markov; in Mathlib as
   `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`) gives the bound in one
   step, without iterating A. Markov's inequality, and with the better constant
   (2/L)^k ∏_{l<k}(m² − l²)/(2l+1). Lean: `ConvexISP.markov_real`, `ConvexISP.markov`.
-- Lemma 5.4 (line 1410): "b_n depends only on the blocks and numbers with m ≤ n" — all uses
+- Lemma 5.4 (line 1759): "b_n depends only on the blocks and numbers with m ≤ n" — all uses
   ((T5), (T6), Remark 5.6) depend only on (n, d_n), which would make the statement shorter.
   Lean: `ConvexISP.lem_construction`, `exists_tower_T5_T6`.
 
 *What the formalization confirms about the cited results*
 
-- Theorem 5.2, first assertion: it indeed uses only (T1)–(T4) of Definition 5.1 (and only
-  D_n ≥ 2). Note that the tower record of the existing Lean development (`IspMinimal.Tower`) is
+- Theorem 5.2: the first assertion indeed uses only (T1)–(T4) of Definition 5.1 (and only
+  D_n ≥ 2); the second follows from (T5) as on lines 1704–1712 (`ConvexISP.Tower.thm_tower_fast`). Note that the tower record of the existing Lean development (`IspMinimal.Tower`) is
   not Definition 5.1 (it keeps consequences of it plus bookkeeping of the construction), so the
   theorem was re-proved for Definition 5.1: `ConvexISP.Tower.thm_tower`.
 - Lemma 5.4: the super-decay (T6) can be imposed in the inductive construction exactly in the

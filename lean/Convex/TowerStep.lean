@@ -4,8 +4,9 @@ perturbation step, which the paper cites from [Exp, Proposition 5.1] and [Badea,
 
 `lean/Minimal/` contains the step as `IspMinimal.lemma2` (Lemma 3.2 of [CL]); its pieces
 (`exists_multipliers`, `exists_S`, `qual_reach`, `reach_of_qual`, `split`) give Proposition 5.3 in the form
-stated in the paper — `D ≥ 2d + 1` and `R` independent of `ε` — with the constant `c = 24` (`prop_step`).
-The constants `c = 18` ([Exp]) and `c = 7` ([Badea], real companion step) are not in `Minimal/`.
+stated in the paper — `D ≥ 2d + 1` and `R` independent of `ε` — with `c_step = 24` (`prop_step`).
+The paper's values `c_step = 18` ([Exp]) and `c_step = 7` ([Badea], real companion step) are not in
+`Minimal/`; only `c_step ≥ 2` is used.
 -/
 import Convex.Tower
 
@@ -129,14 +130,17 @@ theorem coeffBound_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 
 
 /-! ### Proposition 5.3 (the step) -/
 
-/-- `S_ε = t ⊗ I_D + εR` (with `D = m + 1`). -/
+/-- $`S_\varepsilon = t \otimes I_D + \varepsilon R`, with $`D = m + 1`. -/
+@[blueprint]
 def Seps {m : ℕ} (t : K →L[ℂ] K) (R : Pw m K →L[ℂ] Pw m K) (ε : ℝ) : Pw m K →L[ℂ] Pw m K :=
   IspMinimal.lift m t + (ε : ℂ) • R
 
-/-- The property of `(D, R)` in **Proposition 5.3** (`prop:step`), for a block `(K, t)` of size `d = dim K`,
-`τ > 0` and the constant `c` in (c); here `D = m + 1`.  `D ≥ 2d + 1`, and for every `ε > 0` with
-`ε‖R‖ ≤ τ` the pair `(K^D, S_ε)` is a block of size `dD`, and there is `µ = µ(ε) > 0` with (a) Near,
-(b) Reach, (c) Split. -/
+/-- The property of $`(D, R)` in Proposition 5.3, for a block $`(K, t)` of size $`d = \dim K`,
+$`\tau > 0` and $`c_{\mathrm{step}} = c`; here $`D = m + 1`. It says that $`D \ge 2d + 1`, and that for
+every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau` the pair $`(K^D, S_\varepsilon)` is a
+block of size $`dD` and there is $`\mu = \mu(\varepsilon) > 0` with (a) Near, (b) Reach and
+(c) Split. -/
+@[blueprint]
 def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[ℂ] Pw m K) : Prop :=
   2 * finrank ℂ K + 1 ≤ m + 1 ∧ ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ →
     IsBlock (Seps t R ε) (finrank ℂ K * (m + 1)) ∧ ∃ μ : ℝ, 0 < μ ∧
@@ -145,12 +149,15 @@ def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[
         ∃ A ∈ I1 (Seps t R ε), μ ≤ (⟪w, A v⟫_ℂ).re) ∧
       (∀ Am ∈ I1 t, ∀ Ap ∈ I1 t, ∃ G ∈ I1 (Seps t R ε), ‖G - sepOp m Ap Am‖ ≤ c * L t * τ)
 
-/-- The property of `(D, R)` in **Proposition 5.3** (`prop:step`); see `IsStep'`. -/
+/-- The property of $`(D, R)` in Proposition 5.3, indexed by $`D`; see `IsStep'`. -/
+@[blueprint]
 def IsStep (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K) : Prop :=
   1 ≤ D ∧ IsStep' c t τ (D - 1) R
 
-/-- **Proposition 5.3** (`prop:step`) with the constant `c = 24` of `lean/Minimal/`: let `(K, t)` be a block
-of size `d`, and `0 < τ ≤ 1 − ‖t‖`.  There are `D ≥ 2d + 1` and `R` on `K^D` with the property `IsStep`. -/
+/-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, the constant of `lean/Minimal/`: let
+$`(K, t)` be a block of size $`d`, and $`0 < \tau \le 1 - \|t\|`. There are $`D \ge 2d + 1` and $`R`
+on $`K^D` with the property `IsStep'`. -/
+@[blueprint]
 theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (m : ℕ) (R : Pw m K →L[ℂ] Pw m K), IsStep' 24 t τ m R := by
@@ -181,15 +188,17 @@ theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 
   exact split hd1 t ht1 u hu0 hul τ hτ1' hur (τ : ℂ) hη _ ha hS1 hd hε0 hpow (L t)
     (coeffBound_L ht hd) Ap Am hAp hAm
 
-/-- **Proposition 5.3** (`prop:step`), in the form with `D`, constant `c = 24`. -/
+/-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, in the form with $`D`. -/
+@[blueprint]
 theorem prop_step {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 24 t τ D R := by
   obtain ⟨m, R, h⟩ := prop_step' ht hd hτ hτ1
   exact ⟨m + 1, R, by omega, h⟩
 
-/-- **Proposition 5.3** (`prop:step`) with the constant `c = 18` which the paper attributes to the step of
-[Exp].  Cited, not formalized (`lean/Minimal/` has `c = 24`, see `prop_step`). -/
+/-- Proposition 5.3 with $`c_{\mathrm{step}} = 18` for the step of \[Exp, Proposition 5.1(c) and
+Remark 5.11\]. Cited, not formalized; `lean/Minimal/` has $`c_{\mathrm{step}} = 24`, see `prop_step`. -/
+@[blueprint]
 theorem prop_step_Exp {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R := by

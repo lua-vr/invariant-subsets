@@ -23,67 +23,82 @@ section Defs
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- `F` is invariant under `S`: `S(F) ⊂ F` (§1.a). -/
+/-- A set $`F \subset X` is invariant under $`S` if $`S(F) \subset F`. -/
+@[blueprint]
 def IsInvariant (S : X → X) (F : Set X) : Prop := S '' F ⊆ F
 
-/-- A non-void closed invariant set which is different from `{0}` and from the whole space (§1.a). -/
+/-- A non-void closed invariant set is non-trivial if it is different from $`\{0\}` and $`X`. -/
+@[blueprint]
 def IsNontrivialClosedInvariant (S : X → X) (F : Set X) : Prop :=
   F.Nonempty ∧ IsClosed F ∧ IsInvariant S F ∧ F ≠ {0} ∧ F ≠ univ
 
-/-- The orbit `𝒪_S(x) = {Sⁿ x : n ≥ 0}` (§1.a). -/
+/-- The orbit of $`x` under $`S` is $`\mathcal{O}_S(x) = \{S^n x : n \ge 0\}`. -/
+@[blueprint]
 def orbit (S : X →L[𝕜] X) (x : X) : Set X := range fun n : ℕ => (S ^ n) x
 
-/-- `Lat(S)`: the lattice of (closed) invariant subspaces of `S` (§1.b). -/
+/-- $`\operatorname{Lat}(S)` is the lattice of closed invariant subspaces of $`S`. -/
+@[blueprint]
 def Lat (S : X →L[𝕜] X) : Set (Submodule 𝕜 X) := {M | IsClosed (M : Set X) ∧ IsInvariant S M}
 
-/-- `S ∈ Ltriv(X)`: `Lat(S) = {{0}, X}` (§1.b). -/
+/-- $`\operatorname{Ltriv}(X) = \{S \in \mathcal{B}(X) : \operatorname{Lat}(S) = \{\{0\}, X\}\}`. -/
+@[blueprint]
 def Ltriv (S : X →L[𝕜] X) : Prop := Lat S = {⊥, ⊤}
 
-/-- `x` is cyclic for `S`: the closed linear span of the orbit is `X` (§1.a). -/
+/-- A vector $`x` is cyclic for $`S` if the closed linear span of its orbit is $`X`. -/
+@[blueprint]
 def IsCyclic (S : X →L[𝕜] X) (x : X) : Prop := (Submodule.span 𝕜 (orbit S x)).topologicalClosure = ⊤
 
 variable [NormedSpace ℝ X]
 
-/-- `S ∈ Ctriv(X)`: `S` has no non-trivial closed invariant convex set (§1.b). Convexity is real. -/
+/-- $`\operatorname{Ctriv}(X)` is the set of operators on $`X` which have no non-trivial closed
+invariant convex set. Convexity always refers to real convex combinations. -/
+@[blueprint]
 def Ctriv (S : X →L[𝕜] X) : Prop := ¬∃ C : Set X, Convex ℝ C ∧ IsNontrivialClosedInvariant S C
 
-/-- `x` is convex-cyclic for `S`: the convex hull of its orbit is dense (§1.a). -/
+/-- A vector $`x` is convex-cyclic for $`S` if the convex hull of its orbit is dense. -/
+@[blueprint]
 def IsConvexCyclic (S : X →L[𝕜] X) (x : X) : Prop := Dense (convexHull ℝ (orbit S x))
 
 omit [NormedSpace ℝ X] in
-/-- `S` is quasinilpotent: `‖Sⁿ‖^{1/n} → 0` (§1.b; the paper defines it by `r(S) = 0` and gives this
-as the equivalent form. It makes sense verbatim on real and complex spaces). -/
+/-- An operator $`S` is quasinilpotent if $`r(S) = 0`, that is, if $`\|S^n\|^{1/n} \to 0`. -/
+@[blueprint]
 def Quasinilpotent (S : X →L[𝕜] X) : Prop :=
   Tendsto (fun n : ℕ => ‖S ^ n‖ ^ (1 / (n : ℝ))) atTop (𝓝 0)
 
 omit [NormedSpace ℝ X] in
-/-- The spectral radius, in the form `r(S) = limsup ‖Sⁿ‖^{1/n}` (Gelfand's formula), which makes
-sense verbatim over `ℝ` and `ℂ`. See `gelfandRadius_eq_spectralRadius` (complex spaces) and
-`gelfandRadius_eq_spectralRadius_complexify` (real spaces, via the complexification), and
-`quasinilpotent_iff_spectralRadius`, `quasinilpotent_iff_spectralRadius_complexify`. -/
+/-- The spectral radius $`r(S)`, in the form $`r(S) = \limsup_n \|S^n\|^{1/n}` given by Gelfand's
+formula; for an operator on a real space it is the spectral radius of the complexification. -/
+@[blueprint]
 def gelfandRadius (S : X →L[𝕜] X) : ℝ≥0∞ :=
   limsup (fun n : ℕ => ENNReal.ofReal (‖S ^ n‖ ^ (1 / (n : ℝ)))) atTop
 
 end Defs
 
-/-- `Ẽ = {z̄ : z ∈ E}` (§1.b). -/
+/-- For $`E \subset \mathbb{C}`, $`\widetilde E = \{\overline z : z \in E\}`. -/
+@[blueprint]
 def tilde (E : Set ℂ) : Set ℂ := {w | ∃ z ∈ E, w = conj z}
 
-/-- `E⁻¹ = {1/z : z ∈ E}` (§1.b; the paper requires `0 ∉ E`). -/
+/-- For $`E \subset \mathbb{C}` with $`0 \notin E`, $`E^{-1} = \{1/z : z \in E\}`. -/
+@[blueprint]
 def invSet (E : Set ℂ) : Set ℂ := {w | ∃ z ∈ E, w = 1 / z}
 
-/-- The open unit disc `𝔻`. -/
+/-- The open unit disc $`\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}`. -/
+@[blueprint]
 abbrev 𝔻 : Set ℂ := Metric.ball (0 : ℂ) 1
 
-/-- The closed unit disc. -/
+/-- The closed unit disc $`\overline{\mathbb{D}}`. -/
+@[blueprint]
 abbrev 𝔻bar : Set ℂ := Metric.closedBall (0 : ℂ) 1
 
-/-- The spectrum of an operator on a real Banach space: by the paper's convention (§1.b) it is the
-spectrum of the complexification. -/
+/-- The spectrum $`\sigma(A)` of an operator $`A` on a real Banach space refers to the
+complexification: $`\sigma(A) = \sigma(A_\mathbb{C})`. -/
+@[blueprint]
 def σℝ {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (A : X →L[ℝ] X) : Set ℂ :=
   spectrum ℂ (Cx.complexify X A)
 
-/-- The Banach space adjoint `S* ∈ ℬ(X*)`, `⟨u, S* x*⟩ = ⟨S u, x*⟩` (§1.b). -/
+/-- For $`S \in \mathcal{B}(X)` the adjoint operator $`S^* \in \mathcal{B}(X^*)` is defined by
+$`\langle u, S^* x^* \rangle = \langle Su, x^* \rangle`. -/
+@[blueprint]
 def adj {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (S : X →L[𝕜] X) : StrongDual 𝕜 X →L[𝕜] StrongDual 𝕜 X :=
   ContinuousLinearMap.precomp 𝕜 S
@@ -95,12 +110,15 @@ section Basic
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X]
 
-/-- Condition (ii) of Lemma 2.1: every non-zero vector is convex-cyclic. -/
+/-- Condition (ii) of Lemma 2.1: for every non-zero $`x \in X`, the convex hull of
+$`\mathcal{O}_S(x)` is dense in $`X`. -/
+@[blueprint]
 def CondII (S : X →L[𝕜] X) : Prop := ∀ x : X, x ≠ 0 → Dense (convexHull ℝ (orbit S x))
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- Condition (iii) of Lemma 2.1: for all non-zero `x ∈ X` and `x* ∈ X*`,
-`sup_{n ≥ 0} Re ⟨Sⁿ x, x*⟩ = +∞`. -/
+/-- Condition (iii) of Lemma 2.1: for all non-zero $`x \in X` and $`x^* \in X^*`,
+$`\sup_{n \ge 0} \operatorname{Re} \langle S^n x, x^* \rangle = +\infty`. -/
+@[blueprint]
 def CondIII (S : X →L[𝕜] X) : Prop :=
   ∀ x : X, x ≠ 0 → ∀ f : StrongDual 𝕜 X, f ≠ 0 →
     ⨆ n : ℕ, ((RCLike.re (f ((S ^ n) x)) : ℝ) : EReal) = ⊤
@@ -145,7 +163,10 @@ lemma orbit_subset_of_invariant {S : X →L[𝕜] X} {C : Set X} (hC : IsInvaria
   rintro _ ⟨n, rfl⟩; exact pow_mem_of_invariant hC hx n
 
 omit [CompleteSpace X] in
-/-- The closed convex hull of an orbit is invariant (proof of Lemma 2.1, (i) ⇒ (ii)). -/
+/-- The closure of $`\operatorname{conv} \mathcal{O}_S(x)` is invariant, because
+$`S(\operatorname{conv} \mathcal{O}_S(x)) = \operatorname{conv} \mathcal{O}_S(Sx)` and $`S` is
+continuous. -/
+@[blueprint]
 lemma closure_convexHull_orbit_invariant (S : X →L[𝕜] X) (x : X) :
     IsInvariant S (closure (convexHull ℝ (orbit S x))) := by
   have h1 : S '' convexHull ℝ (orbit S x) ⊆ convexHull ℝ (orbit S x) := by
@@ -157,7 +178,8 @@ lemma closure_convexHull_orbit_invariant (S : X →L[𝕜] X) (x : X) :
   exact (image_closure_subset_closure_image S.continuous).trans (closure_mono h1)
 
 omit [CompleteSpace X] in
-/-- Lemma 2.1 (`lem:convex-basic`), (i) ⇒ (ii). -/
+/-- Lemma 2.1, (i) $`\Rightarrow` (ii). -/
+@[blueprint]
 theorem convex_basic_i_ii (S : X →L[𝕜] X) (h : Ctriv S) : CondII S := by
   intro x hx
   by_contra hd
@@ -172,7 +194,8 @@ theorem convex_basic_i_ii (S : X →L[𝕜] X) (h : Ctriv S) : CondII S := by
     exact hd (dense_iff_closure_eq.2 hu)
 
 omit [CompleteSpace X] in
-/-- Lemma 2.1 (`lem:convex-basic`), (ii) ⇒ (iii). -/
+/-- Lemma 2.1, (ii) $`\Rightarrow` (iii). -/
+@[blueprint]
 theorem convex_basic_ii_iii (S : X →L[𝕜] X) (h : CondII S) : CondIII S := by
   rw [condIII_iff]
   intro x hx f hf c
@@ -205,7 +228,8 @@ theorem convex_basic_ii_iii (S : X →L[𝕜] X) (h : CondII S) : CondIII S := b
   linarith
 
 omit [CompleteSpace X] in
-/-- Lemma 2.1 (`lem:convex-basic`), (iii) ⇒ (i). -/
+/-- Lemma 2.1, (iii) $`\Rightarrow` (i). -/
+@[blueprint]
 theorem convex_basic_iii_i (S : X →L[𝕜] X) (h : CondIII S) : Ctriv S := by
   rw [condIII_iff] at h
   rintro ⟨C, hconv, ⟨x₀, hx₀⟩, hclosed, hinv, hne0, hneuniv⟩
@@ -232,7 +256,14 @@ theorem convex_basic_iii_i (S : X →L[𝕜] X) (h : CondIII S) : Ctriv S := by
   exact absurd (hfu _ (pow_mem_of_invariant hinv hxC n)) (not_lt.2 hn.le)
 
 omit [CompleteSpace X] in
-/-- Lemma 2.1 (`lem:convex-basic`): (i) ⇔ (ii) ⇔ (iii). -/
+/-- Let $`X` be a Banach space over $`\mathbb{F} = \mathbb{R}` or $`\mathbb{C}` and
+$`S \in \mathcal{B}(X)`. The following are equivalent.
+
+* (i) $`S` has no non-trivial closed invariant convex set.
+* (ii) For every non-zero $`x \in X`, the convex hull of $`\mathcal{O}_S(x)` is dense in $`X`.
+* (iii) For all non-zero $`x \in X` and $`x^* \in X^*`,
+  $`\sup_{n \ge 0} \operatorname{Re} \langle S^n x, x^* \rangle = +\infty`. -/
+@[blueprint "lem:convex-basic"]
 theorem convex_basic (S : X →L[𝕜] X) : List.TFAE [Ctriv S, CondII S, CondIII S] := by
   tfae_have 1 → 2 := convex_basic_i_ii S
   tfae_have 2 → 3 := convex_basic_ii_iii S
@@ -240,7 +271,9 @@ theorem convex_basic (S : X →L[𝕜] X) : List.TFAE [Ctriv S, CondII S, CondII
   tfae_finish
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (a), first part: `S ∈ Ltriv(X)`. (`dim X ≥ 2` is not used.) -/
+/-- Lemma 2.2 (a), first part: if $`S \in \operatorname{Ctriv}(X)`, then
+$`S \in \operatorname{Ltriv}(X)`. -/
+@[blueprint]
 theorem necessary_a (S : X →L[𝕜] X) (hS : Ctriv S) : Ltriv S := by
   unfold Ltriv
   ext M
@@ -263,7 +296,9 @@ theorem necessary_a (S : X →L[𝕜] X) (hS : Ctriv S) : Ltriv S := by
     · exact ⟨by simp, fun _ _ => trivial⟩
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (a), "in particular": `S` has no eigenvalues (`dim X ≥ 2`). -/
+/-- Lemma 2.2 (a), second part: if $`S \in \operatorname{Ctriv}(X)` and $`\dim X \ge 2`, then $`S`
+has no eigenvectors, that is, no eigenvalues in $`\mathbb{F}`. -/
+@[blueprint]
 theorem necessary_a_eigen (hdim : 2 ≤ Module.rank 𝕜 X) (S : X →L[𝕜] X) (hS : Ctriv S) (μ : 𝕜) :
     ¬Module.End.HasEigenvalue (S : X →ₗ[𝕜] X) μ := by
   intro hμ
@@ -283,9 +318,40 @@ theorem necessary_a_eigen (hdim : 2 ≤ Module.rank 𝕜 X) (S : X →L[𝕜] X)
     have : (2 : Cardinal) ≤ 1 := hdim.trans h1
     exact absurd this (by norm_num)
 
+omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If $`\dim X \ge 2` and $`\operatorname{Lat}(S) = \{\{0\}, X\}`, then $`S` is injective: $`\ker S`
+is an invariant subspace, and $`S \ne 0` since $`\operatorname{Lat}(0)` is not trivial. -/
+@[blueprint]
+lemma injective_of_ltriv (hdim : 2 ≤ Module.rank 𝕜 X) {S : X →L[𝕜] X} (hL : Ltriv S) :
+    Function.Injective S := by
+  have hker : LinearMap.ker (S : X →ₗ[𝕜] X) ∈ Lat S := by
+    refine ⟨S.isClosed_ker, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    show S (S y) = 0
+    rw [show S y = 0 from hy, map_zero]
+  rw [hL] at hker
+  rcases hker with h | h
+  · exact LinearMap.ker_eq_bot.1 h
+  exfalso
+  have : Nontrivial X := rank_pos_iff_nontrivial.1 (lt_of_lt_of_le (by norm_num) hdim)
+  obtain ⟨x, hx⟩ := exists_ne (0 : X)
+  have hspan : (𝕜 ∙ x) ∈ Lat S := by
+    refine ⟨Submodule.isClosed_of_finiteDimensional _, ?_⟩
+    rintro _ ⟨y, -, rfl⟩
+    have hy : y ∈ LinearMap.ker (S : X →ₗ[𝕜] X) := h ▸ Submodule.mem_top
+    rw [SetLike.mem_coe, show S y = 0 from hy]
+    exact Submodule.zero_mem _
+  rw [hL] at hspan
+  rcases hspan with h' | h'
+  · exact hx (Submodule.span_singleton_eq_bot.1 h')
+  · have h1 : Module.rank 𝕜 (𝕜 ∙ x) ≤ 1 := rank_span_le (R := 𝕜) ({x} : Set X) |>.trans (by simp)
+    rw [h', rank_top] at h1
+    exact absurd (hdim.trans h1) (by norm_num)
+
 omit [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (b), first part: every non-zero orbit of `S` is unbounded.
-(`dim X ≥ 2` is not used.) -/
+/-- Lemma 2.2 (b), first part: if $`S \in \operatorname{Ctriv}(X)`, every non-zero orbit of $`S` is
+unbounded. -/
+@[blueprint]
 theorem necessary_b (S : X →L[𝕜] X) (hS : Ctriv S) (x : X) (hx : x ≠ 0) :
     ¬Bornology.IsBounded (orbit S x) := by
   intro hb
@@ -297,7 +363,8 @@ theorem necessary_b (S : X →L[𝕜] X) (hS : Ctriv S) (x : X) (hx : x ≠ 0) :
   exact NormedSpace.unbounded_univ 𝕜 X hb'
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- If `r(S) < 1`, all orbits are bounded (proof of Lemma 2.2 (b)). -/
+/-- If $`r(S) < 1`, then all orbits of $`S` are bounded. -/
+@[blueprint]
 lemma orbit_bounded_of_gelfandRadius_lt_one (S : X →L[𝕜] X) (h : gelfandRadius S < 1) (x : X) :
     Bornology.IsBounded (orbit S x) := by
   have hev := Filter.eventually_lt_of_limsup_lt h
@@ -327,37 +394,15 @@ lemma orbit_bounded_of_gelfandRadius_lt_one (S : X →L[𝕜] X) (h : gelfandRad
     linarith
 
 omit [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (b), "in particular": `r(S) ≥ 1`. (Only `X ≠ {0}` is used; the
-statement is false for `X = {0}`.) -/
+/-- Lemma 2.2 (b), "in particular": if $`X \ne \{0\}` and $`S \in \operatorname{Ctriv}(X)`, then
+$`r(S) \ge 1`. -/
+@[blueprint]
 theorem necessary_b_radius [Nontrivial X] (S : X →L[𝕜] X) (hS : Ctriv S) :
     1 ≤ gelfandRadius S := by
   by_contra h
   push Not at h
   obtain ⟨x, hx⟩ := exists_ne (0 : X)
   exact necessary_b S hS x hx (orbit_bounded_of_gelfandRadius_lt_one S h x)
-
-omit [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (c): `V S V⁻¹ ∈ Ctriv(X)` for every invertible operator `V`.
-(`dim X ≥ 2` is not used.) -/
-theorem necessary_c (S : X →L[𝕜] X) (hS : Ctriv S) (V : X ≃L[𝕜] X) :
-    Ctriv ((V : X →L[𝕜] X) * S * (V.symm : X →L[𝕜] X)) := by
-  rintro ⟨C, hconv, ⟨c, hc⟩, hclosed, hinv, hne0, hneuniv⟩
-  apply hS
-  refine ⟨V ⁻¹' C, ?_, ⟨V.symm c, by simpa using hc⟩, hclosed.preimage V.continuous, ?_, ?_, ?_⟩
-  · exact hconv.linear_preimage (((V : X →L[𝕜] X).restrictScalars ℝ : X →ₗ[ℝ] X))
-  · rintro _ ⟨y, hy, rfl⟩
-    have := hinv ⟨V y, hy, rfl⟩
-    simpa using this
-  · intro h0
-    apply hne0
-    ext y
-    have : V.symm y ∈ V ⁻¹' C ↔ V.symm y ∈ ({0} : Set X) := by rw [h0]
-    simpa using this
-  · intro h1
-    apply hneuniv
-    ext y
-    have : V.symm y ∈ V ⁻¹' C ↔ V.symm y ∈ (univ : Set X) := by rw [h1]
-    simpa using this
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 lemma adj_pow_apply (S : X →L[𝕜] X) (n : ℕ) (f : StrongDual 𝕜 X) (x : X) :
@@ -369,9 +414,10 @@ lemma adj_pow_apply (S : X →L[𝕜] X) (n : ℕ) (f : StrongDual 𝕜 X) (x : 
     rfl
 
 omit [CompleteSpace X] in
-/-- Lemma 2.2 (`lem:necessary`) (d): if `X` is reflexive, then `S* ∈ Ctriv(X*)`.
-(`dim X ≥ 2` is not used.) -/
-theorem necessary_d (S : X →L[𝕜] X) (hS : Ctriv S)
+/-- Lemma 2.2 (c): if $`X` is reflexive and $`S \in \operatorname{Ctriv}(X)`, then the adjoint
+$`S^*` belongs to $`\operatorname{Ctriv}(X^*)`. -/
+@[blueprint]
+theorem necessary_c (S : X →L[𝕜] X) (hS : Ctriv S)
     (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual 𝕜 X)) :
     Ctriv (adj S) := by
   have h3 := (condIII_iff S).1 (convex_basic_ii_iii S (convex_basic_i_ii S hS))
@@ -392,9 +438,10 @@ section Hilbert
 variable {𝕜 : Type*} [RCLike 𝕜] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
   [NormedSpace ℝ H] [IsScalarTower ℝ 𝕜 H] [CompleteSpace H]
 
-/-- Lemma 2.2 (`lem:necessary`) (d), "in particular": on a Hilbert space the Hilbert space adjoint
-belongs to `Ctriv`. -/
-theorem necessary_d_hilbert (S : H →L[𝕜] H) (hS : Ctriv S) :
+/-- Lemma 2.2 (c), "in particular": if $`X` is a Hilbert space and $`S \in \operatorname{Ctriv}(X)`,
+then the Hilbert space adjoint $`S^*` belongs to $`\operatorname{Ctriv}(X)`. -/
+@[blueprint]
+theorem necessary_c_hilbert (S : H →L[𝕜] H) (hS : Ctriv S) :
     Ctriv (ContinuousLinearMap.adjoint S) := by
   have h3 := (condIII_iff S).1 (convex_basic_ii_iii S (convex_basic_i_ii S hS))
   apply convex_basic_iii_i
@@ -415,18 +462,145 @@ theorem necessary_d_hilbert (S : H →L[𝕜] H) (hS : Ctriv S) :
 
 end Hilbert
 
+universe u v in
+/-- Let $`X \ne \{0\}` and $`S \in \operatorname{Ctriv}(X)`.
+
+* (a) $`S \in \operatorname{Ltriv}(X)`. If $`\dim X \ge 2`, then $`S` has no eigenvectors, that is,
+  no eigenvalues in $`\mathbb{F}`.
+* (b) Every non-zero orbit of $`S` is unbounded; in particular $`r(S) \ge 1`.
+* (c) If $`X` is reflexive, then the adjoint $`S^*` belongs to $`\operatorname{Ctriv}(X^*)`. In
+  particular, if $`X` is a Hilbert space, then the Hilbert space adjoint $`S^*` belongs to
+  $`\operatorname{Ctriv}(X)`. -/
+@[blueprint "lem:necessary"]
+theorem necessary {𝕜 : Type v} [RCLike 𝕜] :
+    (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]
+        [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] [Nontrivial X] (S : X →L[𝕜] X), Ctriv S →
+        Ltriv S ∧ (2 ≤ Module.rank 𝕜 X → ∀ μ : 𝕜, ¬Module.End.HasEigenvalue (S : X →ₗ[𝕜] X) μ) ∧
+        (∀ x : X, x ≠ 0 → ¬Bornology.IsBounded (orbit S x)) ∧ 1 ≤ gelfandRadius S ∧
+        (Function.Surjective (NormedSpace.inclusionInDoubleDual 𝕜 X) → Ctriv (adj S))) ∧
+    ∀ {H : Type u} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [NormedSpace ℝ H]
+      [IsScalarTower ℝ 𝕜 H] [CompleteSpace H] (S : H →L[𝕜] H), Ctriv S →
+      Ctriv (ContinuousLinearMap.adjoint S) :=
+  ⟨fun S hS => ⟨necessary_a S hS, fun hdim => necessary_a_eigen hdim S hS,
+      necessary_b S hS, necessary_b_radius S hS, necessary_c S hS⟩,
+    fun S hS => necessary_c_hilbert S hS⟩
+
+section Rotation
+
+open Complex
+
+/-- A vector $`v \ne 0` with $`A_\mathbb{C} v = \mu v` gives $`\mu \in \sigma(A)`. -/
+lemma mem_σℝ_of_complexify_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (A : X →L[ℝ] X) (μ : ℂ) (v : Cx X) (hv : v ≠ 0) (h : Cx.complexify X A v = μ • v) :
+    μ ∈ σℝ A := by
+  unfold σℝ
+  rw [spectrum.mem_iff]
+  intro hu
+  obtain ⟨B, -, hB⟩ := isUnit_iff_exists.1 hu
+  have h1 : (algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A) v = 0 := by
+    simp [h, Algebra.algebraMap_eq_smul_one]
+  apply hv
+  calc v = (B * (algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A)) v := by rw [hB]; rfl
+    _ = B ((algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A) v) := rfl
+    _ = 0 := by rw [h1, map_zero]
+
+/-- The operator $`S(u_1, u_2) = (-2u_2, 2u_1)` on $`\mathbb{R}^2`, that is, $`2` times the
+rotation by $`\pi/2`. Here $`\mathbb{R}^2` is identified with $`\mathbb{C}` by
+$`(u_1, u_2) \mapsto u_1 + iu_2`, and $`S` is the multiplication by $`2i`. -/
+@[blueprint]
+def rot2 : ℂ →L[ℝ] ℂ := (2 * I) • (1 : ℂ →L[ℝ] ℂ)
+
+lemma rot2_pow_apply (n : ℕ) (x : ℂ) : (rot2 ^ n) x = (2 * I) ^ n * x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ']
+    show rot2 ((rot2 ^ n) x) = _
+    rw [ih, pow_succ', mul_assoc]
+    rfl
+
+/-- The eigenvalue restriction in Lemma 2.2(a) matters: on $`\mathbb{R}^2`, the operator
+$`S(u_1, u_2) = (-2u_2, 2u_1)` has no non-trivial closed invariant convex set, although
+$`S_\mathbb{C}` has the eigenvalues $`\pm 2i`. Here $`S \in \mathcal{C}_{\mathrm{triv}}` is proved
+by condition (iii) of Lemma 2.1, using $`S^2 = -4`, instead of the paper's argument with the disc
+contained in the closed convex hull of an orbit. -/
+@[blueprint]
+theorem rotation_example : Ctriv rot2 ∧ 2 * I ∈ σℝ rot2 ∧ -(2 * I) ∈ σℝ rot2 := by
+  refine ⟨convex_basic_iii_i _ ((condIII_iff _).2 fun x hx f hf c => ?_), ?_, ?_⟩
+  · have hfx : f x ≠ 0 ∨ f (I * x) ≠ 0 := by
+      by_contra h
+      simp only [not_or, not_not] at h
+      apply hf
+      ext z
+      have hz : z = (z / x).re • x + (z / x).im • (I * x) := by
+        conv_lhs => rw [← div_mul_cancel₀ z hx, ← Complex.re_add_im (z / x)]
+        simp only [Complex.real_smul]
+        ring
+      rw [hz, map_add, map_smul, map_smul, h.1, h.2]
+      simp
+    have key : ∀ v : ℝ, v ≠ 0 → ∃ k : ℕ, c < (-4) ^ k * v := by
+      intro v hv
+      obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (|c| / |v|) (by norm_num : (1 : ℝ) < 16)
+      have hv' : 0 < |v| := abs_pos.2 hv
+      have h16 : |c| < 16 ^ j * |v| := by rwa [div_lt_iff₀ hv'] at hj
+      have hp : (0 : ℝ) < 16 ^ j := by positivity
+      rcases hv.lt_or_gt with hneg | hpos
+      · refine ⟨2 * j + 1, ?_⟩
+        rw [abs_of_neg hneg] at h16
+        have e : (-4 : ℝ) ^ (2 * j + 1) * v = 4 * (16 ^ j * -v) := by
+          rw [pow_succ, pow_mul]; norm_num; ring
+        rw [e]
+        nlinarith [le_abs_self c]
+      · refine ⟨2 * j, ?_⟩
+        rw [abs_of_pos hpos] at h16
+        have e : (-4 : ℝ) ^ (2 * j) * v = 16 ^ j * v := by rw [pow_mul]; norm_num
+        rw [e]
+        linarith [le_abs_self c]
+    have hsq : (2 * I) ^ 2 = ((-4 : ℝ) : ℂ) := by
+      push_cast; ring_nf; rw [I_sq]; ring
+    rcases hfx with h0 | h1
+    · obtain ⟨k, hk⟩ := key _ h0
+      refine ⟨2 * k, ?_⟩
+      rw [RCLike.re_to_real, rot2_pow_apply, pow_mul, hsq, ← Complex.ofReal_pow,
+        ← Complex.real_smul, map_smul, smul_eq_mul]
+      exact hk
+    · have h2 : 2 * f (I * x) ≠ 0 := mul_ne_zero two_ne_zero h1
+      obtain ⟨k, hk⟩ := key _ h2
+      refine ⟨2 * k + 1, ?_⟩
+      have e : (2 * I) ^ (2 * k + 1) * x = ((-4 : ℝ) ^ k * 2 : ℝ) • (I * x) := by
+        rw [pow_succ, pow_mul, hsq, Complex.real_smul]
+        push_cast
+        ring
+      rw [RCLike.re_to_real, rot2_pow_apply, e, map_smul, smul_eq_mul]
+      linarith
+  · refine mem_σℝ_of_complexify_apply _ _ (Cx.ofCLM (1 : ℂ →L[ℝ] ℂ)) (fun h => ?_) ?_
+    · have := congrArg (fun L => Cx.toCLM L 1) h
+      simp at this
+    · ext w
+      simp [rot2]
+  · refine mem_σℝ_of_complexify_apply _ _ (Cx.ofCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ))
+      (fun h => ?_) ?_
+    · have := congrArg (fun L => Cx.toCLM L 1) h
+      simp at this
+    · ext w
+      simp [rot2, map_mul, map_ofNat]
+
+end Rotation
+
 section Radius
 
 /-! ### The spectral radius: agreement of the norm formulas with `r(S)` (§1.b) -/
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
-/-- On a complex Banach space, `gelfandRadius S` is the spectral radius `r(S)` (Gelfand). -/
+/-- On a complex Banach space, $`\limsup_n \|S^n\|^{1/n}` is the spectral radius $`r(S)`. -/
+@[blueprint]
 theorem gelfandRadius_eq_spectralRadius (S : X →L[ℂ] X) :
     gelfandRadius S = spectralRadius ℂ S :=
   (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius S).limsup_eq
 
-/-- On a complex Banach space, `S` is quasinilpotent (`‖Sⁿ‖^{1/n} → 0`) iff `r(S) = 0`. -/
+/-- On a complex Banach space, $`\|S^n\|^{1/n} \to 0` if and only if $`r(S) = 0`. -/
+@[blueprint]
 theorem quasinilpotent_iff_spectralRadius (S : X →L[ℂ] X) :
     Quasinilpotent S ↔ spectralRadius ℂ S = 0 := by
   have h1 := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius S
@@ -455,15 +629,16 @@ lemma quasinilpotent_complexify (S : Y →L[ℝ] Y) :
   unfold Quasinilpotent
   simp only [norm_complexify_pow]
 
-/-- On a real Banach space, `gelfandRadius S` is the spectral radius of the complexification. -/
+/-- On a real Banach space, $`\limsup_n \|S^n\|^{1/n} = r(S_\mathbb{C})`. -/
+@[blueprint]
 theorem gelfandRadius_eq_spectralRadius_complexify (S : Y →L[ℝ] Y) :
     gelfandRadius S = spectralRadius ℂ (Cx.complexify Y S) := by
   rw [← gelfandRadius_eq_spectralRadius]
   unfold gelfandRadius
   simp only [norm_complexify_pow]
 
-/-- On a real Banach space, `S` is quasinilpotent iff `r(S) = 0`, where `r(S)` refers to the
-complexification. -/
+/-- On a real Banach space, $`\|S^n\|^{1/n} \to 0` if and only if $`r(S_\mathbb{C}) = 0`. -/
+@[blueprint]
 theorem quasinilpotent_iff_spectralRadius_complexify (S : Y →L[ℝ] Y) :
     Quasinilpotent S ↔ spectralRadius ℂ (Cx.complexify Y S) = 0 := by
   rw [← quasinilpotent_complexify, quasinilpotent_iff_spectralRadius]

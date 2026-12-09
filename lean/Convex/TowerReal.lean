@@ -14,12 +14,16 @@ namespace ConvexISP
 
 open IspMinimal
 
-/-- `E = E_ℝ ⊕ iE_ℝ` for a real Hilbert space `E_ℝ` (§1.b, §5.1): `E_ℝ` is a real subspace on which the
-inner product is real, and every vector is `x + iy` with `x, y ∈ E_ℝ`.  (Then `‖x + iy‖² = ‖x‖² + ‖y‖²`, the
-decomposition is unique and `E_ℝ` is closed.) -/
+/-- $`E = E_\mathbb{R} \oplus iE_\mathbb{R}` for a real Hilbert space $`E_\mathbb{R}`: a real
+subspace on which the inner product is real, such that every vector is $`x + iy` with
+$`x, y \in E_\mathbb{R}`. Then $`\|x + iy\|^2 = \|x\|^2 + \|y\|^2`, the decomposition is unique and
+$`E_\mathbb{R}` is closed. -/
+@[blueprint]
 structure IsRealForm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (ER : Submodule ℝ E) : Prop where
+  /-- the inner product is real on `E_ℝ` -/
   inner_im : ∀ x ∈ ER, ∀ y ∈ ER, (⟪x, y⟫_ℂ).im = 0
+  /-- every vector is `x + iy` with `x, y ∈ E_ℝ` -/
   exists_decomp : ∀ z : E, ∃ x ∈ ER, ∃ y ∈ ER, z = x + Complex.I • y
 
 section RealForm
@@ -42,8 +46,9 @@ theorem norm_le_norm_add_I_smul' {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) : ‖y�
 
 end RealForm
 
-/-- The restriction to an invariant real subspace `S` of an operator `T` on a complex space; for
-`S = H_ℝ` this is the paper's `T_ℝ`. -/
+/-- The restriction to an invariant real subspace $`S` of an operator $`T` on a complex space; for
+$`S = H_\mathbb{R}` this is $`T_\mathbb{R}`. -/
+@[blueprint]
 def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
     (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) : S →L[ℝ] S :=
   ((T.restrictScalars ℝ).comp S.subtypeL).codRestrict S fun x => h x x.2
@@ -52,7 +57,9 @@ def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L
     (T : E →L[ℂ] E) (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) (x : S) :
     (restrictR T S h x : E) = T x := rfl
 
-/-- `T ∈ Qtriv(Y)` for a real space `Y` (§1.b): `T` is quasinilpotent and `Lat(T_ℂ)` is trivial. -/
+/-- $`T \in \mathcal{Q}_{\mathrm{triv}}(Y)` for a real space $`Y`: $`T` is quasinilpotent and
+$`\operatorname{Lat}(T_\mathbb{C})` is trivial. -/
+@[blueprint]
 def QtrivR {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : Y →L[ℝ] Y) : Prop :=
   Quasinilpotent T ∧ Ltriv (Cx.complexify Y T)
 
@@ -70,8 +77,10 @@ theorem ltriv_of_forall_Lat {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddC
     rw [hy, map_zero]
   · exact ⟨by simp, fun _ _ => trivial⟩
 
-/-- Proof of Theorem C(b): "the lattice of `T_ℝ` is trivial, because the complexification of a closed
-invariant subspace of `T_ℝ` is a closed invariant subspace of `T`"; here for `T = (T_ℝ)_ℂ` on `Y_ℂ`. -/
+/-- From the proof of Theorem C(b): the lattice of $`T_\mathbb{R}` is trivial if that of
+$`(T_\mathbb{R})_\mathbb{C}` is, because the complexification of a closed invariant subspace of
+$`T_\mathbb{R}` is a closed invariant subspace of $`(T_\mathbb{R})_\mathbb{C}`. -/
+@[blueprint]
 theorem ltriv_of_ltriv_complexify {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (T : Y →L[ℝ] Y) (h : Ltriv (Cx.complexify Y T)) : Ltriv T := by
   refine ltriv_of_forall_Lat T fun N ⟨hcl, hinv⟩ => ?_
@@ -113,7 +122,9 @@ section CxReal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (ER : Submodule ℝ E)
 
-/-- The identification `(E_ℝ)_ℂ → E`, `x + iy ↦ x + iy`, for `E = E_ℝ ⊕ iE_ℝ` (§1.b). -/
+/-- The identification $`(E_\mathbb{R})_\mathbb{C} \to E`, $`x + iy \mapsto x + iy`, for
+$`E = E_\mathbb{R} \oplus iE_\mathbb{R}`. -/
+@[blueprint]
 def cxToE : Cx ER →L[ℂ] E :=
   LinearMap.mkContinuous
     { toFun := fun L => (Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E)
@@ -149,8 +160,10 @@ theorem cxToE_apply (L : Cx ER) :
 
 end CxReal
 
-/-- **Proposition 5.3** (`prop:step`), the real companion step with `c = 7`: if `(K, t)` is a real block,
-then so is `(K^D, S_ε)`, with real subspace `K_ℝ^D`.  Cited ([Badea, Proposition 3.2]), not formalized. -/
+/-- Proposition 5.3 for the real companion step, with $`c_{\mathrm{step}} = 7`: if $`(K, t)` is a
+real block, then so is $`(K^D, S_\varepsilon)`, with real subspace $`K_\mathbb{R}^D`. Cited
+(\[Badea, Proposition 3.2\]), not formalized. -/
+@[blueprint]
 theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     (KR : Submodule ℝ K) (hKR : IsRealForm KR) (htR : ∀ x ∈ KR, t x ∈ KR)
@@ -160,15 +173,41 @@ theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ 
         ∀ s, Seps t R ε v s ∈ KR := by
   sorry
 
+/-- The step. Let $`(K, t)` be a block of size $`d`, let $`L = L(t)`, and let
+$`0 < \tau \le 1 - \|t\|`. There are an integer $`D \ge 2d + 1` and an operator $`R` on $`K^D`
+with the following property. For every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau`, the
+pair $`(K^D, S_\varepsilon)`, where $`S_\varepsilon = t \otimes I_D + \varepsilon R`, is a block of
+size $`dD`, and there is a number $`\mu = \mu(\varepsilon) > 0` such that
+(a) Near: $`\|S_\varepsilon - t \otimes I_D\| \le \tau`, and $`\|S_\varepsilon\| \le 1`;
+(b) Reach: if $`v, w \in K^D` satisfy $`\|v\|, \|w\| \le 2` and $`\|V_- v\|, \|V_+ w\| \ge 1/2`,
+then $`\operatorname{Re}\langle Av, w\rangle \ge \mu` for some $`A \in \mathcal{I}_1(S_\varepsilon)`;
+(c) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t)` there is $`G \in \mathcal{I}_1(S_\varepsilon)`
+with $`\|G - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le c_{\mathrm{step}} L\tau`,
+where $`c_{\mathrm{step}} = 18` for the step of \[Exp\] and $`c_{\mathrm{step}} = 7` for the real
+companion step of \[Badea\]. In the real companion step, if $`(K, t)` is a real block, then so is
+$`(K^D, S_\varepsilon)`, with real subspace $`K_\mathbb{R}^D`. -/
+@[blueprint "prop:step"]
+theorem step {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
+    {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
+    (∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R) ∧
+    ∀ KR : Submodule ℝ K, IsRealForm KR → (∀ x ∈ KR, t x ∈ KR) →
+      ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 7 t τ D R ∧
+        ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ → ∀ v : Pw (D - 1) K, (∀ s, v s ∈ KR) →
+          ∀ s, Seps t R ε v s ∈ KR :=
+  ⟨prop_step_Exp ht hd hτ hτ1, fun KR hKR htR => prop_step_real ht hd KR hKR htR hτ hτ1⟩
+
 namespace Tower
 
 variable (P : Tower)
 
-/-- End of Definition 5.1: a *real* tower.  All blocks `(K_n, t_n)` are real, with real subspaces `K_{n,ℝ}`,
-and `K_{n,ℝ} = K_{n-1,ℝ}^{D_n}`. -/
+/-- End of Definition 5.1: the tower is real if all its blocks $`(K_n, t_n)` are real, with real
+subspaces $`K_{n,\mathbb{R}}`, and $`K_{n,\mathbb{R}} = K_{n-1,\mathbb{R}}^{D_n}` for $`n \ge 1`. -/
+@[blueprint]
 structure RealStr where
   /-- the real subspaces `K_{n,ℝ}` -/
   KR : ∀ n, Submodule ℝ (P.K n)
+  /-- `K_n = K_{n,ℝ} ⊕ iK_{n,ℝ}` -/
   isRealForm : ∀ n, IsRealForm (KR n)
   /-- `t_n` maps `K_{n,ℝ}` into itself -/
   t_mem : ∀ n, ∀ x ∈ KR n, P.t n x ∈ KR n
@@ -179,7 +218,9 @@ variable {P}
 variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   (R : P.RealStr) (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
-/-- §5.2: `H_ℝ`, the closure of `⋃_n K_{n,ℝ}` in the limit space. -/
+/-- The closure $`H_\mathbb{R}` of $`\bigcup_n K_{n,\mathbb{R}}` in the limit space; then
+$`H = H_\mathbb{R} \oplus iH_\mathbb{R}`. -/
+@[blueprint]
 def RealStr.HR : Submodule ℝ H :=
   (⨆ n, (R.KR n).map ((J n).toLinearMap.restrictScalars ℝ)).topologicalClosure
 
@@ -287,7 +328,7 @@ def RealStr.decompMap : (R.HR J × R.HR J) →ₗ[ℝ] H where
     rw [smul_comm]
 
 include hJ in
-/-- §5.2 (limit space): in a real tower, `H = H_ℝ ⊕ iH_ℝ` ([Badea, Section 2]).  Proof: `(x, y) ↦ x + iy`
+/-- §5.2 (limit space): in a real tower, `H = H_ℝ ⊕ iH_ℝ` (\[Badea, Section 2\]).  Proof: `(x, y) ↦ x + iy`
 is bounded below on the complete space `H_ℝ × H_ℝ` (`‖x + iy‖² = ‖x‖² + ‖y‖²`), so its range is closed;
 the range contains every `K_n = K_{n,ℝ} ⊕ iK_{n,ℝ}`, whose union is dense.  (`H` complete is needed: the
 limit space is the completion.) -/
@@ -326,8 +367,9 @@ theorem RealStr.isRealForm_HR : IsRealForm (R.HR J) := by
   obtain ⟨p, hp⟩ := hz
   exact ⟨p.1, p.1.2, p.2, p.2.2, hp.symm⟩
 
-/-- §5.2 (amplification): in a real tower, `\widehat A` maps `H_ℝ` into itself if `A` maps `K_{n,ℝ}` into
-itself ([Badea, Section 2]). -/
+/-- In a real tower, $`\widehat A` maps $`H_\mathbb{R}` into itself if $`A` maps
+$`K_{n,\mathbb{R}}` into itself (\[Badea, Section 2\]). -/
+@[blueprint]
 theorem RealStr.hat_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.KR n, A x ∈ R.KR n) :
     ∀ x ∈ R.HR J, P.hat J hJ n A x ∈ R.HR J := by
   let f : H →ₗ[ℝ] H := ((P.hat J hJ n A).restrictScalars ℝ : H →L[ℝ] H)
@@ -342,7 +384,8 @@ theorem RealStr.hat_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.
     exact R.J_mem J _ (R.ampSeq_mem n A hA (Nat.le_add_left n n') w hw)
   exact fun x hx => hle hx
 
-/-- §5.2 (limit operator): in a real tower, `T` maps `H_ℝ` into itself. -/
+/-- In a real tower, $`T` maps $`H_\mathbb{R}` into itself. -/
+@[blueprint]
 theorem RealStr.limitOp_mem : ∀ x ∈ R.HR J, P.limitOp J hJ x ∈ R.HR J := by
   intro x hx
   have h : Tendsto (fun n => P.hat J hJ n (P.t n) x) atTop (𝓝 (P.limitOp J hJ x)) :=
@@ -350,14 +393,17 @@ theorem RealStr.limitOp_mem : ∀ x ∈ R.HR J, P.limitOp J hJ x ∈ R.HR J := b
   exact (R.isClosed_HR J).mem_of_tendsto h
     (Eventually.of_forall fun n => R.hat_mem J hJ n (P.t n) (R.t_mem n) x hx)
 
-/-- §5.2: `T_ℝ`, the restriction of the limit operator to `H_ℝ`. -/
+/-- $`T_\mathbb{R}`, the restriction of the limit operator to $`H_\mathbb{R}`. -/
+@[blueprint]
 def RealStr.limitOpR : R.HR J →L[ℝ] R.HR J := restrictR (P.limitOp J hJ) (R.HR J) (R.limitOp_mem J hJ)
 
-/-- `\widehat t_n|_{H_ℝ}`. -/
+/-- $`\widehat t_n|_{H_\mathbb{R}}`. -/
+@[blueprint]
 def RealStr.hatR (n : ℕ) : R.HR J →L[ℝ] R.HR J :=
   restrictR (P.hat J hJ n (P.t n)) (R.HR J) (R.hat_mem J hJ n (P.t n) (R.t_mem n))
 
 /-- Restriction to an invariant real subspace does not increase norms (proof of Proposition 5.5). -/
+@[blueprint]
 theorem norm_restrictR_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
     (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) : ‖restrictR T S h‖ ≤ ‖T‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => T.le_opNorm x
@@ -377,9 +423,10 @@ theorem norm_restrictR_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     ‖restrictR T S hT - restrictR N S hN‖ ≤ ‖T - N‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => (T - N).le_opNorm x
 
-/-- **Proposition 5.5** (`prop:tower-SA`), real half, first part: if the tower is real and satisfies (T6),
-then `T_ℝ ∈ SA(H_ℝ)`, with `N_n = \widehat t_n|_{H_ℝ}`, `M = 1`, `ℓ_n = n d_n²`: "restriction to `H_ℝ` does
-not increase norms; so the same estimates hold for the restrictions". -/
+/-- Proposition 5.5, real half, first part: if the tower is real and satisfies (T6), then
+$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R})`, with $`N_n = \widehat t_n|_{H_\mathbb{R}}`, $`M = 1`
+and $`\ell_n = n\,d_n^2`, as restriction to $`H_\mathbb{R}` does not increase norms. -/
+@[blueprint]
 theorem RealStr.isSAData (h6 : P.T6) :
     IsSAData (R.limitOpR J hJ) (fun j => R.hatR J hJ (j + 1)) (fun j => P.d (j + 1)) 1
       (fun j => P.ell (j + 1)) where
@@ -400,10 +447,14 @@ theorem RealStr.isSAData (h6 : P.T6) :
     exact (mul_le_mul_of_nonneg_left h1 h2).trans h
   tendsto := (P.isSAData J hJ h6).tendsto
 
+/-- $`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R})`. -/
+@[blueprint]
 theorem RealStr.prop_tower_SA (h6 : P.T6) : SA (R.limitOpR J hJ) :=
   ⟨_, _, _, _, R.isSAData J hJ h6⟩
 
-/-- **Proposition 5.5** (`prop:tower-SA`), real half, second part: `T_ℝ ∈ Qtriv(H_ℝ)`. -/
+/-- Proposition 5.5, real half, second part: $`T_\mathbb{R} \in \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`,
+since $`(T_\mathbb{R})_\mathbb{C} = T`. -/
+@[blueprint]
 theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
   refine ⟨(R.prop_tower_SA J hJ h6).quasinilpotent, ?_⟩
   -- `(T_ℝ)_ℂ = T` under `cxToE : (H_ℝ)_ℂ → H`, and `Lat(T)` is trivial (Theorem 5.2)
@@ -454,6 +505,21 @@ theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
   rcases hM' with h | h
   · left; rw [hc, h, Submodule.comap_bot, LinearMap.ker_eq_bot.2 hinj]
   · right; rw [hc, h, Submodule.comap_top]
+
+/-- Let $`T` be the limit operator of a tower satisfying (T6). Then $`T \in \mathrm{SA}(H)`, with
+$`N_n = \widehat t_n`, $`M = 1` and $`\ell_n = n\,d_n^2` $`(n \ge 1)`. Hence $`T` is
+quasinilpotent, and $`\operatorname{Lat}(T) = \{\{0\}, H\}`. If the tower is real, then
+$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R})`, with $`N_n = \widehat t_n|_{H_\mathbb{R}}`, and
+$`T_\mathbb{R} \in \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`. -/
+@[blueprint "prop:tower-SA"]
+theorem tower_SA (h6 : P.T6) :
+    IsSAData (P.limitOp J hJ) (fun j => P.hat J hJ (j + 1) (P.t (j + 1))) (fun j => P.d (j + 1))
+      1 (fun j => P.ell (j + 1)) ∧
+    Quasinilpotent (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧
+    ∀ R : P.RealStr, IsSAData (R.limitOpR J hJ) (fun j => R.hatR J hJ (j + 1))
+      (fun j => P.d (j + 1)) 1 (fun j => P.ell (j + 1)) ∧ QtrivR (R.limitOpR J hJ) :=
+  ⟨P.isSAData J hJ h6, P.prop_tower_quasinilpotent J hJ h6, P.prop_tower_Ltriv J hJ,
+    fun R => ⟨R.isSAData J hJ h6, R.prop_tower_Qtriv J hJ h6⟩⟩
 
 end Tower
 

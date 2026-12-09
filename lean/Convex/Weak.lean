@@ -21,23 +21,29 @@ section Defs
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- The open real half-space `{u ∈ H : Re ⟨u, y⟩ > c}` (§6.a). The paper requires `y ≠ 0`. -/
+/-- The open real half-space $`\{u \in H : \operatorname{Re}\langle u, y\rangle > c\}`. The paper
+requires $`y \ne 0`. -/
+@[blueprint]
 def halfSpace (y : H) (c : ℝ) : Set H := {u | c < (⟪y, u⟫_ℂ).re}
 
-/-- Property `(R_m)` (§6.a): every non-zero orbit of `S` meets every non-empty intersection of `m`
-open real half-spaces. (The paper defines it for `m ≥ 1`.) -/
+/-- Property $`(R_m)`: every non-zero orbit of $`S` meets every non-empty intersection of $`m`
+open real half-spaces. The paper defines it for $`m \ge 1`. -/
+@[blueprint]
 def HasR (S : H →L[ℂ] H) (m : ℕ) : Prop :=
   ∀ x : H, x ≠ 0 → ∀ (y : Fin m → H) (c : Fin m → ℝ), (∀ j, y j ≠ 0) →
     (⋂ j, halfSpace (y j) (c j)).Nonempty → (orbit S x ∩ ⋂ j, halfSpace (y j) (c j)).Nonempty
 
-/-- `F ⊂ H` is weakly closed. -/
+/-- $`F \subset H` is weakly closed. -/
+@[blueprint]
 def IsWeaklyClosed (F : Set H) : Prop := IsClosed (toWeakSpace ℂ H '' F)
 
-/-- `x` is weakly hypercyclic for `S`: its orbit is weakly dense (§1.a). -/
+/-- $`x` is weakly hypercyclic for $`S`: its orbit is weakly dense. -/
+@[blueprint]
 def IsWeaklyHypercyclic (S : H →L[ℂ] H) (x : H) : Prop := Dense (toWeakSpace ℂ H '' orbit S x)
 
-/-- A non-trivial weakly closed invariant set: non-void, weakly closed, invariant, different from
-`{0}` and `H` (§1.a). -/
+/-- A non-trivial weakly closed invariant set: non-empty, weakly closed, invariant, and different
+from $`\{0\}` and $`H`. -/
+@[blueprint]
 def IsNontrivialWeaklyClosedInvariant (S : H → H) (F : Set H) : Prop :=
   F.Nonempty ∧ IsWeaklyClosed F ∧ IsInvariant S F ∧ F ≠ {0} ∧ F ≠ univ
 
@@ -83,8 +89,9 @@ section Lemma
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpace ℝ H]
   [IsScalarTower ℝ ℂ H] [CompleteSpace H]
 
-/-- Lemma of §6.a (.tex l.1572) (a): `S` has `(R_1)` if and only if `S ∈ Ctriv(H)`.
-(The hypothesis `H ≠ {0}` of the paper is not used.) -/
+/-- Lemma 6.1(a): $`S` has $`(R_1)` if and only if $`S \in \mathcal{C}_{\mathrm{triv}}(H)`, by
+Lemma 2.1(iii). -/
+@[blueprint]
 theorem lemma_R_a [Nontrivial H] (S : H →L[ℂ] H) : HasR S 1 ↔ Ctriv S := by
   have hC : Ctriv S ↔ CondIII S := by
     have := convex_basic S
@@ -114,8 +121,9 @@ theorem lemma_R_a [Nontrivial H] (S : H →L[ℂ] H) : HasR S 1 ↔ Ctriv S := b
     exact hn
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] [CompleteSpace H] in
-/-- Proof of the lemma of §6.a (b), first half: a finite intersection of open half-spaces is weakly
-open; so weakly dense orbits meet it. -/
+/-- Proof of Lemma 6.1(b), first half: a finite intersection of open half-spaces is weakly open; so
+weakly dense orbits meet it. -/
+@[blueprint]
 theorem hasR_of_weaklyHypercyclic (S : H →L[ℂ] H)
     (h : ∀ x : H, x ≠ 0 → IsWeaklyHypercyclic S x) (m : ℕ) : HasR S m := by
   intro x hx y c _ hne
@@ -128,9 +136,10 @@ theorem hasR_of_weaklyHypercyclic (S : H →L[ℂ] H)
   exact ⟨v, hv, hu⟩
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- Proof of the lemma of §6.a (b), second half: every non-empty weakly open set contains a
-non-empty intersection of `4m` open half-spaces (with non-zero `y_j`; if no condition remains, it is
-`H`), so `(R_m)` for all `m` makes every non-zero orbit weakly dense. -/
+/-- Proof of Lemma 6.1(b), second half: every non-empty weakly open set contains a non-empty
+intersection of $`4m` open half-spaces, with non-zero $`y_j` (if no condition remains, it is
+$`H`), so $`(R_m)` for all $`m` makes every non-zero orbit weakly dense. -/
+@[blueprint]
 theorem weaklyHypercyclic_of_hasR (S : H →L[ℂ] H) (h : ∀ m, 1 ≤ m → HasR S m) (x : H)
     (hx : x ≠ 0) : IsWeaklyHypercyclic S x := by
   classical
@@ -206,7 +215,8 @@ theorem weaklyHypercyclic_of_hasR (S : H →L[ℂ] H) (h : ∀ m, 1 ≤ m → Ha
         linarith
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] [CompleteSpace H] in
-/-- `S` is weakly continuous, so the weak closure of an invariant set is invariant. -/
+/-- $`S` is weakly continuous, so the weak closure of an invariant set is invariant. -/
+@[blueprint]
 lemma weakClosure_invariant (S : H →L[ℂ] H) {A : Set H} (hA : IsInvariant S A) :
     IsInvariant S ((toWeakSpace ℂ H) ⁻¹' closure (toWeakSpace ℂ H '' A)) := by
   rintro _ ⟨v, hv, rfl⟩
@@ -219,7 +229,9 @@ lemma weakClosure_invariant (S : H →L[ℂ] H) {A : Set H} (hA : IsInvariant S 
   exact h
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] [CompleteSpace H] in
-/-- Proof of the lemma of §6.a (b), last equivalence. -/
+/-- Proof of Lemma 6.1(b), last equivalence: every non-zero vector is weakly hypercyclic if and
+only if there is no non-trivial weakly closed invariant set. -/
+@[blueprint]
 theorem weaklyHypercyclic_iff_no_weaklyClosed (S : H →L[ℂ] H) :
     (∀ x : H, x ≠ 0 → IsWeaklyHypercyclic S x) ↔
       ¬∃ F : Set H, IsNontrivialWeaklyClosedInvariant S F := by
@@ -266,9 +278,10 @@ theorem weaklyHypercyclic_iff_no_weaklyClosed (S : H →L[ℂ] H) :
       simpa using this
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- Lemma of §6.a (.tex l.1572) (b): `S` has `(R_m)` for every `m` iff every non-zero vector is weakly
-hypercyclic for `S`, iff `S` has no non-trivial weakly closed invariant set.
-(The hypothesis `H ≠ {0}` of the paper is not used.) -/
+/-- Lemma 6.1(b): $`S` has $`(R_m)` for every $`m` if and only if every non-zero vector is weakly
+hypercyclic for $`S`, that is, if and only if $`S` has no non-trivial weakly closed invariant
+set. -/
+@[blueprint]
 theorem lemma_R_b [Nontrivial H] (S : H →L[ℂ] H) :
     List.TFAE [∀ m, 1 ≤ m → HasR S m,
       ∀ x : H, x ≠ 0 → IsWeaklyHypercyclic S x,
@@ -278,6 +291,18 @@ theorem lemma_R_b [Nontrivial H] (S : H →L[ℂ] H) :
   tfae_have 2 ↔ 3 := weaklyHypercyclic_iff_no_weaklyClosed S
   tfae_finish
 
+/-- Let $`H \ne \{0\}` be a complex Hilbert space and $`S \in \mathcal{B}(H)`.
+(a) $`S` has $`(R_1)` if and only if $`S \in \mathcal{C}_{\mathrm{triv}}(H)`.
+(b) $`S` has $`(R_m)` for every $`m` if and only if every non-zero vector is weakly hypercyclic
+for $`S`, that is, if and only if $`S` has no non-trivial weakly closed invariant set. -/
+@[blueprint]
+theorem lemma_R [Nontrivial H] (S : H →L[ℂ] H) :
+    (HasR S 1 ↔ Ctriv S) ∧
+      List.TFAE [∀ m, 1 ≤ m → HasR S m,
+        ∀ x : H, x ≠ 0 → IsWeaklyHypercyclic S x,
+        ¬∃ F : Set H, IsNontrivialWeaklyClosedInvariant S F] :=
+  ⟨lemma_R_a S, lemma_R_b S⟩
+
 end Lemma
 
 /-! ### The opening remark of §6.a: orbits of a quasinilpotent operator -/
@@ -286,7 +311,8 @@ section Orbit
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- §6.a, opening remark: if `Q` is quasinilpotent then `Qⁿ x → 0` for every `x`. -/
+/-- Opening remark of §6: if $`Q` is quasinilpotent, then $`Q^n x \to 0` for every $`x`. -/
+@[blueprint]
 theorem Quasinilpotent.tendsto_pow_apply {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q) (x : X) :
     Tendsto (fun n : ℕ => (Q ^ n) x) atTop (𝓝 0) := by
   have hev : ∀ᶠ n : ℕ in atTop, ‖(Q ^ n) x‖ ≤ (1 / 2 : ℝ) ^ n * ‖x‖ := by
@@ -304,8 +330,9 @@ theorem Quasinilpotent.tendsto_pow_apply {Q : X →L[𝕜] X} (hQ : Quasinilpote
       (by norm_num)).mul_const ‖x‖
   exact squeeze_zero_norm' hev hlim
 
-/-- §6.a, opening remark: the closure of the orbit of `x` under a quasinilpotent `Q` is
-`{0} ∪ {Qⁿ x : n ≥ 0}`, and this set is compact (and countable). -/
+/-- Opening remark of §6: the closure of the orbit of $`x` under a quasinilpotent $`Q` is the
+compact countable set $`\{0\} \cup \{Q^n x : n \ge 0\}`. -/
+@[blueprint]
 theorem Quasinilpotent.closure_orbit {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q) (x : X) :
     closure (orbit Q x) = insert 0 (orbit Q x) ∧ IsCompact (insert (0 : X) (orbit Q x)) ∧
       (insert (0 : X) (orbit Q x)).Countable := by

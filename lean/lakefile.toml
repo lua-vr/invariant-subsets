@@ -75,6 +75,11 @@ globs = ["Subset.+"]
 [[lean_lib]]
 name = "Convex"
 globs = ["Convex.+"]
+[lean_lib.leanOptions]
+doc.verso = true
+weak.doc.verso.module = false
+weak.doc.verso.suggestions = false
+weak.verso.blueprint.autoDeps = true
 
 [[lean_lib]]
 name = "Blueprint"

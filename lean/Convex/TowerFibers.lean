@@ -81,7 +81,7 @@ theorem Vs_up (b k : ℕ) (s : Fin k → Bool) (a : P.K b) : P.Vs b k s (P.up b 
   | zero => rfl
   | succ k ih => rw [Vs_succ_apply, up_succ, W_V, ih]
 
-/-- Paper, Fibers: "Applying (3) level by level, E_s ‖V^s u‖² ≤ ‖u‖²" (as a sum: `Σ_s ‖V^s u‖² ≤ 2^k ‖u‖²`). -/
+/-- Paper, Fibers: "Applying (3) level by level, `E_s ‖V^s u‖² ≤ ‖u‖²`" (as a sum: `Σ_s ‖V^s u‖² ≤ 2^k ‖u‖²`). -/
 theorem sum_norm_sq_Vs_le (b k : ℕ) (u : P.K (b + k)) :
     ∑ s : Fin k → Bool, ‖P.Vs b k s u‖ ^ 2 ≤ 2 ^ k * ‖u‖ ^ 2 := by
   induction k with
@@ -188,7 +188,7 @@ theorem split_op (n : ℕ) (Ap Am : P.K n →L[ℂ] P.K n) (hAp : Ap ∈ I1 (P.t
   obtain ⟨G, hG, h⟩ := P.split n Am hAm Ap hAp
   exact ⟨G, hG, by rwa [← slotSep_eq_sep]⟩
 
-/-- Paper: `C = E_s (V^s)* A_s V^s`, defined by "sort by s_N": `C = C₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ C₊` with
+/-- Paper: `C = E_s (V^s)* A_s V^s`, defined by "sort by `s_N`": `C = C₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ C₊` with
 `C±` the same construction at height `k` for the sub-families `s ↦ A_{(±, s)}`.  The averaging formula
 is `inner_Cop`. -/
 def Cop (b : ℕ) : ∀ k : ℕ, ((Fin k → Bool) → (P.K b →L[ℂ] P.K b)) → (P.K (b + k) →L[ℂ] P.K (b + k))

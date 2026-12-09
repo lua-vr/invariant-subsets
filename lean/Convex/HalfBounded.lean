@@ -1,5 +1,5 @@
 /-
-§3.a and §3.c of `convex-ISP-05.tex`: Theorem 3.1 (`thm:half-bounded`), functionals which are bounded
+§3.a and §3.b of `convex-ISP-05.tex`: Theorem 3.1 (`thm:half-bounded`), functionals which are bounded
 above on an orbit.
 
 The theorem is stated separately for complex spaces (hypothesis (P_ℂ), structure `PC`) and for real
@@ -14,7 +14,8 @@ noncomputable section
 
 namespace ConvexISP
 
-/-- The half-line `[a, ∞)` as a subset of `ℂ`. -/
+/-- The half-line $`[a, \infty)`, as a subset of $`\mathbb{C}`. -/
+@[blueprint]
 def realIci (a : ℝ) : Set ℂ := ((↑) : ℝ → ℂ) '' Ici a
 
 
@@ -36,9 +37,11 @@ lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {c : ℕ → ℂ} {f : ℂ → �
   · intro z hz
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using h z hz
 
-/-- Gluing and Liouville, as used three times in the proof of Theorem 3.1: `g₁` holomorphic on the
-open set `Ω`, `f` holomorphic on the open set `V`, `Ω ∪ V = ℂ`, `g₁ = f` on `Ω ∩ V`, `V` contains a
-neighbourhood of infinity and `f → 0` at infinity. Then `g₁ = 0` on `Ω` and `f = 0` on `V`. -/
+/-- Let $`g_1` be holomorphic on an open set $`\Omega` and $`f` holomorphic on an open set $`V`,
+with $`\Omega \cup V = \mathbb{C}` and $`g_1 = f` on $`\Omega \cap V`. If $`V` contains a
+neighbourhood of infinity and $`f(z) \to 0` as $`z \to \infty`, then $`g_1 = 0` on $`\Omega` and
+$`f = 0` on $`V` (Liouville). -/
+@[blueprint]
 lemma glue_liouville {Ω V : Set ℂ} (hΩ : IsOpen Ω) (hV : IsOpen V) (hcov : Ω ∪ V = univ)
     {g₁ f : ℂ → ℂ} (hg₁ : DifferentiableOn ℂ g₁ Ω) (hf : DifferentiableOn ℂ f V)
     (heq : ∀ z ∈ Ω ∩ V, g₁ z = f z) (hVc : V ∈ cocompact ℂ)
@@ -70,11 +73,13 @@ section GenFun
 
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℂ Y] [CompleteSpace Y]
 
-/-- The generating function of an orbit: `f(z) = ⟨(I - zB)⁻¹ y, y*⟩` (proof of Theorem 3.1). -/
+/-- The generating function of an orbit, $`f(z) = \langle (I - zB)^{-1} y, y^* \rangle`. -/
+@[blueprint]
 def genFun (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) (z : ℂ) : ℂ :=
   ys (Ring.inverse (1 - z • B) y)
 
-/-- `I - zB` is invertible when `z = 0` or `1/z ∉ σ(B)`. -/
+/-- $`I - zB` is invertible when $`z = 0` or $`1/z \notin \sigma(B)`. -/
+@[blueprint]
 lemma isUnit_one_sub_smul (B : Y →L[ℂ] Y) {z : ℂ} (hz : z = 0 ∨ z⁻¹ ∉ spectrum ℂ B) :
     IsUnit (1 - z • B) := by
   rcases eq_or_ne z 0 with rfl | hz0
@@ -100,7 +105,8 @@ lemma genFun_analyticAt (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z :
     AnalyticAt.comp (g := Ring.inverse) (f := fun w : ℂ => (1 : Y →L[ℂ] Y) - w • B) h2 h1
   exact ((ys.comp (ContinuousLinearMap.apply ℂ Y y)).analyticAt _).comp h3
 
-/-- Near `0`, `f(z) = ∑ ⟨Bⁿ y, y*⟩ zⁿ`. -/
+/-- Near $`0`, $`f(z) = \sum_{n \ge 0} \langle B^n y, y^* \rangle z^n`. -/
+@[blueprint]
 lemma genFun_hasSum (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z : ℂ}
     (hz : z ∈ Metric.eball (0 : ℂ) ‖B‖ₑ⁻¹) :
     HasSum (fun n : ℕ => ys ((B ^ n) y) * z ^ n) (genFun B y ys z) := by
@@ -128,7 +134,9 @@ lemma genFun_eq_resolvent (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z
   rw [genFun, ← h2, ← h]
   simp
 
-/-- `f(z) → 0` as `z → ∞`, if `B` is invertible. -/
+/-- If $`B` is invertible, then $`f(z) \to 0` as $`z \to \infty`, since
+$`(I - zB)^{-1} = -z^{-1}(B - z^{-1} I)^{-1}`. -/
+@[blueprint]
 lemma genFun_tendsto_cocompact (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y)
     (h0 : (0 : ℂ) ∉ spectrum ℂ B) : Tendsto (genFun B y ys) (cocompact ℂ) (𝓝 0) := by
   have hc : ContinuousAt (fun w : ℂ => ys (resolvent B w y)) 0 := by
@@ -147,9 +155,10 @@ lemma genFun_tendsto_cocompact (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ 
 end GenFun
 
 open FormalMultilinearSeries in
-/-- The claim in the proof of Theorem 3.1: if `g` is holomorphic near `[0, ∞)`, and
-`g(z) = ∑ bₙ zⁿ` near `0` with real `bₙ ≤ M`, then the radius of convergence is `∞` if `M = 0`, and
-it is at least `1` in general. This is where Lemma 3.4 (Pringsheim) is used. -/
+/-- If $`g` is holomorphic near $`[0, \infty)` and $`g(z) = \sum_n b_n z^n` near $`0`, with real
+$`b_n \le M`, then the radius of convergence $`R` of $`\sum_n b_n z^n` is $`\infty` if $`M = 0`, and
+$`R \ge 1` in general. -/
+@[blueprint]
 lemma radius_claim (g : ℂ → ℂ) (b : ℕ → ℝ) (hg : ∀ t : ℝ, 0 ≤ t → AnalyticAt ℂ g t)
     (hgb : HasFPowerSeriesAt g (ofScalars ℂ fun n => (b n : ℂ)) 0) (M : ℝ) (hb : ∀ n, b n ≤ M) :
     (M = 0 → (ofScalars ℂ fun n => (b n : ℂ)).radius = ⊤) ∧
@@ -188,8 +197,11 @@ lemma unitDisc_subset_eball {r : ℝ≥0∞} (h : 1 ≤ r) : 𝔻 ⊆ Metric.eba
   exact lt_of_lt_of_le (ENNReal.ofReal_lt_one.2 (by simpa using hz)) h
 
 open FormalMultilinearSeries in
-/-- The complex case of Theorem 3.1 (§3.c), parts (a) (`M = 0`, `Ω = ℂ`) and (b) (`K ⊂ 𝔻`, `Ω = 𝔻`)
-together: if `Re ⟨Bⁿ y, y*⟩ ≤ M` for all `n`, then `⟨Bⁿ y, y*⟩ = 0` for all `n`. -/
+/-- The proof of Theorem 3.1 in the complex case, for (a) ($`M = 0`, $`\Omega = \mathbb{C}`) and
+(b) ($`K \subset \mathbb{D}`, $`\Omega = \mathbb{D}`) together: if
+$`\operatorname{Re} \langle B^n y, y^* \rangle \le M` for all $`n`, then
+$`\langle B^n y, y^* \rangle = 0` for all $`n`. -/
+@[blueprint]
 theorem core_complex (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B) (K : Set ℂ)
     (hK : PC (spectrum ℂ B) K) (y : Y) (ys : StrongDual ℂ Y) (M : ℝ)
     (hM : ∀ n : ℕ, (ys ((B ^ n) y)).re ≤ M) (hcase : M = 0 ∨ K ⊆ 𝔻) :
@@ -306,9 +318,11 @@ theorem core_complex (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B) (K 
   exact congrFun ((ofScalars_series_eq_zero (E := ℂ)).1 hpa) n
 
 open FormalMultilinearSeries in
-/-- The real case of Theorem 3.1 (§3.c), in the form used after complexification: `B` is an operator
-on a complex space with `σ(B) ∩ [0,∞) = ∅`, the Taylor coefficients `⟨Bⁿ y, y*⟩ = bₙ` are real and
-`bₙ ≤ M`; case (a) is `M = 0`, case (b) is `σ(B) ∩ 𝔻̄ = ∅`. Then all `bₙ` vanish. -/
+/-- The proof of Theorem 3.1 in the real case, after complexification: $`B` is an operator on a
+complex space with $`0 \notin \sigma(B)` and $`\sigma(B) \cap [0,\infty) = \emptyset`, the numbers
+$`b_n = \langle B^n y, y^* \rangle` are real and $`b_n \le M`; case (a) is $`M = 0`, case (b) is
+$`\sigma(B) \cap \overline{\mathbb{D}} = \emptyset`. Then all $`b_n` vanish. -/
+@[blueprint]
 theorem core_real (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B)
     (hP : spectrum ℂ B ∩ realIci 0 = ∅) (y : Y) (ys : StrongDual ℂ Y) (b : ℕ → ℝ)
     (hb : ∀ n : ℕ, ys ((B ^ n) y) = (b n : ℂ)) (M : ℝ) (hM : ∀ n, b n ≤ M)
@@ -346,103 +360,83 @@ theorem core_real (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B)
     simpa using this
   have hlim := genFun_tendsto_cocompact B y ys h0
   have hspcl : IsOpen (spectrum ℂ B)ᶜ := (spectrum.isClosed (𝕜 := ℂ) B).isOpen_compl
-  rcases hcase with hM0 | hD
-  · -- case (a): `g₀` is entire and equals `f` near infinity
-    obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hspcl 0 h0
-    have hρ : 0 < 1 / δ := by positivity
-    have hV : ∀ z : ℂ, 1 / δ < ‖z‖ → IsUnit (1 - z • B) := by
-      intro z hz
+  -- `Ω = eball 0 R` is `ℂ` (`R = ∞`) in case (a) and `𝔻` (`R = 1`) in case (b), so `g₀` is
+  -- holomorphic on `Ω`; and `K = σ(B)⁻¹ ⊂ {|z| ≤ r}` with `0 < r < R`
+  obtain ⟨R, r, hR, hr0, hrR, hV⟩ : ∃ (R : ℝ≥0∞) (r : ℝ), R ≤ p.radius ∧ 0 < r ∧
+      ENNReal.ofReal r < R ∧ ∀ z : ℂ, r < ‖z‖ → IsUnit (1 - z • B) := by
+    rcases hcase with hM0 | hD
+    · obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hspcl 0 h0
+      refine ⟨⊤, 1 / δ, (hrad0 hM0).ge, by positivity, ENNReal.ofReal_lt_top, fun z hz => ?_⟩
       apply isUnit_one_sub_smul
       right
-      have hzpos : 0 < ‖z‖ := lt_trans hρ hz
+      have hzpos : 0 < ‖z‖ := lt_trans (by positivity) hz
       apply hball
       rw [Metric.mem_ball, dist_zero_right, norm_inv, inv_lt_comm₀ hzpos hδ]
       simpa [one_div] using hz
-    have hW : IsPreconnected (realIci 0 ∪ {z : ℂ | ‖z‖ ∈ Ioi (1 / δ)}) := by
-      refine IsPreconnected.union ((1 / δ + 1 : ℝ) : ℂ) ⟨1 / δ + 1, by
-        simp only [mem_Ici]; positivity, rfl⟩ ?_ ?_
-        (isPreconnected_norm_preimage isPreconnected_Ioi (fun t ht => (lt_trans hρ ht).le))
-      · show ‖((1 / δ + 1 : ℝ) : ℂ)‖ ∈ Ioi (1 / δ)
-        rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-        simp
-      · exact isPreconnected_Ici.image _ Complex.continuous_ofReal.continuousOn
-    have htop := hrad0 hM0
-    have hEq : EqOn p.sum f (realIci 0 ∪ {z : ℂ | ‖z‖ ∈ Ioi (1 / δ)}) :=
-      AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
-        (fun z _ => hg0 z (by rw [htop]; simp))
-        (fun z hz => by
-          rcases hz with ⟨t, ht, rfl⟩ | hz
-          · exact genFun_analyticAt B y ys (hunit_real t ht)
-          · exact genFun_analyticAt B y ys (hV z hz))
-        hW (Or.inl ⟨0, by simp, by simp⟩) hev
-    have hglue := glue_liouville (Ω := univ) (V := {z : ℂ | ‖z‖ ∈ Ioi (1 / δ)}) isOpen_univ
-      (isOpen_lt continuous_const continuous_norm) (by simp) (g₁ := p.sum) (f := f)
-      (fun z _ => (hg0 z (by rw [htop]; simp)).differentiableAt.differentiableWithinAt)
-      (fun z hz => (genFun_analyticAt B y ys (hV z hz)).differentiableAt.differentiableWithinAt)
-      (fun z hz => hEq (Or.inr hz.2))
-      (by
-        refine mem_of_superset (isCompact_closedBall (0 : ℂ) (1 / δ)).compl_mem_cocompact ?_
-        intro z hz
-        simpa using hz)
-      hlim
-    exact Eventually.of_forall fun z => hglue.1 z trivial
-  · -- case (b): `K ⊂ {|z| ≤ r}` with `r < 1`
-    obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_cthickening_subset_open hspcl
-      (by
-        intro z hz hzs
-        have : z ∈ spectrum ℂ B ∩ 𝔻bar := ⟨hzs, hz⟩
-        rw [hD] at this; exact this)
-    rw [cthickening_closedBall hδ.le zero_le_one] at hsub
-    have hr0 : 0 < 1 / (1 + δ) := by positivity
-    have hr1 : 1 / (1 + δ) < 1 := by rw [div_lt_one (by positivity)]; linarith
-    have hV : ∀ z : ℂ, 1 / (1 + δ) < ‖z‖ → IsUnit (1 - z • B) := by
+    · obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_cthickening_subset_open hspcl
+        (by
+          intro z hz hzs
+          have : z ∈ spectrum ℂ B ∩ 𝔻bar := ⟨hzs, hz⟩
+          rw [hD] at this; exact this)
+      rw [cthickening_closedBall hδ.le zero_le_one] at hsub
+      have hr0 : 0 < 1 / (1 + δ) := by positivity
+      refine ⟨1, 1 / (1 + δ), hrad1, hr0, ?_, fun z hz => ?_⟩
+      · rw [ENNReal.ofReal_lt_one, div_lt_one (by positivity)]; linarith
+      · apply isUnit_one_sub_smul
+        right
+        have hzpos : 0 < ‖z‖ := lt_trans hr0 hz
+        apply hsub
+        rw [Metric.mem_closedBall, dist_zero_right, norm_inv, inv_le_comm₀ hzpos (by positivity)]
+        simpa [one_div, add_comm] using hz.le
+  have hmemΩ : ∀ z : ℂ, z ∈ Metric.eball (0 : ℂ) R ↔ ENNReal.ofReal ‖z‖ < R := fun z => by
+    rw [Metric.mem_eball, edist_zero_right, ofReal_norm]
+  have hΩsub : Metric.eball (0 : ℂ) R ⊆ Metric.eball 0 p.radius := Metric.eball_subset_eball hR
+  -- the connected set `Ω_r = {z ∈ Ω : |z| > r} ⊂ Ω ∖ K`, and the segment `[0, ∞) ∩ Ω`, which meets it
+  set I : Set ℝ := {t | r < t ∧ ENNReal.ofReal t < R} with hI
+  set J : Set ℝ := {t | 0 ≤ t ∧ ENNReal.ofReal t < R} with hJ
+  have hIc : IsPreconnected I := Set.OrdConnected.isPreconnected
+    ⟨fun _ ha _ hb _ hc => ⟨ha.1.trans_le hc.1, (ENNReal.ofReal_le_ofReal hc.2).trans_lt hb.2⟩⟩
+  have hJc : IsPreconnected J := Set.OrdConnected.isPreconnected
+    ⟨fun _ ha _ hb _ hc => ⟨ha.1.trans hc.1, (ENNReal.ofReal_le_ofReal hc.2).trans_lt hb.2⟩⟩
+  obtain ⟨m, hm0, hrm, hmR⟩ := ENNReal.lt_iff_exists_real_btwn.1 hrR
+  have hrm' : r < m := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr0.le).1 hrm
+  have hW : IsPreconnected (((↑) : ℝ → ℂ) '' J ∪ {z : ℂ | ‖z‖ ∈ I}) :=
+    IsPreconnected.union (m : ℂ) ⟨m, ⟨hm0, hmR⟩, rfl⟩
+      (by show ‖(m : ℂ)‖ ∈ I; rw [Complex.norm_real, Real.norm_of_nonneg hm0]; exact ⟨hrm', hmR⟩)
+      (hJc.image _ Complex.continuous_ofReal.continuousOn)
+      (isPreconnected_norm_preimage hIc (fun t ht => (hr0.trans ht.1).le))
+  have hWΩ : ((↑) : ℝ → ℂ) '' J ∪ {z : ℂ | ‖z‖ ∈ I} ⊆ Metric.eball (0 : ℂ) R := by
+    rintro z (⟨t, ht, rfl⟩ | hz)
+    · rw [hmemΩ, Complex.norm_real, Real.norm_of_nonneg ht.1]; exact ht.2
+    · exact (hmemΩ z).2 hz.2
+  have hR0 : 0 < R := (zero_le).trans_lt hrR
+  -- identity theorem: `g₀ = f` on `Ω_r`
+  have hEq : EqOn p.sum f (((↑) : ℝ → ℂ) '' J ∪ {z : ℂ | ‖z‖ ∈ I}) :=
+    AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
+      (fun z hz => hg0 z (hΩsub (hWΩ hz)))
+      (fun z hz => by
+        rcases hz with ⟨t, ht, rfl⟩ | hz
+        · exact genFun_analyticAt B y ys (hunit_real t ht.1)
+        · exact genFun_analyticAt B y ys (hV z hz.1))
+      hW (Or.inl ⟨0, ⟨le_rfl, by rwa [ENNReal.ofReal_zero]⟩, by simp⟩) hev
+  -- `g₀` on `Ω` and `f` on `{|z| > r}` define an entire function which tends to `0` at infinity
+  have hglue := glue_liouville (Ω := Metric.eball (0 : ℂ) R) (V := {z : ℂ | r < ‖z‖})
+    Metric.isOpen_eball (isOpen_lt continuous_const continuous_norm)
+    (by
+      refine eq_univ_of_forall fun z => ?_
+      by_cases h : r < ‖z‖
+      · exact Or.inr h
+      · exact Or.inl ((hmemΩ z).2 ((ENNReal.ofReal_le_ofReal (not_lt.1 h)).trans_lt hrR)))
+    (g₁ := p.sum) (f := f)
+    (fun z hz => (hg0 z (hΩsub hz)).differentiableAt.differentiableWithinAt)
+    (fun z hz => (genFun_analyticAt B y ys (hV z hz)).differentiableAt.differentiableWithinAt)
+    (fun z hz => hEq (Or.inr ⟨hz.2, (hmemΩ z).1 hz.1⟩))
+    (by
+      refine mem_of_superset (isCompact_closedBall (0 : ℂ) r).compl_mem_cocompact ?_
       intro z hz
-      apply isUnit_one_sub_smul
-      right
-      have hzpos : 0 < ‖z‖ := lt_trans hr0 hz
-      apply hsub
-      rw [Metric.mem_closedBall, dist_zero_right, norm_inv, inv_le_comm₀ hzpos (by positivity)]
-      simpa [one_div, add_comm] using hz.le
-    have hW : IsPreconnected (((↑) : ℝ → ℂ) '' Ico 0 1 ∪ {z : ℂ | ‖z‖ ∈ Ioo (1 / (1 + δ)) 1}) := by
-      have hmid0 : 0 ≤ (1 / (1 + δ) + 1) / 2 := by positivity
-      refine IsPreconnected.union (((1 / (1 + δ) + 1) / 2 : ℝ) : ℂ)
-        ⟨(1 / (1 + δ) + 1) / 2, ⟨hmid0, by linarith⟩, rfl⟩ ?_ ?_
-        (isPreconnected_norm_preimage isPreconnected_Ioo (fun t ht => (lt_trans hr0 ht.1).le))
-      · show ‖(((1 / (1 + δ) + 1) / 2 : ℝ) : ℂ)‖ ∈ Ioo (1 / (1 + δ)) 1
-        rw [Complex.norm_real, Real.norm_of_nonneg hmid0]
-        constructor <;> linarith
-      · exact isPreconnected_Ico.image _ Complex.continuous_ofReal.continuousOn
-    have hWD : ((↑) : ℝ → ℂ) '' Ico 0 1 ∪ {z : ℂ | ‖z‖ ∈ Ioo (1 / (1 + δ)) 1} ⊆ 𝔻 := by
-      rintro z (⟨t, ht, rfl⟩ | hz)
-      · simp only [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_of_nonneg ht.1]
-        exact ht.2
-      · simpa using hz.2
-    have hEq : EqOn p.sum f (((↑) : ℝ → ℂ) '' Ico 0 1 ∪ {z : ℂ | ‖z‖ ∈ Ioo (1 / (1 + δ)) 1}) :=
-      AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
-        (fun z hz => hg0 z (unitDisc_subset_eball hrad1 (hWD hz)))
-        (fun z hz => by
-          rcases hz with ⟨t, ht, rfl⟩ | hz
-          · exact genFun_analyticAt B y ys (hunit_real t ht.1)
-          · exact genFun_analyticAt B y ys (hV z hz.1))
-        hW (Or.inl ⟨0, by simp, by simp⟩) hev
-    have hglue := glue_liouville (Ω := 𝔻) (V := {z : ℂ | 1 / (1 + δ) < ‖z‖}) Metric.isOpen_ball
-      (isOpen_lt continuous_const continuous_norm)
-      (by
-        ext z
-        simp only [mem_union, Metric.mem_ball, dist_zero_right, mem_ofPred_eq, mem_univ, iff_true]
-        by_cases h : ‖z‖ < 1
-        · exact Or.inl h
-        · exact Or.inr (lt_of_lt_of_le hr1 (not_lt.1 h)))
-      (g₁ := p.sum) (f := f)
-      (fun z hz => (hg0 z (unitDisc_subset_eball hrad1 hz)).differentiableAt.differentiableWithinAt)
-      (fun z hz => (genFun_analyticAt B y ys (hV z hz)).differentiableAt.differentiableWithinAt)
-      (fun z hz => hEq (Or.inr ⟨hz.2, by simpa using hz.1⟩))
-      (by
-        refine mem_of_superset (isCompact_closedBall (0 : ℂ) (1 / (1 + δ))).compl_mem_cocompact ?_
-        intro z hz
-        simpa using hz)
-      hlim
-    exact eventually_of_mem (Metric.ball_mem_nhds 0 one_pos) hglue.1
+      simpa using hz)
+    hlim
+  exact eventually_of_mem (Metric.eball_mem_nhds 0 hR0) hglue.1
 
 end Core
 
@@ -450,30 +444,37 @@ section Complex
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
-/-- Theorem 3.1 (`thm:half-bounded`) (a), complex case, in the stronger form stated at the end of the
-theorem: if `Re ⟨Aⁿ x, x*⟩ ≤ 0` for all `n`, then `⟨Aⁿ x, x*⟩ = 0` for all `n`. -/
+/-- Part (a), complex case, in the stronger form: if
+$`\operatorname{Re} \langle A^n x, x^* \rangle \le 0` for all $`n`, then
+$`\langle A^n x, x^* \rangle = 0` for all $`n`. -/
+@[blueprint]
 theorem half_bounded_complex_a (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (x : X) (xs : StrongDual ℂ X)
     (h : ∀ n : ℕ, (xs ((A ^ n) x)).re ≤ 0) : ∀ n : ℕ, xs ((A ^ n) x) = 0 :=
   core_complex A h0 K hK x xs 0 h (Or.inl rfl)
 
-/-- Theorem 3.1 (`thm:half-bounded`) (b), complex case, stronger form: assume in addition
-`σ(A) ∩ 𝔻̄ = ∅` and `K ⊂ 𝔻`; if `sup_n Re ⟨Aⁿ x, x*⟩ < ∞`, then `⟨Aⁿ x, x*⟩ = 0` for all `n`.
-(The hypothesis `σ(A) ∩ 𝔻̄ = ∅` is not used: it follows from `σ(A)⁻¹ ⊂ K ⊂ 𝔻`.) -/
+/-- Part (b), complex case, in the stronger form: if $`K \subset \mathbb{D}` and
+$`\sup_n \operatorname{Re} \langle A^n x, x^* \rangle < \infty`, then
+$`\langle A^n x, x^* \rangle = 0` for all $`n`. -/
+@[blueprint]
 theorem half_bounded_complex_b (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
-    (hK : PC (spectrum ℂ A) K) (_hD : spectrum ℂ A ∩ 𝔻bar = ∅) (hKD : K ⊆ 𝔻) (x : X)
+    (hK : PC (spectrum ℂ A) K) (hKD : K ⊆ 𝔻) (x : X)
     (xs : StrongDual ℂ X) (h : BddAbove (range fun n : ℕ => (xs ((A ^ n) x)).re)) :
     ∀ n : ℕ, xs ((A ^ n) x) = 0 := by
   obtain ⟨M, hM⟩ := h
   exact core_complex A h0 K hK x xs M (fun n => hM ⟨n, rfl⟩) (Or.inr hKD)
 
-/-- On a complex space every continuous real-linear functional is `Re x*` (§1.b). -/
+/-- On a complex space every continuous real-linear functional $`f` has the form
+$`\operatorname{Re} x^*` for some $`x^* \in X^*`. -/
+@[blueprint]
 lemma exists_re_eq (φ : X →L[ℝ] ℝ) : ∃ xs : StrongDual ℂ X, ∀ u, (xs u).re = φ u :=
   ⟨StrongDual.extendRCLike φ, fun u => by
     have := StrongDual.re_extendRCLike_apply (𝕜 := ℂ) φ u
     exact this⟩
 
-/-- Theorem 3.1 (`thm:half-bounded`) (a), complex case, for a continuous real-linear functional. -/
+/-- Part (a), complex case: if $`\varphi(A^n x) \le 0` for all $`n`, then $`\varphi(A^n x) = 0`
+for all $`n`. -/
+@[blueprint]
 theorem half_bounded_complex_a' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (x : X) (φ : X →L[ℝ] ℝ)
     (h : ∀ n : ℕ, φ ((A ^ n) x) ≤ 0) : ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
@@ -482,14 +483,15 @@ theorem half_bounded_complex_a' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum
   rw [← hxs, half_bounded_complex_a A h0 K hK x xs (fun n => by rw [hxs]; exact h n) n]
   rfl
 
-/-- Theorem 3.1 (`thm:half-bounded`) (b), complex case, for a continuous real-linear functional. -/
+/-- Part (b), complex case: if $`K \subset \mathbb{D}` and $`\sup_n \varphi(A^n x) < \infty`,
+then $`\varphi(A^n x) = 0` for all $`n`. -/
+@[blueprint]
 theorem half_bounded_complex_b' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
-    (hK : PC (spectrum ℂ A) K) (hD : spectrum ℂ A ∩ 𝔻bar = ∅) (hKD : K ⊆ 𝔻) (x : X)
-    (φ : X →L[ℝ] ℝ) (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) :
+    (hK : PC (spectrum ℂ A) K) (hKD : K ⊆ 𝔻) (x : X) (φ : X →L[ℝ] ℝ) (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) :
     ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
   obtain ⟨xs, hxs⟩ := exists_re_eq φ
   intro n
-  rw [← hxs, half_bounded_complex_b A h0 K hK hD hKD x xs (by simpa only [hxs] using h) n]
+  rw [← hxs, half_bounded_complex_b A h0 K hK hKD x xs (by simpa only [hxs] using h) n]
   rfl
 
 end Complex
@@ -502,16 +504,18 @@ lemma dualCx_complexify_pow (A : X →L[ℝ] X) (x : X) (φ : X →L[ℝ] ℝ) (
     Cx.dualCx φ ((Cx.complexify X A ^ n) (Cx.ι x)) = ((φ ((A ^ n) x) : ℝ) : ℂ) := by
   rw [Cx.complexify_pow_ι, Cx.dualCx_ι]
 
-/-- Theorem 3.1 (`thm:half-bounded`) (a), real case: `0 ∉ σ(A)`, (P_ℝ) `σ(A) ∩ [0,∞) = ∅`;
-if `φ(Aⁿ x) ≤ 0` for all `n`, then `φ(Aⁿ x) = 0` for all `n`. -/
+/-- Part (a), real case: if $`\varphi(A^n x) \le 0` for all $`n`, then $`\varphi(A^n x) = 0` for
+all $`n`. -/
+@[blueprint]
 theorem half_bounded_real_a (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : ∀ n : ℕ, φ ((A ^ n) x) ≤ 0) : ∀ n : ℕ, φ ((A ^ n) x) = 0 :=
   core_real (Cx.complexify X A) h0 hP (Cx.ι x) (Cx.dualCx φ) (fun n => φ ((A ^ n) x))
     (dualCx_complexify_pow A x φ) 0 h (Or.inl rfl)
 
-/-- Theorem 3.1 (`thm:half-bounded`) (b), real case: assume in addition `σ(A) ∩ 𝔻̄ = ∅`;
-if `sup_n φ(Aⁿ x) < ∞`, then `φ(Aⁿ x) = 0` for all `n`. -/
+/-- Part (b), real case: if $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset` and
+$`\sup_n \varphi(A^n x) < \infty`, then $`\varphi(A^n x) = 0` for all $`n`. -/
+@[blueprint]
 theorem half_bounded_real_b (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (hD : σℝ A ∩ 𝔻bar = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) : ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
@@ -520,5 +524,46 @@ theorem half_bounded_real_b (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (dualCx_complexify_pow A x φ) M (fun n => hM ⟨n, rfl⟩) (Or.inr hD)
 
 end Real
+
+universe u in
+/-- Let $`A` be an operator on a Banach space $`X` over $`\mathbb{F} = \mathbb{R}` or
+$`\mathbb{C}` with $`0 \notin \sigma(A)`. Assume that
+
+* $`(\mathrm{P}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then $`\sigma(A) \cap [0,\infty) = \emptyset`;
+* $`(\mathrm{P}_\mathbb{C})`: if $`\mathbb{F} = \mathbb{C}`, then $`\sigma(A)^{-1} \subset K` for a
+  compact set $`K \subset \mathbb{C}` such that $`K \cap \widetilde K = \emptyset` and
+  $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
+
+Let $`x \in X`, and let $`\varphi` be a continuous real-linear functional on $`X`.
+
+* (a) If $`\varphi(A^n x) \le 0` for all $`n \ge 0`, then $`\varphi(A^n x) = 0` for all $`n \ge 0`.
+* (b) Assume, in addition, that $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset` if
+  $`\mathbb{F} = \mathbb{R}`, and that $`K \subset \mathbb{D}` if $`\mathbb{F} = \mathbb{C}`. If
+  $`\sup_{n \ge 0} \varphi(A^n x) < \infty`, then $`\varphi(A^n x) = 0` for all $`n \ge 0`.
+
+In the complex case the conclusion is stronger: if $`\varphi = \operatorname{Re} x^*` with
+$`x^* \in X^*`, then $`\langle A^n x, x^* \rangle = 0` for all $`n \ge 0`. -/
+@[blueprint "thm:half-bounded"]
+theorem half_bounded :
+    (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (A : X →L[ℂ] X),
+      (0 : ℂ) ∉ spectrum ℂ A → ∀ K : Set ℂ, PC (spectrum ℂ A) K → ∀ x : X,
+      (∀ φ : X →L[ℝ] ℝ, (∀ n : ℕ, φ ((A ^ n) x) ≤ 0) → ∀ n : ℕ, φ ((A ^ n) x) = 0) ∧
+      (K ⊆ 𝔻 → ∀ φ : X →L[ℝ] ℝ, BddAbove (range fun n : ℕ => φ ((A ^ n) x)) →
+        ∀ n : ℕ, φ ((A ^ n) x) = 0) ∧
+      ∀ xs : StrongDual ℂ X,
+        ((∀ n : ℕ, (xs ((A ^ n) x)).re ≤ 0) → ∀ n : ℕ, xs ((A ^ n) x) = 0) ∧
+        (K ⊆ 𝔻 → BddAbove (range fun n : ℕ => (xs ((A ^ n) x)).re) →
+          ∀ n : ℕ, xs ((A ^ n) x) = 0)) ∧
+    ∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] (A : X →L[ℝ] X),
+      (0 : ℂ) ∉ σℝ A → σℝ A ∩ realIci 0 = ∅ → ∀ (x : X) (φ : X →L[ℝ] ℝ),
+      ((∀ n : ℕ, φ ((A ^ n) x) ≤ 0) → ∀ n : ℕ, φ ((A ^ n) x) = 0) ∧
+      (σℝ A ∩ 𝔻bar = ∅ → BddAbove (range fun n : ℕ => φ ((A ^ n) x)) →
+        ∀ n : ℕ, φ ((A ^ n) x) = 0) :=
+  ⟨fun A h0 K hK x => ⟨half_bounded_complex_a' A h0 K hK x,
+      fun hKD => half_bounded_complex_b' A h0 K hK hKD x,
+      fun xs => ⟨half_bounded_complex_a A h0 K hK x xs,
+        fun hKD => half_bounded_complex_b A h0 K hK hKD x xs⟩⟩,
+    fun A h0 hP x φ => ⟨half_bounded_real_a A h0 hP x φ,
+      fun hD => half_bounded_real_b A h0 hP hD x φ⟩⟩
 
 end ConvexISP

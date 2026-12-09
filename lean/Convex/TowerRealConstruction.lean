@@ -17,9 +17,10 @@ namespace ConvexISP
 
 open IspMinimal
 
-/-- The real companion step (Proposition 5.3, real case) with constant `c`, as a hypothesis: for a real block
-`(K, t)` with real subspace `K_ℝ`, the step `(D, R)` has the property `IsStep c`, and every `S_ε` maps
-`K_ℝ^D` into itself. -/
+/-- The real companion step (Proposition 5.3, real case) with $`c_{\mathrm{step}} = c`, as a
+hypothesis: for a real block $`(K, t)` with real subspace $`K_\mathbb{R}`, the step $`(D, R)` has
+the property `IsStep c`, and every $`S_\varepsilon` maps $`K_\mathbb{R}^D` into itself. -/
+@[blueprint]
 def HasStepReal (c : ℝ) : Prop :=
   ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
     (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K →
@@ -237,9 +238,11 @@ theorem rnums_eq (h0 : r0.s.nums = []) (n : ℕ) :
 end Construction
 
 open Construction in
-/-- **Lemma 5.4** (`lem:construction`), real case, for a real step with constant `c ≥ 2`: if `(K_0, t_0)` is a
-real block (real subspace `K_ℝ`) with `‖t_0‖ < 1` and the real companion step is used, the tower of Lemma 5.4
-is real, with real subspace `K_ℝ` at level `0`; (i)–(iii) as in `lem_construction`. -/
+/-- Lemma 5.4, real case, for a real step with constant $`c \ge 2`: if $`(K_0, t_0)` is a real
+block, with real subspace $`K_\mathbb{R}`, with $`\|t_0\| < 1`, and the real companion step is used,
+then the tower of Lemma 5.4 is real, with real subspace $`K_\mathbb{R}` at level $`0`;
+(i)–(iii) hold as in `lem_construction`. -/
+@[blueprint]
 theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
@@ -258,9 +261,11 @@ theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
   · exact (rlink hstep hc hb _ n).link.step
   · exact (rlink hstep hc hb _ n).link.Γ_eq
 
-/-- **Lemma 5.4** (`lem:construction`), last assertion, real case: a real block `(K_0, t_0)` (real subspace
-`K_ℝ`) with `‖t_0‖ < 1` is the initial block of a real tower, with real subspace `K_ℝ` at level `0`,
-satisfying (T5) and (T6).  Uses the real companion step with `c = 7` (`prop_step_real`, cited). -/
+/-- Lemma 5.4, last assertion, real case: a real block $`(K_0, t_0)`, with real subspace
+$`K_\mathbb{R}`, and with $`\|t_0\| < 1` is the initial block of a real tower satisfying (T5) and
+(T6), with real subspace $`K_\mathbb{R}` at level $`0`. Uses the real companion step with
+$`c_{\mathrm{step}} = 7` (`prop_step_real`, cited). -/
+@[blueprint]
 theorem exists_real_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
@@ -284,5 +289,45 @@ theorem exists_real_tower_T5_T6
   rw [le_div_iff₀ hpos] at h
   have := P.τ_pos n
   nlinarith
+
+open Construction in
+/-- Construction of towers. Let $`(K_0, t_0)` be a block with $`\|t_0\| < 1`. For every
+$`n \ge 0` let a positive number $`b_n` be given, which depends only on the blocks $`(K_m, t_m)` and
+the numbers $`\tau_m, \mu_m, \Gamma_m` with $`m \le n`. Then there is a tower with initial block
+$`(K_0, t_0)` such that for every $`n \ge 0`:
+(i) $`\tau_{n+1} \le b_n`;
+(ii) $`(K_{n+1}, t_{n+1}) = (K_n^D, S_\varepsilon)`, where $`D` and $`S_\varepsilon` are given by
+Proposition 5.3, applied to $`(K_n, t_n)` with $`\tau = \tau_{n+1}` and some admissible
+$`\varepsilon = \varepsilon_{n+1}`;
+(iii) $`\Gamma_{n+1} = c_{\mathrm{step}} L(t_n)\tau_{n+1}`.
+If $`(K_0, t_0)` is real and the real companion step is used, the tower is real. In particular,
+there are towers satisfying (T5) and (T6), real or not.
+
+Here the step is a hypothesis with any constant $`c_{\mathrm{step}} \ge 2`. -/
+@[blueprint "lem:construction"]
+theorem construction {c : ℝ} (hc : 2 ≤ c)
+    {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
+    (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
+    (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ) (hb : ∀ l l', 0 < b l l') :
+    (HasStep c → ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ ∀ n,
+      P.τ (n + 1) ≤ b (P.blocks n) (P.nums n) ∧
+      (∃ (R : Pw (P.D (n + 1) - 1) (P.K n) →L[ℂ] Pw (P.D (n + 1) - 1) (P.K n)) (ε : ℝ),
+        IsStep c (P.t n) (P.τ (n + 1)) (P.D (n + 1)) R ∧ 0 < ε ∧ ε * ‖R‖ ≤ P.τ (n + 1) ∧
+        ∀ v, P.slots n (P.t (n + 1) v) = Seps (P.t n) R ε (P.slots n v)) ∧
+      P.Γ (n + 1) = c * L (P.t n) * P.τ (n + 1)) ∧
+    (HasStepReal c → ∀ KR : Submodule ℝ K0, IsRealForm KR → (∀ x ∈ KR, t0 x ∈ KR) →
+      ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ (∃ R : P.RealStr, HEq (R.KR 0) KR) ∧ ∀ n,
+      P.τ (n + 1) ≤ b (P.blocks n) (P.nums n) ∧
+      (∃ (R : Pw (P.D (n + 1) - 1) (P.K n) →L[ℂ] Pw (P.D (n + 1) - 1) (P.K n)) (ε : ℝ),
+        IsStep c (P.t n) (P.τ (n + 1)) (P.D (n + 1)) R ∧ 0 < ε ∧ ε * ‖R‖ ≤ P.τ (n + 1) ∧
+        ∀ v, P.slots n (P.t (n + 1) v) = Seps (P.t n) R ε (P.slots n v)) ∧
+      P.Γ (n + 1) = c * L (P.t n) * P.τ (n + 1)) ∧
+    (∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ P.T5 ∧ P.T6) ∧
+    (∀ KR : Submodule ℝ K0, IsRealForm KR → (∀ x ∈ KR, t0 x ∈ KR) →
+      ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ (∃ R : P.RealStr, HEq (R.KR 0) KR) ∧ P.T5 ∧ P.T6) :=
+  ⟨fun hstep => lem_construction hc hstep t0 h0 hd0 hn0 b hb,
+    fun hstep KR hKR htR => lem_construction_real hc hstep t0 h0 hd0 hn0 KR hKR htR b hb,
+    exists_tower_T5_T6 t0 h0 hd0 hn0,
+    fun KR hKR htR => exists_real_tower_T5_T6 t0 h0 hd0 hn0 KR hKR htR⟩
 
 end ConvexISP

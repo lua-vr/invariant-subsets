@@ -23,6 +23,7 @@ The limit space is any complete `H` with isometries `J n : K_n → H` compatible
 -/
 import Minimal.Main
 import Mathlib
+import VersoBlueprint
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -39,12 +40,16 @@ section Block
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
-/-- The numbers `Σ_{j=2}^{d-1} j|a_j|` for the polynomials `q_A = Σ_{j=2}^{d-1} a_j z^j` with
-`‖q_A(t)‖ ≤ 1` (§5.1). -/
+/-- The numbers $`\sum_{j=2}^{d-1} j|a_j|` for the polynomials $`q_A = \sum_{j=2}^{d-1} a_j z^j`
+with $`\|q_A(t)\| \le 1`. -/
+@[blueprint]
 def Lset (t : K →L[ℂ] K) : Set ℝ :=
   {x | ∃ q : ℂ[X], X ^ 2 ∣ q ∧ q.natDegree < finrank ℂ K ∧ ‖aeval t q‖ ≤ 1 ∧ x = ell q}
 
-/-- §5.1: `L(t) = max{1, sup_{A ∈ I₁(t)} Σ_{j=2}^{d-1} j|a_j|}`. -/
+/-- The coefficient bound of a block:
+$$`L(t) = \max\Bigl\{1, \sup_{A \in \mathcal{I}_1(t)} \sum_{j=2}^{d-1} j|a_j|\Bigr\},`
+where $`A = q_A(t)` with $`q_A(z) = \sum_{j=2}^{d-1} a_j z^j`. -/
+@[blueprint]
 def L (t : K →L[ℂ] K) : ℝ := max 1 (sSup (Lset t))
 
 theorem one_le_L (t : K →L[ℂ] K) : 1 ≤ L t := le_max_left _ _
@@ -56,25 +61,31 @@ section Slots
 variable {K K' : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   [NormedAddCommGroup K'] [InnerProductSpace ℂ K'] {m : ℕ}
 
-/-- `A ⊗ I_D` on `K' ≅ K^D`. -/
+/-- The operator $`A \otimes I_D` on $`K' \cong K^D`, which acts as $`A` in every slot. -/
+@[blueprint]
 def slotLift (e : K' ≃ₗᵢ[ℂ] Pw m K) (A : K →L[ℂ] K) : K' →L[ℂ] K' :=
   e.symm.toLinearIsometry.toContinuousLinearMap ∘L IspMinimal.lift m A ∘L
     e.toLinearIsometry.toContinuousLinearMap
 
-/-- `V_- = √2 ι_-^*` on `K' ≅ K^D`. -/
+/-- $`V_- = \sqrt{2}\,\iota_-^*` on $`K' \cong K^D`. -/
+@[blueprint]
 def slotVm (e : K' ≃ₗᵢ[ℂ] Pw m K) : K' →L[ℂ] K :=
   Vminus m K ∘L e.toLinearIsometry.toContinuousLinearMap
 
-/-- `V_+ = √2 ι_+^*` on `K' ≅ K^D`. -/
+/-- $`V_+ = \sqrt{2}\,\iota_+^*` on $`K' \cong K^D`. -/
+@[blueprint]
 def slotVp (e : K' ≃ₗᵢ[ℂ] Pw m K) : K' →L[ℂ] K :=
   Vplus m K ∘L e.toLinearIsometry.toContinuousLinearMap
 
-/-- `A₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ A₊` on `K' ≅ K^D`. -/
+/-- $`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+ = \iota_- A_- \iota_-^* + \iota_+ A_+ \iota_+^*`
+on $`K' \cong K^D`. -/
+@[blueprint]
 def slotSep (e : K' ≃ₗᵢ[ℂ] Pw m K) (Am Ap : K →L[ℂ] K) : K' →L[ℂ] K' :=
   e.symm.toLinearIsometry.toContinuousLinearMap ∘L sepOp m Ap Am ∘L
     e.toLinearIsometry.toContinuousLinearMap
 
-/-- `ι = (ι_- + ι_+)/√2 : K → K' ≅ K^D`. -/
+/-- The isometry $`\iota = (\iota_- + \iota_+)/\sqrt{2} : K \to K' \cong K^D`. -/
+@[blueprint]
 def slotι (e : K' ≃ₗᵢ[ℂ] Pw m K) : K →L[ℂ] K' :=
   e.symm.toLinearIsometry.toContinuousLinearMap ∘L Vmap m K
 
@@ -108,7 +119,8 @@ theorem norm_slotLift_le (e : K' ≃ₗᵢ[ℂ] Pw m K) (A : K →L[ℂ] K) : �
   rw [LinearIsometryEquiv.norm_map]
   exact mul_le_mul_of_nonneg_right (norm_lift_le A) (norm_nonneg _)
 
-/-- `(A ⊗ I_D) ι = ι A`. -/
+/-- $`(A \otimes I_D)\iota = \iota A`. -/
+@[blueprint]
 theorem slotLift_slotι (e : K' ≃ₗᵢ[ℂ] Pw m K) (A : K →L[ℂ] K) (v : K) :
     slotLift e A (slotι e v) = slotι e (A v) := by
   simp [slotLift_apply, IspMinimal.lift_Vmap]
@@ -117,15 +129,28 @@ end Slots
 
 /-! ### Towers (Definition 5.1) -/
 
-/-- **Definition 5.1** (`def:tower`): a tower.  Blocks `(K_n, t_n)`, `n ≥ 0`, with `‖t_n‖ ≤ 1`, integers
-`D_n ≥ 3` with `K_n = K_{n-1}^{D_n}` for `n ≥ 1` (the identification is `slots (n - 1)`), and positive numbers
-`τ_n, µ_n, Γ_n`, `n ≥ 1` (the values `D 0`, `τ 0`, `µ 0`, `Γ 0` are not used), subject to (T1)–(T4).  Statements
-"for every `n ≥ 1`" are written with `n + 1`. -/
+/-- A tower consists of blocks $`(K_n, t_n)`, $`n \ge 0`, with $`\|t_n\| \le 1`, of integers
+$`D_n \ge 3` with $`K_n = K_{n-1}^{D_n}` for $`n \ge 1`, and of positive numbers
+$`\tau_n, \mu_n, \Gamma_n`, $`n \ge 1`, such that for every $`n \ge 1`:
+(T1) Near: $`\|t_n - t_{n-1} \otimes I_{D_n}\| \le \tau_n`, and $`\tau_{n+1} \le \tau_n/2`;
+(T2) Reach: if $`v, w \in K_n` satisfy $`\|v\|, \|w\| \le 2` and
+$`\|V_n^- v\|, \|V_n^+ w\| \ge 1/2`, then $`\operatorname{Re}\langle Av, w\rangle \ge \mu_n` for some
+$`A \in \mathcal{I}_1(t_n)`;
+(T3) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t_{n-1})` there is $`A \in \mathcal{I}_1(t_n)` with
+$`\|A - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le \Gamma_n`;
+(T4) Schedule: $`2L(t_n)\tau_{n+1} \le \Gamma_{n+1}` and $`\sum_{m>n}\Gamma_m \le \mu_n/4`.
+
+The identification $`K_n = K_{n-1}^{D_n}` is the field `slots (n - 1)`; the values `D 0`, `τ 0`,
+`μ 0`, `Γ 0` are not used, and the conditions for $`n \ge 1` are written with `n + 1`. -/
+@[blueprint "def:tower"]
 structure Tower where
   /-- the spaces `K_n` -/
   K : ℕ → Type
+  /-- the norm of `K_n` -/
   [nacg : ∀ n, NormedAddCommGroup (K n)]
+  /-- the inner product of `K_n` -/
   [ips : ∀ n, InnerProductSpace ℂ (K n)]
+  /-- `K_n` is finite-dimensional -/
   [fd : ∀ n, FiniteDimensional ℂ (K n)]
   /-- the operators `t_n` -/
   t : ∀ n, K n →L[ℂ] K n
@@ -141,11 +166,17 @@ structure Tower where
   three_le_D : ∀ n, 3 ≤ D (n + 1)
   /-- `K_{n+1} = K_n^{D_{n+1}}` -/
   slots : ∀ n, K (n + 1) ≃ₗᵢ[ℂ] Pw (D (n + 1) - 1) (K n)
+  /-- the perturbation bounds `τ_n` -/
   τ : ℕ → ℝ
+  /-- the Reach constants `μ_n` -/
   μ : ℕ → ℝ
+  /-- the Split errors `Γ_n` -/
   Γ : ℕ → ℝ
+  /-- `τ_n > 0` -/
   τ_pos : ∀ n, 0 < τ (n + 1)
+  /-- `μ_n > 0` -/
   μ_pos : ∀ n, 0 < μ (n + 1)
+  /-- `Γ_n > 0` -/
   Γ_pos : ∀ n, 0 < Γ (n + 1)
   /-- (T1) Near, first half: `‖t_n − t_{n-1} ⊗ I_{D_n}‖ ≤ τ_n` -/
   near : ∀ n, ‖t (n + 1) - slotLift (slots n) (t n)‖ ≤ τ (n + 1)
@@ -174,10 +205,13 @@ instance (n : ℕ) : CompleteSpace (P.K n) := FiniteDimensional.completeSpace �
 /-- `d_n = dim K_n`. -/
 def d (n : ℕ) : ℕ := finrank ℂ (P.K n)
 
-/-- (T5) Decay: the tower is *fast* if `2 d_n τ_{n+1} ≤ 2^{-n d_n}` for every `n ≥ 0`. -/
+/-- (T5) Decay: the tower is fast if $`2d_n\tau_{n+1} \le 2^{-nd_n}` for every $`n \ge 0`, where
+$`d_n = \dim K_n`. -/
+@[blueprint]
 def T5 : Prop := ∀ n, 2 * (P.d n : ℝ) * P.τ (n + 1) ≤ (2 : ℝ)⁻¹ ^ (n * P.d n)
 
-/-- (T6) Super-decay: `τ_{n+1} ≤ exp(−2 n d_n²)` for every `n ≥ 1`. -/
+/-- (T6) Super-decay: $`\tau_{n+1} \le \exp(-2n\,d_n^2)` for every $`n \ge 1`. -/
+@[blueprint]
 def T6 : Prop := ∀ n, 1 ≤ n → P.τ (n + 1) ≤ Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))
 
 /-- `A ↦ A ⊗ I_{D_{n+1}}`, from `B(K_n)` to `B(K_{n+1})`. -/
@@ -222,7 +256,8 @@ theorem d_lt (n : ℕ) : P.d n < P.d (n + 1) := by
   have := P.d_pos n
   nlinarith
 
-/-- After Definition 5.1: `d_n = d_0 D_1 ⋯ D_n ≥ 3^n`. -/
+/-- After Definition 5.1: $`d_n = d_0 D_1 \cdots D_n \ge 3^n`. -/
+@[blueprint]
 theorem three_pow_le_d (n : ℕ) : 3 ^ n ≤ P.d n := by
   induction n with
   | zero => exact P.dim_pos
@@ -342,8 +377,10 @@ private theorem exists_up (n : ℕ) (A : P.K n →L[ℂ] P.K n) {k : ℕ} (hk : 
 
 variable [CompleteSpace H]
 
-/-- Existence of the amplification `\widehat A ∈ B(H)` of `A ∈ B(K_n)`: it acts on `K_m`, `m ≥ n`, as
-`A ⊗ I_{D_{n+1}} ⊗ ⋯ ⊗ I_{D_m}`, and `‖\widehat A‖ ≤ ‖A‖`. -/
+/-- Existence of the amplification $`\widehat A \in \mathcal{B}(H)` of $`A \in \mathcal{B}(K_n)`:
+it acts on $`K_m`, $`m \ge n`, as $`A \otimes I_{D_{n+1}} \otimes \cdots \otimes I_{D_m}`, and
+$`\|\widehat A\| \le \|A\|`. -/
+@[blueprint]
 theorem exists_hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
     ∃ Ah : H →L[ℂ] H, ‖Ah‖ ≤ ‖A‖ ∧
       ∀ m, n ≤ m → ∀ v : P.K m, Ah (J m v) = J m (P.ampSeq n A m v) := by
@@ -401,7 +438,8 @@ theorem exists_hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
   filter_upwards [eventually_ge_atTop m] with i hi
   exact (key m hm v i (by omega)).symm
 
-/-- The **amplification** `\widehat A ∈ B(H)` of `A ∈ B(K_n)` (§5.2). -/
+/-- The amplification $`\widehat A \in \mathcal{B}(H)` of $`A \in \mathcal{B}(K_n)`. -/
+@[blueprint]
 def hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) : H →L[ℂ] H := Classical.choose (P.exists_hat J hJ n A)
 
 /-- `‖\widehat A‖ ≤ ‖A‖` (the paper states equality; only `≤` is used). -/
@@ -440,13 +478,15 @@ theorem hat_zero (n : ℕ) : P.hat J hJ n 0 = 0 := by
   have := P.hat_sub J hJ n 0 0
   rwa [sub_zero, sub_self] at this
 
-/-- `\widehat{A ⊗ I_{D_{n+1}}} = \widehat A`. -/
+/-- $`\widehat{A \otimes I_{D_{n+1}}} = \widehat A`. -/
+@[blueprint]
 theorem hat_amp1 (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
     P.hat J hJ (n + 1) (P.amp1 n A) = P.hat J hJ n A := by
   refine P.ext_levels J hJ (n + 1) _ _ fun m hm v => ?_
   rw [hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ (by omega), P.ampSeq_amp1 n A hm]
 
-/-- §5.2: `‖\widehat t_{n+1} − \widehat t_n‖ ≤ τ_{n+1}` (from (T1)). -/
+/-- $`\|\widehat t_{n+1} - \widehat t_n\| = \|t_{n+1} - t_n \otimes I_{D_{n+1}}\| \le \tau_{n+1}`, by (T1). -/
+@[blueprint]
 theorem norm_hat_succ_sub_le (n : ℕ) :
     ‖P.hat J hJ (n + 1) (P.t (n + 1)) - P.hat J hJ n (P.t n)‖ ≤ P.τ (n + 1) := by
   rw [← P.hat_amp1 J hJ n (P.t n), ← hat_sub]
@@ -467,7 +507,8 @@ theorem cauchySeq_hat : CauchySeq fun n => P.hat J hJ n (P.t n) := by
   rw [show k + 1 = 0 + 1 + k by ring]
   exact P.τ_le 0 k
 
-/-- The **limit operator** `T = lim \widehat t_n` (norm limit) on the limit space (§5.2). -/
+/-- The limit operator $`T = \lim_n \widehat t_n`, a norm limit on the limit space $`H`. -/
+@[blueprint]
 def limitOp : H →L[ℂ] H := limUnder atTop fun n => P.hat J hJ n (P.t n)
 
 theorem tendsto_limitOp :
@@ -498,6 +539,17 @@ theorem norm_limitOp_sub_hat_le (n : ℕ) :
   have e : P.τ (n + 1) / (1 - 1 / 2) = 2 * P.τ (n + 1) := by ring
   rw [e] at h
   exact h
+
+/-- The estimates (5.1) for the limit operator $`T`:
+$$`\|T\| \le 1, \qquad \|\widehat t_n\| \le 1, \qquad \widehat t_n^{\,d_n} = 0, \qquad \|T - \widehat t_n\| \le 2\tau_{n+1} \qquad (n \ge 0).`
+They follow from $`\sum_{m>n}\tau_m \le 2\tau_{n+1}`. -/
+@[blueprint "eq:T-tail"]
+theorem limitOp_estimates :
+    ‖P.limitOp J hJ‖ ≤ 1 ∧ ∀ n, ‖P.hat J hJ n (P.t n)‖ ≤ 1 ∧
+      P.hat J hJ n (P.t n) ^ P.d n = 0 ∧
+      ‖P.limitOp J hJ - P.hat J hJ n (P.t n)‖ ≤ 2 * P.τ (n + 1) :=
+  ⟨P.norm_limitOp_le J hJ, fun n =>
+    ⟨P.norm_hat_t_le J hJ n, P.hat_t_pow J hJ n, P.norm_limitOp_sub_hat_le J hJ n⟩⟩
 
 end Limit
 

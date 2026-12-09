@@ -1,7 +1,7 @@
 /-
-`convex-ISP-05.tex`, §6.a, the paragraph after Proposition 6.3 (.tex l.1721): for towers of real
-blocks and real `w`, the operators `λ(I + wT)` of Theorem C(a), `λ ∉ ℝ`, `|λ| ≥ 1`, satisfy `(R_1)`
-but not `(R_4)`, and they have a non-trivial weakly closed invariant set.
+`convex-ISP-05.tex`, §6.a, the paragraph after Proposition 6.4: for real towers (Definition 5.1)
+and real `w`, the operators `λ(I + wT)` of Theorem C(a), `λ ∉ ℝ`, `|λ| ≥ 1`, satisfy `(R_1)` but
+not `(R_3)`, and they have a non-trivial weakly closed invariant set.
 
 This file also identifies the predicate `IsRealStr` of `Convex/RealForms.lean` with `IsRealForm` of
 `Convex/TowerReal.lean`. The result depends on `Tower.RealStr.isRealForm_HR` (`H = H_ℝ ⊕ iH_ℝ` for
@@ -29,13 +29,15 @@ namespace Tower
 variable {P : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   (R : P.RealStr) (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
-/-- §6.a (.tex l.1721): for a tower of real blocks with (T6), real `w ≠ 0` and `λ ∉ ℝ`, `|λ| ≥ 1`,
-the operator `λ(I + wT)` satisfies `(R_1)` but not `(R_4)`, and `E = {c u : c ∈ ℂ, u ∈ H_ℝ}` is a
-non-trivial weakly closed invariant set for it. -/
+/-- For a real tower with (T6), real $`w \ne 0` and $`\lambda \notin \mathbb{R}`, $`|\lambda| \ge 1`,
+the operator $`\lambda(I + wT)` satisfies $`(R_1)` but not $`(R_3)`, and
+$`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` is a non-trivial weakly closed invariant set
+for it. -/
+@[blueprint]
 theorem RealStr.weak (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) (hlam : lam.im ≠ 0)
     (hlam1 : 1 ≤ ‖lam‖) :
     HasR (lam • (1 + (w : ℂ) • P.limitOp J hJ)) 1 ∧
-      ¬HasR (lam • (1 + (w : ℂ) • P.limitOp J hJ)) 4 ∧
+      ¬HasR (lam • (1 + (w : ℂ) • P.limitOp J hJ)) 3 ∧
       IsNontrivialWeaklyClosedInvariant (⇑(lam • (1 + (w : ℂ) • P.limitOp J hJ)))
         (realCone (R.HR J)) := by
   have hreal : IsRealStr (R.HR J) := (isRealStr_iff_isRealForm _).2 (R.isRealForm_HR J hJ)
@@ -53,7 +55,7 @@ theorem RealStr.weak (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) (hlam : la
     rw [this] at hdim
     norm_num at hdim
   refine ⟨(lemma_R_a _).2 ((P.thmC_a J hJ h6).2.2 lam hlam hlam1 (w : ℂ) (by exact_mod_cast hw)).1,
-    not_hasR_four hreal hdimR _ hB lam,
+    not_hasR_three hreal hdimR _ hB lam,
     realCone_nontrivialWeaklyClosedInvariant hreal hdimR _ hB lam⟩
 
 end Tower
