@@ -3,19 +3,19 @@ import VersoManual
 import VersoBlueprint
 import VersoBlueprint.Commands.Graph
 import VersoBlueprint.Commands.Summary
-import Blueprint.Bibliography
-import Blueprint.Chapters.Introduction
-import Blueprint.Chapters.Criterion
-import Blueprint.Chapters.Towers
-import Blueprint.Chapters.Limit
-import Blueprint.Chapters.RowSystems
-import Blueprint.Chapters.TwoEndedStep
-import Blueprint.Chapters.ConversionStep
-import Blueprint.Chapters.Recursion
+import Blueprint.Hyp.Bibliography
+import Blueprint.Hyp.Chapters.Introduction
+import Blueprint.Hyp.Chapters.Criterion
+import Blueprint.Hyp.Chapters.Towers
+import Blueprint.Hyp.Chapters.Limit
+import Blueprint.Hyp.Chapters.RowSystems
+import Blueprint.Hyp.Chapters.TwoEndedStep
+import Blueprint.Hyp.Chapters.ConversionStep
+import Blueprint.Hyp.Chapters.Recursion
 
 open Verso.Genre Manual Informal
 
-open Blueprint.Chapters
+open Blueprint.Hyp.Chapters
 
 #doc (Manual) "A bounded operator on ℓ² without non-trivial closed invariant subsets" =>
 

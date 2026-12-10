@@ -85,6 +85,12 @@ weak.verso.blueprint.autoDeps = true
 name = "Blueprint"
 precompileModules = false
 
+# One executable per blueprint: the dependency graph and the summary contain every `@[blueprint]`
+# node in the executable's environment.
 [[lean_exe]]
-name = "blueprint-gen"
-root = "BlueprintMain"
+name = "blueprint-hyp"
+root = "BlueprintHypMain"
+
+[[lean_exe]]
+name = "blueprint-convex"
+root = "BlueprintConvexMain"

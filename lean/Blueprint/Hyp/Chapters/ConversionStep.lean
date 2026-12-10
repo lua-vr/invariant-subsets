@@ -1,7 +1,7 @@
 import VersoManual
 import VersoBlueprint
 import Blueprint.Commands
-import Blueprint.Bibliography
+import Blueprint.Hyp.Bibliography
 import Hyp.CStep
 import Hyp.StepAux
 

@@ -1,3 +1,6 @@
 import Blueprint.Bibliography
 import Blueprint.Commands
-import Blueprint.Index
+import Blueprint.Convex.Index
+import Blueprint.Hyp.Index
+import Blueprint.Main
+import Blueprint.StylePatches
