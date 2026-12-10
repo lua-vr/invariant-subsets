@@ -1,0 +1,170 @@
+import VersoManual
+import VersoBlueprint
+import Blueprint.Commands
+import Blueprint.Convex.Bibliography
+import Convex.RealScalars
+import Convex.TwoHalfSpaces
+
+open Verso.Genre Informal
+open ConvexISP
+
+set_option verso.blueprint.foldCodeBlocks true
+
+-- TODO: once `Convex/TheoremC.lean` builds past its `#exit`, import `Convex.WeakTower`, write
+-- `{bpref "thm:C"}[]` for "Theorem C" and place `{blueprint_decl Tower.RealStr.weak}` after the
+-- discussion of $`(R_2)`.
+
+#doc (Manual) "Weakly closed invariant sets and real scalars" =>
+%%%
+htmlSplit := .never
+%%%
+
+# Weakly closed invariant sets
+
+Let $`Q` be a quasinilpotent operator with trivial lattice. Then $`Q^nx \to 0` for every $`x`, so the
+closure of the orbit of $`x \ne 0` is the compact countable set $`\{0\} \cup \{Q^nx : n \ge 0\}`,
+although its closed linear span is the whole space.
+
+{blueprint_decl Quasinilpotent.tendsto_pow_apply}
+
+{blueprint_decl Quasinilpotent.closure_orbit}
+
+The operators of {bpref "cor:B1"}[] and of Theorem C lie between the convex and the hypercyclic
+property. To compare them with weak hypercyclicity, let $`H \ne \{0\}` be a complex Hilbert space and
+$`S \in \mathcal B(H)`. By {bpref "lem:convex-basic"}[], $`S \in \mathcal C_{\mathrm{triv}}(H)` if
+and only if every non-zero orbit meets every open real half-space.
+
+{blueprint_decl halfSpace}
+
+{blueprint_decl HasR}
+
+{blueprint_decl IsWeaklyClosed}
+
+{blueprint_decl IsWeaklyHypercyclic}
+
+{blueprint_decl IsNontrivialWeaklyClosedInvariant}
+
+{blueprint_decl lemma_R}
+
+Part (a) is {bpref "lem:convex-basic"}[](iii). For (b), every finite intersection of open half-spaces
+is weakly open, and conversely every non-empty weakly open set contains a non-empty intersection of
+$`4m` open half-spaces, since $`\operatorname{Im}\langle u, y \rangle = \operatorname{Re}\langle u, iy
+\rangle`. The weak closure of an orbit is a weakly closed invariant set, because $`S` is weakly
+continuous.
+
+{blueprint_decl lemma_R_a}
+
+{blueprint_decl hasR_of_weaklyHypercyclic}
+
+{blueprint_decl weaklyHypercyclic_of_hasR}
+
+{blueprint_decl weakClosure_invariant}
+
+{blueprint_decl weaklyHypercyclic_iff_no_weaklyClosed}
+
+{blueprint_decl lemma_R_b}
+
+For operators which come from a real structure there is a simple obstruction to weak
+hypercyclicity.
+
+{blueprint_decl real_forms}
+
+Write $`v = p + iq` with $`p, q \in H_\mathbb R`. Then $`v \in E` if and only if $`p` and $`q` are
+linearly dependent over $`\mathbb R`, a condition expressed by weakly continuous functions of $`v`; so
+$`E` is weakly closed. For orthonormal $`a, b \in H_\mathbb R` put $`X(v) = \langle p, a \rangle`,
+$`Y(v) = \langle q, b \rangle`, $`U(v) = \langle p, b \rangle`, $`V(v) = \langle q, a \rangle` and
+$`Z = \frac12(U + V)`. On $`E` we have $`XY = UV \le Z^2`, while on the intersection of the half-spaces
+$`X - Z > 0`, $`Y - Z > 0`, $`Z > 0` we have $`XY > Z^2`; the intersection contains
+$`2a + b + i(a + 2b)`.
+
+{blueprint_decl realCone}
+
+{blueprint_decl threeHalfSpaces}
+
+{blueprint_decl realCone_invariant}
+
+{blueprint_decl mem_realCone_iff}
+
+{blueprint_decl realCone_weaklyClosed}
+
+{blueprint_decl realCone_nontrivial}
+
+{blueprint_decl threeHalfSpaces_nonempty}
+
+{blueprint_decl realCone_disjoint_threeHalfSpaces}
+
+{blueprint_decl realCone_nontrivialWeaklyClosedInvariant}
+
+{blueprint_decl not_hasR_three}
+
+{blueprint_decl not_forall_weaklyHypercyclic}
+
+Three is the least number of half-spaces with this property.
+
+{blueprint_decl realCone_meets_two}
+
+With the real-linear map $`L(v) = (\operatorname{Re}\langle v, y_1 \rangle, \operatorname{Re}\langle v,
+y_2 \rangle)`, it suffices to show $`L(E) = L(H)`. If neither $`L(H_\mathbb R)` nor $`L(iH_\mathbb R)` is
+all of $`L(H)`, they are two distinct lines in $`\mathbb R^2`; since a real vector space is not the
+union of two proper subspaces, some $`u \in H_\mathbb R` has $`L(u) \ne 0` and $`L(iu) \ne 0`, and then
+$`L(\mathbb Cu) = \mathbb R^2` with $`\mathbb Cu \subset E`.
+
+{blueprint_decl exists_eq_smul_add_smul}
+
+For particular operators there are other obstructions to $`(R_2)`. If $`\lambda/|\lambda|` is a root of
+unity, the numbers $`\langle (\lambda B)^nx, a \rangle` lie on finitely many lines through $`0`, and
+an open sector avoiding them is an intersection of two half-spaces which the orbit misses.
+
+{blueprint_decl not_hasR_two_of_root}
+
+The paper also shows that an invertible operator with $`r(S^{-1}) < 1` does not have $`(R_2)`, by a
+random choice of the vector $`y`; this is not formalized. For real towers and real $`w`, the operators
+$`\lambda(I + wT)` of Theorem C(a) therefore satisfy $`(R_1)` but not $`(R_3)`. Whether they have
+$`(R_2)` when $`|\lambda| = 1` and $`\lambda` is not a root of unity is open; {bpref "prop:R2"}[] shows
+that the set $`E` does not decide this question.
+
+# Real scalars and positivity
+
+For $`\lambda = 1` the operators $`I + wT` are not covered by Corollary B1. A bound
+$`\operatorname{Re}\langle (I + T)^nx, y \rangle \le C` only gives $`\operatorname{Re}F_{x,y} \le C` on
+$`[0, \infty)`, and one-sided bounds do not control Taylor coefficients. There are also genuine
+obstructions: an invariant closed convex cone of $`T` is invariant under $`I + T`, and if $`T` is the
+complexification of a real operator, then $`\lambda(I + wT)` leaves $`H_\mathbb R` invariant for all
+real $`\lambda` and $`w`.
+
+{blueprint_decl one_sided_example}
+
+{blueprint_decl cone_invariant}
+
+More generally, by {bpref "rem:realification"}[], for real $`\lambda` and $`w` the operator
+$`\lambda(I + wT)` has no non-trivial closed invariant convex set if and only if its realification has
+none; in particular $`T_{\mathrm{rl}}` must have trivial lattice. The following complement to Theorem
+C(b) shows that this condition suffices for $`\lambda \le -1` if, in addition, $`T \in \mathrm{SA}(X)`.
+
+{blueprint_decl ctriv_real_iff}
+
+{blueprint_decl ltriv_rl_of_ctriv}
+
+{blueprint_decl prop_negative}
+
+Every closed complex subspace is a closed real subspace, so $`\operatorname{Lat}(T)` is trivial, and
+$`T_{\mathrm{rl}} \in \mathrm{SA}(H_{\mathrm{rl}})` with the nilpotent operators $`(N_j)_{\mathrm{rl}}`.
+For non-real $`\lambda` with $`|\lambda| \ge 1`, {bpref "cor:B1"}[] applies; for $`\lambda = -\rho`
+with $`\rho \ge 1`, {bpref "cor:B2"}[] for $`T_{\mathrm{rl}}` and {bpref "rem:realification"}[] apply;
+for $`|\lambda| < 1`, {bpref "lem:necessary"}[](b) applies.
+
+{blueprint_decl ltriv_of_ltriv_rl}
+
+{blueprint_decl SA.restrictScalars}
+
+Operators as in this proposition exist: the tower of Theorem B of {citet Bad26b}[], built with the
+phase $`e^{i\pi/4}` and with the additional bounds (T6), has a limit operator $`T \in \mathrm{SA}(H)`
+with $`\operatorname{Lat}(T_{\mathrm{rl}})` trivial. The proof of the latter produces polynomials
+$`p_n` with real coefficients such that $`p_n(T) \to iT^2` in the strong operator topology; the last
+step of that argument is formalized, while the existence statement is cited.
+
+{blueprint_decl ltriv_rl_of_real_polys}
+
+{blueprint_decl exists_SA_ltriv_rl}
+
+For such an operator $`T` and real $`w \ne 0`, the values $`\lambda \in [1, \infty)` remain undecided.
