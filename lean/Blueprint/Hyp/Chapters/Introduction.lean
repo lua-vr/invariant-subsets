@@ -1,7 +1,7 @@
 import VersoManual
 import VersoBlueprint
 import Blueprint.Commands
-import Blueprint.Bibliography
+import Blueprint.Hyp.Bibliography
 import Statement
 import Solution
 

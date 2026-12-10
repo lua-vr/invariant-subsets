@@ -34,11 +34,14 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 ## Blueprint
 
-    lake exe blueprint-gen
+There are two blueprints:
 
-writes the blueprint to `_out/html-multi/`. The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`; the chapters in `Blueprint/Chapters/` connect them with prose.
+    lake exe blueprint-hyp      # writes _out/hyp/html-multi/
+    lake exe blueprint-convex   # writes _out/convex/html-multi/
 
-Pushes to the `blueprint` branch publish it at <https://invariant-subsets.pages.dev/> (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
+The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`, respectively in `Convex/`; the chapters in `Blueprint/Hyp/Chapters/` and `Blueprint/Convex/Chapters/` connect them with prose. Each blueprint has its own executable, since the dependency graph contains every `@[blueprint]` node the executable imports.
+
+Pushes to the `blueprint` branch publish the Hyp blueprint at <https://invariant-subsets.pages.dev/> and the Convex blueprint at <https://invariant-subsets.pages.dev/convex/> (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
 
 ## License
 

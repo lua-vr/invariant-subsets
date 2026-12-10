@@ -1,10 +1,17 @@
 import VersoManual
-import VersoBlueprint.PreviewManifest
-import Blueprint.Index
+import Blueprint.StylePatches
+
+/-!
+The rendering configuration shared by the executables `blueprint-hyp` and `blueprint-convex`. Each
+executable imports only its own blueprint, since the dependency graph and the summary contain every
+`@[blueprint]` node in the executable's environment.
+-/
 
 open Verso Doc
 open Verso.Genre Manual
 open Verso.Output.Html.ContentSecurityPolicy
+
+namespace Blueprint
 
 /-- The inline script that `reloadserver` (run by `blueprint.sh`) injects into each page, verbatim:
 the Content-Security-Policy allows it by its hash. -/
@@ -29,13 +36,13 @@ def reloadServerScript : String :=
 
 /-- The dependency graph loads d3 and d3-graphviz from jsDelivr, and d3-graphviz compiles Graphviz
 to WebAssembly; verso-blueprint does not add either to the Content-Security-Policy. -/
-def main (args : List String) : IO UInt32 := do
+def renderConfig : IO RenderConfig := do
   let jsDelivr ← IO.ofExcept <| Host.ofString "cdn.jsdelivr.net"
-  Informal.PreviewManifest.blueprintMainWithPreviewData
-    (%doc Blueprint.Index)
-    args
-    (config := { contentSecurityPolicy :=
+  return {
+    extraHead := styleHead
+    contentSecurityPolicy :=
       { allowWebAssemblyCompilation := true
         extraScriptSources := #[{ scheme := some .https, host := jsDelivr }]
-        extraInlineScripts := #[reloadServerScript] } })
-    (extensionImpls := by exact extension_impls%)
+        extraInlineScripts := #[reloadServerScript] } }
+
+end Blueprint

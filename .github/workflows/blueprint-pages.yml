@@ -56,16 +56,23 @@ jobs:
             ${{ runner.os }}-lean-build-v1-
       - name: Get Mathlib cache
         run: lake exe cache get || true
+      # The Hyp blueprint at the root of the site, the Convex blueprint under /convex/.
       - name: Build Blueprint site
         run: |
-          lake exe blueprint-gen
-          test -f _out/html-multi/index.html
-          test -f _out/html-multi/-verso-data/blueprint-manifest.json
+          lake exe blueprint-hyp
+          lake exe blueprint-convex
+          for b in hyp convex; do
+            test -f _out/$b/html-multi/index.html
+            test -f _out/$b/html-multi/-verso-data/blueprint-manifest.json
+          done
+          rm -rf _out/site
+          cp -r _out/hyp/html-multi _out/site
+          cp -r _out/convex/html-multi _out/site/convex
       - name: Upload site artifact
         uses: actions/upload-artifact@v7
         with:
           name: blueprint-site
-          path: lean/_out/html-multi
+          path: lean/_out/site
           include-hidden-files: true
           retention-days: 7
 
