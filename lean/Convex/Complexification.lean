@@ -8,6 +8,7 @@ The vector `x + i y` of the paper is `ι x + I • ι y`, i.e. the map `w ↦ re
 operator norm is `sup_θ ‖x cos θ + y sin θ‖`, the norm chosen in the paper.
 -/
 import Mathlib
+import VersoBlueprint
 
 open Set Filter Topology
 
@@ -15,7 +16,11 @@ noncomputable section
 
 namespace ConvexISP
 
-/-- The complexification `X_ℂ` of a real normed space, realized as `ℂ →L[ℝ] X`. -/
+/-- For a real Banach space $`Y`, the complexification is $`Y_\mathbb{C} = Y \oplus iY` with the
+norm $`\|x+iy\| = \sup_\theta \|x\cos\theta + y\sin\theta\|`. It is realized as the space of
+continuous real-linear maps $`\mathbb{C} \to Y`, the vector $`x + iy` being
+$`w \mapsto (\operatorname{Re} w) x - (\operatorname{Im} w) y`. -/
+@[blueprint]
 def Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Type _ := ℂ →L[ℝ] X
 
 namespace Cx
@@ -114,8 +119,9 @@ lemma norm_ι (x : X) : ‖ι x‖ = ‖x‖ := by
 
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
-/-- The complexification `T_ℂ : X_ℂ → Y_ℂ` of a real operator `T : X → Y`,
-`T_ℂ (x + i y) = T x + i T y`. -/
+/-- For a continuous real-linear map $`T : Y \to Z` between real Banach spaces, the
+complexification $`T_\mathbb{C} : Y_\mathbb{C} \to Z_\mathbb{C}` is $`T_\mathbb{C}(x+iy) = Tx + iTy`,
+realized as $`L \mapsto T \circ L`. -/
 def map (T : X →L[ℝ] Y) : Cx X →L[ℂ] Cx Y where
   toFun L := ofCLM (T.comp (toCLM L))
   map_add' L M := by ext w; simp
@@ -128,6 +134,7 @@ def map (T : X →L[ℝ] Y) : Cx X →L[ℂ] Cx Y where
 @[simp] lemma map_ι (T : X →L[ℝ] Y) (x : X) : map T (ι x) = ι (T x) := by
   ext w; simp
 
+/-- $`\|T_\mathbb{C}\| = \|T\|` for $`T : Y \to Z`. -/
 lemma opNorm_map (T : X →L[ℝ] Y) : ‖map T‖ = ‖T‖ := by
   apply le_antisymm
   · exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun L =>
@@ -137,7 +144,10 @@ lemma opNorm_map (T : X →L[ℝ] Y) : ‖map T‖ = ‖T‖ := by
     rwa [map_ι, norm_ι, norm_ι] at this
 
 variable (X) in
-/-- The complexification of operators on `X`, as a ring homomorphism `ℬ(X) → ℬ(X_ℂ)`. -/
+/-- For an operator $`T` on a real Banach space $`Y`, the complexification $`T_\mathbb{C}` is
+$`T_\mathbb{C}(x+iy) = Tx + iTy`; here as a ring homomorphism
+$`\mathcal{B}(Y) \to \mathcal{B}(Y_\mathbb{C})`. -/
+@[blueprint]
 def complexify : (X →L[ℝ] X) →+* (Cx X →L[ℂ] Cx X) where
   toFun := map
   map_one' := by ext L w; rfl
@@ -163,12 +173,14 @@ lemma complexify_algebraMap (t : ℝ) :
     complexify X (algebraMap ℝ (X →L[ℝ] X) t) = algebraMap ℂ (Cx X →L[ℂ] Cx X) (t : ℂ) := by
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, complexify_smul, map_one]
 
-/-- `‖T_ℂ‖ = ‖T‖`, as stated in the paper. -/
+/-- $`\|T_\mathbb{C}\| = \|T\|`. -/
+@[blueprint]
 lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ :=
   opNorm_map T
 
-/-- The complexification of `ℝ` is `ℂ`: on `Cx ℝ = ℂ →L[ℝ] ℝ` the map is `M ↦ M 1 - i M i`,
-with inverse `z ↦ (w ↦ Re (z w))`. -/
+/-- $`\mathbb{R}_\mathbb{C} = \mathbb{C}` isometrically, $`x + iy \mapsto x + iy`. On maps
+$`M : \mathbb{C} \to \mathbb{R}` this is $`M \mapsto M(1) - i M(i)`, with inverse
+$`z \mapsto (w \mapsto \operatorname{Re}(zw))`. -/
 def realEquiv : Cx ℝ ≃ₗᵢ[ℂ] ℂ :=
   LinearIsometryEquiv.symm
     { toFun z := z • ι 1
@@ -188,14 +200,17 @@ def realEquiv : Cx ℝ ≃ₗᵢ[ℂ] ℂ :=
 
 @[simp] lemma realEquiv_symm_apply (z : ℂ) : realEquiv.symm z = z • ι 1 := rfl
 
-/-- The complexification `φ_ℂ` of a continuous real-linear functional,
-`φ_ℂ (x + i y) = φ x + i φ y`. -/
+/-- The complexification $`\varphi_\mathbb{C}` of a continuous real-linear functional $`\varphi`
+on $`Y`, $`\varphi_\mathbb{C}(x+iy) = \varphi(x) + i\varphi(y)`. It is the complexification of
+$`\varphi : Y \to \mathbb{R}` followed by $`\mathbb{R}_\mathbb{C} = \mathbb{C}`. -/
+@[blueprint]
 def dualCx (φ : X →L[ℝ] ℝ) : Cx X →L[ℂ] ℂ :=
   realEquiv.toLinearIsometry.toContinuousLinearMap.comp (map φ)
 
 @[simp] lemma dualCx_ι (φ : X →L[ℝ] ℝ) (x : X) : dualCx φ (ι x) = (φ x : ℂ) := by
   simp [dualCx]
 
+/-- $`\|\varphi_\mathbb{C}\| = \|\varphi\|`. -/
 lemma norm_dualCx (φ : X →L[ℝ] ℝ) : ‖dualCx φ‖ = ‖φ‖ := by
   rw [dualCx, LinearIsometry.norm_toContinuousLinearMap_comp, opNorm_map]
 
