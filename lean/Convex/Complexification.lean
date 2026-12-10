@@ -102,15 +102,44 @@ lemma eq_ι_add (L : Cx X) : L = ι (toCLM L 1) + Complex.I • ι (-(toCLM L Co
   rw [toCLM_apply L w]
   simp
 
+lemma norm_ι (x : X) : ‖ι x‖ = ‖x‖ := by
+  apply le_antisymm
+  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun w => ?_
+    show ‖w.re • x‖ ≤ _
+    rw [norm_smul, mul_comm]
+    exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm w) (norm_nonneg _)
+  · have := (toCLM (ι x)).le_opNorm 1
+    rw [norm_def]
+    simpa using this
+
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+
+/-- The complexification `T_ℂ : X_ℂ → Y_ℂ` of a real operator `T : X → Y`,
+`T_ℂ (x + i y) = T x + i T y`. -/
+def map (T : X →L[ℝ] Y) : Cx X →L[ℂ] Cx Y where
+  toFun L := ofCLM (T.comp (toCLM L))
+  map_add' L M := by ext w; simp
+  map_smul' z L := by ext w; simp
+  cont := (ContinuousLinearMap.compL ℝ ℂ X Y T).continuous
+
+@[simp] lemma toCLM_map (T : X →L[ℝ] Y) (L : Cx X) (w : ℂ) :
+    toCLM (map T L) w = T (toCLM L w) := rfl
+
+@[simp] lemma map_ι (T : X →L[ℝ] Y) (x : X) : map T (ι x) = ι (T x) := by
+  ext w; simp
+
+lemma opNorm_map (T : X →L[ℝ] Y) : ‖map T‖ = ‖T‖ := by
+  apply le_antisymm
+  · exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun L =>
+      ContinuousLinearMap.opNorm_comp_le T (toCLM L)
+  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => ?_
+    have := (map T).le_opNorm (ι x)
+    rwa [map_ι, norm_ι, norm_ι] at this
+
 variable (X) in
-/-- The complexification `T_ℂ` of an operator `T` on a real space, `T_ℂ (x + i y) = T x + i T y`;
-as a ring homomorphism `ℬ(X) → ℬ(X_ℂ)`. -/
+/-- The complexification of operators on `X`, as a ring homomorphism `ℬ(X) → ℬ(X_ℂ)`. -/
 def complexify : (X →L[ℝ] X) →+* (Cx X →L[ℂ] Cx X) where
-  toFun T :=
-    { toFun := fun L => ofCLM (T.comp (toCLM L))
-      map_add' := fun L M => by ext w; simp
-      map_smul' := fun z L => by ext w; simp
-      cont := (ContinuousLinearMap.compL ℝ ℂ X X T).continuous }
+  toFun := map
   map_one' := by ext L w; rfl
   map_mul' S T := by ext L w; rfl
   map_zero' := by ext L w; rfl
@@ -119,8 +148,8 @@ def complexify : (X →L[ℝ] X) →+* (Cx X →L[ℂ] Cx X) where
 @[simp] lemma toCLM_complexify (T : X →L[ℝ] X) (L : Cx X) (w : ℂ) :
     toCLM (complexify X T L) w = T (toCLM L w) := rfl
 
-@[simp] lemma complexify_ι (T : X →L[ℝ] X) (x : X) : complexify X T (ι x) = ι (T x) := by
-  ext w; simp
+@[simp] lemma complexify_ι (T : X →L[ℝ] X) (x : X) : complexify X T (ι x) = ι (T x) :=
+  map_ι T x
 
 lemma complexify_pow_ι (T : X →L[ℝ] X) (n : ℕ) (x : X) :
     (complexify X T ^ n) (ι x) = ι ((T ^ n) x) := by
@@ -134,49 +163,41 @@ lemma complexify_algebraMap (t : ℝ) :
     complexify X (algebraMap ℝ (X →L[ℝ] X) t) = algebraMap ℂ (Cx X →L[ℂ] Cx X) (t : ℂ) := by
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, complexify_smul, map_one]
 
-lemma norm_ι (x : X) : ‖ι x‖ = ‖x‖ := by
-  apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun w => ?_
-    show ‖w.re • x‖ ≤ _
-    rw [norm_smul, mul_comm]
-    exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm w) (norm_nonneg _)
-  · have := (toCLM (ι x)).le_opNorm 1
-    rw [norm_def]
-    simpa using this
-
 /-- `‖T_ℂ‖ = ‖T‖`, as stated in the paper. -/
-lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ := by
-  apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun L => ?_
-    exact ContinuousLinearMap.opNorm_comp_le T (toCLM L)
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => ?_
-    have := (complexify X T).le_opNorm (ι x)
-    rwa [complexify_ι, norm_ι, norm_ι] at this
+lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ :=
+  opNorm_map T
+
+/-- The complexification of `ℝ` is `ℂ`: on `Cx ℝ = ℂ →L[ℝ] ℝ` the map is `M ↦ M 1 - i M i`,
+with inverse `z ↦ (w ↦ Re (z w))`. -/
+def realEquiv : Cx ℝ ≃ₗᵢ[ℂ] ℂ :=
+  LinearIsometryEquiv.symm
+    { toFun z := z • ι 1
+      invFun M := (toCLM M 1 : ℂ) - Complex.I * (toCLM M Complex.I : ℂ)
+      map_add' z w := add_smul z w _
+      map_smul' z w := mul_smul z w _
+      left_inv z := by apply Complex.ext <;> simp
+      right_inv M := by
+        ext w
+        rw [toCLM_apply M w]
+        simp
+        ring
+      norm_map' z := by simp [norm_smul, norm_ι] }
+
+@[simp] lemma realEquiv_apply (M : Cx ℝ) :
+    realEquiv M = (toCLM M 1 : ℂ) - Complex.I * (toCLM M Complex.I : ℂ) := rfl
+
+@[simp] lemma realEquiv_symm_apply (z : ℂ) : realEquiv.symm z = z • ι 1 := rfl
 
 /-- The complexification `φ_ℂ` of a continuous real-linear functional,
 `φ_ℂ (x + i y) = φ x + i φ y`. -/
 def dualCx (φ : X →L[ℝ] ℝ) : Cx X →L[ℂ] ℂ :=
-  LinearMap.mkContinuous
-    { toFun := fun L => (φ (toCLM L 1) : ℂ) - Complex.I * (φ (toCLM L Complex.I) : ℂ)
-      map_add' := fun L M => by simp; ring
-      map_smul' := fun z L => by
-        simp only [toCLM_smul_apply, mul_one, RingHom.id_apply, smul_eq_mul]
-        rw [toCLM_apply L z, toCLM_apply L (z * Complex.I)]
-        apply Complex.ext <;> simp }
-    (2 * ‖φ‖) (fun L => by
-      have h1 : ‖φ (toCLM L 1)‖ ≤ ‖φ‖ * ‖L‖ := by
-        refine (φ.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
-        simpa [norm_def] using (toCLM L).le_opNorm 1
-      have h2 : ‖φ (toCLM L Complex.I)‖ ≤ ‖φ‖ * ‖L‖ := by
-        refine (φ.le_opNorm _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
-        simpa [norm_def] using (toCLM L).le_opNorm Complex.I
-      calc ‖(φ (toCLM L 1) : ℂ) - Complex.I * (φ (toCLM L Complex.I) : ℂ)‖
-          ≤ ‖(φ (toCLM L 1) : ℂ)‖ + ‖Complex.I * (φ (toCLM L Complex.I) : ℂ)‖ := norm_sub_le _ _
-        _ = ‖φ (toCLM L 1)‖ + ‖φ (toCLM L Complex.I)‖ := by simp
-        _ ≤ 2 * ‖φ‖ * ‖L‖ := by linarith)
+  realEquiv.toLinearIsometry.toContinuousLinearMap.comp (map φ)
 
 @[simp] lemma dualCx_ι (φ : X →L[ℝ] ℝ) (x : X) : dualCx φ (ι x) = (φ x : ℂ) := by
   simp [dualCx]
+
+lemma norm_dualCx (φ : X →L[ℝ] ℝ) : ‖dualCx φ‖ = ‖φ‖ := by
+  rw [dualCx, LinearIsometry.norm_toContinuousLinearMap_comp, opNorm_map]
 
 end Cx
 
