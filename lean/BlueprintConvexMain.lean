@@ -1,4 +1,5 @@
 import VersoBlueprint.PreviewManifest
+import Blueprint.CodeRenders
 import Blueprint.Main
 import Blueprint.Convex.Index
 
@@ -9,8 +10,10 @@ open Verso.Genre Manual
 set_option maxHeartbeats 0 in
 /-- Writes to `_out/convex/` unless `--output` is given. -/
 def main (args : List String) : IO UInt32 := do
-  Informal.PreviewManifest.blueprintMainWithPreviewData
+  let code ← Informal.PreviewManifest.blueprintMainWithPreviewData
     (%doc Blueprint.Convex.Index)
     ("--output" :: "_out/convex" :: args)
     (config := ← Blueprint.renderConfig)
     (extensionImpls := by exact extension_impls%)
+  if code == 0 then Blueprint.splitCodeRenders (Blueprint.outputDir "_out/convex" args)
+  return code
