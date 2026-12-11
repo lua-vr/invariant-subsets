@@ -111,17 +111,43 @@ $`L(\mathbb Cu) = \mathbb R^2` with $`\mathbb Cu \subset E`.
 
 {blueprint_decl exists_eq_smul_add_smul}
 
-For particular operators there are other obstructions to $`(R_2)`. If $`\lambda/|\lambda|` is a root of
-unity, the numbers $`\langle (\lambda B)^nx, a \rangle` lie on finitely many lines through $`0`, and
-an open sector avoiding them is an intersection of two half-spaces which the orbit misses.
+Thus the set $`E` gives no obstruction to $`(R_2)`. For particular operators there are other
+obstructions.
+
+{blueprint_decl R2_obstructions}
+
+(a) For non-zero $`x, a \in H_\mathbb R`, the numbers $`\langle (\lambda B)^nx, a \rangle =
+\lambda^n\langle B^nx, a \rangle` lie on the finitely many lines $`\lambda^n\mathbb R`. An open sector
+$`\Sigma` of opening less than $`\pi` which avoids them is the intersection of two open half-planes
+bounded by lines through $`0`, so $`\{v : \langle v, a \rangle \in \Sigma\}` is a non-empty
+intersection of two open real half-spaces which the orbit of $`x` misses.
 
 {blueprint_decl not_hasR_two_of_root}
 
-The paper also shows that an invertible operator with $`r(S^{-1}) < 1` does not have $`(R_2)`, by a
-random choice of the vector $`y`; this is not formalized. For real towers and real $`w`, the operators
-$`\lambda(I + wT)` of Theorem C(a) therefore satisfy $`(R_1)` but not $`(R_3)`. Whether they have
-$`(R_2)` when $`|\lambda| = 1` and $`\lambda` is not a root of unity is open; {bpref "prop:R2"}[] shows
-that the set $`E` does not decide this question.
+(b) Put $`u_n = S^nx`. Then $`\|u_n\| \ge \|x\|/\|S^{-n}\|`, and $`\|S^{-n}\|` tends to $`0`
+geometrically by the spectral radius formula. For such a sequence, a random choice
+$`y = \sum_n a_n\xi_n u_n/\|u_n\|`, with $`a_n = \|u_n\|^{-1/2}` and independent $`\xi_n` uniformly
+distributed in $`[-1, 1]`, gives $`|\operatorname{Re}\langle u_n, y \rangle| \ge \delta` for all
+$`n` with positive probability, once $`\delta\sum_n a_n < 1`; this probabilistic step is stated and
+not formalized. The orbit of $`x` then misses the open strip
+$`\{v : |\operatorname{Re}\langle v, y \rangle| < \delta\}`, a non-empty intersection of two open real
+half-spaces.
+
+{blueprint_decl exists_forall_le_abs_re_inner}
+
+{blueprint_decl exists_strip_of_inv}
+
+{blueprint_decl not_hasR_two_of_inv}
+
+Part (b) is a quantitative form, for a single strip, of the lemma of {citet DT03}[] (Lemma 1): a
+sequence whose norms grow geometrically does not have $`0` in its weak closure.
+
+For real towers and real $`w`, the operators $`\lambda(I + wT)` of Theorem C(a), with
+$`\lambda \notin \mathbb R` and $`|\lambda| \ge 1`, therefore satisfy $`(R_1)` but not $`(R_3)`; they
+have a non-trivial weakly closed invariant set. By {bpref "prop:R2-obstr"}[], they do not have
+$`(R_2)` when $`|\lambda| > 1`, or when $`\lambda` is a root of unity. Whether they have $`(R_2)` when
+$`|\lambda| = 1` and $`\lambda` is not a root of unity is open; {bpref "prop:R2"}[] shows that the set
+$`E` does not decide this question.
 
 # Real scalars and positivity
 
