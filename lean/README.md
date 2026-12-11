@@ -34,14 +34,15 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 ## Blueprint
 
-There are two blueprints:
+There are two blueprints, with a common home page (`Blueprint/Home.lean`):
 
-    lake exe blueprint-hyp      # writes _out/hyp/html-multi/
-    lake exe blueprint-convex   # writes _out/convex/html-multi/
+    lake exe blueprint                # writes _out/site/
+    lake exe blueprint hyp            # renders only the Hyp blueprint, then reassembles _out/site/
+    ./blueprint.sh                    # serves _out/site/ on localhost:8000, rebuilding on changes
 
-The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`, respectively in `Convex/`; the chapters in `Blueprint/Hyp/Chapters/` and `Blueprint/Convex/Chapters/` connect them with prose. Each blueprint has its own executable, since the dependency graph contains every `@[blueprint]` node the executable imports.
+The statements and their informal descriptions are the `@[blueprint]` docstrings in `Hyp/` and `Solution.lean`, respectively in `Convex/`; the chapters in `Blueprint/Hyp/Chapters/` and `Blueprint/Convex/Chapters/` connect them with prose. The dependency graph and summary of each blueprint are captured in its `Index.lean` (`renderModel`), from the `@[blueprint]` nodes that file imports.
 
-Pushes to the `blueprint` branch publish the Hyp blueprint at <https://invariant-subsets.pages.dev/> and the Convex blueprint at <https://invariant-subsets.pages.dev/convex/> (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
+Pushes to the `blueprint` branch publish the site at <https://invariant-subsets.pages.dev/>, with the blueprints at `/hyp/` and `/convex/` (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
 
 ## License
 

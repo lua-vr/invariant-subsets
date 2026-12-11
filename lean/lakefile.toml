@@ -85,12 +85,7 @@ weak.verso.blueprint.autoDeps = true
 name = "Blueprint"
 precompileModules = false
 
-# One executable per blueprint: the dependency graph and the summary contain every `@[blueprint]`
-# node in the executable's environment.
+# Renders the home page and both blueprints into `_out/site/`.
 [[lean_exe]]
-name = "blueprint-hyp"
-root = "BlueprintHypMain"
-
-[[lean_exe]]
-name = "blueprint-convex"
-root = "BlueprintConvexMain"
+name = "blueprint"
+root = "BlueprintMain"
