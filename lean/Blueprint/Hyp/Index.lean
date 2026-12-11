@@ -3,6 +3,7 @@ import VersoManual
 import VersoBlueprint
 import VersoBlueprint.Commands.Graph
 import VersoBlueprint.Commands.Summary
+import VersoBlueprint.RenderModel
 import Blueprint.Hyp.Bibliography
 import Blueprint.Hyp.Chapters.Introduction
 import Blueprint.Hyp.Chapters.Criterion
@@ -16,6 +17,10 @@ import Blueprint.Hyp.Chapters.Recursion
 open Verso.Genre Manual Informal
 
 open Blueprint.Hyp.Chapters
+
+/-- The nodes, dependency graph and summary of this blueprint: every `@[blueprint]` node imported
+here. The executable `blueprint` imports both blueprints and renders each with its own model. -/
+def Blueprint.Hyp.renderModel : RenderModel := blueprint_render_model%
 
 #doc (Manual) "A bounded operator on ℓ² without non-trivial closed invariant subsets" =>
 

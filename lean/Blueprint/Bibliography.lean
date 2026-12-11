@@ -3,7 +3,7 @@ import VersoBlueprint.Cite
 
 /-!
 The references cited by both blueprints. Each blueprint's bibliography page lists every `@[bib]`
-entry its executable imports, so the other references are in `Blueprint/Hyp/Bibliography.lean`
+entry its `Index` module imports, so the other references are in `Blueprint/Hyp/Bibliography.lean`
 and `Blueprint/Convex/Bibliography.lean`.
 -/
 

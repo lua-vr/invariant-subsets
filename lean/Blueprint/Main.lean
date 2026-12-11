@@ -2,9 +2,7 @@ import VersoManual
 import Blueprint.StylePatches
 
 /-!
-The rendering configuration shared by the executables `blueprint-hyp` and `blueprint-convex`. Each
-executable imports only its own blueprint, since the dependency graph and the summary contain every
-`@[blueprint]` node in the executable's environment.
+The rendering configuration shared by the pages of the site.
 -/
 
 open Verso Doc
