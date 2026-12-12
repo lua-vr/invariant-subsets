@@ -75,7 +75,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpa
 /-- $`H = H_\mathbb{R} \oplus iH_\mathbb{R}` for a real Hilbert space $`H_\mathbb{R}`: the inner
 product is real on the real subspace $`H_\mathbb{R}`, and every vector is $`x + iy` with
 $`x, y \in H_\mathbb{R}`. -/
-@[blueprint]
 structure IsRealStr (HR : Submodule ℝ H) : Prop where
   /-- the inner product is real on `H_ℝ` -/
   inner_im : ∀ x ∈ HR, ∀ y ∈ HR, (⟪x, y⟫_ℂ).im = 0
@@ -83,7 +82,6 @@ structure IsRealStr (HR : Submodule ℝ H) : Prop where
   exists_decomp : ∀ z : H, ∃ x ∈ HR, ∃ y ∈ HR, z = x + Complex.I • y
 
 /-- The set $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` of Proposition 6.2. -/
-@[blueprint]
 def realCone (HR : Submodule ℝ H) : Set H := {v | ∃ c : ℂ, ∃ u ∈ HR, v = c • u}
 
 /-- The vectors $`y` for which $`v \mapsto \operatorname{Re}\langle v, y\rangle` are the
@@ -95,7 +93,6 @@ def threeVecs (a b : H) : Fin 3 → H :=
 
 /-- The intersection of the three open real half-spaces $`X - Z > 0`, $`Y - Z > 0` and $`Z > 0`
 of Proposition 6.2. -/
-@[blueprint]
 def threeHalfSpaces (a b : H) : Set H := ⋂ j, halfSpace (threeVecs a b j) 0
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
@@ -130,7 +127,6 @@ lemma IsRealStr.inner_eq (h : IsRealStr HR) {x y : H} (hx : x ∈ HR) (hy : y �
 omit [IsScalarTower ℝ ℂ H] in
 /-- Proof of Proposition 6.2: $`E` is invariant under $`cB`, as $`cB(c'u) = (cc')Bu` with
 $`Bu \in H_\mathbb{R}`. -/
-@[blueprint]
 theorem realCone_invariant (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     IsInvariant (c • B) (realCone HR) := by
   rintro _ ⟨_, ⟨c', u, hu, rfl⟩, rfl⟩
@@ -146,7 +142,6 @@ def minor (b b' v : H) : ℝ :=
 /-- Proof of Proposition 6.2: for $`v = p + iq`, $`v \in E` if and only if
 $`\langle q, b\rangle\langle p, b'\rangle - \langle p, b\rangle\langle q, b'\rangle = 0` for all
 $`b, b' \in H_\mathbb{R}`. -/
-@[blueprint]
 theorem mem_realCone_iff (h : IsRealStr HR) (v : H) :
     v ∈ realCone HR ↔ ∀ b ∈ HR, ∀ b' ∈ HR, minor b b' v = 0 := by
   constructor
@@ -200,7 +195,6 @@ lemma isClosed_minor (b b' : H) : IsClosed (toWeakSpace ℂ H '' {v | minor b b'
     ((Complex.continuous_re.comp c1).mul (Complex.continuous_im.comp c2))) continuous_const
 
 /-- Proposition 6.2: $`E` is weakly closed. -/
-@[blueprint]
 theorem realCone_weaklyClosed (h : IsRealStr HR) : IsWeaklyClosed (realCone HR) := by
   have h1 : realCone HR = ⋂ b ∈ HR, ⋂ b' ∈ HR, {v | minor b b' v = 0} := by
     ext v
@@ -215,7 +209,6 @@ theorem realCone_weaklyClosed (h : IsRealStr HR) : IsWeaklyClosed (realCone HR) 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
 /-- Proof of Proposition 6.2: for orthonormal $`a, b`, the vector $`2a + b + i(a + 2b)` lies in the
 intersection of the three half-spaces; there $`X = Y = 2` and $`U = V = Z = 1`. -/
-@[blueprint]
 theorem threeHalfSpaces_nonempty {a b : H} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (horth : ⟪a, b⟫_ℂ = 0) :
     (2 : ℂ) • a + b + Complex.I • (a + (2 : ℂ) • b) ∈ threeHalfSpaces a b := by
   have horth' : ⟪b, a⟫_ℂ = 0 := inner_eq_zero_symm.1 horth
@@ -230,7 +223,6 @@ omit [IsScalarTower ℝ ℂ H] in
 /-- Proof of Proposition 6.2: $`E` does not meet the intersection of the three open half-spaces,
 for any $`a, b \in H_\mathbb{R}`. On $`E`, $`p` and $`q` are linearly dependent, so
 $`XY = UV \le Z^2`; on the intersection, $`X > Z > 0` and $`Y > Z > 0`, so $`XY > Z^2`. -/
-@[blueprint]
 theorem realCone_disjoint_threeHalfSpaces (h : IsRealStr HR) {a b : H} (ha : a ∈ HR)
     (hb : b ∈ HR) : Disjoint (realCone HR) (threeHalfSpaces a b) := by
   rw [Set.disjoint_left]
@@ -303,7 +295,6 @@ lemma IsRealStr.two_le_rank (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℂ H) 
 
 /-- Proposition 6.2: $`E` is different from $`\emptyset`, $`\{0\}` and $`H`; for orthonormal
 $`a, b \in H_\mathbb{R}`, $`a + ib \notin E`. -/
-@[blueprint]
 theorem realCone_nontrivial (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) :
     (realCone HR).Nonempty ∧ realCone HR ≠ {0} ∧ realCone HR ≠ univ := by
   obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := h.exists_orthonormal hdim
@@ -323,7 +314,6 @@ theorem realCone_nontrivial (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
 
 /-- Proposition 6.2, collected: for $`B` mapping $`H_\mathbb{R}` into itself and
 $`c \in \mathbb{C}`, $`E` is a non-trivial weakly closed invariant set of $`cB`. -/
-@[blueprint]
 theorem realCone_nontrivialWeaklyClosedInvariant (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     IsNontrivialWeaklyClosedInvariant (c • B) (realCone HR) :=
@@ -331,7 +321,6 @@ theorem realCone_nontrivialWeaklyClosedInvariant (h : IsRealStr HR) (hdim : 2 �
     (realCone_nontrivial h hdim).2.1, (realCone_nontrivial h hdim).2.2⟩
 
 /-- Proposition 6.2: $`cB` does not have $`(R_3)`. -/
-@[blueprint]
 theorem not_hasR_three (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) : ¬HasR (c • B) 3 := by
   intro hR
@@ -345,7 +334,6 @@ theorem not_hasR_three (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (orbit_subset_of_invariant (realCone_invariant B hB c) haE hv1) hv2
 
 /-- Proposition 6.2: not every non-zero vector is weakly hypercyclic for $`cB`. -/
-@[blueprint]
 theorem not_forall_weaklyHypercyclic (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR)
     (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (c : ℂ) :
     ¬∀ x : H, x ≠ 0 → IsWeaklyHypercyclic (c • B) x := fun hw =>

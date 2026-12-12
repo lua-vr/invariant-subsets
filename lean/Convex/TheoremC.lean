@@ -23,7 +23,6 @@ variable (P : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 include hJ in
 /-- The limit space has dimension at least two (it is infinite-dimensional). -/
-@[blueprint]
 theorem two_le_rank : 2 ≤ Module.rank ℂ H := by
   have h1 : Module.rank ℂ (P.K 1) ≤ Module.rank ℂ H :=
     LinearMap.rank_le_of_injective (J 1).toLinearMap (J 1).injective
@@ -38,7 +37,6 @@ $`T \in \mathrm{SA}(H)` and $`\operatorname{Lat}(T) = \{\{0\}, H\}`; consequentl
 $`\lambda \in \mathbb{C} \setminus \mathbb{R}` with $`|\lambda| \ge 1` and every
 $`w \in \mathbb{C} \setminus \{0\}`, neither $`\lambda(I + wT)` nor its adjoint has a non-trivial
 closed invariant convex set. -/
-@[blueprint]
 theorem thmC_a (h6 : P.T6) :
     SA (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧
       ∀ lam : ℂ, lam.im ≠ 0 → 1 ≤ ‖lam‖ → ∀ w : ℂ, w ≠ 0 →
@@ -56,7 +54,6 @@ variable (R : P.RealStr)
 omit [CompleteSpace H] in
 /-- $`\dim H_\mathbb{R} \ge 2`, as needed for Corollary B2: $`K_{1,\mathbb{R}} \subset H_\mathbb{R}`
 and $`\dim_\mathbb{R} K_{1,\mathbb{R}} = \dim_\mathbb{C} K_1 \ge 3`. -/
-@[blueprint]
 theorem RealStr.two_le_rank_HR : 2 ≤ Module.rank ℝ (R.HR J) := by
   -- `dim_ℝ K_1 ≤ 2 dim_ℝ K_{1,ℝ}`, since `(x, y) ↦ x + iy` maps `K_{1,ℝ}²` onto `K_1`
   let g : (R.KR 1 × R.KR 1) →ₗ[ℝ] P.K 1 :=
@@ -94,7 +91,6 @@ theorem RealStr.two_le_rank_HR : 2 ≤ Module.rank ℝ (R.HR J) := by
 $`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R}) \cap \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, and
 $`-\rho(I + wT_\mathbb{R})` has no non-trivial closed invariant convex set for $`\rho \ge 1` and
 $`w \in \mathbb{R} \setminus \{0\}`. -/
-@[blueprint]
 theorem thmC_b (h6 : P.T6) :
     SA (R.limitOpR J hJ) ∧ QtrivR (R.limitOpR J hJ) ∧
       ∀ ρ : ℝ, 1 ≤ ρ → ∀ w : ℝ, w ≠ 0 → Ctriv ((-ρ) • (1 + w • R.limitOpR J hJ)) := by
@@ -112,7 +108,6 @@ include R in
 $`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
 convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. The real structure
 `R` is a hypothesis. -/
-@[blueprint]
 theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
     Ctriv (lam • (1 + (w : ℂ) • P.limitOp J hJ)) ↔ lam.im ≠ 0 ∧ 1 ≤ ‖lam‖ := by
   have : Nontrivial H :=

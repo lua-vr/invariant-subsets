@@ -18,7 +18,6 @@ is $`sAu + tBu` for some $`u` and $`s, t \in \mathbb{R}`. If neither range conta
 are lines, since the target has dimension at most two; a vector space is not the union of two
 proper subspaces, so some $`u` has $`Au \ne 0` and $`Bu \ne 0`, and these vectors span the two
 lines. -/
-@[blueprint]
 lemma exists_eq_smul_add_smul {U W : Type*} [AddCommGroup U] [Module ℝ U] [AddCommGroup W]
     [Module ℝ W] [FiniteDimensional ℝ W] (hW : finrank ℝ W ≤ 2) (A B : U →ₗ[ℝ] W) {w : W}
     (hw : w ∈ LinearMap.range A ⊔ LinearMap.range B) :
@@ -133,7 +132,6 @@ $`\lambda B` does not have $`(R_2)`: for non-zero $`x, a \in H_\mathbb{R}`, the 
 $`\langle (\lambda B)^n x, a\rangle` lie on finitely many lines through $`0`, and an open sector
 avoiding them gives two half-spaces whose intersection the orbit of $`x` misses. Here the sector is
 $`\{z : \varepsilon\operatorname{Re}(\gamma z) > |\operatorname{Im}(\gamma z)|\}` with $`a = x`. -/
-@[blueprint]
 theorem not_hasR_two_of_root [Nontrivial H] (h : IsRealStr HR) (B : H →L[ℂ] H)
     (hB : ∀ x ∈ HR, B x ∈ HR) {lam : ℂ} (hlam : lam ≠ 0) {m : ℕ} (hm : 0 < m)
     (hroot : (lam / (‖lam‖ : ℂ)) ^ m = 1) : ¬HasR (lam • B) 2 := by
@@ -240,7 +238,6 @@ $`y = \sum_n a_n\xi_n u_n/\|u_n\|`. Conditioning on $`(\xi_k)_{k \ne n}` gives
 $`\operatorname{Re}\langle u_n, y\rangle = \beta + \xi_n/a_n` with $`\beta` fixed, so
 $`|\operatorname{Re}\langle u_n, y\rangle| < \delta` has probability at most $`\delta a_n`; choose
 $`\delta\sum_n a_n < 1`. -/
-@[blueprint]
 theorem exists_forall_le_abs_re_inner {u : ℕ → H} (hu : ∀ n, u n ≠ 0)
     (hgrowth : ∃ c > 0, ∃ q < 1, ∀ᶠ n in atTop, c ≤ q ^ n * ‖u n‖) :
     ∃ y : H, ∃ δ > 0, ∀ n, δ ≤ |(⟪y, u n⟫_ℂ).re| := by
@@ -250,7 +247,6 @@ theorem exists_forall_le_abs_re_inner {u : ℕ → H} (hu : ∀ n, u n ≠ 0)
 $`x \ne 0` there are $`y` and $`\delta > 0` with $`|\operatorname{Re}\langle S^n x, y\rangle| \ge \delta`
 for all $`n \ge 0`. The norms $`\|S^n x\| \ge \|x\|/\|S^{-n}\|` grow geometrically by Gelfand's
 formula, and the probabilistic step applies. -/
-@[blueprint]
 theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
     (hr : gelfandRadius (↑hS.unit⁻¹ : H →L[ℂ] H) < 1) {x : H} (hx : x ≠ 0) :
     ∃ y : H, ∃ δ > 0, ∀ n : ℕ, δ ≤ |(⟪y, (S ^ n) x⟫_ℂ).re| := by
@@ -282,7 +278,6 @@ theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
 $`(R_2)`, since the orbit of $`x \ne 0` misses the open strip
 $`\{v : |\operatorname{Re}\langle v, y\rangle| < \delta\}`, a non-empty intersection of two open
 real half-spaces. -/
-@[blueprint]
 theorem not_hasR_two_of_inv [Nontrivial H] {S : H →L[ℂ] H} (hS : IsUnit S)
     (hr : gelfandRadius (↑hS.unit⁻¹ : H →L[ℂ] H) < 1) : ¬HasR S 2 := by
   intro hR

@@ -48,7 +48,6 @@ lemma isPreconnected_norm_preimage {I : Set ℝ} (hI : IsPreconnected I) (h0 : I
 /-- Condition $`(\mathrm{P}_\mathbb{C})` for a set $`\sigma \subset \mathbb{C}` (the spectrum):
 $`\sigma^{-1} \subset K` for a compact set $`K \subset \mathbb{C}` such that
 $`K \cap \widetilde K = \emptyset` and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected. -/
-@[blueprint]
 structure PC (σ : Set ℂ) (K : Set ℂ) : Prop where
   /-- $`K` is compact. -/
   compact : IsCompact K
@@ -150,7 +149,6 @@ lemma half_plane_path {K : Set ℂ} (hKc : IsCompact K) (hKconv : Convex ℝ K)
 $`K` be its closed convex hull. Then $`K` is a compact subset of the open lower half-plane,
 $`K \cap \widetilde K = \emptyset`, and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
 If $`E \subset \mathbb{D}`, then $`K \subset \mathbb{D}`. -/
-@[blueprint]
 theorem half_plane (E : Set ℂ) (hE : IsCompact E) (hlow : E ⊆ {z | z.im < 0}) :
     IsCompact (closedConvexHull ℝ E) ∧ closedConvexHull ℝ E ⊆ {z | z.im < 0} ∧
     closedConvexHull ℝ E ∩ tilde (closedConvexHull ℝ E) = ∅ ∧
@@ -241,7 +239,6 @@ lemma invSet_subset_disc {σ : Set ℂ} (h : σ ∩ 𝔻bar = ∅) : invSet σ �
 /-- If a compact set $`\sigma` lies in the open lower half-plane, then $`(\mathrm{P}_\mathbb{C})`
 holds with $`K` the closed convex hull of $`\sigma^{-1}`, and $`K \subset \mathbb{D}` if
 $`\sigma \cap \overline{\mathbb{D}} = \emptyset`. -/
-@[blueprint]
 theorem half_plane_lower (σ : Set ℂ) (hσ : IsCompact σ) (hlow : σ ⊆ {z | z.im < 0}) :
     PC σ (closedConvexHull ℝ (invSet σ)) ∧
     (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) := by
@@ -274,7 +271,6 @@ theorem half_plane_lower (σ : Set ℂ) (hσ : IsCompact σ) (hlow : σ ⊆ {z |
 /-- If a compact set $`\sigma` lies in the open upper half-plane, then $`(\mathrm{P}_\mathbb{C})`
 holds with $`K` the closed convex hull of $`\sigma^{-1}`, and $`K \subset \mathbb{D}` if
 $`\sigma \cap \overline{\mathbb{D}} = \emptyset`. -/
-@[blueprint]
 theorem half_plane_upper (σ : Set ℂ) (hσ : IsCompact σ) (hup : σ ⊆ {z | 0 < z.im}) :
     PC σ (closedConvexHull ℝ (invSet σ)) ∧
     (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) := by

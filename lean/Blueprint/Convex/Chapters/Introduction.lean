@@ -25,11 +25,7 @@ docstrings of the Lean declarations in `Convex/`; the chapters follow the sectio
 Let $`S` be a bounded linear operator on a Banach space $`X` over $`\mathbb F = \mathbb R` or
 $`\mathbb C`.
 
-{blueprint_decl ConvexISP.IsInvariant}
-
-{blueprint_decl IsNontrivialClosedInvariant}
-
-{blueprint_decl orbit}
+In Lean: `ConvexISP.IsInvariant`, `IsNontrivialClosedInvariant`, `orbit`.
 
 We consider four kinds of closed invariant sets: closed subspaces, closed convex sets, weakly closed
 sets and closed sets. Since closed convex sets are weakly closed, each kind contains the previous
@@ -40,15 +36,7 @@ only if every non-zero vector is _cyclic_, _convex-cyclic_ {citep Rez13 BBF16 FM
 hypercyclic_ {citep CS04}[] or _hypercyclic_. Convexity always refers to real convex combinations,
 also on complex spaces.
 
-{blueprint_decl ConvexISP.IsCyclic}
-
-{blueprint_decl IsConvexCyclic}
-
-{blueprint_decl ConvexISP.Lat}
-
-{blueprint_decl Ltriv}
-
-{blueprint_decl Ctriv}
+In Lean: `ConvexISP.IsCyclic`, `IsConvexCyclic`, `ConvexISP.Lat`, `Ltriv`, `Ctriv`.
 
 The invariant subspace problem asks whether every operator on a separable infinite-dimensional
 complex Hilbert space has a non-trivial closed invariant subspace, and the invariant subset problem
@@ -78,43 +66,17 @@ We write $`\mathcal B(X)` for the algebra of operators on $`X`, $`X^*` for its d
 $`\langle u, x^* \rangle = x^*(u)`; on a Hilbert space this is the inner product, linear in the
 first variable.
 
-{blueprint_decl adj}
+In Lean: `adj`.
 
 An operator $`S` is quasinilpotent if its spectral radius $`r(S)` vanishes. In Lean, $`r(S)` is
 defined by Gelfand's formula, which also makes sense on real spaces.
 
-{blueprint_decl Quasinilpotent}
-
-{blueprint_decl ConvexISP.gelfandRadius}
-
-{blueprint_decl gelfandRadius_eq_spectralRadius}
-
-{blueprint_decl quasinilpotent_iff_spectralRadius}
-
-{blueprint_decl gelfandRadius_eq_spectralRadius_complexify}
-
-{blueprint_decl quasinilpotent_iff_spectralRadius_complexify}
-
-{blueprint_decl 𝔻}
-
-{blueprint_decl 𝔻bar}
-
-{blueprint_decl tilde}
-
-{blueprint_decl invSet}
+In Lean: `Quasinilpotent`, `ConvexISP.gelfandRadius`, `gelfandRadius_eq_spectralRadius`, `quasinilpotent_iff_spectralRadius`, `gelfandRadius_eq_spectralRadius_complexify`, `quasinilpotent_iff_spectralRadius_complexify`, `𝔻`, `𝔻bar`, `tilde`, `invSet`.
 
 For a real Banach space $`Y` and $`T \in \mathcal B(Y)` we use the complexifications $`Y_\mathbb C`
 and $`T_\mathbb C`; the spectrum of an operator on a real space is that of its complexification.
 
-{blueprint_decl Cx}
-
-{blueprint_decl Cx.complexify}
-
-{blueprint_decl Cx.norm_complexify}
-
-{blueprint_decl Cx.dualCx}
-
-{blueprint_decl σℝ}
+In Lean: `Cx`, `Cx.complexify`, `Cx.norm_complexify`, `Cx.dualCx`, `σℝ`.
 
 For a complex space $`X`, $`X_{\mathrm{rl}}` is $`X` regarded as a real space and $`S_{\mathrm{rl}}`
 is $`S` regarded as an operator on $`X_{\mathrm{rl}}`. In Lean these are restrictions of scalars and
@@ -164,8 +126,8 @@ function of an orbit of $`\lambda(I + Q)`, lies on the circle of convergence, an
 gives no information. It is replaced by an analytic statement about operators which are
 _super-fast approximable by nilpotents_, $`T \in \mathrm{SA}(X)` ({bpref "def:SA"}[]), or which
 satisfy the simpler condition
-$$`\liminf_{d \to \infty} d^2\|T^d\|^{1/d} = 0 \qquad (\ast)`
-({bpref "eq:star"}[]). Every $`T \in \mathrm{SA}(X)` satisfies $`(\ast)`, but not conversely
+$$`\liminf_{d \to \infty} d^2\|T^d\|^{1/d} = 0. \qquad (\ast)`
+Every $`T \in \mathrm{SA}(X)` satisfies $`(\ast)`, but not conversely
 ({bpref "lem:star"}[]).
 
 {blueprint_decl thmB}

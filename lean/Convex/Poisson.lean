@@ -18,7 +18,6 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 
 /-- First half of (4.1): if $`\|Q^k\| \le C\varepsilon^k` for all $`k`, then
 $`\|(I+Q)^n\| \le C(1+\varepsilon)^n`, by the binomial formula. -/
-@[blueprint]
 theorem norm_one_add_pow_le {Q : X →L[𝕜] X} {ε C : ℝ}
     (hQ : ∀ k, ‖Q ^ k‖ ≤ C * ε ^ k) (n : ℕ) : ‖(1 + Q) ^ n‖ ≤ C * (1 + ε) ^ n := by
   rw [add_comm, (Commute.one_right Q).add_pow, add_comm 1 ε, add_pow, Finset.mul_sum]
@@ -35,7 +34,6 @@ variable [CompleteSpace X]
 
 /-- Second half of (4.1): if $`\|Q^k\| \le C\varepsilon^k` for all $`k`, then
 $`\|e^{zQ}\| \le C e^{\varepsilon|z|}` for all scalars $`z`. -/
-@[blueprint]
 theorem norm_exp_smul_le {Q : X →L[𝕜] X} {ε C : ℝ}
     (hQ : ∀ k, ‖Q ^ k‖ ≤ C * ε ^ k) (z : 𝕜) :
     ‖exp (z • Q)‖ ≤ C * Real.exp (ε * ‖z‖) := by
@@ -51,7 +49,6 @@ theorem norm_exp_smul_le {Q : X →L[𝕜] X} {ε C : ℝ}
 
 /-- Consequence of (4.1) for $`F(z) = \langle e^{zQ}x, x^*\rangle`:
 $`|F(z)| \le C\|x\|\|x^*\| e^{\varepsilon|z|}`. -/
-@[blueprint]
 theorem norm_F_le {Q : X →L[𝕜] X} {ε C : ℝ}
     (hQ : ∀ k, ‖Q ^ k‖ ≤ C * ε ^ k) (x : X) (xs : StrongDual 𝕜 X) (z : 𝕜) :
     ‖xs (exp (z • Q) x)‖ ≤ C * ‖x‖ * ‖xs‖ * Real.exp (ε * ‖z‖) := by
@@ -64,7 +61,6 @@ theorem norm_F_le {Q : X →L[𝕜] X} {ε C : ℝ}
 /-- Operator form of (4.2), without the factor $`e^{-t}`:
 $`\sum_n c^n (I+Q)^n / n! = e^{c(I+Q)} = e^c e^{cQ}`; the paper's identity is the case
 $`c = tw`. -/
-@[blueprint]
 theorem exp_smul_one_add (Q : X →L[𝕜] X) (c : 𝕜) :
     exp (c • (1 + Q)) = exp c • exp (c • Q) := by
   let +nondep : NormedAlgebra ℚ (X →L[𝕜] X) := .restrictScalars ℚ 𝕜 _
@@ -77,7 +73,6 @@ theorem exp_smul_one_add (Q : X →L[𝕜] X) (c : 𝕜) :
 $`\sum_n c^n b_n / n! = e^c F(c)`, where $`b_n = \langle (I+Q)^n x, x^*\rangle` and
 $`F(c) = \langle e^{cQ}x, x^*\rangle`. The paper's identity is the case $`c = tw`, multiplied by
 $`e^{-t}`. -/
-@[blueprint]
 theorem hasSum_poisson (Q : X →L[𝕜] X) (x : X) (xs : StrongDual 𝕜 X) (c : 𝕜) :
     HasSum (fun n : ℕ => ((n ! : 𝕜)⁻¹ * c ^ n) * xs (((1 + Q) ^ n) x))
       (exp c * xs (exp (c • Q) x)) := by
@@ -95,7 +90,6 @@ theorem hasSum_poisson (Q : X →L[𝕜] X) (x : X) (xs : StrongDual 𝕜 X) (c 
 omit [CompleteSpace X] in
 /-- The remark before (4.1): if $`Q` is quasinilpotent, then for every $`\varepsilon > 0` there
 is $`C_\varepsilon` with $`\|Q^k\| \le C_\varepsilon\varepsilon^k` for all $`k \ge 0`. -/
-@[blueprint]
 theorem Quasinilpotent.exists_bound {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q) {ε : ℝ}
     (hε : 0 < ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ k, ‖Q ^ k‖ ≤ C * ε ^ k := by
   have hev : ∀ᶠ n : ℕ in atTop, ‖Q ^ n‖ ^ (1 / (n : ℝ)) < ε := hQ.eventually (gt_mem_nhds hε)
@@ -126,7 +120,6 @@ theorem Quasinilpotent.exists_bound {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q)
 /-- The bounds (4.1) for a quasinilpotent $`Q`: for every $`\varepsilon > 0` there is
 $`C_\varepsilon` with
 $$`\|(I+Q)^n\| \le C_\varepsilon(1+\varepsilon)^n, \qquad \|e^{zQ}\| \le C_\varepsilon e^{\varepsilon|z|}.` -/
-@[blueprint "eq:growth"]
 theorem Quasinilpotent.growth {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, (∀ n : ℕ, ‖(1 + Q) ^ n‖ ≤ C * (1 + ε) ^ n) ∧
       ∀ z : 𝕜, ‖exp (z • Q)‖ ≤ C * Real.exp (ε * ‖z‖) := by
@@ -136,7 +129,6 @@ theorem Quasinilpotent.growth {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q) {ε :
 /-- The Poisson identities (4.2), multiplied by $`e^t` and written with $`c = tw`: with
 $`b_n = \langle (I+Q)^n x, x^*\rangle` and $`F(z) = \langle e^{zQ}x, x^*\rangle`,
 $$`\sum_n \frac{c^n}{n!}(I+Q)^n = e^{c(I+Q)} = e^c e^{cQ}, \qquad \sum_n \frac{c^n}{n!} b_n = e^c F(c).` -/
-@[blueprint "eq:poisson"]
 theorem hasSum_poisson_identity (Q : X →L[𝕜] X) (c : 𝕜) :
     HasSum (fun n : ℕ => ((n ! : 𝕜)⁻¹ * c ^ n) • (1 + Q) ^ n) (exp c • exp (c • Q)) ∧
       ∀ (x : X) (xs : StrongDual 𝕜 X),
@@ -155,7 +147,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X
 
 /-- (4.2) for complex $`w`, with the real weights $`t^n/n!`:
 $`\sum_n (t^n/n!) w^n b_n = e^{tw} F(tw)`. -/
-@[blueprint]
 theorem hasSum_poisson_complex (Q : X →L[ℂ] X) (x : X) (xs : StrongDual ℂ X) (t : ℝ) (w : ℂ) :
     HasSum (fun n : ℕ => ((t ^ n / n ! : ℝ) : ℂ) * (w ^ n * xs (((1 + Q) ^ n) x)))
       (Complex.exp (t * w) * xs (exp (((t : ℂ) * w) • Q) x)) := by
@@ -171,7 +162,6 @@ $`\operatorname{Re}(e^{in\theta} b_n) \le C` for all $`n`, with $`C \ge 0`, then
 $$`|F(t)| \le 4C + 2e^{-t(1-\cos\theta)}|F(te^{i\theta})| + e^{-t(1-\cos 2\theta)}|F(te^{2i\theta})|.`
 It is obtained from (4.2) with $`w = 1, e^{i\theta}, e^{2i\theta}`, applied to the non-negative
 numbers $`C - \operatorname{Re}(e^{in\theta} b_n)`. -/
-@[blueprint]
 theorem poisson_ineq_complex (Q : X →L[ℂ] X) (x : X) (xs : StrongDual ℂ X) (θ : ℝ) {C : ℝ}
     (hC : 0 ≤ C)
     (hb : ∀ n : ℕ, (Complex.exp (Complex.I * n * θ) * xs (((1 + Q) ^ n) x)).re ≤ C)
@@ -332,7 +322,6 @@ theorem poisson_ineq_complex (Q : X →L[ℂ] X) (x : X) (xs : StrongDual ℂ X)
 and $`\sup_n \operatorname{Re}(e^{in\theta} b_n) < \infty`, where
 $`b_n = \langle (I+Q)^n x, x^*\rangle`, then $`\sup_{t \ge 0} |F(t)| < \infty`, where
 $`F(z) = \langle e^{zQ}x, x^*\rangle`. -/
-@[blueprint]
 theorem poisson_a {Q : X →L[ℂ] X} (hQ : Quasinilpotent Q) (x : X) (xs : StrongDual ℂ X)
     {θ : ℝ} (hθ : ∀ k : ℤ, θ ≠ k * Real.pi)
     (hb : ∃ C : ℝ, ∀ n : ℕ, (Complex.exp (Complex.I * n * θ) * xs (((1 + Q) ^ n) x)).re ≤ C) :
@@ -397,7 +386,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X
 with $`C \ge 0`, then for $`t \ge 0`
 $$`|F(t)| \le 2C + e^{-2t}|F(-t)|.`
 It is obtained from (4.2) with $`w = \pm 1`. -/
-@[blueprint]
 theorem poisson_ineq_real (Q : X →L[ℝ] X) (x : X) (xs : StrongDual ℝ X) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ n : ℕ, (-1) ^ n * xs (((1 + Q) ^ n) x) ≤ C) {t : ℝ} (ht : 0 ≤ t) :
     |xs (exp (t • Q) x)| ≤ 2 * C + Real.exp (-2 * t) * |xs (exp ((-t) • Q) x)| := by
@@ -480,7 +468,6 @@ theorem poisson_ineq_real (Q : X →L[ℝ] X) (x : X) (xs : StrongDual ℝ X) {C
 /-- Lemma 4.1(b), $`X` real: if $`Q` is quasinilpotent and $`\sup_n (-1)^n b_n < \infty`, where
 $`b_n = \langle (I+Q)^n x, x^*\rangle`, then $`\sup_{t \ge 0} |F(t)| < \infty`, where
 $`F(z) = \langle e^{zQ}x, x^*\rangle`. -/
-@[blueprint]
 theorem poisson_b {Q : X →L[ℝ] X} (hQ : Quasinilpotent Q) (x : X) (xs : StrongDual ℝ X)
     (hb : ∃ C : ℝ, ∀ n : ℕ, (-1) ^ n * xs (((1 + Q) ^ n) x) ≤ C) :
     ∃ C' : ℝ, ∀ t : ℝ, 0 ≤ t → |xs (exp (t • Q) x)| ≤ C' := by

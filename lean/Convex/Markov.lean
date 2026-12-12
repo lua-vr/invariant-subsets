@@ -17,7 +17,6 @@ namespace ConvexISP
 /-- Endpoint form of V. Markov's inequality on $`[-1,1]`: if $`\deg P \le n` and $`|P| \le 1` on
 $`[-1,1]`, then $`|P^{(k)}(1)| \le T_n^{(k)}(1) \le n^{2k}`, where $`T_n` is the Chebyshev
 polynomial. -/
-@[blueprint]
 theorem abs_iterate_derivative_eval_one_le {n : ℕ} {P : ℝ[X]} (k : ℕ) (hP : P.degree ≤ n)
     (hb : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |P.eval x| ≤ 1) :
     |(derivative^[k] P).eval 1| ≤ (n : ℝ) ^ (2 * k) := by
@@ -59,7 +58,6 @@ theorem abs_iterate_derivative_eval_one_le {n : ℕ} {P : ℝ[X]} (k : ℕ) (hP 
 
 /-- Markov's inequality at the endpoint $`0` of $`[0,L]` for real polynomials $`q` of degree at
 most $`m`: $`|q^{(k)}(0)| \le (2m^2/L)^k C` if $`|q| \le C` on $`[0,L]`. -/
-@[blueprint]
 theorem markov_real {m : ℕ} {q : ℝ[X]} (hq : q.natDegree ≤ m) {L : ℝ} (hL : 0 < L) (k : ℕ)
     {B : ℝ} (hC : 0 < B) (hb : ∀ t ∈ Set.Icc (0 : ℝ) L, |q.eval t| ≤ B) :
     |(derivative^[k] q).eval 0| ≤ (2 * (m : ℝ) ^ 2 / L) ^ k * B := by
@@ -114,7 +112,6 @@ theorem markov_real {m : ℕ} {q : ℝ[X]} (hq : q.natDegree ≤ m) {L : ℝ} (h
 /-- Lemma 4.7 in the form in which it is used: if $`p` has complex coefficients and degree at
 most $`m`, and $`|p| \le C` on $`[0,L]`, then $`|p^{(k)}(0)| \le (2m^2/L)^k C`. The complex case
 follows from the real one applied to $`\operatorname{Re}(\alpha p)` with $`|\alpha| = 1`. -/
-@[blueprint]
 theorem markov_of_bound {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ m) {L : ℝ} (hL : 0 < L) (k : ℕ)
     {C : ℝ} (hb : ∀ t ∈ Set.Icc (0 : ℝ) L, ‖p.eval (t : ℂ)‖ ≤ C) :
     ‖(derivative^[k] p).eval 0‖ ≤ (2 * (m : ℝ) ^ 2 / L) ^ k * C := by
