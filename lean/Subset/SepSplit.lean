@@ -4,15 +4,18 @@ Proposition 3.1 (`prop:sep-step`) of `subset.tex`, Step 4 of the proof: splittin
 The step uses only parts (b) and (c) of the proposition, so it is formalized for abstract data
 `Sep.SplitHyp`: isometries `J₋, J₊ : K → E` with orthogonal ranges, operators `S`, `D` on `E` and an
 integer `P ≥ 1` such that `D J_± = J_± t`, `‖S - D‖ ≤ η`, (2.9) `eq:low-norm`, (2.10) `eq:low-inter` and
-`‖S^P - λ Z‖ ≤ 2` hold, where `Z = J₊ t J₊^* - J₋ t J₋^*`.
+`‖S^P - λ Z‖ ≤ 2` hold, where `Z = J₊ t J₊^* - J₋ t J₋^*`, and a number `B ≥ 1 + τ` with `‖t^k‖ ≤ B`
+for all `k`. The paper takes `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB`); since `t^d = 0`, the bound
+`‖t^k‖ ≤ B` then holds for every `k`, so the case distinction `d ≤ 2` / `d ≥ 3` of the paper is not
+needed.
 
-With `B₀ = max{2, max_{k<d} ‖t^k‖}`, `ω = (3 B₀ + 2)/λ + η B₀/2`, `W = S^P/λ`, `D_± = J_± t² J_±^*`:
+With `ϖ = (3 B + 2)/λ + η B/2` (`ω`), `W = S^P/λ`, `D_± = J_± t² J_±^*`:
 * `Sep.Z_mul_Z`, `Sep.D_mul_Z`: `Z² = D₊ + D₋`, `D Z = D₊ - D₋`;
 * `Sep.norm_Z_le`, `Sep.SplitHyp.norm_SD_Z_le`, `norm_W_sub_Z_le`, `norm_S_le`;
 * `Sep.SplitHyp.norm_W_sq_sub_le`, `norm_S_W_sub_le`: the two displayed estimates;
 * `Sep.SplitHyp.norm_Wp_sub_le`, `norm_Wm_sub_le`: `‖W_± - D_±‖ ≤ ω`; `Sep.aeval_wpoly`,
   `Sep.l1_wpoly_le`: `W_±` are the values at `S` of polynomials divisible by `z²` with `|·|₁ ≤ 1/λ`;
-* `Sep.SplitHyp.norm_side_le`: `‖p̃(S) W_± - J_± p(t) J_±^*‖ ≤ θ [(B₀ + 1) ω + η B₀]`;
+* `Sep.SplitHyp.norm_side_le`: `‖p̃(S) W_± - J_± p(t) J_±^*‖ ≤ θ [(B + 1) ϖ + η B]`;
 * `Sep.SplitHyp.split`: part (d).
 -/
 
@@ -36,22 +39,28 @@ namespace Sep
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-- `B₀ = max{2, max_{0 ≤ k < d} ‖t^k‖}` (Proposition 3.1(d)). -/
+/-- `B₀ = max{2, max_{0 ≤ k < d} ‖t^k‖}`, the constant `B` of Proposition 3.1(d) in the first
+version of the paper (root `subset.tex`). -/
 def B₀ (t : K →L[ℂ] K) : ℝ := max 2 (maxPowNorm t (finrank ℂ K))
 
-/-- `ω = (3 B₀ + 2)/λ + η B₀/2` (Proposition 3.1(d)). -/
-def ω (t : K →L[ℂ] K) (η lam : ℝ) : ℝ := (3 * B₀ t + 2) / lam + η * B₀ t / 2
+/-- `ϖ = (3 B + 2)/λ + η B/2` (Proposition 3.1(d)). -/
+def ω (B η lam : ℝ) : ℝ := (3 * B + 2) / lam + η * B / 2
 
 theorem two_le_B₀ (t : K →L[ℂ] K) : 2 ≤ B₀ t := le_max_left _ _
 
-/-- `‖t^k‖ ≤ B₀` for all `k`, if `t^d = 0`. -/
-theorem norm_pow_le_B₀ {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) (k : ℕ) : ‖t ^ k‖ ≤ B₀ t := by
+/-- `‖t^k‖ ≤ max{a, max_{k<d} ‖t^k‖}` for all `k`, if `t^d = 0` and `a ≥ 0`. -/
+theorem norm_pow_le_max {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) {a : ℝ} (ha : 0 ≤ a)
+    (k : ℕ) : ‖t ^ k‖ ≤ max a (maxPowNorm t (finrank ℂ K)) := by
   rcases Nat.lt_or_ge k (finrank ℂ K) with h | h
   · refine le_trans ?_ (le_max_right _ _)
     exact le_ciSup (f := fun k : Fin (finrank ℂ K) => ‖t ^ (k : ℕ)‖) (Finite.bddAbove_range _)
       ⟨k, h⟩
   · rw [pow_eq_zero_of_le h ht, norm_zero]
-    linarith [two_le_B₀ t]
+    exact ha.trans (le_max_left _ _)
+
+/-- `‖t^k‖ ≤ B₀` for all `k`, if `t^d = 0`. -/
+theorem norm_pow_le_B₀ {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) (k : ℕ) : ‖t ^ k‖ ≤ B₀ t :=
+  norm_pow_le_max ht (by norm_num) k
 
 /-! ### Two isometries with orthogonal ranges -/
 
@@ -215,10 +224,15 @@ theorem l1_wpoly_le {lam : ℝ} (hlam : 2 ≤ lam) (P : ℕ) {σ : ℂ} (hσ : �
 /-! ### The hypotheses of Step 4 -/
 
 /-- The data and hypotheses of Step 4 of the proof of Proposition 3.1: parts (b) and (c) (and
-`D J_± = J_± t` from (a)), for isometries `J₋, J₊` with orthogonal ranges. -/
+`D J_± = J_± t` from (a)), for isometries `J₋, J₊` with orthogonal ranges, and the constant `B`. -/
 structure SplitHyp (t : K →L[ℂ] K) (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →L[ℂ] E) (P : ℕ)
-    (τ η lam : ℝ) : Prop where
+    (τ η lam B : ℝ) : Prop where
   pow_d : t ^ finrank ℂ K = 0
+  /-- `‖t^k‖ ≤ B` for all `k` -/
+  pow_le_B : ∀ k : ℕ, ‖t ^ k‖ ≤ B
+  /-- `1 + τ ≤ B` -/
+  one_add_le_B : 1 + τ ≤ B
+  one_le_B : 1 ≤ B
   τ_le : τ ≤ 1
   η_pos : 0 < η
   η_le : η ≤ 1
@@ -245,22 +259,22 @@ structure SplitHyp (t : K →L[ℂ] K) (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →
 
 namespace SplitHyp
 
-variable {t : K →L[ℂ] K} {Jm Jp : K →ₗᵢ[ℂ] E} {S D : E →L[ℂ] E} {P : ℕ} {τ η lam : ℝ}
+variable {t : K →L[ℂ] K} {Jm Jp : K →ₗᵢ[ℂ] E} {S D : E →L[ℂ] E} {P : ℕ} {τ η lam B : ℝ}
 
-/-- Step 4: `‖Z‖ ≤ B₀`. -/
-theorem norm_Z_le (H : SplitHyp t Jm Jp S D P τ η lam) :
-    ‖conjIso Jp t - conjIso Jm t‖ ≤ B₀ t := by
-  have h := norm_pow_le_B₀ H.pow_d 1
+/-- Step 4: `‖Z‖ ≤ B`. -/
+theorem norm_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
+    ‖conjIso Jp t - conjIso Jm t‖ ≤ B := by
+  have h := H.pow_le_B 1
   rw [pow_one] at h
   exact (Sep.norm_Z_le H.orth t).trans h
 
-/-- Step 4: `‖(S - D) Z‖ ≤ η B₀`. -/
-theorem norm_SD_Z_le (H : SplitHyp t Jm Jp S D P τ η lam) :
-    ‖(S - D) * (conjIso Jp t - conjIso Jm t)‖ ≤ η * B₀ t :=
+/-- Step 4: `‖(S - D) Z‖ ≤ η B`. -/
+theorem norm_SD_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
+    ‖(S - D) * (conjIso Jp t - conjIso Jm t)‖ ≤ η * B :=
   (norm_mul_le _ _).trans (mul_le_mul H.S_sub_D H.norm_Z_le (norm_nonneg _) H.η_pos.le)
 
 /-- Step 4: `‖W - Z‖ ≤ 2/λ`, `W = S^P/λ`, by (c). -/
-theorem norm_W_sub_Z_le (H : SplitHyp t Jm Jp S D P τ η lam) :
+theorem norm_W_sub_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖(lam : ℂ)⁻¹ • S ^ P - (conjIso Jp t - conjIso Jm t)‖ ≤ 2 / lam := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
   have hne : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 h0.ne'
@@ -270,28 +284,28 @@ theorem norm_W_sub_Z_le (H : SplitHyp t Jm Jp S D P τ η lam) :
   rw [e1, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg h0.le, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left H.long_power (inv_nonneg.2 h0.le)
 
-/-- Step 4: `‖S‖ ≤ B₀ + 1`, by (b). -/
-theorem norm_S_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) :
-    ‖S‖ ≤ B₀ t + 1 := by
+/-- Step 4: `‖S‖ ≤ B + 1`, by (b). -/
+theorem norm_S_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
+    ‖S‖ ≤ B + 1 := by
   have h := H.low_norm X (natDegree_X_le.trans hd)
   have h1 : l1 (X : ℂ[X]) = 1 := by
     have := l1_X_pow 1
     rwa [pow_one] at this
   rw [aeval_X, aeval_X, h1, mul_one, mul_one] at h
-  have h2 := norm_pow_le_B₀ H.pow_d 1
+  have h2 := H.pow_le_B 1
   rw [pow_one] at h2
-  have h3 : max ‖t‖ (1 + τ) ≤ B₀ t := max_le h2 (by linarith [H.τ_le, two_le_B₀ t])
+  have h3 : max ‖t‖ (1 + τ) ≤ B := max_le h2 H.one_add_le_B
   linarith [H.η_le]
 
 /-- Step 4, first displayed estimate: `‖W² - (D₊ + D₋)‖ ≤ (4 B₀ + 2)/λ`. -/
-theorem norm_W_sq_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) :
+theorem norm_W_sq_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖((lam : ℂ)⁻¹ • S ^ P) * ((lam : ℂ)⁻¹ • S ^ P) -
-      (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2))‖ ≤ (4 * B₀ t + 2) / lam := by
+      (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2))‖ ≤ (4 * B + 2) / lam := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
   set W := (lam : ℂ)⁻¹ • S ^ P
   set Z := conjIso Jp t - conjIso Jm t with hZ
-  have hB := two_le_B₀ t
-  have hZn : ‖Z‖ ≤ B₀ t := H.norm_Z_le
+  have hB := H.one_le_B
+  have hZn : ‖Z‖ ≤ B := H.norm_Z_le
   have hWZ : ‖W - Z‖ ≤ 2 / lam := H.norm_W_sub_Z_le
   have e1 : W * W - (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2)) =
       Z * (W - Z) + (W - Z) * Z + (W - Z) * (W - Z) := by
@@ -310,21 +324,21 @@ theorem norm_W_sq_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) :
       ≤ ‖Z‖ * ‖W - Z‖ + ‖W - Z‖ * ‖Z‖ + ‖W - Z‖ * ‖W - Z‖ :=
         (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
           (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))) (norm_mul_le _ _))
-    _ ≤ B₀ t * (2 / lam) + (2 / lam) * B₀ t + (2 / lam) * 1 := by
-        have a1 : ‖Z‖ * ‖W - Z‖ ≤ B₀ t * (2 / lam) := mul_le_mul hZn hWZ hn0 (by linarith)
-        have a2 : ‖W - Z‖ * ‖Z‖ ≤ (2 / lam) * B₀ t := mul_le_mul hWZ hZn hn1 h3
+    _ ≤ B * (2 / lam) + (2 / lam) * B + (2 / lam) * 1 := by
+        have a1 : ‖Z‖ * ‖W - Z‖ ≤ B * (2 / lam) := mul_le_mul hZn hWZ hn0 (by linarith)
+        have a2 : ‖W - Z‖ * ‖Z‖ ≤ (2 / lam) * B := mul_le_mul hWZ hZn hn1 h3
         have a3 : ‖W - Z‖ * ‖W - Z‖ ≤ (2 / lam) * 1 := mul_le_mul hWZ (hWZ.trans h2) hn0 h3
         linarith
-    _ = (4 * B₀ t + 2) / lam := by ring
+    _ = (4 * B + 2) / lam := by ring
 
-/-- Step 4, second displayed estimate: `‖S W - (D₊ - D₋)‖ ≤ (2 B₀ + 2)/λ + η B₀`. -/
-theorem norm_S_W_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) :
+/-- Step 4, second displayed estimate: `‖S W - (D₊ - D₋)‖ ≤ (2 B + 2)/λ + η B`. -/
+theorem norm_S_W_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
     ‖S * ((lam : ℂ)⁻¹ • S ^ P) - (conjIso Jp (t ^ 2) - conjIso Jm (t ^ 2))‖ ≤
-      (2 * B₀ t + 2) / lam + η * B₀ t := by
+      (2 * B + 2) / lam + η * B := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
   set W := (lam : ℂ)⁻¹ • S ^ P
   set Z := conjIso Jp t - conjIso Jm t with hZ
-  have hB := two_le_B₀ t
+  have hB := H.one_le_B
   have hWZ : ‖W - Z‖ ≤ 2 / lam := H.norm_W_sub_Z_le
   have hS := H.norm_S_le hd
   have e1 : S * W - (conjIso Jp (t ^ 2) - conjIso Jm (t ^ 2)) = S * (W - Z) + (S - D) * Z := by
@@ -337,13 +351,13 @@ theorem norm_S_W_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finra
   rw [e1]
   calc ‖S * (W - Z) + (S - D) * Z‖ ≤ ‖S‖ * ‖W - Z‖ + ‖(S - D) * Z‖ :=
         (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) le_rfl)
-    _ ≤ (B₀ t + 1) * (2 / lam) + η * B₀ t :=
+    _ ≤ (B + 1) * (2 / lam) + η * B :=
         add_le_add (mul_le_mul hS hWZ (norm_nonneg _) (by linarith)) H.norm_SD_Z_le
-    _ = (2 * B₀ t + 2) / lam + η * B₀ t := by ring
+    _ = (2 * B + 2) / lam + η * B := by ring
 
-/-- Step 4: `‖W₊ - D₊‖ ≤ ω`, `W₊ = (W² + S W)/2`. -/
-theorem norm_Wp_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) :
-    ‖aeval S (wpoly lam P 1) - conjIso Jp (t ^ 2)‖ ≤ ω t η lam := by
+/-- Step 4: `‖W₊ - D₊‖ ≤ ϖ`, `W₊ = (W² + S W)/2`. -/
+theorem norm_Wp_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
+    ‖aeval S (wpoly lam P 1) - conjIso Jp (t ^ 2)‖ ≤ ω B η lam := by
   rw [aeval_wpoly, one_smul]
   set W := (lam : ℂ)⁻¹ • S ^ P
   have e1 : (1 / 2 : ℂ) • (W * W + S * W) - conjIso Jp (t ^ 2) =
@@ -356,14 +370,14 @@ theorem norm_Wp_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finran
   have h2 := H.norm_S_W_sub_le hd
   have h3 := norm_add_le (W * W - (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2)))
     (S * W - (conjIso Jp (t ^ 2) - conjIso Jm (t ^ 2)))
-  have e2 : ω t η lam = 1 / 2 * ((4 * B₀ t + 2) / lam + ((2 * B₀ t + 2) / lam + η * B₀ t)) := by
+  have e2 : ω B η lam = 1 / 2 * ((4 * B + 2) / lam + ((2 * B + 2) / lam + η * B)) := by
     unfold ω; ring
   rw [e2]
   exact mul_le_mul_of_nonneg_left (h3.trans (add_le_add h1 h2)) (by norm_num)
 
-/-- Step 4: `‖W₋ - D₋‖ ≤ ω`, `W₋ = (W² - S W)/2`. -/
-theorem norm_Wm_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) :
-    ‖aeval S (wpoly lam P (-1)) - conjIso Jm (t ^ 2)‖ ≤ ω t η lam := by
+/-- Step 4: `‖W₋ - D₋‖ ≤ ϖ`, `W₋ = (W² - S W)/2`. -/
+theorem norm_Wm_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
+    ‖aeval S (wpoly lam P (-1)) - conjIso Jm (t ^ 2)‖ ≤ ω B η lam := by
   rw [aeval_wpoly]
   set W := (lam : ℂ)⁻¹ • S ^ P
   have e1 : (1 / 2 : ℂ) • (W * W + (-1 : ℂ) • (S * W)) - conjIso Jm (t ^ 2) =
@@ -376,29 +390,29 @@ theorem norm_Wm_sub_le (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finran
   have h2 := H.norm_S_W_sub_le hd
   have h3 := norm_sub_le (W * W - (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2)))
     (S * W - (conjIso Jp (t ^ 2) - conjIso Jm (t ^ 2)))
-  have e2 : ω t η lam = 1 / 2 * ((4 * B₀ t + 2) / lam + ((2 * B₀ t + 2) / lam + η * B₀ t)) := by
+  have e2 : ω B η lam = 1 / 2 * ((4 * B + 2) / lam + ((2 * B + 2) / lam + η * B)) := by
     unfold ω; ring
   rw [e2]
   exact mul_le_mul_of_nonneg_left (h3.trans (add_le_add h1 h2)) (by norm_num)
 
-theorem ω_nonneg (H : SplitHyp t Jm Jp S D P τ η lam) : 0 ≤ ω t η lam := by
+theorem ω_nonneg (H : SplitHyp t Jm Jp S D P τ η lam B) : 0 ≤ ω B η lam := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
-  have hB := two_le_B₀ t
+  have hB := H.one_le_B
   have := H.η_pos
   unfold ω
   positivity
 
-/-- Step 4: for `p = z² p̃` of degree less than `d` with `|p̃|₁ ≤ θ`, and `W'` with `‖W' - J t² J^*‖ ≤ ω`
+/-- Step 4: for `p = z² p̃` of degree less than `d` with `|p̃|₁ ≤ θ`, and `W'` with `‖W' - J t² J^*‖ ≤ ϖ`
 (`J = J₊` or `J₋`),
-`‖p̃(S) W' - J p(t) J^*‖ ≤ (B₀ + 1) θ ω + ‖(p̃(S) J - J p̃(t)) t² J^*‖ ≤ θ [(B₀ + 1) ω + η B₀]`. -/
-theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam) (J : K →ₗᵢ[ℂ] E)
+`‖p̃(S) W' - J p(t) J^*‖ ≤ (B + 1) θ ϖ + ‖(p̃(S) J - J p̃(t)) t² J^*‖ ≤ θ [(B + 1) ϖ + η B]`. -/
+theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam B) (J : K →ₗᵢ[ℂ] E)
     (hJ : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
       ‖aeval S p ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p)
     {θ : ℝ} (q : ℂ[X]) (hq : (X ^ 2 * q).natDegree < finrank ℂ K) (hl1 : l1 q ≤ θ)
-    (W' : E →L[ℂ] E) (hW : ‖W' - conjIso J (t ^ 2)‖ ≤ ω t η lam) :
+    (W' : E →L[ℂ] E) (hW : ‖W' - conjIso J (t ^ 2)‖ ≤ ω B η lam) :
     ‖aeval S q * W' - conjIso J (aeval t (X ^ 2 * q))‖ ≤
-      θ * ((B₀ t + 1) * ω t η lam + η * B₀ t) := by
-  have hB := two_le_B₀ t
+      θ * ((B + 1) * ω B η lam + η * B) := by
+  have hB := H.one_le_B
   have hη := H.η_pos
   have hθ : 0 ≤ θ := (l1_nonneg q).trans hl1
   have hω := H.ω_nonneg
@@ -407,18 +421,18 @@ theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam) (J : K →ₗᵢ[ℂ
     · simp
     · rw [natDegree_mul (pow_ne_zero 2 X_ne_zero) hq0, natDegree_X_pow] at hq
       omega
-  -- `‖p̃(t)‖ ≤ B₀ θ`
-  have h1 : ‖aeval t q‖ ≤ B₀ t * θ := by
-    have := norm_aeval_le_of_pow_le t (B₀ t) (q.natDegree + 1)
-      (fun k _ => norm_pow_le_B₀ H.pow_d k) q (Nat.lt_succ_self _)
-    calc ‖aeval t q‖ ≤ l1 q * B₀ t := this
-      _ ≤ B₀ t * θ := by rw [mul_comm]; exact mul_le_mul_of_nonneg_left hl1 (by linarith)
-  -- `‖p̃(S)‖ ≤ (B₀ + 1) θ`, by (2.9)
-  have h2 : ‖aeval S q‖ ≤ (B₀ t + 1) * θ := by
+  -- `‖p̃(t)‖ ≤ B θ`
+  have h1 : ‖aeval t q‖ ≤ B * θ := by
+    have := norm_aeval_le_of_pow_le t B (q.natDegree + 1)
+      (fun k _ => H.pow_le_B k) q (Nat.lt_succ_self _)
+    calc ‖aeval t q‖ ≤ l1 q * B := this
+      _ ≤ B * θ := by rw [mul_comm]; exact mul_le_mul_of_nonneg_left hl1 (by linarith)
+  -- `‖p̃(S)‖ ≤ (B + 1) θ`, by (2.9)
+  have h2 : ‖aeval S q‖ ≤ (B + 1) * θ := by
     refine (H.low_norm q hdeg).trans ?_
-    have a1 : max ‖aeval t q‖ ((1 + τ) * l1 q) ≤ B₀ t * θ := by
+    have a1 : max ‖aeval t q‖ ((1 + τ) * l1 q) ≤ B * θ := by
       refine max_le h1 ?_
-      exact mul_le_mul (by linarith [H.τ_le]) hl1 (l1_nonneg q) (by linarith)
+      exact mul_le_mul H.one_add_le_B hl1 (l1_nonneg q) (by linarith)
     have a2 : η * l1 q ≤ 1 * θ := mul_le_mul H.η_le hl1 (l1_nonneg q) zero_le_one
     linarith
   have e1 : aeval S q * W' - conjIso J (aeval t (X ^ 2 * q)) =
@@ -434,12 +448,12 @@ theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam) (J : K →ₗᵢ[ℂ
       LinearIsometry.coe_toContinuousLinearMap]
     abel
   rw [e1]
-  have h3 : ‖(t ^ 2) ∘L adjoint J.toContinuousLinearMap‖ ≤ B₀ t := by
+  have h3 : ‖(t ^ 2) ∘L adjoint J.toContinuousLinearMap‖ ≤ B := by
     refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-    calc ‖t ^ 2‖ * ‖adjoint J.toContinuousLinearMap‖ ≤ B₀ t * 1 :=
-          mul_le_mul (norm_pow_le_B₀ H.pow_d 2) (norm_adjoint_J_le J) (norm_nonneg _)
+    calc ‖t ^ 2‖ * ‖adjoint J.toContinuousLinearMap‖ ≤ B * 1 :=
+          mul_le_mul (H.pow_le_B 2) (norm_adjoint_J_le J) (norm_nonneg _)
             (by linarith)
-      _ = B₀ t := mul_one _
+      _ = B := mul_one _
   have h4 : ‖aeval S q ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t q‖ ≤
       η * θ := (hJ q hdeg).trans (mul_le_mul_of_nonneg_left hl1 hη.le)
   calc _ ≤ ‖aeval S q‖ * ‖W' - conjIso J (t ^ 2)‖ +
@@ -447,17 +461,17 @@ theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam) (J : K →ₗᵢ[ℂ
           ‖(t ^ 2) ∘L adjoint J.toContinuousLinearMap‖ :=
         (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _)
           (ContinuousLinearMap.opNorm_comp_le _ _))
-    _ ≤ (B₀ t + 1) * θ * ω t η lam + η * θ * B₀ t :=
+    _ ≤ (B + 1) * θ * ω B η lam + η * θ * B :=
         add_le_add (mul_le_mul h2 hW (norm_nonneg _) (by positivity))
           (mul_le_mul h4 h3 (norm_nonneg _) (by positivity))
-    _ = θ * ((B₀ t + 1) * ω t η lam + η * B₀ t) := by ring
+    _ = θ * ((B + 1) * ω B η lam + η * B) := by ring
 
 /-- Proposition 3.1(d) (Step 4): splitting. -/
-theorem split (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) (θ : ℝ)
+theorem split (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) (θ : ℝ)
     (pp : ℂ[X]) (hpp : pp ∈ Tests t θ) (pm : ℂ[X]) (hpm : pm ∈ Tests t θ) :
     ∃ g ∈ Tests S (2 * θ / lam),
       ‖aeval S g - conjIso Jp (aeval t pp) - conjIso Jm (aeval t pm)‖ ≤
-        4 * θ * ((B₀ t + 1) * ω t η lam + η * B₀ t) := by
+        4 * θ * ((B + 1) * ω B η lam + η * B) := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
   obtain ⟨⟨qp, rfl⟩, hdp, hlp, hnp⟩ := hpp
   obtain ⟨⟨qm, rfl⟩, hdm, hlm, hnm⟩ := hpm
@@ -466,7 +480,7 @@ theorem split (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) 
   -- `G₀ = p̃₊(S) W₊ + p̃₋(S) W₋ = g₀(S)` and `A₀ = J₊ p₊(t) J₊^* + J₋ p₋(t) J₋^*`
   set g0 : ℂ[X] := qp * wpoly lam P 1 + qm * wpoly lam P (-1) with hg0
   set A0 := conjIso Jp (aeval t (X ^ 2 * qp)) + conjIso Jm (aeval t (X ^ 2 * qm)) with hA0
-  set ε := θ * ((B₀ t + 1) * ω t η lam + η * B₀ t) with hε
+  set ε := θ * ((B + 1) * ω B η lam + η * B) with hε
   have hA0n : ‖A0‖ ≤ 1 := norm_orthSum_le H.orth _ _ zero_le_one hnp hnm
   have hGA : ‖aeval S g0 - A0‖ ≤ 2 * ε := by
     have e1 : aeval S g0 - A0 =
@@ -533,7 +547,7 @@ theorem split (H : SplitHyp t Jm Jp S D P τ η lam) (hd : 1 ≤ finrank ℂ K) 
     rw [e3]
     calc _ ≤ ‖aeval S g - aeval S g0‖ + ‖aeval S g0 - A0‖ := norm_add_le _ _
       _ ≤ 2 * ε + 2 * ε := add_le_add (h1.trans hGA) hGA
-      _ = 4 * θ * ((B₀ t + 1) * ω t η lam + η * B₀ t) := by rw [hε]; ring
+      _ = 4 * θ * ((B + 1) * ω B η lam + η * B) := by rw [hε]; ring
 
 end SplitHyp
 

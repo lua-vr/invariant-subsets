@@ -71,6 +71,53 @@ theorem copySpace_eq (h : SepParams t e τ lam u P) :
   rw [Grid.copySpace, h.copies_eq, Finset.iSup_insert, Finset.iSup_singleton]
   rfl
 
+/-- The hypotheses of Step 4 (`Sep.SplitHyp`) for the separation grid, with any constant `B ≥ 1 + τ`
+such that `‖t^k‖ ≤ B` for all `k`. -/
+theorem splitHyp (h : SepParams t e τ lam u P) {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1))
+    (hη : 2 * ((d : ℝ) + 1) * lowB t τ ^ 2 * ((4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u) ≤ η)
+    (hC₂ : sepC₂ t e lam * u ≤ 1) {B : ℝ} (hB : ∀ k : ℕ, ‖t ^ k‖ ≤ B) (hB1 : 1 + τ ≤ B) :
+    Sep.SplitHyp t ((sepGrid t e τ lam u P).Jₗᵢ h.zero_lt_rstar h.d_le_c)
+      ((sepGrid t e τ lam u P).Jₗᵢ h.d_lt_rstar h.d_le_c) (sepGrid t e τ lam u P).S
+      (sepGrid t e τ lam u P).D P τ η lam B :=
+  have hG := h.valid
+  have hL := h.low hP hη hη1
+  have hinter : ∀ {r : ℕ} (hr : r < (sepGrid t e τ lam u P).rstar),
+      r ∈ (sepGrid t e τ lam u P).copies → ∀ p : ℂ[X], p.natDegree ≤ d →
+      ‖aeval (sepGrid t e τ lam u P).S p ∘L
+          ((sepGrid t e τ lam u P).Jₗᵢ hr h.d_le_c).toContinuousLinearMap -
+        ((sepGrid t e τ lam u P).Jₗᵢ hr h.d_le_c).toContinuousLinearMap ∘L aeval t p‖ ≤
+          η * l1 p := by
+    intro r hr hc p hp
+    rw [Grid.Jₗᵢ_toCLM]
+    exact hL.low_inter p hp hc
+  { pow_d := h.block.pow_finrank
+    pow_le_B := hB
+    one_add_le_B := hB1
+    one_le_B := by linarith [h.τ_pos]
+    τ_le := h.τ_le
+    η_pos := hη0
+    η_le := hη1
+    lam_ge := h.lam_ge
+    P_pos := by have := h.P_ge; omega
+    E_pos := (Grid.isBlock_S _ hG).finrank_pos
+    nil := (Grid.isBlock_S _ hG).pow_finrank
+    orth := fun v w => Grid.inner_J_J_of_ne _ (by have := h.d_pos; omega) v w
+    D_Jm := by rw [Grid.Jₗᵢ_toCLM]; exact Grid.D_comp_J _ hG h.zero_mem_copies
+    D_Jp := by rw [Grid.Jₗᵢ_toCLM]; exact Grid.D_comp_J _ hG h.d_mem_copies
+    S_sub_D := by
+      have h1 := hL.low_diff X (natDegree_X_le.trans h.d_pos)
+      have h2 : l1 (X : ℂ[X]) = 1 := by
+        have := Hyp.l1_X_pow 1
+        rwa [pow_one] at this
+      rwa [aeval_X, aeval_X, h2, mul_one] at h1
+    low_norm := fun p hp => hL.low_norm p hp
+    low_inter_m := hinter _ h.zero_mem_copies
+    low_inter_p := hinter _ h.d_mem_copies
+    long_power := by
+      rw [Grid.conjIso_Jₗᵢ, Grid.conjIso_Jₗᵢ]
+      exact h.long_power hC₂ }
+
 /-- Proposition 3.1: the output of the separation step, for `u` and `P` such that
 `M₀ ≤ u⁶ ρ^{P-1}`, `(4d - 1) C₁ u ≤ min{ξ, η / (2 (d + 1) B²)}` and `C₂ u ≤ 1`. -/
 def sepOut (h : SepParams t e τ lam u P) {η ξ : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
@@ -85,39 +132,8 @@ def sepOut (h : SepParams t e τ lam u P) {η ξ : ℝ} (hη0 : 0 < η) (hη1 : 
         conjIso ((sepGrid t e τ lam u P).Jₗᵢ h.zero_lt_rstar h.d_le_c) t)‖ ≤ 2 := by
     rw [Grid.conjIso_Jₗᵢ, Grid.conjIso_Jₗᵢ]
     exact h.long_power hC₂
-  have hinter : ∀ {r : ℕ} (hr : r < (sepGrid t e τ lam u P).rstar),
-      r ∈ (sepGrid t e τ lam u P).copies → ∀ p : ℂ[X], p.natDegree ≤ d →
-      ‖aeval (sepGrid t e τ lam u P).S p ∘L
-          ((sepGrid t e τ lam u P).Jₗᵢ hr h.d_le_c).toContinuousLinearMap -
-        ((sepGrid t e τ lam u P).Jₗᵢ hr h.d_le_c).toContinuousLinearMap ∘L aeval t p‖ ≤
-          η * l1 p := by
-    intro r hr hc p hp
-    rw [Grid.Jₗᵢ_toCLM]
-    exact hL.low_inter p hp hc
-  have hsplit : Sep.SplitHyp t ((sepGrid t e τ lam u P).Jₗᵢ h.zero_lt_rstar h.d_le_c)
-      ((sepGrid t e τ lam u P).Jₗᵢ h.d_lt_rstar h.d_le_c) (sepGrid t e τ lam u P).S
-      (sepGrid t e τ lam u P).D P τ η lam :=
-    { pow_d := h.block.pow_finrank
-      τ_le := h.τ_le
-      η_pos := hη0
-      η_le := hη1
-      lam_ge := h.lam_ge
-      P_pos := by have := h.P_ge; omega
-      E_pos := (Grid.isBlock_S _ hG).finrank_pos
-      nil := (Grid.isBlock_S _ hG).pow_finrank
-      orth := fun v w => Grid.inner_J_J_of_ne _ (by have := h.d_pos; omega) v w
-      D_Jm := by rw [Grid.Jₗᵢ_toCLM]; exact Grid.D_comp_J _ hG h.zero_mem_copies
-      D_Jp := by rw [Grid.Jₗᵢ_toCLM]; exact Grid.D_comp_J _ hG h.d_mem_copies
-      S_sub_D := by
-        have h1 := hL.low_diff X (natDegree_X_le.trans h.d_pos)
-        have h2 : l1 (X : ℂ[X]) = 1 := by
-          have := Hyp.l1_X_pow 1
-          rwa [pow_one] at this
-        rwa [aeval_X, aeval_X, h2, mul_one] at h1
-      low_norm := fun p hp => hL.low_norm p hp
-      low_inter_m := hinter _ h.zero_mem_copies
-      low_inter_p := hinter _ h.d_mem_copies
-      long_power := hlong }
+  have hsplit := h.splitHyp hη0 hη1 hP hη hC₂ (B := Sep.B₀ t) (Sep.norm_pow_le_B₀ h.block.pow_finrank)
+    (by linarith [h.τ_le, Sep.two_le_B₀ t])
   { P := P
     E := (sepGrid t e τ lam u P).E
     Jm := (sepGrid t e τ lam u P).Jₗᵢ h.zero_lt_rstar h.d_le_c
