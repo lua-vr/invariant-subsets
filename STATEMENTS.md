@@ -38,7 +38,7 @@ sum (`Subset.Grid.β`, GridLow.lean); tower (`Subset.SharpTower`, SharpTower.lea
 | Lemma 5.4 (Averaging over paths) | `lem:paths` | 1688 | `Subset.Tower.paths` (SharpLimit.lean) | proved | same |
 | Proposition 5.5 (Universal cyclicity) | `prop:universal-cyclicity` | 1765 | `Subset.Tower.IsLimitOp.universally_cyclic` (SharpLimit.lean) | proved | same, with `IsCyclicVector` |
 | Proposition 5.6 | `prop:conv-level` | 1879 | `Subset.SharpTower.conv_level` (SharpLimit.lean) | proved | same |
-| Proposition 5.7 | `prop:tower-spectrum` | 1926 | `Subset.SharpTower.spectrum_eq` (SharpLimit.lean) | proved | same statement; the j-th approximate eigenvector is the paper's vector v_n for ζ_j = (1 − 1/(j+1))ζ at a conversion level n ≥ j with \|ζ_j\|^{d_n} ≤ 1/(j+1), so that \|ζ\| = 1 needs no separate 1/√d estimate (`SharpTower.approx_eigen`) |
+| Proposition 5.7 | `prop:tower-spectrum` | 1926 | `Subset.SharpTower.spectrum_eq` (SharpLimit.lean) | proved | same statement; the approximate eigenvectors are the paper's x_n at the conversion levels n = 3j + 2, with the uniform bound ‖(D_{n+1} − ζ)v_n‖ ≤ 1/√d_n in place of the case distinction \|ζ\| < 1, \|ζ\| = 1 (`GapShift.approx_eigen_one`, `SharpTower.approx_eigen`) |
 
 ## `convex/convex-ISP-05.tex` (Badea, Calderaro, Noor, Viana Reis)
 

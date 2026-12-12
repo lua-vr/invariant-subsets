@@ -62,6 +62,74 @@ theorem apSpectrum_subset_spectrum (A : H →L[ℂ] H) : apSpectrum A ⊆ spectr
 
 end ApSpectrum
 
+section Gap
+
+variable {K E : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+  [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+
+/-- The approximate eigenvector of a truncated shift `f_0 ↦ ⋯ ↦ f_{l-1} ↦ 0` of weight `1` (proof of
+Proposition 5.7): for `|z| ≤ 1` the vector `u₀ = Σ_{i<l} z^{l-1-i} f_i` satisfies
+`(D − z)u₀ = −z^l f_0`, and `‖u₀‖² = Σ_{j<l} |z|^{2j} ≥ max(1, l|z|^{2l})`, so the normalised
+vector `u = u₀/‖u₀‖` satisfies `‖(D − z)u‖² ≤ 1/l` uniformly in `|z| ≤ 1`. -/
+theorem GapShift.approx_eigen_one {V : K →ₗᵢ[ℂ] E} {D : E →L[ℂ] E} {l : ℕ}
+    (h : GapShift V D 1 l) (hl : 0 < l) (z : ℂ) (hz : ‖z‖ ≤ 1) :
+    ∃ u : E, ‖u‖ = 1 ∧ (∀ w, ⟪V w, u⟫_ℂ = 0) ∧ ‖D u - z • u‖ ^ 2 ≤ 1 / l := by
+  classical
+  obtain ⟨f, hf, hV, hD, -⟩ := h
+  obtain ⟨l', rfl⟩ : ∃ l', l = l' + 1 := ⟨l - 1, by omega⟩
+  have hite := orthonormal_iff_ite.1 hf
+  set F : ℕ → E := fun i => if h : i < l' + 1 then f ⟨i, h⟩ else 0 with hF
+  have hFV : ∀ i w, ⟪V w, F i⟫_ℂ = 0 := by
+    intro i w
+    simp only [hF]
+    split_ifs <;> simp [hV]
+  have hFF : ∀ i j, i < l' + 1 → j < l' + 1 → ⟪F i, F j⟫_ℂ = if i = j then 1 else 0 := by
+    intro i j hi hj
+    simp [hF, Nat.lt_succ_iff.1 hi, Nat.lt_succ_iff.1 hj, hite]
+  have hFn : ∀ i, i < l' + 1 → ‖F i‖ = 1 := fun i hi => by
+    simp [hF, Nat.lt_succ_iff.1 hi, hf.1]
+  have hDF : ∀ i, i < l' → D (F i) = F (i + 1) := fun i hi => by simp [hF, hi, hi.le, hD]
+  have hDl : D (F l') = 0 := by simp [hF, hD]
+  set u₀ : E := ∑ i ∈ Finset.range (l' + 1), z ^ (l' - i) • F i with hu₀
+  have eu : D u₀ - z • u₀ = -(z ^ (l' + 1) • F 0) := by
+    have e1 : D u₀ = ∑ i ∈ Finset.range l', z ^ (l' - (i + 1) + 1) • F (i + 1) := by
+      rw [hu₀, map_sum, Finset.sum_range_succ, map_smul, hDl, smul_zero, add_zero]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have := Finset.mem_range.1 hi
+      rw [map_smul, hDF i this]
+      congr 2
+      omega
+    have e2 : z • u₀ = ∑ i ∈ Finset.range l', z ^ (l' - (i + 1) + 1) • F (i + 1) +
+        z ^ (l' + 1) • F 0 := by
+      rw [hu₀, Finset.smul_sum, Finset.sum_range_succ']
+      simp only [smul_smul, Nat.sub_zero, ← pow_succ']
+    rw [e1, e2, sub_add_cancel_left]
+  have hn2 : ‖u₀‖ ^ 2 = ∑ i ∈ Finset.range (l' + 1), ‖z‖ ^ (2 * (l' - i)) := by
+    rw [hu₀, Hyp.norm_sq_sum_of_orth]
+    · refine Finset.sum_congr rfl fun i hi => ?_
+      rw [norm_smul, hFn i (Finset.mem_range.1 hi), mul_one, norm_pow, ← pow_mul, mul_comm]
+    · intro p hp q hq hpq
+      rw [inner_smul_left, inner_smul_right,
+        hFF p q (Finset.mem_range.1 hp) (Finset.mem_range.1 hq), ite_eq_right hpq, mul_zero,
+        mul_zero]
+  have hlow : ((l' + 1 : ℕ) : ℝ) * ‖z‖ ^ (2 * (l' + 1)) ≤ ‖u₀‖ ^ 2 := by
+    simpa [hn2] using Finset.card_nsmul_le_sum (Finset.range (l' + 1)) _ _ fun i hi =>
+      pow_le_pow_of_le_one (norm_nonneg z) hz (by have := Finset.mem_range.1 hi; omega)
+  have hpos : 1 ≤ ‖u₀‖ ^ 2 := by
+    rw [hn2, Finset.sum_range_succ, Nat.sub_self, mul_zero, pow_zero]
+    exact le_add_of_nonneg_left (by positivity)
+  have hu0 : 0 < ‖u₀‖ := by nlinarith [norm_nonneg u₀]
+  refine ⟨(‖u₀‖⁻¹ : ℂ) • u₀, ?_, fun w => ?_, ?_⟩
+  · rw [norm_smul, norm_inv, Complex.norm_real, norm_norm, inv_mul_cancel₀ hu0.ne']
+  · simp [hu₀, inner_sum, inner_smul_right, hFV]
+  · rw [map_smul, smul_comm, ← smul_sub, eu, norm_smul, norm_neg, norm_smul, norm_inv,
+      Complex.norm_real, norm_norm, hFn 0 l'.succ_pos, mul_one, norm_pow, mul_pow, inv_pow,
+      ← pow_mul, mul_comm (l' + 1) 2, inv_mul_le_iff₀ (by positivity), mul_one_div,
+      le_div_iff₀ (by positivity)]
+    linarith
+
+end Gap
+
 namespace Tower
 
 variable (𝔗 : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -172,34 +240,28 @@ theorem IsLimitOp.spectrum_subset_closedBall (hι : IsEmbed 𝔗.V ι) (hT : �
   have h3 : ‖z‖ ^ k ≤ ‖z‖ ^ 𝔗.d k := pow_le_pow_right₀ hcon.le (hdn k).le
   linarith
 
-/-- An approximate eigenvector of `T` from a truncated shift of `D_n` of weight `ρ ≥ 1` and length
-`l ≥ 1` orthogonal to `V_n K_n`: for `|z| ≤ 1` a unit vector `x ⊥ ι_n K_n` with
-`‖(T − z)x‖ ≤ |z|^l + η̃_n` (proof of Proposition 5.7). -/
-theorem IsLimitOp.shift_approx (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) {ρ : ℝ}
-    {l : ℕ} (hg : GapShift (𝔗.V n) (𝔗.D n) ρ l) (hρ : 1 ≤ ρ) (hl : 0 < l) (z : ℂ)
-    (hz : ‖z‖ ≤ 1) :
-    ∃ x : H, ‖x‖ = 1 ∧ (∀ w, ⟪ι n w, x⟫_ℂ = 0) ∧ ‖T x - z • x‖ ≤ ‖z‖ ^ l + 𝔗.ηTail n := by
-  obtain ⟨u, -, hu, -, ou, -, bu, -⟩ := GapShift.approx_eigen hg hρ hl z hz
-  have hX : (X : ℂ[X]).natDegree ≤ 𝔗.d (n + 1) := by rw [natDegree_X]; exact 𝔗.d_pos _
-  have hX' : (X : ℂ[X]).natDegree ≤ 𝔗.d n := by rw [natDegree_X]; exact 𝔗.d_pos _
+/-- Approximate eigenvectors pass from `D_n` to `T`: for a unit vector `u ∈ K_{n+1}`,
+`‖(T − z)ι_{n+1}u‖ ≤ ‖(D_n − z)u‖ + η̃_n`, by (b) with `p(z) = z` at level `n + 1` and by (T2)
+(proof of Proposition 5.7). -/
+theorem IsLimitOp.norm_sub_smul_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
+    (u : 𝔗.K (n + 1)) (hu : ‖u‖ = 1) (z : ℂ) :
+    ‖T (ι (n + 1) u) - z • ι (n + 1) u‖ ≤ ‖𝔗.D n u - z • u‖ + 𝔗.ηTail n := by
   have hl1 : l1 (X : ℂ[X]) = 1 := by simpa using Hyp.l1_X_pow 1
-  have hlow := 𝔗.low_diff n X hX'
-  rw [aeval_X, aeval_X, hl1, mul_one] at hlow
-  have hη := 𝔗.ηTail_eq n
-  refine ⟨ι (n + 1) u, by rw [LinearIsometry.norm_map, hu], fun w => ?_, ?_⟩
-  · rw [← hι.comp n w, LinearIsometry.inner_map_map]; exact ou w
-  · have h1 := hT.transfer_apply hι (n + 1) X hX u
-    rw [aeval_X, aeval_X, hl1, mul_one, hu, mul_one] at h1
-    have h2 : ‖𝔗.T (n + 1) u - 𝔗.D n u‖ ≤ 𝔗.η (n + 1) := by
-      have := (𝔗.T (n + 1) - 𝔗.D n).le_of_opNorm_le hlow u
-      rwa [hu, mul_one] at this
-    have e : T (ι (n + 1) u) - z • ι (n + 1) u = (T (ι (n + 1) u) - ι (n + 1) (𝔗.T (n + 1) u))
-        + ι (n + 1) (𝔗.T (n + 1) u - 𝔗.D n u) + ι (n + 1) (𝔗.D n u - z • u) := by
-      simp only [map_sub, map_smul]; abel
-    rw [e]
-    refine (norm_add₃_le).trans ?_
-    rw [LinearIsometry.norm_map, LinearIsometry.norm_map]
-    linarith
+  -- (b) with `p(z) = z` at level `n + 1`
+  have h1 := hT.transfer_apply hι (n + 1) X (by rw [natDegree_X]; exact 𝔗.d_pos _) u
+  rw [aeval_X, aeval_X, hl1, mul_one, hu, mul_one] at h1
+  -- (T2) with `p(z) = z`
+  have h2 : ‖𝔗.T (n + 1) u - 𝔗.D n u‖ ≤ 𝔗.η (n + 1) := by
+    have hlow := 𝔗.low_diff n X (by rw [natDegree_X]; exact 𝔗.d_pos _)
+    rw [aeval_X, aeval_X, hl1, mul_one] at hlow
+    simpa [hu] using (𝔗.T (n + 1) - 𝔗.D n).le_of_opNorm_le hlow u
+  have e : T (ι (n + 1) u) - z • ι (n + 1) u = (T (ι (n + 1) u) - ι (n + 1) (𝔗.T (n + 1) u))
+      + ι (n + 1) (𝔗.T (n + 1) u - 𝔗.D n u) + ι (n + 1) (𝔗.D n u - z • u) := by
+    simp only [map_sub, map_smul]; abel
+  rw [e]
+  refine norm_add₃_le.trans ?_
+  rw [LinearIsometry.norm_map, LinearIsometry.norm_map]
+  linarith [𝔗.ηTail_eq n]
 
 end Tower
 
@@ -270,61 +332,31 @@ theorem gapShift_one (n : ℕ) (hn : n % 3 = 2) : GapShift (𝔗.V n) (𝔗.D n)
     (fun v => LinearMap.mem_range_self _ v) i
   rwa [hwi, hli] at h
 
-/-- Approximate eigenvectors of `T` (proof of Proposition 5.7): for `|z| ≤ 1` there are unit vectors
-`x_j`, tending weakly to `0`, with `(T − z)x_j → 0`. The vector `x_j` comes from the weight-`1`
-truncated shift at a conversion level `n_j ≥ j`. Its eigenvalue is `(1 − 1/(j+1)) z` rather than `z`,
-so that the error `|z|^{d_n}` of the truncation tends to zero also for `|z| = 1`. -/
+/-- Approximate eigenvectors of `T` (proof of Proposition 5.7): for `|z| ≤ 1` the unit vectors
+`x_j = ι_{n+1} v_n` at the conversion levels `n = 3j + 2`, with `v_n` the approximate eigenvector of
+the weight-`1` truncated shift of length `d_n` (`GapShift.approx_eigen_one`), tend weakly to `0` and
+satisfy `‖(T − z)x_j‖ ≤ d_n^{-1/2} + η̃_n → 0`. -/
 theorem approx_eigen (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     ∃ x : ℕ → H, (∀ j, ‖x j‖ = 1) ∧ WeaklyNull x ∧
       Tendsto (fun j => T (x j) - z • x j) atTop (𝓝 0) := by
-  have hdn : ∀ n, n < 𝔗.d n := by
-    intro n
-    induction n with
-    | zero => exact 𝔗.d_pos 0
-    | succ n ih => have := 𝔗.d_lt n; omega
-  have key : ∀ j : ℕ, ∃ (n : ℕ) (x : H), j ≤ n ∧ ‖x‖ = 1 ∧ (∀ w, ⟪ι n w, x⟫_ℂ = 0) ∧
-      ‖T x - z • x‖ ≤ 3 * (1 / ((j : ℝ) + 1)) := by
+  have key : ∀ j : ℕ, ∃ x : H, ‖x‖ = 1 ∧ (∀ w, ⟪ι (3 * j + 2) w, x⟫_ℂ = 0) ∧
+      ‖T x - z • x‖ ≤ √(1 / 𝔗.d (3 * j + 2)) + 𝔗.ηTail (3 * j + 2) := by
     intro j
-    set δ : ℝ := 1 / ((j : ℝ) + 1) with hδ
-    have hδ0 : 0 < δ := by positivity
-    have hδ1 : δ ≤ 1 := by
-      rw [hδ, div_le_one (by positivity)]
-      have : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-      linarith
-    set zj : ℂ := ((1 - δ : ℝ) : ℂ) * z with hzj
-    have hnc : ‖((1 - δ : ℝ) : ℂ)‖ = 1 - δ := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
-    have hzj1 : ‖zj‖ ≤ 1 - δ := by
-      rw [hzj, norm_mul, hnc]
-      exact mul_le_of_le_one_right (by linarith) hz
-    have hzz : ‖zj - z‖ ≤ δ := by
-      have : zj - z = ((-δ : ℝ) : ℂ) * z := by rw [hzj]; push_cast; ring
-      rw [this, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos hδ0]
-      exact mul_le_of_le_one_right hδ0.le hz
-    obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one hδ0 (show 1 - δ < 1 by linarith)
-    obtain ⟨N, hN⟩ := (𝔗.ηTail_tendsto.eventually (ge_mem_nhds hδ0)).exists_forall_of_atTop
-    set n := 3 * (max (max N j) k) + 2 with hn
-    have hn3 : n % 3 = 2 := by omega
-    have hnN : N ≤ n := by have := le_max_left N j; have := le_max_left (max N j) k; omega
-    have hnj : j ≤ n := by have := le_max_right N j; have := le_max_left (max N j) k; omega
-    have hnk : k ≤ 𝔗.d n := by
-      have := le_max_right (max N j) k; have := hdn n; omega
-    obtain ⟨x, hx, ox, bx⟩ := hT.shift_approx hι n (gapShift_one n hn3) le_rfl (𝔗.d_pos n) zj
-      (hzj1.trans (by linarith))
-    have hpow : ‖zj‖ ^ 𝔗.d n ≤ δ := by
-      refine (pow_le_pow_left₀ (norm_nonneg _) hzj1 _).trans ?_
-      exact (pow_le_pow_of_le_one (by linarith) (by linarith) hnk).trans hk.le
-    have hηn : 𝔗.ηTail n ≤ δ := hN n hnN
-    refine ⟨n, x, hnj, hx, ox, ?_⟩
-    have e : T x - z • x = (T x - zj • x) + (zj - z) • x := by rw [sub_smul]; abel
-    rw [e]
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_smul, hx, mul_one]
-    linarith
-  choose n x hn hx ox bx using key
-  have hlim : Tendsto (fun j : ℕ => 3 * (1 / ((j : ℝ) + 1))) atTop (𝓝 0) := by
-    simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (3 : ℝ)
-  exact ⟨x, hx, Tower.weaklyNull_of_orth hι n hn x hx ox, squeeze_zero_norm bx hlim⟩
+    obtain ⟨u, hu, ou, bu⟩ :=
+      (gapShift_one (3 * j + 2) (by omega)).approx_eigen_one (𝔗.d_pos _) z hz
+    refine ⟨ι (3 * j + 2 + 1) u, by rw [LinearIsometry.norm_map, hu], fun w => ?_, ?_⟩
+    · rw [← hι.comp _ w, LinearIsometry.inner_map_map]; exact ou w
+    · grw [hT.norm_sub_smul_le hι _ u hu z, Real.le_sqrt_of_sq_le bu]
+  choose x hx ox bx using key
+  have h3 : Tendsto (fun j : ℕ => 3 * j + 2) atTop atTop :=
+    tendsto_atTop_mono (fun j => show j ≤ 3 * j + 2 by omega) tendsto_id
+  have hd : Tendsto (fun j : ℕ => 𝔗.d (3 * j + 2)) atTop atTop :=
+    (strictMono_nat_of_lt_succ 𝔗.d_lt).tendsto_atTop.comp h3
+  have hlim : Tendsto (fun j : ℕ => √(1 / 𝔗.d (3 * j + 2)) + 𝔗.ηTail (3 * j + 2)) atTop
+      (𝓝 0) := by
+    simpa using (tendsto_one_div_atTop_nhds_zero_nat.comp hd).sqrt.add (𝔗.ηTail_tendsto.comp h3)
+  exact ⟨x, hx, Tower.weaklyNull_of_orth hι (fun j => 3 * j + 2) (fun j => by omega) x hx ox,
+    squeeze_zero_norm bx hlim⟩
 
 set_option doc.verso true in
 /-- For the limit operator $`T` of every tower,

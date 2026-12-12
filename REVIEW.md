@@ -43,6 +43,9 @@ constants, along the paper's argument.
 - Prop. 3.1, Step 4 (lines 856–858): the case distinction d ≤ 2 / d ≥ 3 is not needed. Since
   t^d = 0, ‖t²‖ ≤ B for every d, so the estimate ‖p̃_±(t)‖ ≤ Bθ holds for every d, and for d ≤ 2
   the general construction returns g = 0. Lean: `Subset.Sep.SplitHyp.split` (no case split).
+- Prop. 5.7, lines 1960–1962: the case distinction |ζ| < 1 / |ζ| = 1 is not needed. For
+  |ζ| ≤ 1 and j < d, |ζ|^{2j} ≥ |ζ|^{2d}, so the denominator is at least √d |ζ|^d and
+  ‖(D_{n+1} − ζ)v_n‖ ≤ 1/√d uniformly. Lean: `Subset.GapShift.approx_eigen_one`.
 - (2.7), line 499: the proof gives the stronger bound ‖S − D‖₁ ≤ β for the trace norm, since S − D
   is the sum of the rank-one maps listed. Lean: `Subset.Grid.eq_rank`.
 
