@@ -1,7 +1,7 @@
 /-
 Existence of towers (`subset.tex`, §4.a–§4.b):
 
-* `Subset.ConvOut.conv_split` : `lem:conv-split`, tests across a conversion step;
+* `Subset.conv_split_of_low_comp` : the proof of `lem:conv-split`, tests across a conversion step;
 * `Subset.exists_tower`       : the towers constructed in §4.b (`sec:schedule`) exist, for every
   non-increasing sequence `τ_n ∈ (0, 1]` and every rule for the targets.
 
@@ -63,15 +63,16 @@ theorem conjIso_add {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   ext x
   simp [conjIso_apply]
 
-/-- **Lemma** `lem:conv-split` (tests across a conversion step): for `(E, S, J e)`, `J`, `D` as in
-Proposition `prop:conversion` and `p₊, p₋ ∈ 𝒯_θ(K, t)` there is `g ∈ 𝒯_θ(E, S)` with
-`‖g(S) − ½ J (p₊(t) + p₋(t)) J†‖ ≤ 2(1 + τ + η) θ ≤ 6θ`.
-(`θ ∈ (0, 1]` as in the definition of `𝒯_θ`, and `0 < τ, η ≤ 1` as in the proposition.) -/
-theorem ConvOut.conv_split {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ η ξ : ℝ} {m c : ℕ}
-    (O : ConvOut t e q ϑ τ η ξ m c) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1)
+/-- The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step), which uses only the
+estimate (2.6) `eq:low-comp` with the single copy head `JK`. -/
+theorem conv_split_of_low_comp {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [FiniteDimensional ℂ E] {t : K →L[ℂ] K} (J : K →ₗᵢ[ℂ] E) (S : E →L[ℂ] E) {τ η : ℝ}
+    (hlow : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
+      ‖aeval S p - conjIso J (aeval t p)‖ ≤ (1 + τ + η) * l1 p)
+    (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1)
     (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (pp pm : ℂ[X]) (hpp : pp ∈ Tests t θ) (hpm : pm ∈ Tests t θ) :
-    ∃ g ∈ Tests O.S θ,
-      ‖aeval O.S g - (1 / 2 : ℂ) • conjIso O.J (aeval t pp + aeval t pm)‖ ≤ 2 * (1 + τ + η) * θ ∧
+    ∃ g ∈ Tests S θ,
+      ‖aeval S g - (1 / 2 : ℂ) • conjIso J (aeval t pp + aeval t pm)‖ ≤ 2 * (1 + τ + η) * θ ∧
       2 * (1 + τ + η) * θ ≤ 6 * θ := by
   have hκ : 2 * (1 + τ + η) * θ ≤ 6 * θ := by nlinarith
   obtain ⟨hpp2, hppd, hppl, hppn⟩ := hpp
@@ -93,14 +94,14 @@ theorem ConvOut.conv_split {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ η ξ
     linarith
   have hp2 : X ^ 2 ∣ p := Dvd.dvd.mul_left (dvd_add hpp2 hpm2) _
   have hκ0 : 0 ≤ 1 + τ + η := by linarith
-  have hcomp : ‖aeval O.S p - conjIso O.J (aeval t p)‖ ≤ (1 + τ + η) * θ :=
-    (O.low_comp p hpd.le).trans (mul_le_mul_of_nonneg_left hpl hκ0)
-  have hpS : ‖aeval O.S p‖ ≤ 1 + (1 + τ + η) * θ := by
-    have h1 := norm_le_norm_add_norm_sub' (aeval O.S p) (conjIso O.J (aeval t p))
-    have h2 := (norm_conjIso_le O.J (aeval t p)).trans hptn
+  have hcomp : ‖aeval S p - conjIso J (aeval t p)‖ ≤ (1 + τ + η) * θ :=
+    (hlow p hpd.le).trans (mul_le_mul_of_nonneg_left hpl hκ0)
+  have hpS : ‖aeval S p‖ ≤ 1 + (1 + τ + η) * θ := by
+    have h1 := norm_le_norm_add_norm_sub' (aeval S p) (conjIso J (aeval t p))
+    have h2 := (norm_conjIso_le J (aeval t p)).trans hptn
     linarith
   -- g = p / max{1, ‖p(S)‖}
-  set M := max 1 ‖aeval O.S p‖ with hM
+  set M := max 1 ‖aeval S p‖ with hM
   have hM1 : 1 ≤ M := le_max_left _ _
   have hM0 : 0 < M := by linarith
   have hMinv : M⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hM1
@@ -108,29 +109,29 @@ theorem ConvOut.conv_split {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ η ξ
   have hnc : ‖((M⁻¹ : ℝ) : ℂ)‖ = M⁻¹ := by
     rw [Complex.norm_real, Real.norm_of_nonneg hMinv0.le]
   set g : ℂ[X] := C ((M⁻¹ : ℝ) : ℂ) * p with hg
-  have hgS : aeval O.S g = ((M⁻¹ : ℝ) : ℂ) • aeval O.S p := by
+  have hgS : aeval S g = ((M⁻¹ : ℝ) : ℂ) • aeval S p := by
     rw [hg, map_mul, aeval_C, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-  have hfin : finrank ℂ K ≤ finrank ℂ O.E :=
-    LinearMap.finrank_le_finrank_of_injective (f := O.J.toLinearMap) O.J.injective
-  have hpSM : ‖aeval O.S p‖ ≤ M := le_max_right _ _
-  have hgmem : g ∈ Tests O.S θ := by
+  have hfin : finrank ℂ K ≤ finrank ℂ E :=
+    LinearMap.finrank_le_finrank_of_injective (f := J.toLinearMap) J.injective
+  have hpSM : ‖aeval S p‖ ≤ M := le_max_right _ _
+  have hgmem : g ∈ Tests S θ := by
     refine ⟨Dvd.dvd.mul_left hp2 _, ?_, ?_, ?_⟩
     · exact ((natDegree_C_mul_le _ _).trans_lt hpd).trans_le hfin
     · rw [hg, Hyp.l1_C_mul, hnc]
       have := l1_nonneg p
       nlinarith
     · rw [hgS, norm_smul, hnc]
-      calc M⁻¹ * ‖aeval O.S p‖ ≤ M⁻¹ * M := mul_le_mul_of_nonneg_left hpSM hMinv0.le
+      calc M⁻¹ * ‖aeval S p‖ ≤ M⁻¹ * M := mul_le_mul_of_nonneg_left hpSM hMinv0.le
         _ = 1 := inv_mul_cancel₀ hM0.ne'
-  have hdiff : ‖aeval O.S g - aeval O.S p‖ ≤ (1 + τ + η) * θ := by
-    have e : aeval O.S g - aeval O.S p = (((M⁻¹ : ℝ) : ℂ) - 1) • aeval O.S p := by
+  have hdiff : ‖aeval S g - aeval S p‖ ≤ (1 + τ + η) * θ := by
+    have e : aeval S g - aeval S p = (((M⁻¹ : ℝ) : ℂ) - 1) • aeval S p := by
       rw [hgS, sub_smul, one_smul]
     have hn : ‖((M⁻¹ : ℝ) : ℂ) - 1‖ = 1 - M⁻¹ := by
       have : ((M⁻¹ : ℝ) : ℂ) - 1 = ((M⁻¹ - 1 : ℝ) : ℂ) := by push_cast; rfl
       rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos (by linarith)]
       ring
     rw [e, norm_smul, hn]
-    have h1 : (1 - M⁻¹) * ‖aeval O.S p‖ ≤ (1 - M⁻¹) * M :=
+    have h1 : (1 - M⁻¹) * ‖aeval S p‖ ≤ (1 - M⁻¹) * M :=
       mul_le_mul_of_nonneg_left hpSM (by linarith)
     have h2 : (1 - M⁻¹) * M = M - 1 := by
       rw [sub_mul, one_mul, inv_mul_cancel₀ hM0.ne']
@@ -138,9 +139,18 @@ theorem ConvOut.conv_split {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ η ξ
     linarith
   refine ⟨g, hgmem, ?_, hκ⟩
   rw [← conjIso_smul, ← hpt]
-  have := norm_sub_le_norm_sub_add_norm_sub (aeval O.S g) (aeval O.S p)
-    (conjIso O.J (aeval t p))
+  have := norm_sub_le_norm_sub_add_norm_sub (aeval S g) (aeval S p)
+    (conjIso J (aeval t p))
   linarith
+
+/-- Lemma 5.1 (`lem:conv-split`) for the output `ConvOut` of the conversion step. -/
+theorem ConvOut.conv_split {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ η ξ : ℝ} {m c : ℕ}
+    (O : ConvOut t e q ϑ τ η ξ m c) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1)
+    (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (pp pm : ℂ[X]) (hpp : pp ∈ Tests t θ) (hpm : pm ∈ Tests t θ) :
+    ∃ g ∈ Tests O.S θ,
+      ‖aeval O.S g - (1 / 2 : ℂ) • conjIso O.J (aeval t pp + aeval t pm)‖ ≤ 2 * (1 + τ + η) * θ ∧
+      2 * (1 + τ + η) * θ ≤ 6 * θ :=
+  conv_split_of_low_comp O.J O.S O.low_comp hτ hτ1 hη hη1 θ hθ hθ1 pp pm hpp hpm
 
 /-! ### The recursion -/
 
