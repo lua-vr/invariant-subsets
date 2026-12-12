@@ -109,7 +109,7 @@ theorem norm_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) : ‖𝔄‖ ≤ max �
   have hc := P.lt_c
   refine Hyp.norm_le_of_blocks ({0} : Finset ℕ) (𝔊).J (𝔊).Ja
     (fun j _ x v => (𝔊).inner_J_left j v x) ?_ ?_ 𝔄 (aeval t q) 𝔄' _ ?_ ?_ (le_max_left _ _)
-    ((norm_convA'_le P.one_lt_ϑ.le).trans (le_max_right _ _))
+    ((norm_convA'_le P.one_le_ϑ).trans (le_max_right _ _))
   · intro j hj v
     rw [Finset.mem_singleton.1 hj]
     exact (𝔊).Ja_J (Nat.succ_pos m) (show d ≤ c by omega) v

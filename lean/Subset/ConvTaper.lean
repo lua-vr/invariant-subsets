@@ -59,44 +59,43 @@ local notation "𝔄" => convA t e q ϑ τ Γ m γ c
 /-- The restriction of `S^c - A` to the head of a row `1 ≤ s < m` has norm at most `M K₁/(m - 1)`:
 for `y` in the span of `e'_0, …, e'_{d-1}`, the vector `-(1/((m-1) G_s)) Υ_s q(F) y` has norm at most
 `(M K₁/(m - 1)) ‖y‖` (by (4.2) and (4.4)). -/
-theorem norm_head_error_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
-    (hΓ1 : Γ ≤ 1) (hM : dnorm q < ϑ) {s : ℕ} (hs1 : 1 ≤ s) (hs : s < m)
+theorem norm_head_error_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
+    (hK : RowBound t e q ϑ τ Γ m γ c K₁) {s : ℕ} (hs1 : 1 ≤ s) (hs : s < m)
     (y : EuclideanSpace ℂ (Fin hh)) :
     ‖((-(1 / (((m : ℝ) - 1) * convG Γ ϑ s)) : ℝ) : ℂ) • (𝔊).Υ hh s (aeval (truncShift hh) q y)‖ ≤
-      dnorm q * convK₁ t e q ϑ Γ / ((m : ℝ) - 1) * ‖y‖ := by
+      dnorm q * K₁ / ((m : ℝ) - 1) * ‖y‖ := by
   have hm : (2 : ℝ) ≤ m := by exact_mod_cast P.two_le_m
   have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
   have hG := convG_pos P.Γ_pos P.ϑ_pos s
-  have hK := convK₁_pos t e P.ϑ_pos hM P.Γ_pos
   have h1 : ‖(𝔊).Υ hh s (aeval (truncShift hh) q y)‖ ≤
-      convK₁ t e q ϑ Γ * convG Γ ϑ s * (dnorm q * ‖y‖) :=
-    (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul (norm_convΥ_le P h43 hΓ1 hM hs1 hs.le)
+      K₁ * convG Γ ϑ s * (dnorm q * ‖y‖) :=
+    (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul (hK.2 s hs1 hs.le)
       ((ContinuousLinearMap.le_opNorm _ _).trans
         (mul_le_mul_of_nonneg_right (norm_aeval_truncShift_le _ q) (norm_nonneg _)))
-      (norm_nonneg _) (mul_nonneg hK.le hG.le))
+      (norm_nonneg _) (mul_nonneg hK.1 hG.le))
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos (by positivity)]
   calc 1 / (((m : ℝ) - 1) * convG Γ ϑ s) * ‖(𝔊).Υ hh s (aeval (truncShift hh) q y)‖
-      ≤ 1 / (((m : ℝ) - 1) * convG Γ ϑ s) * (convK₁ t e q ϑ Γ * convG Γ ϑ s * (dnorm q * ‖y‖)) :=
+      ≤ 1 / (((m : ℝ) - 1) * convG Γ ϑ s) * (K₁ * convG Γ ϑ s * (dnorm q * ‖y‖)) :=
         mul_le_mul_of_nonneg_left h1 (by positivity)
-    _ = dnorm q * convK₁ t e q ϑ Γ / ((m : ℝ) - 1) * ‖y‖ := by
+    _ = dnorm q * K₁ / ((m : ℝ) - 1) * ‖y‖ := by
         field_simp
 
 /-- The Cauchy–Schwarz step: on the orthogonal complement of the old head, `S^c - A` has norm at most
 `M K₁/√(m - 1)` (it vanishes on the gaps and on the last head, and the `m - 1` intermediate heads are
 mutually orthogonal). -/
-theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
-    (hΓ1 : Γ ≤ 1) (hM : dnorm q < ϑ) {x : (𝔊).E} (hx : (𝔊).Ja 0 x = 0) :
-    ‖((𝔊).S ^ c - 𝔄) x‖ ≤ dnorm q * convK₁ t e q ϑ Γ / Real.sqrt ((m : ℝ) - 1) * ‖x‖ := by
+theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
+    (hK : RowBound t e q ϑ τ Γ m γ c K₁) {x : (𝔊).E} (hx : (𝔊).Ja 0 x = 0) :
+    ‖((𝔊).S ^ c - 𝔄) x‖ ≤ dnorm q * K₁ / Real.sqrt ((m : ℝ) - 1) * ‖x‖ := by
   have hm2 := P.two_le_m
   have hc := P.lt_c
   have hm : (2 : ℝ) ≤ m := by exact_mod_cast P.two_le_m
   have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hK := convK₁_pos t e P.ϑ_pos hM P.Γ_pos
+  have hK0 := hK.1
   have hM0 := dnorm_nonneg q
   set cx : ℕ → ℕ → ℂ := fun r i => ⟪(𝔊).φ r i, x⟫_ℂ with hcx
   set y : ℕ → EuclideanSpace ℂ (Fin hh) := fun r =>
     ∑ i ∈ Finset.range c, if i < d then cx r i • stdv hh i else 0 with hy
-  set C₀ : ℝ := dnorm q * convK₁ t e q ϑ Γ / ((m : ℝ) - 1) with hC₀
+  set C₀ : ℝ := dnorm q * K₁ / ((m : ℝ) - 1) with hC₀
   have hC₀0 : 0 ≤ C₀ := by positivity
   -- the coordinates of `x` on the old head vanish
   have hx0 : ∀ i, i < d → cx 0 i = 0 := by
@@ -200,7 +199,7 @@ theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ
       if 1 ≤ r ∧ r < m then C₀ * ‖y r‖ else 0 := by
     intro r _
     split_ifs with hr1
-    · exact norm_head_error_le P h43 hΓ1 hM hr1.1 hr1.2 _
+    · exact norm_head_error_le P hK hr1.1 hr1.2 _
     · rw [norm_zero]
   refine (Finset.sum_le_sum h2).trans ?_
   rw [← Finset.sum_filter, ← Finset.mul_sum]
@@ -212,20 +211,20 @@ theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ
   congr 1
   rw [div_mul_eq_mul_div, div_eq_div_iff hm1.ne' hs0, mul_assoc, hs]
 
-/-- **Eq. (4.6)** (`eq:taper-error`): under (4.3),
+/-- **Eq. (4.6)** (`eq:taper-error`): if the rows satisfy (4.4) `eq:K1` with the constant `K₁`,
 `‖S^c - A‖ ≤ κ (Γ + γ ρ^h |q|₁) + M K₁/√(m - 1)`. -/
-theorem norm_Sc_sub_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
-    (hΓ1 : Γ ≤ 1) (hM : dnorm q < ϑ) :
+theorem norm_Sc_sub_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
+    (hK : RowBound t e q ϑ τ Γ m γ c K₁) :
     ‖(𝔊).S ^ c - 𝔄‖ ≤ κ t e * (Γ + γ * rho τ d ^ hh * l1 q)
-      + dnorm q * convK₁ t e q ϑ Γ / Real.sqrt ((m : ℝ) - 1) := by
+      + dnorm q * K₁ / Real.sqrt ((m : ℝ) - 1) := by
   have hc := P.lt_c
   have hm : (2 : ℝ) ≤ m := by exact_mod_cast P.two_le_m
   have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hK := convK₁_pos t e P.ϑ_pos hM P.Γ_pos
+  have hK0 := hK.1
   have hM0 := dnorm_nonneg q
   have ha : 0 ≤ κ t e * (Γ + γ * rho τ d ^ hh * l1 q) :=
     (norm_nonneg _).trans (norm_Sc_sub_convA_comp_J_le P)
-  have hb : 0 ≤ dnorm q * convK₁ t e q ϑ Γ / Real.sqrt ((m : ℝ) - 1) := by positivity
+  have hb : 0 ≤ dnorm q * K₁ / Real.sqrt ((m : ℝ) - 1) := by positivity
   refine ContinuousLinearMap.opNorm_le_bound _ (add_nonneg ha hb) fun x => ?_
   set x' := x - (𝔊).J 0 ((𝔊).Ja 0 x) with hx'
   have hJa : (𝔊).Ja 0 x' = 0 := by
@@ -243,8 +242,8 @@ theorem norm_Sc_sub_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho
     ((((𝔊).S ^ c - 𝔄) ∘L (𝔊).J 0).le_opNorm _).trans
       (mul_le_mul (norm_Sc_sub_convA_comp_J_le P) ((𝔊).norm_Ja_le 0 x) (norm_nonneg _) ha)
   have h2 : ‖((𝔊).S ^ c - 𝔄) x'‖ ≤
-      dnorm q * convK₁ t e q ϑ Γ / Real.sqrt ((m : ℝ) - 1) * ‖x‖ :=
-    (norm_Sc_sub_convA_apply_le P h43 hΓ1 hM hJa).trans (mul_le_mul_of_nonneg_left hx'le hb)
+      dnorm q * K₁ / Real.sqrt ((m : ℝ) - 1) * ‖x‖ :=
+    (norm_Sc_sub_convA_apply_le P hK hJa).trans (mul_le_mul_of_nonneg_left hx'le hb)
   conv_lhs => rw [hxx, map_add]
   refine (norm_add_le _ _).trans ?_
   rw [add_mul]

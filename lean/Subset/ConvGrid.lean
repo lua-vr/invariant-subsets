@@ -103,11 +103,11 @@ theorem psum_C_mul {E : Type*} [AddCommGroup E] [Module ℂ E] (l : ℕ) (w : �
     (f : ℕ → E) : psum l (C w * q) f = w • psum l q f := by
   simp only [psum, coeff_C_mul, Finset.smul_sum, smul_smul]
 
-/-- The standing assumptions on the parameters of the tapered grid: `(K, t, e)` is a block, `ϑ > 1`,
+/-- The standing assumptions on the parameters of the tapered grid: `(K, t, e)` is a block, `ϑ ≥ 1`,
 `0 < τ`, `0 < Γ`, `m ≥ 2`, `γ > 0`, `c > d + l`. -/
 structure ConvPar (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (ϑ τ Γ : ℝ) (m : ℕ) (γ : ℝ) (c : ℕ) : Prop where
   block : IsBlock t e
-  one_lt_ϑ : 1 < ϑ
+  one_le_ϑ : 1 ≤ ϑ
   τ_pos : 0 < τ
   Γ_pos : 0 < Γ
   two_le_m : 2 ≤ m
@@ -136,7 +136,7 @@ theorem natDegree_le_convL (q : ℂ[X]) : q.natDegree ≤ convL q := le_max_righ
 
 theorem ConvPar.d_pos (P : ConvPar t e q ϑ τ Γ m γ c) : 0 < d := P.block.finrank_pos
 
-theorem ConvPar.ϑ_pos (P : ConvPar t e q ϑ τ Γ m γ c) : 0 < ϑ := lt_trans zero_lt_one P.one_lt_ϑ
+theorem ConvPar.ϑ_pos (P : ConvPar t e q ϑ τ Γ m γ c) : 0 < ϑ := lt_of_lt_of_le zero_lt_one P.one_le_ϑ
 
 theorem ConvPar.valid (P : ConvPar t e q ϑ τ Γ m γ c) : (𝔊).Valid where
   block := P.block

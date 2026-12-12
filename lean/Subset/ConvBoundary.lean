@@ -87,22 +87,31 @@ theorem sum_inv_convG_le {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 < ϑ) (m : ℕ) :
         mul_le_mul_of_nonneg_right h5 (by positivity)
     _ = 1 * Γ := by field_simp
 
-/-- The row ends: `‖h_{s+1,0}‖ ≤ ‖Υ_{s+1}‖ ≤ K₁ G_m` for `s < m`. -/
-theorem norm_convGrid_h_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
-    (hΓ1 : Γ ≤ 1) (hM : dnorm q < ϑ) {s : ℕ} (hs : s + 1 ≤ m) :
-    ‖(𝔊).h (s + 1) 0‖ ≤ convK₁ t e q ϑ Γ * convG Γ ϑ m :=
-  ((𝔊).norm_h_le_norm_Υ (s + 1) (show 0 < hh from Nat.add_pos_left P.d_pos _)).trans
-    ((norm_convΥ_le P h43 hΓ1 hM (Nat.succ_pos s) hs).trans
-      (mul_le_mul_of_nonneg_left (convG_mono P.Γ_pos.le P.one_lt_ϑ.le hs)
-        (convK₁_pos t e P.ϑ_pos hM P.Γ_pos).le))
+/-- `Σ_{s=1}^m 1/G_s ≤ m/Γ`, as `G_s ≥ Γ` for `ϑ ≥ 1`. -/
+theorem sum_inv_convG_le_div {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 ≤ ϑ) (m : ℕ) :
+    ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ m / Γ := by
+  calc ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ ∑ s ∈ Finset.range m, 1 / Γ :=
+        Finset.sum_le_sum fun s _ => one_div_le_one_div_of_le hΓ (le_convG hΓ.le hϑ _)
+    _ = m / Γ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one_div]
 
-/-- **Eq. (4.7)** (`eq:taper-boundary`): under (4.3),
-`β ≤ κ γ ρ^d + γ ρ^h (1 + |q|₁)/(Γ (1 - ϑ⁻¹)) + m K₁ Γ ϑ^{m-1}/(γ ρ^{c-1})`. -/
-theorem convGrid_β_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
-    (hΓ1 : Γ ≤ 1) (hM : dnorm q < ϑ) :
+/-- The row ends: `‖h_{s+1,0}‖ ≤ ‖Υ_{s+1}‖ ≤ K₁ G_m` for `s < m`. -/
+theorem norm_convGrid_h_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
+    (hK : RowBound t e q ϑ τ Γ m γ c K₁) {s : ℕ} (hs : s + 1 ≤ m) :
+    ‖(𝔊).h (s + 1) 0‖ ≤ K₁ * convG Γ ϑ m :=
+  ((𝔊).norm_h_le_norm_Υ (s + 1) (show 0 < hh from Nat.add_pos_left P.d_pos _)).trans
+    ((hK.2 (s + 1) (Nat.succ_pos s) hs).trans
+      (mul_le_mul_of_nonneg_left (convG_mono P.Γ_pos.le P.one_le_ϑ hs) hK.1))
+
+/-- **Eq. (4.7)** (`eq:taper-boundary`), in the form of Remark 4.3 (`rem:theta-one`), valid for
+`ϑ ≥ 1`: if the rows satisfy (4.4) with the constant `K₁`, then
+`β ≤ κ γ ρ^d + m γ ρ^h (1 + |q|₁)/Γ + m K₁ Γ ϑ^{m-1}/(γ ρ^{c-1})`. (For `ϑ > 1` the paper bounds the
+middle term by `γ ρ^h (1 + |q|₁)/(Γ (1 - ϑ⁻¹))`; either bound is small once `m` is fixed and `γ` is
+small.) -/
+theorem convGrid_β_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
+    (hK : RowBound t e q ϑ τ Γ m γ c K₁) :
     (𝔊).β ≤ κ t e * (γ * rho τ d ^ d)
-      + γ * rho τ d ^ hh * (1 + l1 q) / (Γ * (1 - ϑ⁻¹))
-      + m * convK₁ t e q ϑ Γ * (Γ * ϑ ^ (m - 1)) / (γ * rho τ d ^ (c - 1)) := by
+      + m * (γ * rho τ d ^ hh * (1 + l1 q)) / Γ
+      + m * K₁ * (Γ * ϑ ^ (m - 1)) / (γ * rho τ d ^ (c - 1)) := by
   have hβ : (𝔊).β = ∑ r ∈ Finset.range (m + 1), (𝔊).βhead r +
       ∑ r ∈ Finset.range m, ‖(𝔊).h (r + 1) 0‖ / (γ * rho τ d ^ (c - 1)) := rfl
   have hgap : 0 < γ * rho τ d ^ (c - 1) := mul_pos P.γ_pos (pow_pos P.ρ_pos _)
@@ -117,14 +126,14 @@ theorem convGrid_β_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d 
             exact convGrid_βhead_succ_le P (Finset.mem_range.1 hs)
       _ = γ * rho τ d ^ hh * (1 + l1 q) * ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) := by
           rw [Finset.mul_sum]
-      _ ≤ γ * rho τ d ^ hh * (1 + l1 q) * (1 / (Γ * (1 - ϑ⁻¹))) :=
-          mul_le_mul_of_nonneg_left (sum_inv_convG_le P.Γ_pos P.one_lt_ϑ m) hB
-      _ = γ * rho τ d ^ hh * (1 + l1 q) / (Γ * (1 - ϑ⁻¹)) := by rw [mul_one_div]
+      _ ≤ γ * rho τ d ^ hh * (1 + l1 q) * (m / Γ) :=
+          mul_le_mul_of_nonneg_left (sum_inv_convG_le_div P.Γ_pos P.one_le_ϑ m) hB
+      _ = m * (γ * rho τ d ^ hh * (1 + l1 q)) / Γ := by ring
   · calc ∑ r ∈ Finset.range m, ‖(𝔊).h (r + 1) 0‖ / (γ * rho τ d ^ (c - 1))
-        ≤ ∑ r ∈ Finset.range m, convK₁ t e q ϑ Γ * convG Γ ϑ m / (γ * rho τ d ^ (c - 1)) :=
+        ≤ ∑ r ∈ Finset.range m, K₁ * convG Γ ϑ m / (γ * rho τ d ^ (c - 1)) :=
           Finset.sum_le_sum fun r hr => div_le_div_of_nonneg_right
-            (norm_convGrid_h_zero_le P h43 hΓ1 hM (Finset.mem_range.1 hr)) hgap.le
-      _ = m * convK₁ t e q ϑ Γ * (Γ * ϑ ^ (m - 1)) / (γ * rho τ d ^ (c - 1)) := by
+            (norm_convGrid_h_zero_le P hK (Finset.mem_range.1 hr)) hgap.le
+      _ = m * K₁ * (Γ * ϑ ^ (m - 1)) / (γ * rho τ d ^ (c - 1)) := by
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, convG]
           ring
 

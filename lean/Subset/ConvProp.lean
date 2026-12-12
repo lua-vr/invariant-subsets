@@ -9,6 +9,7 @@
 -/
 
 import Subset.ConvBoundary
+import Subset.ConvSpectral
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -154,23 +155,32 @@ theorem convGridOut_of (P : ConvPar t e q ϑ τ Γ m γ c) {η ξ δ : ℝ} (hτ
     rw [h]
     exact (norm_add_le _ _).trans (add_le_add (norm_convA_le P) herr)
 
-/-- **Proposition 4.1** (`prop:conversion`) for the tapered grid: there are `Γ ∈ (0, 1]` and `m ≥ 2`
-(depending only on `(K, t, e)`, `q`, `ϑ`, `τ`, `η`) such that for every `ξ > 0` there are `γ₀ > 0` and
-`Λ > 0` such that for all `γ ∈ (0, γ₀]` and `c > d + l` with `γ ρ^{c-1} ≥ Λ` the tapered grid
-`convGrid t e q ϑ τ Γ m γ c` has the properties (a)–(d). -/
-theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) (ϑ τ η : ℝ)
-    (hϑ : max 1 (dnorm q) < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
+/-- **Proposition 4.1** (`prop:conversion`) and **Remark 4.3** (`rem:theta-one`) for the tapered grid:
+for `ϑ ≥ 1` with `ϑ > |q(0)|` there are `Γ ∈ (0, 1]` and `m ≥ 2` (depending only on `(K, t, e)`, `q`,
+`ϑ`, `τ`, `η`) such that for every `ξ > 0` there are `γ₀ > 0` and `Λ > 0` such that for all
+`γ ∈ (0, γ₀]` and `c > d + l` with `γ ρ^{c-1} ≥ Λ` the tapered grid `convGrid t e q ϑ τ Γ m γ c` has
+the properties (a)–(d).
+
+The constant `K₁` of (4.4) comes from a number `b ∈ (|q(0)|, ϑ)` and the bound `‖L^k‖ ≤ C_b b^k` of
+the spectral radius formula (`exists_norm_convLop_pow_le`). -/
+theorem conversion_grid_of_le (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) (ϑ τ η : ℝ)
+    (hϑ1 : 1 ≤ ϑ) (hq0 : ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ Γ : ℝ, 0 < Γ ∧ Γ ≤ 1 ∧ ∃ m : ℕ, 2 ≤ m ∧ ∀ ξ : ℝ, 0 < ξ →
       ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∃ Λ : ℝ, 0 < Λ ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
         ∀ c : ℕ, d + max 1 q.natDegree < c →
           Λ ≤ γ * rho τ d ^ (c - 1) →
           ConvGridOut t e q ϑ τ Γ m γ c η ξ := by
-  have hϑ1 : 1 < ϑ := lt_of_le_of_lt (le_max_left _ _) hϑ
-  have hM : dnorm q < ϑ := lt_of_le_of_lt (le_max_right _ _) hϑ
-  have hϑ0 : 0 < ϑ := lt_trans zero_lt_one hϑ1
+  have hϑ0 : 0 < ϑ := lt_of_lt_of_le zero_lt_one hϑ1
   have hκ := hb.κ_pos
+  have hκ' := κ'_nonneg (t := t) (e := e)
   have hM0 := dnorm_nonneg q
   have hl1 := l1_nonneg q
+  -- `b ∈ (|q(0)|, ϑ)` and `C_b`
+  set b : ℝ := (‖q.eval 0‖ + ϑ) / 2 with hbdef
+  have hqb : ‖q.eval 0‖ < b := by rw [hbdef]; linarith
+  have hbϑ : b < ϑ := by rw [hbdef]; linarith
+  have hb0 : 0 ≤ b := (norm_nonneg _).trans hqb.le
+  obtain ⟨Cb, hCb, hL⟩ := exists_norm_convLop_pow_le (d + convL q) d q hqb
   -- Γ
   set Γ : ℝ := min 1 (η / (4 * κ t e)) with hΓdef
   have hΓ : 0 < Γ := lt_min one_pos (by positivity)
@@ -180,8 +190,15 @@ theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[
     rw [le_div_iff₀ (by positivity)] at h1
     linarith
   -- m
-  set K₁ : ℝ := convK₁ t e q ϑ Γ with hK₁def
-  have hK₁ : 0 < K₁ := convK₁_pos t e hϑ0 hM hΓ
+  set K₁ : ℝ := convK₁ t e ϑ Γ Cb b with hK₁def
+  have hr0 : 0 < 1 - b / ϑ := by have := (div_lt_one hϑ0).2 hbϑ; linarith
+  have hK₁ : 0 < K₁ := by
+    rw [hK₁def, convK₁]
+    have : 0 < Cb / (1 - b / ϑ) := div_pos (by linarith) hr0
+    have : 0 ≤ Cb * ϑ * (κ' t e + 1) / Γ := by
+      have : 0 ≤ Cb := by linarith
+      positivity
+    linarith
   obtain ⟨N, hN⟩ := exists_nat_ge ((2 * dnorm q * K₁ / η) ^ 2)
   set m : ℕ := N + 2 with hmdef
   have hm : 2 ≤ m := Nat.le_add_left 2 N
@@ -206,12 +223,10 @@ theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[
     linarith
   -- γ₀
   have hρ : 0 < rho τ d := lt_trans zero_lt_one (one_lt_rho hτ hb.finrank_pos)
-  have hϑinv : 0 < 1 - ϑ⁻¹ := by
-    have := inv_lt_one_of_one_lt₀ hϑ1
-    linarith
+  have hmpos : (0 : ℝ) < m := by rw [hmdef]; positivity
   set c1 : ℝ := rho τ d ^ (d + convL q) with hc1def
   set c2 : ℝ := κ t e * rho τ d ^ (d + convL q) * l1 q with hc2def
-  set c3 : ℝ := κ t e * rho τ d ^ d + rho τ d ^ (d + convL q) * (1 + l1 q) / (Γ * (1 - ϑ⁻¹)) with hc3def
+  set c3 : ℝ := κ t e * rho τ d ^ d + m * (rho τ d ^ (d + convL q) * (1 + l1 q)) / Γ with hc3def
   have hc1 : 0 < c1 := pow_pos hρ _
   have hc2 : 0 ≤ c2 := by positivity
   have hc3 : 0 < c3 := by positivity
@@ -219,7 +234,6 @@ theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[
   have hγ₀ : 0 < γ₀ := lt_min (by positivity) (lt_min (by positivity) (by positivity))
   -- Λ
   set Λ : ℝ := 2 * m * K₁ * (Γ * ϑ ^ (m - 1)) / δ with hΛdef
-  have hmpos : (0 : ℝ) < m := by rw [hmdef]; positivity
   have hΛ : 0 < Λ := by positivity
   refine ⟨γ₀, hγ₀, Λ, hΛ, fun γ hγ hγγ₀ c hc hcΛ => ?_⟩
   have P : ConvPar t e q ϑ τ Γ m γ c := ⟨hb, hϑ1, hτ, hΓ, hm, hγ, hc⟩
@@ -239,21 +253,37 @@ theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[
     rw [div_le_iff₀ hgap]
     linarith
   have h43 : γ * rho τ d ^ (d + convL q) ≤ Γ := g1
+  have hK : RowBound t e q ϑ τ Γ m γ c K₁ :=
+    rowBound_convK₁ P h43 hΓ1 (by linarith) hb0 hbϑ hL
   have hβ : (convGrid t e q ϑ τ Γ m γ c).β ≤ δ := by
-    refine (convGrid_β_le P h43 hΓ1 hM).trans ?_
-    have e1 : κ t e * (γ * rho τ d ^ d) + γ * rho τ d ^ (d + convL q) * (1 + l1 q) / (Γ * (1 - ϑ⁻¹)) =
+    refine (convGrid_β_le P hK).trans ?_
+    have e1 : κ t e * (γ * rho τ d ^ d) + m * (γ * rho τ d ^ (d + convL q) * (1 + l1 q)) / Γ =
         γ * c3 := by
       rw [hc3def]
       ring
     rw [e1]
     linarith
   have herr : ‖(convGrid t e q ϑ τ Γ m γ c).S ^ c - convA t e q ϑ τ Γ m γ c‖ ≤ η := by
-    refine (norm_Sc_sub_convA_le P h43 hΓ1 hM).trans ?_
+    refine (norm_Sc_sub_convA_le P hK).trans ?_
     have e1 : κ t e * (Γ + γ * rho τ d ^ (d + convL q) * l1 q) = κ t e * Γ + γ * c2 := by
       rw [hc2def]
       ring
     rw [e1]
     linarith
   exact convGridOut_of P hτ1 hη1 hδξ hδη hβ herr
+
+/-- **Proposition 4.1** (`prop:conversion`) for the tapered grid, under the hypothesis
+`ϑ > max{1, ‖q‖_𝔻}` of the earlier version: a special case of `conversion_grid_of_le`, as
+`|q(0)| ≤ ‖q‖_𝔻`. -/
+theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) (ϑ τ η : ℝ)
+    (hϑ : max 1 (dnorm q) < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∃ Γ : ℝ, 0 < Γ ∧ Γ ≤ 1 ∧ ∃ m : ℕ, 2 ≤ m ∧ ∀ ξ : ℝ, 0 < ξ →
+      ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∃ Λ : ℝ, 0 < Λ ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
+        ∀ c : ℕ, d + max 1 q.natDegree < c →
+          Λ ≤ γ * rho τ d ^ (c - 1) →
+          ConvGridOut t e q ϑ τ Γ m γ c η ξ :=
+  conversion_grid_of_le t e hb q ϑ τ η (le_max_left _ _ |>.trans hϑ.le)
+    ((norm_eval_le_dnorm q (by simp)).trans_lt (lt_of_le_of_lt (le_max_right _ _) hϑ))
+    hτ hτ1 hη hη1
 
 end Subset

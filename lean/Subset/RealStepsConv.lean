@@ -270,7 +270,7 @@ theorem exists_next_retR (F : Free) {n : ℕ} (xa : XLevel n) (hn : IsRet n) (h�
   have G := h γ hγ0 (hγle.trans h1γ) c hc1 hc2
   have hdc : d ≤ c := by omega
   have P : ConvPar a.t a.e (1 : ℂ[X]) (ϑ n d) (τ n) Γ m γ c :=
-    ⟨a.block, hϑ, hτ0, hΓ, hm, hγ0, by simpa [convL] using hc1'⟩
+    ⟨a.block, hϑ.le, hτ0, hΓ, hm, hγ0, by simpa [convL] using hc1'⟩
   have hcdvd : F.cdiv n ∣ c :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_right (Dvd.intro_left _ rfl) _) _
   have hcmin' : F.cmin n d ≤ c := by

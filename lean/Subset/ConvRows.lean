@@ -134,7 +134,7 @@ theorem norm_convΔ_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d 
   split_ifs with hi
   · rw [abs_of_pos hG]
   · rw [abs_of_pos (mul_pos P.γ_pos (pow_pos P.ρ_pos _))]
-    refine le_trans ?_ (h43.trans (le_convG P.Γ_pos.le P.one_lt_ϑ.le s))
+    refine le_trans ?_ (h43.trans (le_convG P.Γ_pos.le P.one_le_ϑ s))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ P.one_le_ρ i.2.le) P.γ_pos.le
 
 /-- Under (4.3) `eq:eps-small` (`γ ρ^h ≤ Γ ≤ 1`): `‖Υ_0‖ ≤ κ' + 1`. -/
@@ -171,86 +171,113 @@ theorem norm_convΥ_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho 
       refine le_trans ?_ (h43.trans hΓ1)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ P.one_le_ρ i.2.le) P.γ_pos.le
 
-/-- The step of the induction for (4.4): `‖Υ_s‖ ≤ M ‖Υ_{s-1}‖ + G_s`, `M = ‖q‖_𝔻`, `1 ≤ s ≤ m`. -/
-theorem norm_convΥ_succ_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ) {s : ℕ}
-    (hs : s + 1 ≤ m) :
-    ‖(𝔊).Υ hh (s + 1)‖ ≤ dnorm q * ‖(𝔊).Υ hh s‖ + convG Γ ϑ (s + 1) := by
-  rw [convΥ_succ hs]
-  refine (norm_add_le _ _).trans (add_le_add ?_ (norm_convΔ_le P h43 _))
-  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (convW_nonneg P.two_le_m hs)]
-  have h1 : ‖(𝔊).Υ hh s ∘L aeval (truncShift hh) q ∘L headProj hh d‖ ≤
-      ‖(𝔊).Υ hh s‖ * (dnorm q * 1) :=
-    (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
-      ((ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul (norm_aeval_truncShift_le _ q)
-        (norm_headProj_le _ _) (norm_nonneg _) (dnorm_nonneg q))) (norm_nonneg _))
-  calc convW m (s + 1) * ‖(𝔊).Υ hh s ∘L aeval (truncShift hh) q ∘L headProj hh d‖
-      ≤ 1 * (‖(𝔊).Υ hh s‖ * (dnorm q * 1)) :=
-        mul_le_mul (convW_le_one P.two_le_m (Nat.succ_pos s)) h1 (norm_nonneg _) zero_le_one
-    _ = dnorm q * ‖(𝔊).Υ hh s‖ := by ring
+/-- The operator `L = q(F) Π_n` on `ℂ^h`. -/
+def convLop (h n : ℕ) (q : ℂ[X]) : EuclideanSpace ℂ (Fin h) →L[ℂ] EuclideanSpace ℂ (Fin h) :=
+  aeval (truncShift h) q ∘L headProj h n
 
-/-- The constant `K₁ = ϑ (κ' + 1)/Γ + 1/(1 - M/ϑ)` of (4.4) `eq:K1`, `M = ‖q‖_𝔻`. -/
-def convK₁ (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (ϑ Γ : ℝ) : ℝ :=
-  ϑ * (κ' t e + 1) / Γ + 1 / (1 - dnorm q / ϑ)
+variable (t e) in
+/-- The constant `K₁ = C_b ϑ (κ' + 1)/Γ + C_b/(1 - b/ϑ)` of (4.4) `eq:K1`. -/
+def convK₁ (ϑ Γ C b : ℝ) : ℝ := C * ϑ * (κ' t e + 1) / Γ + C / (1 - b / ϑ)
 
-theorem convK₁_pos (t : K →L[ℂ] K) (e : K) {q : ℂ[X]} {ϑ Γ : ℝ} (hϑ : 0 < ϑ) (hM : dnorm q < ϑ)
-    (hΓ : 0 < Γ) : 0 < convK₁ t e q ϑ Γ := by
-  have h1 : dnorm q / ϑ < 1 := (div_lt_one hϑ).2 hM
-  have h2 := κ'_nonneg (t := t) (e := e)
-  have h3 : 0 < 1 - dnorm q / ϑ := by linarith
-  rw [convK₁]
-  positivity
+variable (t e q ϑ τ Γ m γ c) in
+/-- The rows satisfy (4.4) `eq:K1` with the constant `K₁ ≥ 0`: `‖Υ_s‖ ≤ K₁ G_s` for `1 ≤ s ≤ m`. -/
+def RowBound (K₁ : ℝ) : Prop :=
+  0 ≤ K₁ ∧ ∀ s, 1 ≤ s → s ≤ m → ‖(𝔊).Υ hh s‖ ≤ K₁ * convG Γ ϑ s
 
-/-- **Eq. (4.4)** (`eq:K1`): under (4.3), `‖Υ_s‖ / G_s ≤ K₁` for `1 ≤ s ≤ m`
-(stated as `‖Υ_s‖ ≤ K₁ G_s`). -/
-theorem norm_convΥ_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ) (hΓ1 : Γ ≤ 1)
-    (hM : dnorm q < ϑ) {s : ℕ} (hs1 : 1 ≤ s) (hs : s ≤ m) :
-    ‖(𝔊).Υ hh s‖ ≤ convK₁ t e q ϑ Γ * convG Γ ϑ s := by
+/-- `Υ_{s+1} L^k = w_{s+1} Υ_s L^{k+1} + Δ_{s+1} L^k`. -/
+theorem convΥ_succ_comp_pow {s : ℕ} (hs : s + 1 ≤ m) (k : ℕ) :
+    (𝔊).Υ hh (s + 1) ∘L convLop hh d q ^ k = (convW m (s + 1) : ℂ) •
+        ((𝔊).Υ hh s ∘L convLop hh d q ^ (k + 1))
+      + convΔ t e q ϑ τ Γ m γ c (s + 1) ∘L convLop hh d q ^ k := by
+  rw [convΥ_succ hs, ContinuousLinearMap.add_comp, ContinuousLinearMap.smul_comp, pow_succ',
+    ContinuousLinearMap.mul_def, ← ContinuousLinearMap.comp_assoc]
+  rfl
+
+/-- **Eq. (4.4)** (`eq:K1`), in the form used for the induction: if `0 ≤ b < ϑ` and
+`‖L^k‖ ≤ C_b b^k` for all `k`, then under (4.3) `‖Υ_s L^k‖ ≤ K₁ G_s b^k` for `1 ≤ s ≤ m`. -/
+theorem norm_convΥ_comp_pow_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
+    (hΓ1 : Γ ≤ 1) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) (hbϑ : b < ϑ)
+    (hL : ∀ k, ‖convLop hh d q ^ k‖ ≤ C * b ^ k) {s : ℕ} (hs1 : 1 ≤ s) (hs : s ≤ m) (k : ℕ) :
+    ‖(𝔊).Υ hh s ∘L convLop hh d q ^ k‖ ≤ convK₁ t e ϑ Γ C b * convG Γ ϑ s * b ^ k := by
   have hϑ := P.ϑ_pos
   have hΓ := P.Γ_pos
-  have hM0 := dnorm_nonneg q
   have hκ := κ'_nonneg (t := t) (e := e)
-  have h1 : dnorm q / ϑ < 1 := (div_lt_one hϑ).2 hM
-  have h3 : 0 < 1 - dnorm q / ϑ := by linarith
-  have hb : 1 ≤ 1 / (1 - dnorm q / ϑ) := by
-    rw [le_div_iff₀ h3]
-    have : 0 ≤ dnorm q / ϑ := div_nonneg hM0 hϑ.le
+  have hr : b / ϑ < 1 := (div_lt_one hϑ).2 hbϑ
+  have hr0 : 0 < 1 - b / ϑ := by linarith
+  have hgeo : 1 ≤ 1 / (1 - b / ϑ) := by
+    rw [le_div_iff₀ hr0]
+    have : 0 ≤ b / ϑ := div_nonneg hb hϑ.le
     linarith
-  induction s, hs1 using Nat.le_induction with
+  -- one step of the recursion
+  have step : ∀ s, s + 1 ≤ m → ∀ k,
+      ‖(𝔊).Υ hh (s + 1) ∘L convLop hh d q ^ k‖ ≤
+        ‖(𝔊).Υ hh s ∘L convLop hh d q ^ (k + 1)‖ + convG Γ ϑ (s + 1) * (C * b ^ k) := by
+    intro s hs k
+    rw [convΥ_succ_comp_pow hs k]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (convW_nonneg P.two_le_m hs)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (convW_le_one P.two_le_m (Nat.succ_pos s))
+    · exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+        (mul_le_mul (norm_convΔ_le P h43 _) (hL k) (norm_nonneg _)
+          (convG_pos hΓ hϑ _).le)
+  induction s, hs1 using Nat.le_induction generalizing k with
   | base =>
-    have h0 := norm_convΥ_succ_le P h43 (s := 0) (by have := P.two_le_m; omega)
-    have h00 := norm_convΥ_zero_le P h43 hΓ1
-    rw [convG_one] at h0 ⊢
-    have e1 : convK₁ t e q ϑ Γ * Γ = ϑ * (κ' t e + 1) + 1 / (1 - dnorm q / ϑ) * Γ := by
-      rw [convK₁]
+    refine (step 0 hs k).trans ?_
+    have h0 : ‖(𝔊).Υ hh 0 ∘L convLop hh d q ^ (k + 1)‖ ≤ (κ' t e + 1) * (C * b ^ (k + 1)) :=
+      (ContinuousLinearMap.opNorm_comp_le _ _).trans
+        (mul_le_mul (norm_convΥ_zero_le P h43 hΓ1) (hL _) (norm_nonneg _) (by positivity))
+    refine (add_le_add_left h0 _).trans ?_
+    have e1 : convK₁ t e ϑ Γ C b * convG Γ ϑ 1 * b ^ k =
+        C * ϑ * (κ' t e + 1) * b ^ k + C * (1 / (1 - b / ϑ)) * Γ * b ^ k := by
+      rw [convK₁, convG_one]
       field_simp
-    rw [e1]
-    have h4 : dnorm q * ‖(𝔊).Υ hh 0‖ ≤ ϑ * (κ' t e + 1) :=
-      mul_le_mul hM.le h00 (norm_nonneg _) hϑ.le
-    have h5 : Γ ≤ 1 / (1 - dnorm q / ϑ) * Γ := le_mul_of_one_le_left hΓ.le hb
+    rw [e1, convG_one, pow_succ]
+    have hbk : 0 ≤ b ^ k := pow_nonneg hb k
+    have a1 : (κ' t e + 1) * (C * (b ^ k * b)) ≤ C * ϑ * (κ' t e + 1) * b ^ k := by
+      have : (κ' t e + 1) * (C * (b ^ k * b)) = C * (κ' t e + 1) * b ^ k * b := by ring
+      rw [this, mul_comm (C * ϑ) (κ' t e + 1), mul_comm C (κ' t e + 1)]
+      have := mul_le_mul_of_nonneg_left hbϑ.le (by positivity : 0 ≤ (κ' t e + 1) * C * b ^ k)
+      nlinarith
+    have a2 : Γ * (C * b ^ k) ≤ C * (1 / (1 - b / ϑ)) * Γ * b ^ k := by
+      have := mul_le_mul_of_nonneg_right hgeo (by positivity : 0 ≤ C * Γ * b ^ k)
+      nlinarith
     linarith
   | succ s hs1 ih =>
-    have h0 := norm_convΥ_succ_le P h43 hs
-    have ih' := ih (by omega)
+    refine (step s hs k).trans ?_
+    have ih' := ih (by omega) (k + 1)
+    refine (add_le_add_left ih' _).trans ?_
     rw [convG_succ Γ ϑ hs1]
+    set K₁ := convK₁ t e ϑ Γ C b
     have hG := convG_pos hΓ hϑ s
-    set K₁ := convK₁ t e q ϑ Γ with hK
-    have hK1 : dnorm q / ϑ * K₁ + 1 ≤ K₁ := by
-      have e2 : K₁ = ϑ * (κ' t e + 1) / Γ + 1 / (1 - dnorm q / ϑ) := rfl
-      have e3 : dnorm q / ϑ * (1 / (1 - dnorm q / ϑ)) + 1 = 1 / (1 - dnorm q / ϑ) := by
+    have hK1 : K₁ * b + C * ϑ ≤ K₁ * ϑ := by
+      have e2 : K₁ * (ϑ - b) = C * ϑ * (κ' t e + 1) / Γ * (ϑ - b) + C * ϑ := by
+        simp only [K₁, convK₁]
         field_simp
-        ring
-      have e4 : dnorm q / ϑ * (ϑ * (κ' t e + 1) / Γ) ≤ ϑ * (κ' t e + 1) / Γ :=
-        mul_le_of_le_one_left (by positivity) h1.le
-      rw [e2, mul_add]
-      linarith
-    calc ‖(𝔊).Υ hh (s + 1)‖ ≤ dnorm q * ‖(𝔊).Υ hh s‖ + convG Γ ϑ (s + 1) := h0
-      _ ≤ dnorm q * (K₁ * convG Γ ϑ s) + ϑ * convG Γ ϑ s := by
-          rw [convG_succ Γ ϑ hs1]
-          exact add_le_add_left (mul_le_mul_of_nonneg_left ih' hM0) _
-      _ = (dnorm q / ϑ * K₁ + 1) * (ϑ * convG Γ ϑ s) := by
-          field_simp
-      _ ≤ K₁ * (ϑ * convG Γ ϑ s) := mul_le_mul_of_nonneg_right hK1 (by positivity)
+      have : 0 ≤ C * ϑ * (κ' t e + 1) / Γ * (ϑ - b) := by
+        have : 0 ≤ ϑ - b := by linarith
+        positivity
+      nlinarith
+    have hbk : 0 ≤ b ^ k := pow_nonneg hb k
+    calc K₁ * convG Γ ϑ s * b ^ (k + 1) + ϑ * convG Γ ϑ s * (C * b ^ k)
+        = (K₁ * b + C * ϑ) * (convG Γ ϑ s * b ^ k) := by ring
+      _ ≤ (K₁ * ϑ) * (convG Γ ϑ s * b ^ k) :=
+          mul_le_mul_of_nonneg_right hK1 (by positivity)
+      _ = K₁ * (ϑ * convG Γ ϑ s) * b ^ k := by ring
+
+/-- **Eq. (4.4)** (`eq:K1`): if `0 ≤ b < ϑ` and `‖L^k‖ ≤ C_b b^k` for all `k`, then under (4.3)
+the rows satisfy `‖Υ_s‖ ≤ K₁ G_s` for `1 ≤ s ≤ m`, with `K₁ = C_b ϑ (κ' + 1)/Γ + C_b/(1 - b/ϑ)`. -/
+theorem rowBound_convK₁ (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
+    (hΓ1 : Γ ≤ 1) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) (hbϑ : b < ϑ)
+    (hL : ∀ k, ‖convLop hh d q ^ k‖ ≤ C * b ^ k) :
+    RowBound t e q ϑ τ Γ m γ c (convK₁ t e ϑ Γ C b) := by
+  have hϑ := P.ϑ_pos
+  have hr0 : 0 < 1 - b / ϑ := by have := (div_lt_one hϑ).2 hbϑ; linarith
+  have hκ := κ'_nonneg (t := t) (e := e)
+  refine ⟨by rw [convK₁]; have := P.Γ_pos; positivity, fun s hs1 hs => ?_⟩
+  have h := norm_convΥ_comp_pow_le P h43 hΓ1 hC hb hbϑ hL hs1 hs 0
+  rwa [pow_zero, pow_zero, mul_one, ContinuousLinearMap.one_def,
+    ContinuousLinearMap.comp_id] at h
 
 end
 
