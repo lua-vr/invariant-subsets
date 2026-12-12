@@ -236,7 +236,7 @@ $`\|T\| < 1 + \varepsilon` such that every non-zero vector is hypercyclic for bo
 Its spectrum and its Fredholm essential spectrum are the closed unit disc. For every
 $`A \in \mathcal A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such
 that $`T^{k_j} \to A` in the strong-$`*` topology and $`\|T^{k_j}\| \to \max\{1, \|A\|\}`. -/
-@[blueprint "thm:A"]
+@[blueprint "thm:hypercyclic"]
 theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       (∀ x, x ≠ 0 → IsHypercyclicVector T x ∧ IsHypercyclicVector (adjoint T) x) ∧

@@ -34,7 +34,7 @@ accompanying data: the isometries $`V_n : K_n \to K_{n+1}`, the comparison opera
 maps $`W_n^\pm : K_{n+1} \to K_n`, the numbers $`\tau_n`, $`\eta_{n+1}`, $`\theta_n`, $`\nu_{n+1}`,
 $`\mu_{n+1}` and the row lengths $`c_n`. In Lean a tower is recorded by the properties (T1)–(T6)
 of Lemma 5.2 which the construction provides. -/
-@[blueprint "def:tower"]
+@[blueprint "def:sharp-tower"]
 structure SharpTower extends Tower where
   /-- (T6): the adjoint estimate holds with `η_{n+1}` -/
   η'_eq : ∀ n, n % 3 = 2 → η' (n + 1) = η (n + 1)

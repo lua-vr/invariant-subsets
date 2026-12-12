@@ -9,7 +9,9 @@ Lean files: `lean/Subset/` (`subset.tex`), `lean/Convex/` (convex paper), `lean/
 ## `overleaf/subset.tex` (Badea, Calderaro, Noor, Viana Reis, a Hilbert space counterexample to the invariant subset problem)
 
 Every row below, and every definition of the paper, carries the paper's label as a blueprint tag
-on the Lean declaration (`@[blueprint "label"]`). The definitions are: hypercyclic and cyclic
+on the Lean declaration (`@[blueprint "label"]`); statements and definitions without a `\label` in
+the paper have descriptive labels (`thm:hypercyclic`, `cor:B`, `def:sharp-tower`, `def:…`), which
+avoid the labels of the Convex blueprint. The definitions are: hypercyclic and cyclic
 vectors and operators, universally hypercyclic (`Subset.IsHypercyclicVector`, `IsCyclicVector`,
 `IsHypercyclic`, `IsCyclic`, `IsUniversallyHypercyclic`, Hypercyclic.lean); σ_ap, σ_ess
 (`Subset.apSpectrum`, SharpLimit.lean; `Subset.essSpectrum`, Spectrum.lean); ‖p‖_𝔻, compression,
@@ -22,7 +24,7 @@ sum (`Subset.Grid.β`, GridLow.lean); tower (`Subset.SharpTower`, SharpTower.lea
 
 | Statement | Label | Line | Lean declaration | Status | Fidelity |
 |---|---|---|---|---|---|
-| Theorem A | `thm:A` | 145 | `Subset.exists_hypercyclic_operator` (SharpMain.lean) | proved; axioms: propext, Classical.choice, Quot.sound | same; ℓ² = `lp (fun _ : ℕ => ℂ) 2` (indexed from 0); strong-* convergence as strong convergence of T^{k_j} and of (T*)^{k_j} |
+| Theorem A | `thm:hypercyclic` | 145 | `Subset.exists_hypercyclic_operator` (SharpMain.lean) | proved; axioms: propext, Classical.choice, Quot.sound | same; ℓ² = `lp (fun _ : ℕ => ℂ) 2` (indexed from 0); strong-* convergence as strong convergence of T^{k_j} and of (T*)^{k_j} |
 | Corollary B | `cor:B` | 178 | `Subset.exists_universallyHypercyclic` (SharpMain.lean) | proved; standard axioms only | same |
 | Lemma 2.1 (The action on the coordinates) | `lem:coordinates` | 436 | `Subset.Grid.coordinates` = `coordinates_a`, `coordinates_b` (Grid.lean) | proved | same. E = `EuclideanSpace ℂ (Fin r_* × Fin c)`; J_r is given by an orthonormal basis of K; the conditions of §2.b are `Grid.Valid`, imposed for all r |
 | Lemma 2.2 (Low powers) | `lem:low-power` | 515 | `Subset.Grid.Low.low_power` (GridLow.lean); hypotheses `Grid.Low τ δ η`, B = `lowB t τ`; (2.7) `Grid.eq_rank` | proved | same; (2.7) also with the trace norm |
