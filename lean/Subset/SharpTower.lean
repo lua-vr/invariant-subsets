@@ -13,6 +13,7 @@ import Subset.Separation
 import Subset.Conversion
 import Subset.SepLemmas
 import Subset.TowerLemmas
+import VersoBlueprint
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -24,10 +25,16 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-- A *tower* (`overleaf/subset.tex`, §5.b): a `Tower` whose conversion steps are those of
-Proposition 4.2. At a conversion level `n ≡ 2 (mod 3)`, (T6) holds with the tolerance `η_{n+1}` for
-the adjoints and with `‖T_{n+1}^{c_n}‖ ≤ max{1, ‖q_n(T_n)‖} + η_{n+1}`, and the summands of `D_{n+1}`
-on `K_{n+1} ⊖ V_n K_n` include two truncated shifts of weight `1` and length `d_n`. -/
+set_option doc.verso true in
+set_option doc.verso.suggestions false in
+/-- A _tower_ is the sequence of blocks $`(K_n, T_n, e_n)` with $`(K_0, T_0, e_0) = (\mathbb C, 0, 1)`
+built by the separation steps ($`n \equiv 0, 1 \pmod 3`, Proposition 3.1) and the conversion steps
+($`n \equiv 2 \pmod 3`, Proposition 4.2 with the target $`q_n`) of §5.b, together with the
+accompanying data: the isometries $`V_n : K_n \to K_{n+1}`, the comparison operators $`D_{n+1}`, the
+maps $`W_n^\pm : K_{n+1} \to K_n`, the numbers $`\tau_n`, $`\eta_{n+1}`, $`\theta_n`, $`\nu_{n+1}`,
+$`\mu_{n+1}` and the row lengths $`c_n`. In Lean a tower is recorded by the properties (T1)–(T6)
+of Lemma 5.2 which the construction provides. -/
+@[blueprint "def:tower"]
 structure SharpTower extends Tower where
   /-- (T6): the adjoint estimate holds with `η_{n+1}` -/
   η'_eq : ∀ n, n % 3 = 2 → η' (n + 1) = η (n + 1)
@@ -504,18 +511,46 @@ def tower (H : Hyps τ ηb) : SharpTower where
 
 end SharpConstruction
 
-/-- **Lemma 5.2** (`lem:steps`, properties of the steps). For every non-increasing sequence
-`τ_n ∈ (0, 1]`, all targets `q_n` (`n ≡ 2 mod 3`) and all prescribed bounds `ηb n > 0` there is a
-tower (§5.b) with these `τ_n` and `q_n` and with `η_{n+1} ≤ ηb n`; (T1)–(T6) are the fields of
-`Tower` and `SharpTower`, `d_{n+1} ≥ 2 d_n` is `Tower.two_mul_d_le`, and moreover
-`‖T_n‖ ≤ 1 + τ₀ + Σ_{1 ≤ j ≤ n} η_j`. -/
+set_option doc.verso true in
+/-- The construction of §5.b gives, for every non-increasing sequence $`\tau_n \in (0, 1]`, all
+targets $`q_n` and all prescribed upper bounds for the tolerances $`\eta_{n+1}`, a tower; in a
+tower the following holds for every $`n \ge 0`, with $`\rho_n = (1 + \tau_n)^{1/d_n}`.
+(T1) $`V_n` is an isometry, its range reduces $`D_{n+1}`, and $`D_{n+1}V_n = V_nT_n`. On
+$`K_{n+1} \ominus V_nK_n`, $`D_{n+1}` is an orthogonal sum of truncated shifts of weight $`1` or
+$`\rho_n` and, at a separation step, of one further operator unitarily equivalent to $`T_n`. At a
+conversion step these summands include $`m \ge 2` truncated shifts of weight $`1` and length $`d_n`.
+(T2) For every polynomial $`p` of degree at most $`d_n`,
+$`\|p(T_{n+1}) - p(D_{n+1})\| \le \eta_{n+1}|p|_1`. Consequently
+$`\max\{\|p(T_{n+1})V_n - V_np(T_n)\|, \|p(T_{n+1})^*V_n - V_np(T_n)^*\|\} \le \eta_{n+1}|p|_1` and
+$`\|p(T_{n+1})\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + \eta_{n+1}|p|_1`.
+(T3) $`W_n^\pm V_n = I`, and $`\frac12(\|W_n^+v\|^2 + \|W_n^-v\|^2) \le \|v\|^2` for
+$`v \in K_{n+1}`.
+(T4) For all $`p_+, p_- \in \mathcal T_n` there is $`g \in \mathcal T_{n+1}` with
+$`\|g(T_{n+1}) - \frac12\sum_\pm (W_n^\pm)^*p_\pm(T_n)W_n^\pm\| \le \nu_{n+1}`. Moreover
+$`\sum_{j \ge n_0+2}\nu_j \le \mu_{n_0+1}/4` for every $`n_0 \equiv 0 \pmod 3`.
+(T5) If $`n \equiv 0 \pmod 3` and $`v, w \in K_{n+1}` satisfy $`\|v\|, \|w\| \le 2` and
+$`\|W_n^-v\|, \|W_n^+w\| \ge \frac12`, then there is $`g \in \mathcal T_{n+1}` with
+$`\operatorname{Re}\langle g(T_{n+1})v, w\rangle \ge \mu_{n+1}`.
+(T6) If $`n \equiv 2 \pmod 3`, then $`c_n < d_{n+1}`,
+$`\max\{\|T_{n+1}^{c_n}V_n - V_nq_n(T_n)\|, \|(T_{n+1}^*)^{c_n}V_n - V_nq_n(T_n)^*\|\} \le \eta_{n+1}`
+and $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}`.
+Moreover $`\|T_n\| \le 1 + \tau_0 + \sum_{j=1}^n \eta_j` and $`d_{n+1} \ge 2d_n`. -/
+@[blueprint "lem:steps"]
 theorem exists_sharpTower (τ : ℕ → ℝ) (hτ0 : ∀ n, 0 < τ n) (hτ1 : ∀ n, τ n ≤ 1)
     (hτ : ∀ n, τ (n + 1) ≤ τ n) (q : ℕ → ℂ[X]) (ηb : ℕ → ℝ) (hηb : ∀ n, 0 < ηb n) :
     ∃ 𝔗 : SharpTower, 𝔗.τ = τ ∧ (∀ n, n % 3 = 2 → 𝔗.q n = q n) ∧ (∀ n, 𝔗.η (n + 1) ≤ ηb n) ∧
+      (∀ n (p : ℂ[X]), p.natDegree ≤ 𝔗.d n →
+        ‖aeval (𝔗.T (n + 1)) p ∘L (𝔗.V n).toContinuousLinearMap
+            - (𝔗.V n).toContinuousLinearMap ∘L aeval (𝔗.T n) p‖ ≤ 𝔗.η (n + 1) * l1 p ∧
+        ‖adjoint (aeval (𝔗.T (n + 1)) p) ∘L (𝔗.V n).toContinuousLinearMap
+            - (𝔗.V n).toContinuousLinearMap ∘L adjoint (aeval (𝔗.T n) p)‖ ≤ 𝔗.η (n + 1) * l1 p ∧
+        ‖aeval (𝔗.T (n + 1)) p‖ ≤
+          max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) + 𝔗.η (n + 1) * l1 p) ∧
       ∀ n, ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηSum n := by
   set H : SharpConstruction.Hyps τ ηb := ⟨hτ0, hτ1, hτ, hηb⟩
-  exact ⟨SharpConstruction.tower q H, rfl, fun _ _ => rfl,
-    fun n => (SharpConstruction.linkSeq q H n).η_le_b,
-    fun n => (SharpConstruction.tower q H).toTower.norm_T_le n⟩
+  set 𝔗 := SharpConstruction.tower q H
+  exact ⟨𝔗, rfl, fun _ _ => rfl, fun n => (SharpConstruction.linkSeq q H n).η_le_b,
+    fun n p hp => ⟨𝔗.rl_spill n p hp, 𝔗.rl_spill_adj n p hp, 𝔗.rl_norm n p hp⟩,
+    fun n => 𝔗.toTower.norm_T_le n⟩
 
 end Subset

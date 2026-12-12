@@ -25,7 +25,10 @@ section ApSpectrum
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The approximate point spectrum `σ_ap(A)`: the `z` for which `A − zI` is not bounded below. -/
+set_option doc.verso true in
+/-- The _approximate point spectrum_ $`\sigma_{\mathrm{ap}}(A)` is the set of $`\lambda \in \mathbb C`
+for which $`A - \lambda I` is not bounded below. -/
+@[blueprint "def:ap-spectrum"]
 def apSpectrum (A : H →L[ℂ] H) : Set ℂ :=
   {z | ∀ ε > 0, ∃ x : H, ‖x‖ = 1 ∧ ‖A x - z • x‖ < ε}
 
@@ -63,10 +66,16 @@ namespace Tower
 
 variable (𝔗 : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Proposition 5.3** (`prop:limit`, the limit operator and transfer). For compatible isometric
-embeddings `ι_n : K_n → H` with dense union, (a) the operators `ι_n T_n ι_n*` converge strongly-* to
-an operator `T` with `‖T‖ ≤ sup_n ‖T_n‖ ≤ 1 + τ₀ + η̃₀`, and (b) for every `n` and every polynomial
-`p` of degree at most `d_n`, (5.2) `eq:transfer` and (5.3) `eq:transfer-norm` hold. -/
+set_option doc.verso true in
+/-- In every tower, with compatible isometries $`\iota_n : K_n \to H` whose ranges have dense
+union, the following hold.
+(a) The operators $`\iota_n T_n \iota_n^*` converge in the strong-$`*` topology to an operator $`T`
+on $`H`, the limit operator of the tower, and
+$`\|T\| \le \sup_n \|T_n\| \le 1 + \tau_0 + \tilde\eta_0`.
+(b) For every $`n` and every polynomial $`p` of degree at most $`d_n`,
+$`\max\{\|p(T)\iota_n - \iota_n p(T_n)\|, \|p(T)^*\iota_n - \iota_n p(T_n)^*\|\} \le \tilde\eta_n |p|_1`
+and $`\|p(T)\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + \tilde\eta_n |p|_1`. -/
+@[blueprint "prop:limit"]
 theorem limit_transfer (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hι : IsEmbed 𝔗.V ι) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimitOp ι T ∧
       ‖T‖ ≤ ⨆ n, ‖𝔗.T n‖ ∧ ⨆ n, ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηTail 0 ∧
@@ -88,11 +97,17 @@ theorem Cop_eq (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K 
   rw [inner_Cop, smul_apply, inner_smul_right, sum_apply, inner_sum, div_eq_inv_mul]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
 
-/-- **Lemma 5.4** (`lem:paths`, averaging over paths). Let `b ≤ b + k` be levels. For sequences of
-signs `ω` put `W_ω = W_b^{ω_b} ⋯ W_{b+k-1}^{ω_{b+k-1}} : K_{b+k} → K_b` (`Ws`).
-(a) `W_ω V_{b+k,b} = I`, and `𝔼‖W_ω z‖² ≤ ‖z‖²`.
-(b) For tests `p_ω ∈ 𝒯_b` there is a test `p ∈ 𝒯_{b+k}` with
-`‖p(T_{b+k}) − 𝔼[W_ω* p_ω(T_b) W_ω]‖ ≤ Σ_{j=b+1}^{b+k} ν_j`. -/
+set_option doc.verso true in
+/-- Let $`n_1 \le N` be levels of a tower. For a sequence of signs
+$`\omega = (\omega_{n_1}, \ldots, \omega_{N-1})` put
+$`W_\omega = W_{n_1}^{\omega_{n_1}} \cdots W_{N-1}^{\omega_{N-1}} : K_N \to K_{n_1}`, and write
+$`\mathbb E` for the average over the $`2^{N - n_1}` sequences $`\omega`.
+(a) $`W_\omega V_{N,n_1} = I` for every $`\omega`, and $`\mathbb E\|W_\omega z\|^2 \le \|z\|^2` for
+every $`z \in K_N`.
+(b) For every family $`(p_\omega)_\omega` of tests in $`\mathcal T_{n_1}` there is a test
+$`p \in \mathcal T_N` with
+$`\|p(T_N) - \mathbb E[W_\omega^* p_\omega(T_{n_1}) W_\omega]\| \le \sum_{j=n_1+1}^{N} \nu_j`. -/
+@[blueprint "lem:paths"]
 theorem paths (b k : ℕ) :
     (∀ (s : Fin k → Bool) (a : 𝔗.K b), 𝔗.Ws b k s (𝔗.up b k a) = a) ∧
     (∀ z : 𝔗.K (b + k), (∑ s : Fin k → Bool, ‖𝔗.Ws b k s z‖ ^ 2) / 2 ^ k ≤ ‖z‖ ^ 2) ∧
@@ -113,9 +128,11 @@ theorem paths (b k : ℕ) :
 
 variable {𝔗} {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- **Proposition 5.5** (`prop:universal-cyclicity`, universal cyclicity). For all unit vectors
-`x, y` there is a polynomial `p` with `Re⟨p(T)x, y⟩ > 0`; consequently every non-zero vector is
-cyclic for `T`. -/
+set_option doc.verso true in
+/-- For all unit vectors $`x, y \in \ell^2` there is a polynomial $`p` with
+$`\operatorname{Re}\langle p(T)x, y\rangle > 0`. Consequently every non-zero vector of $`\ell^2` is
+cyclic for $`T`. -/
+@[blueprint "prop:universal-cyclicity"]
 theorem IsLimitOp.universally_cyclic (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     (∀ x y : H, ‖x‖ = 1 → ‖y‖ = 1 → ∃ p : ℂ[X], 0 < (⟪y, aeval T p x⟫_ℂ).re) ∧
     ∀ x : H, x ≠ 0 → IsCyclicVector T x :=
@@ -191,9 +208,12 @@ namespace SharpTower
 variable {𝔗 : SharpTower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- **Proposition 5.6** (`prop:conv-level`). At a conversion level `n ≡ 2 (mod 3)`, with
-`E_n = T^{c_n} − q_n(T)`: (5.4) `eq:conv-level` `max{‖E_n ι_n‖, ‖E_n* ι_n‖} ≤ (1 + |q_n|₁) η̃_n`, and
-(5.5) `eq:taper-limitnorm` `‖T^{c_n}‖ ≤ max{‖q_n(T)‖ + η̃_n |q_n|₁, 1 + τ_{n+1}} + η̃_n`. -/
+set_option doc.verso true in
+/-- Let $`n \equiv 2 \pmod 3` be a conversion level of a tower and put
+$`E_n = T^{c_n} - q_n(T)`. Then
+$`\max\{\|E_n\iota_n\|, \|E_n^*\iota_n\|\} \le (1 + |q_n|_1)\tilde\eta_n` and
+$`\|T^{c_n}\| \le \max\{\|q_n(T)\| + \tilde\eta_n |q_n|_1, 1 + \tau_{n+1}\} + \tilde\eta_n`. -/
+@[blueprint "prop:conv-level"]
 theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (hn : n % 3 = 2) :
     max ‖(T ^ 𝔗.c n - aeval T (𝔗.q n)) ∘L (ι n).toContinuousLinearMap‖
         ‖adjoint (T ^ 𝔗.c n - aeval T (𝔗.q n)) ∘L (ι n).toContinuousLinearMap‖
@@ -306,8 +326,10 @@ theorem approx_eigen (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (z : �
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (3 : ℝ)
   exact ⟨x, hx, Tower.weaklyNull_of_orth hι n hn x hx ox, squeeze_zero_norm bx hlim⟩
 
-/-- **Proposition 5.7** (`prop:tower-spectrum`). For the limit operator `T` of a tower,
-`σ_ess(T) = σ_ap(T) = σ(T) = 𝔻̄`. -/
+set_option doc.verso true in
+/-- For the limit operator $`T` of every tower,
+$`\sigma_{\mathrm{ess}}(T) = \sigma_{\mathrm{ap}}(T) = \sigma(T) = \overline{\mathbb D}`. -/
+@[blueprint "prop:tower-spectrum"]
 theorem spectrum_eq (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     essSpectrum T = Metric.closedBall 0 1 ∧ apSpectrum T = Metric.closedBall 0 1 ∧
       spectrum ℂ T = Metric.closedBall 0 1 := by

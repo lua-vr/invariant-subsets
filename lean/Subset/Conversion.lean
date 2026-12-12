@@ -13,6 +13,7 @@ of (4.4) comes from the spectral radius of `L = q(F) Π_d` (`Subset/ConvSpectral
 
 import Subset.ConvProp
 import Subset.TowerExists
+import VersoBlueprint
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -102,10 +103,13 @@ theorem mono (h : IsConversion t e q τ η m c J S D) {η' : ℝ} (hη : η ≤ 
   pow_inter := h.pow_inter.trans hη
   pow_inter_adj := h.pow_inter_adj.trans hη
 
-/-- **Lemma 5.1** (`lem:conv-split`, tests across a conversion step). If `J` and the block
-`(E, S, Je)` satisfy parts (a)–(c) of Proposition 4.1 with `0 < τ, η ≤ 1`, then for `θ ∈ (0, 1]` and
-`p₊, p₋ ∈ 𝒯_θ(K, t)` there is `g ∈ 𝒯_θ(E, S)` with
-`‖g(S) − ½ J (p₊(t) + p₋(t)) J†‖ ≤ 2(1 + τ + η) θ ≤ 6θ`. -/
+set_option doc.verso true in
+/-- Let $`(K, t, e)` be a block of dimension $`d`, let $`0 < \tau, \eta \le 1` and
+$`\theta \in (0, 1]`, and let the isometry $`J : K \to E` and the block $`(E, S, Je)` be given by
+Proposition 4.1 or by Proposition 4.2, with these $`\tau` and $`\eta`. For all
+$`p_+, p_- \in \mathcal T_\theta(K, t)` there is $`g \in \mathcal T_\theta(E, S)` with
+$`\|g(S) - \frac12J(p_+(t) + p_-(t))J^*\| \le 2(1 + \tau + \eta)\theta \le 6\theta`. -/
+@[blueprint "lem:conv-split"]
 theorem conv_split (h : IsConversion t e q τ η m c J S D) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η)
     (hη1 : η ≤ 1) (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (pp pm : ℂ[X]) (hpp : pp ∈ Tests t θ)
     (hpm : pm ∈ Tests t θ) :
@@ -207,11 +211,21 @@ theorem exists_conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q
   have P : ConvPar t e q ϑ τ Γ m γ₀ c := ⟨hb, hϑ1, hτ, hΓ, hm, hγ₀, hc1⟩
   exact ⟨Γ, m, γ₀, c, P, O.isConversion P le_rfl, O.norm_pow⟩
 
-/-- **Proposition 4.1** (`prop:conversion`, polynomial conversion). Let `(K, t, e)` be a block of
-dimension `d ≥ 1`, `q` a polynomial, `ϑ > max{1, |q(0)|}` and `0 < τ, η ≤ 1`. There are integers
-`m ≥ 2`, `c > d + max{1, deg q}`, a Hilbert space `E` of dimension `(m + 1) c`, an isometry
-`J : K → E`, a block `(E, S, Je)` and an operator `D` on `E` with the properties (a)–(c)
-(`IsConversion`) and (d) `‖S^c‖ ≤ max{‖q(t)‖, ϑ} + η`. -/
+set_option doc.verso true in
+/-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a polynomial, and let
+$`\vartheta > \max\{1, |q(0)|\}` and $`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and
+$`\ell = \max\{1, \deg q\}`. There are integers $`m \ge 2`, $`c > d + \ell`, a Hilbert space $`E` of
+dimension $`(m + 1)c`, an isometry $`J : K \to E`, a block $`(E, S, Je)` and an operator $`D` on
+$`E` with the following properties.
+(a) Comparison. $`JK` reduces $`D`, and $`DJ = Jt`. On $`(JK)^\perp`, $`D` is an orthogonal sum of
+$`m` truncated shifts of weight $`1` and length $`d` and of $`m + 1` truncated shifts of weight
+$`\rho` and length $`c - d`.
+(b) Low powers. $`\|S - D\| \le \eta`, and the estimates of Lemma 2.2 hold for every polynomial
+$`p` of degree at most $`d`, with the single copy head $`JK`.
+(c) The row shift on the old block. $`J^*S^cJ = q(t)`,
+$`\|S^cJ - Jq(t)\| \le \eta` and $`\|(S^*)^cJ - Jq(t)^*\| \le \eta`.
+(d) The norm of the row shift. $`\|S^c\| \le \max\{\|q(t)\|, \vartheta\} + \eta`. -/
+@[blueprint "prop:conversion"]
 theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {ϑ τ η : ℝ}
     (hϑ : max 1 ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ (m c : ℕ) (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E)
@@ -221,7 +235,9 @@ theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {
     ((le_max_left _ _).trans hϑ.le) ((le_max_right _ _).trans_lt hϑ) hτ hτ1 hη hη1
   exact ⟨m, c, _, _, _, _, P.J, _, _, h, hn⟩
 
-/-- **Remark 4.3** (`rem:theta-one`). If `|q(0)| < 1`, Proposition 4.1 holds with `ϑ = 1`. -/
+set_option doc.verso true in
+/-- When $`|q(0)| < 1` one may take $`\vartheta = 1` in Proposition 4.1. -/
+@[blueprint "rem:theta-one"]
 theorem conversion_theta_one (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hq0 : ‖q.eval 0‖ < 1) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ (m c : ℕ) (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E)
@@ -237,10 +253,15 @@ theorem IsBlock.norm_eval_zero_le {t : K →L[ℂ] K} {e : K} (hb : IsBlock t e)
   have h0 : (0 : ℂ) ∈ spectrum ℂ t := (spectrum.zero_mem_iff ℂ).2 hb.nilpotent.not_isUnit
   exact spectrum.norm_le_norm_of_mem (spectrum.subset_polynomial_aeval t q ⟨0, h0, rfl⟩)
 
-/-- **Proposition 4.2** (`prop:sharp`, sharp conversion). Let `(K, t, e)` be a block of dimension
-`d ≥ 1`, `q` a polynomial and `0 < τ, η ≤ 1`. There is a conversion grid as in the proof of
-Proposition 4.1 whose `J`, `S`, `D` satisfy parts (a)–(c) of Proposition 4.1 and
-`max{1, ‖q(t)‖} ≤ ‖S^c‖ ≤ max{1, ‖q(t)‖} + η`; the lower bound holds for every conversion grid. -/
+set_option doc.verso true in
+/-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a complex polynomial, and let
+$`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and $`\ell = \max\{1, \deg q\}`. There are
+integers $`m \ge 2` and $`c > d + \ell`, a Hilbert space $`E` of dimension $`(m + 1)c`, an isometry
+$`J : K \to E`, a block $`(E, S, Je)` and an operator $`D` on $`E`, all arising from a conversion
+grid as in the proof of Proposition 4.1, which satisfy parts (a)–(c) of Proposition 4.1 and
+$`\max\{1, \|q(t)\|\} \le \|S^c\| \le \max\{1, \|q(t)\|\} + \eta`. The lower bound holds for every
+conversion grid as in the proof of Proposition 4.1. -/
+@[blueprint "prop:sharp"]
 theorem sharp_conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     (∃ (ϑ Γ : ℝ) (m : ℕ) (γ : ℝ) (c : ℕ) (P : ConvPar t e q ϑ τ Γ m γ c),

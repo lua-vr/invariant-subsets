@@ -343,12 +343,17 @@ theorem norm_T_le_three (n : ℕ) : ‖𝔗.T n‖ ≤ 3 := by
 theorem bddAbove_norm_T : BddAbove (Set.range fun n => ‖𝔗.T n‖) :=
   ⟨3, by rintro _ ⟨n, rfl⟩; exact 𝔗.norm_T_le_three n⟩
 
-/-- `T` is the *limit operator* of the tower with respect to the embeddings `ι`: the operators
-`ι_n T_n ι_n†` converge to `T` strongly-*, i.e. strongly together with their adjoints. -/
+set_option doc.verso true in
+/-- The _limit operator_ of a tower is the strong-$`*` limit $`T` of the operators
+$`\iota_nT_n\iota_n^*` on $`\ell^2`.
+
+In Lean, the predicate states that $`T` is this limit, for given compatible isometric
+embeddings $`\iota_n`; its existence is part (a) of Proposition 5.3. -/
+@[blueprint "def:limit-operator"]
 structure IsLimitOp (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (T : H →L[ℂ] H) : Prop where
-  /-- `ι_n T_n ι_n† → T` strongly -/
+  /-- $`\iota_nT_n\iota_n^* \to T` strongly -/
   tendsto : ∀ x, Tendsto (fun n => compr ι 𝔗.T n x) atTop (𝓝 (T x))
-  /-- `(ι_n T_n ι_n†)† → T†` strongly -/
+  /-- $`(\iota_nT_n\iota_n^*)^* \to T^*` strongly -/
   tendsto_adj : ∀ x, Tendsto (fun n => adjoint (compr ι 𝔗.T n) x) atTop (𝓝 (adjoint T x))
 
 variable {𝔗}

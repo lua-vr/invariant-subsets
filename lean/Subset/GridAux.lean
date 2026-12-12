@@ -103,7 +103,14 @@ theorem IsBlock.top_pow (h : IsBlock t e) (i : ℕ) (hi : i < d) :
   · rw [if_neg h2, if_neg (by omega)]
 
 variable (t e) in
-/-- The constant `κ = Σ_{i<d} ‖ℓ_i‖` of a block (§2.a). -/
+set_option doc.verso true in
+/-- Let $`(K, t, e)` be a block of dimension $`d`, and let $`\xi_0, \ldots, \xi_{d-1}` be the
+coordinate functionals of the basis $`e, te, \ldots, t^{d-1}e`, so that
+$`v = \sum_{i<d}\xi_i(v)\,t^ie`. The _constants of the block_ are
+$`\kappa = \sum_{i<d}\|\xi_i\|` and $`\kappa' = \sum_{i<d}\|t^ie\|`.
+
+In Lean, $`\kappa'` is the next definition. -/
+@[blueprint "def:block-constants"]
 def κ : ℝ := ∑ i : Fin d, ‖coord t e i‖
 
 variable (t e) in

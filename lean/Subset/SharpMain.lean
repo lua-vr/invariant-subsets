@@ -230,10 +230,13 @@ theorem exists_pow_tendsto (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
 
 end SharpTower
 
-/-- **Theorem A.** For every `ε > 0` there is a bounded operator `T` on `ℓ²` with `‖T‖ < 1 + ε`
-such that every non-zero vector is hypercyclic for `T` and `T*`, `σ(T) = σ_ess(T) = 𝔻̄`, and for
-every `A ∈ 𝒜(T)` there are positive integers `k_1 < k_2 < ⋯` with `T^{k_j} → A` strongly-* and
-`‖T^{k_j}‖ → max{1, ‖A‖}`. -/
+set_option doc.verso true in
+/-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
+$`\|T\| < 1 + \varepsilon` such that every non-zero vector is hypercyclic for both $`T` and $`T^*`.
+Its spectrum and its Fredholm essential spectrum are the closed unit disc. For every
+$`A \in \mathcal A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such
+that $`T^{k_j} \to A` in the strong-$`*` topology and $`\|T^{k_j}\| \to \max\{1, \|A\|\}`. -/
+@[blueprint "thm:A"]
 theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       (∀ x, x ≠ 0 → IsHypercyclicVector T x ∧ IsHypercyclicVector (adjoint T) x) ∧
@@ -290,8 +293,11 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     rw [← aeval_adjoint, Polynomial.map_map, hcc, Polynomial.map_id] at h
     exact h x
 
-/-- **Corollary B.** For every `ε > 0` there is a bounded operator `T` on `ℓ²` with `‖T‖ < 1 + ε`
-whose only closed non-empty invariant subsets are `{0}` and `ℓ²`; the same holds for `T*`. -/
+set_option doc.verso true in
+/-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
+$`\|T\| < 1 + \varepsilon` whose only closed non-empty invariant subsets are $`\{0\}` and
+$`\ell^2`. The same holds for $`T^*`. -/
+@[blueprint "cor:B"]
 theorem exists_universallyHypercyclic (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       IsUniversallyHypercyclic T ∧ IsUniversallyHypercyclic (adjoint T) := by

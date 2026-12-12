@@ -42,7 +42,10 @@ def IsSemiFredholm (A : H →L[ℂ] H) : Prop :=
   IsClosed (Set.range A) ∧ (FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H)) ∨
     FiniteDimensional ℂ (H ⧸ LinearMap.range (A : H →ₗ[ℂ] H)))
 
-/-- The essential spectrum `σ_ess(A)`: the `z` for which `A − zI` is not Fredholm (§1.c). -/
+set_option doc.verso true in
+/-- The Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)` is the set of $`\lambda \in \mathbb C`
+for which $`T - \lambda I` is not Fredholm. -/
+@[blueprint "def:ess-spectrum"]
 def essSpectrum (A : H →L[ℂ] H) : Set ℂ := {z | ¬ IsFredholm (A - z • (1 : H →L[ℂ] H))}
 
 /-- The left–right (Wolf) essential spectrum `σ_lre(A)`: the `z` for which `A − zI` is not

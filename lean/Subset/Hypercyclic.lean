@@ -4,6 +4,7 @@ Cyclic and hypercyclic vectors (`overleaf/subset.tex`, §1.a).
 
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Algebra.Polynomial.AlgebraMap
+import VersoBlueprint
 
 open Polynomial
 
@@ -11,21 +12,34 @@ namespace Subset
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 
-/-- `x` is *hypercyclic* for `T`: its orbit `{T^n x : n ≥ 0}` is dense. -/
+set_option doc.verso true in
+/-- A vector $`x \in H` is _hypercyclic_ for $`T` if its orbit
+$`\mathcal O_T(x) = \{T^n x : n = 0, 1, 2, \ldots\}` is dense in $`H`. -/
+@[blueprint "def:hypercyclic"]
 def IsHypercyclicVector (T : H →L[ℂ] H) (x : H) : Prop :=
   Dense (Set.range fun n : ℕ => (T ^ n) x)
 
-/-- `x` is *cyclic* for `T`: the linear span of its orbit is dense. -/
+set_option doc.verso true in
+/-- A vector $`x \in H` is _cyclic_ for $`T` if the linear span of $`\mathcal O_T(x)` is dense in
+$`H`. -/
+@[blueprint "def:cyclic"]
 def IsCyclicVector (T : H →L[ℂ] H) (x : H) : Prop :=
   Dense (Submodule.span ℂ (Set.range fun n : ℕ => (T ^ n) x) : Set H)
 
-/-- `T` is *hypercyclic*: it has a hypercyclic vector. -/
+set_option doc.verso true in
+/-- The operator $`T` is _hypercyclic_ if it has a hypercyclic vector. -/
+@[blueprint "def:hypercyclic-operator"]
 def IsHypercyclic (T : H →L[ℂ] H) : Prop := ∃ x, IsHypercyclicVector T x
 
-/-- `T` is *cyclic*: it has a cyclic vector. -/
+set_option doc.verso true in
+/-- The operator $`T` is _cyclic_ if it has a cyclic vector. -/
+@[blueprint "def:cyclic-operator"]
 def IsCyclic (T : H →L[ℂ] H) : Prop := ∃ x, IsCyclicVector T x
 
-/-- `T` is *universally hypercyclic*: its only non-empty closed invariant sets are `{0}` and `H`. -/
+set_option doc.verso true in
+/-- The operator $`T` is _universally hypercyclic_ if its only non-empty closed invariant sets are
+$`\{0\}` and $`H`; here a set $`F` is invariant if $`T(F) \subseteq F`. -/
+@[blueprint "def:universally-hypercyclic"]
 def IsUniversallyHypercyclic (T : H →L[ℂ] H) : Prop :=
   ∀ F : Set H, IsClosed F → F.Nonempty → Set.MapsTo T F F → F = {0} ∨ F = Set.univ
 
