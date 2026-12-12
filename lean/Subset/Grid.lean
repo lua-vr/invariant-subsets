@@ -931,6 +931,26 @@ theorem coordinates_b (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
   ⟨fun _ hi hi' => G.Sc_φ_gap hG hr hi hi', fun _ hk _ hi => G.Sc_J_pow hG hr hk hi,
     fun _ _ _ hk _ hi => G.Sc_φ_recur hG hr hk hi⟩
 
+/-- **Lemma 2.1** (`lem:coordinates`, the action on the coordinates), for a row `r < r_*`:
+(a) one step, `coordinates_a`; (b) one row, `coordinates_b`. -/
+theorem coordinates (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
+    ((∀ i, G.n r ≤ i → i < G.c - 1 → G.S (G.φ r i) = (G.ρ : ℂ) • G.φ r (i + 1)) ∧
+      G.S (G.φ r (G.c - 1)) = ((G.γ r * G.ρ ^ (G.c - 1) : ℝ) : ℂ)⁻¹ • G.h (r + 1) 0 ∧
+      (∀ s, G.head r = .copy s → ∀ v : K,
+        G.S (G.J r v) = G.J r (t v) + (coord t e (d - 1) v / (s : ℂ)) • G.g r d) ∧
+      (∀ n a Γ, G.head r = .recur n a Γ →
+        (∀ i, i < n - 1 → G.S (G.φ r i) = G.φ r (i + 1)) ∧
+        G.S (G.φ r (n - 1)) =
+          (Γ : ℂ)⁻¹ • (G.g r n - psum G.l a (fun j => G.h (r - 1) (n + j))))) ∧
+    ((∀ i, G.n r ≤ i → i < G.c →
+        (G.S ^ G.c) (G.φ r i) = ((G.γ r * G.ρ ^ i : ℝ) : ℂ)⁻¹ • G.h (r + 1) i) ∧
+      (∀ s, G.head r = .copy s → ∀ i, i < d →
+        (G.S ^ G.c) (G.J r ((t ^ i) e)) = (s : ℂ)⁻¹ • G.h (r + 1) i) ∧
+      (∀ n a Γ, G.head r = .recur n a Γ → ∀ i, i < n →
+        (G.S ^ G.c) (G.φ r i) =
+          (Γ : ℂ)⁻¹ • (G.h (r + 1) i - psum G.l a (fun j => G.h r (i + j))))) :=
+  ⟨G.coordinates_a hG hr, G.coordinates_b hG hr⟩
+
 /-! ### The isometries `J_r` -/
 
 /-- `J_r` maps `K` onto the span of the head coordinates `φ_{r,i}`, `i < d`. -/

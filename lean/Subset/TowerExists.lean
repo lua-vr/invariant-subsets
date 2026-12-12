@@ -64,7 +64,7 @@ theorem conjIso_add {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   simp [conjIso_apply]
 
 /-- The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step), which uses only the
-estimate (2.6) `eq:low-comp` with the single copy head `JK`. -/
+estimate (2.12) `eq:low-comp` with the single copy head `JK`. -/
 theorem conv_split_of_low_comp {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] {t : K →L[ℂ] K} (J : K →ₗᵢ[ℂ] E) (S : E →L[ℂ] E) {τ η : ℝ}
     (hlow : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →

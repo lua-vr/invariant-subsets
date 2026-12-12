@@ -51,26 +51,26 @@ structure IsSeparation (t : K →L[ℂ] K) (e : K) (τ η lam : ℝ) (P : ℕ)
     ((Real.sqrt 2 : ℂ)⁻¹ • (Jm.toContinuousLinearMap + Jp.toContinuousLinearMap)) ∘L t
   /-- (b) `‖S − D‖ ≤ η` -/
   norm_sub_le : ‖S - D‖ ≤ η
-  /-- (b), (2.3) `eq:low-diff` -/
+  /-- (b), (2.9) `eq:low-diff` -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval S p - aeval D p‖ ≤ η * l1 p
-  /-- (b), (2.4) `eq:low-norm` -/
+  /-- (b), (2.10) `eq:low-norm` -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.5) `eq:low-inter` for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter` for `J₋` -/
   low_inter_m : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p ∘L Jm.toContinuousLinearMap - Jm.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.5) `eq:low-inter` for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter` for `J₊` -/
   low_inter_p : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p ∘L Jp.toContinuousLinearMap - Jp.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.5) `eq:low-inter`, adjoints, for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₋` -/
   low_inter_adj_m : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L Jm.toContinuousLinearMap
       - Jm.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.5) `eq:low-inter`, adjoints, for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₊` -/
   low_inter_adj_p : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L Jp.toContinuousLinearMap
       - Jp.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.6) `eq:low-comp` with the two copy heads -/
+  /-- (b), (2.12) `eq:low-comp` with the two copy heads -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p - (conjIso Jm (aeval t p) + conjIso Jp (aeval t p))‖ ≤ (1 + τ + η) * l1 p
   /-- (c) `‖S^P − λ (J₊ t J₊† − J₋ t J₋†)‖ ≤ 2` -/
@@ -151,5 +151,19 @@ theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : �
     hP.trans (mul_le_mul_of_nonneg_left
       (pow_le_pow_right₀ (one_lt_rho hτ hb.finrank_pos).le (by omega)) (by positivity))
   exact ⟨_, _, _, _, _, _, _, _, h'.isSeparation hη hη1 hP' h2 h3⟩
+
+/-- Proposition 3.1 together with the record `SepOut` of the same grid, which carries the derived
+maps `V = (J₋ + J₊)/√2`, `W^± = √2 J_±†` of a separation step of the tower (`SepLemmas.lean`). -/
+theorem exists_sepOut_isSeparation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
+    (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) :
+    ∃ P₀ : ℕ, d + 2 ≤ P₀ ∧ ∀ P : ℕ, P₀ ≤ P →
+      ∃ O : SepOut t e τ η lam η, O.P = P ∧ IsSeparation t e τ η lam P O.Jm O.Jp O.S O.D := by
+  obtain ⟨u, P₀, h, hP, h1, h2, h3⟩ := exists_sepParams t e hb τ η lam η hτ hτ1 hη hlam hη
+  refine ⟨P₀, h.P_ge, fun P hP₀ => ?_⟩
+  have h' : SepParams t e τ lam u P := { h with P_ge := h.P_ge.trans hP₀ }
+  have hP' : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1) :=
+    hP.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (one_lt_rho hτ hb.finrank_pos).le (by omega)) (by positivity))
+  exact ⟨h'.sepOut hη hη1 hP' h1 h2 h3, rfl, h'.isSeparation hη hη1 hP' h2 h3⟩
 
 end Subset

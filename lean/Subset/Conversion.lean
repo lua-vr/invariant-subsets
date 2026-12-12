@@ -52,19 +52,19 @@ structure IsConversion (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (τ η : ℝ) (m
     (Sum.elim (fun _ => d) (fun _ => c - d)) (Sum.elim (fun _ => 1) (fun _ => rho τ d))
   /-- (b) `‖S − D‖ ≤ η` -/
   norm_sub_le : ‖S - D‖ ≤ η
-  /-- (b), (2.3) `eq:low-diff` -/
+  /-- (b), (2.9) `eq:low-diff` -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval S p - aeval D p‖ ≤ η * l1 p
-  /-- (b), (2.4) `eq:low-norm` -/
+  /-- (b), (2.10) `eq:low-norm` -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.5) `eq:low-inter` -/
+  /-- (b), (2.11) `eq:low-inter` -/
   low_inter : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.5) `eq:low-inter`, adjoints -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints -/
   low_inter_adj : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L J.toContinuousLinearMap
       - J.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.6) `eq:low-comp` with the single copy head `JK` -/
+  /-- (b), (2.12) `eq:low-comp` with the single copy head `JK` -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p - conjIso J (aeval t p)‖ ≤ (1 + τ + η) * l1 p
   /-- (c) `J† S^c J = q(t)` -/
