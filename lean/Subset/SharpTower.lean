@@ -33,6 +33,8 @@ structure SharpTower extends Tower where
   η'_eq : ∀ n, n % 3 = 2 → η' (n + 1) = η (n + 1)
   /-- (T6): `‖T_{n+1}^{c_n}‖ ≤ max{1, ‖q_n(T_n)‖} + η_{n+1}` -/
   Pi_eq : ∀ n, n % 3 = 2 → Pi (n + 1) = max 1 ‖aeval (T n) (q n)‖ + η (n + 1)
+  /-- `d_n < c_n` at a conversion level -/
+  d_lt_c : ∀ n, n % 3 = 2 → finrank ℂ (K n) < c n
   /-- (T1) at a conversion step: the summands include `m ≥ 2` truncated shifts of weight `1` and
   length `d_n` -/
   unit_shifts : ∀ n, n % 3 = 2 → ∃ (ι : Type) (len : ι → ℕ) (w : ι → ℝ),
@@ -131,6 +133,7 @@ structure Link (n : ℕ) (a : Level q n) (b : Level q (n + 1)) where
   reach : n % 3 = 0 → ∀ v w : b.K, ‖v‖ ≤ 2 → ‖w‖ ≤ 2 → 1 / 2 ≤ ‖Wm v‖ → 1 / 2 ≤ ‖Wp w‖ →
     ∃ g ∈ Tests b.t b.θ, μ ≤ (⟪w, aeval b.t g v⟫_ℂ).re
   c_lt : n % 3 = 2 → c < finrank ℂ b.K
+  d_lt_c : n % 3 = 2 → finrank ℂ a.K < c
   conv : n % 3 = 2 →
     ‖(b.t ^ c) ∘L V.toContinuousLinearMap - V.toContinuousLinearMap ∘L aeval a.t (q n)‖ ≤ η
   conv_adj : n % 3 = 2 →
@@ -239,6 +242,7 @@ theorem exists_next_sep {n : ℕ} (a : Level q n) (hn : n % 3 ≠ 2) (hτ0 : 0 <
                  change 1 / 2 ≤ ‖(Real.sqrt 2 : ℂ) • adjoint O.Jp.toContinuousLinearMap w‖ at hpw
                  exact hpw)
              c_lt := fun h => absurd h hn
+             d_lt_c := fun h => absurd h hn
              conv := fun h => absurd h hn
              conv_adj := fun h => absurd h hn
              conv_norm := fun h => absurd h hn
@@ -329,6 +333,7 @@ theorem exists_next_conv {n : ℕ} (a : Level q n) (hn : n % 3 = 2) (hτ0 : 0 < 
              split := ?_
              reach := fun h' => by omega
              c_lt := fun _ => ?_
+             d_lt_c := fun _ => lt_of_le_of_lt (Nat.le_add_right _ _) hc
              conv := fun _ => hC.pow_inter
              conv_adj := fun _ => hC.pow_inter_adj
              conv_norm := fun _ => hup
@@ -494,6 +499,7 @@ def tower (H : Hyps τ ηb) : SharpTower where
   two_mul_d_le := fun n => (linkSeq q H n).two_mul
   η'_eq := fun _ _ => rfl
   Pi_eq := fun _ _ => rfl
+  d_lt_c := fun n => (linkSeq q H n).d_lt_c
   unit_shifts := fun n => (linkSeq q H n).unit_shifts
 
 end SharpConstruction
