@@ -2,9 +2,9 @@ import VersoManual.Bibliography
 import VersoBlueprint.Cite
 
 /-!
-The references cited by both blueprints. Each blueprint's bibliography page lists every `@[bib]`
-entry its `Index` module imports, so the other references are in `Blueprint/Hyp/Bibliography.lean`
-and `Blueprint/Convex/Bibliography.lean`.
+The references cited by all blueprints. Each blueprint's bibliography page lists every `@[bib]`
+entry its `Index` module imports, so the references shared by two blueprints are in
+`Blueprint/Bibliography/`, and the others in each blueprint's own `Bibliography.lean`.
 -/
 
 open Verso.Genre Manual Informal Bibliography

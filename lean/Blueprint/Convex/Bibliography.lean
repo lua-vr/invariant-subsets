@@ -1,30 +1,8 @@
-import Blueprint.Bibliography
+import Blueprint.Bibliography.ConvexSubset
 
 /-! The references cited only by the Convex blueprint. -/
 
 open Verso.Genre Manual Informal Bibliography
-
-@[bib "Bad26a"]
-def badea2026a : Citable := .article
-  { title := inlines!"A Hilbert space operator without non-trivial closed invariant subspaces: \
-      the coupled-block construction explained"
-  , authors := #[inlines!"C. Badea"]
-  , journal := inlines!"Hexagon preprint 2612.00458v1"
-  , year := 2026
-  , month := none
-  , volume := .empty
-  , number := .empty
-  , url := some "https://hexagonmath.org/2612.00458v1"
-  }
-
-@[bib "Bad26b"]
-def badea2026b : Citable := .arXiv
-  { title := inlines!"Quasinilpotent and quasidiagonal operators without invariant subspaces on \
-      real and complex Hilbert spaces"
-  , authors := #[inlines!"C. Badea"]
-  , year := 2026
-  , id := "2612.11974"
-  }
 
 @[bib "BBF16"]
 def bermudezBonillaFeldman2016 : Citable := .article
@@ -36,18 +14,6 @@ def bermudezBonillaFeldman2016 : Citable := .article
   , volume := inlines!"434"
   , number := .empty
   , pages := some (1166, 1181)
-  }
-
-@[bib "Cla26"]
-def claude2026 : Citable := .article
-  { title := inlines!"A counterexample to the invariant subspace problem on ℓ²"
-  , authors := #[inlines!"Claude (Anthropic)"]
-  , journal := inlines!"Hexagon preprint 2612.00240v1"
-  , year := 2026
-  , month := none
-  , volume := .empty
-  , number := .empty
-  , url := some "https://hexagonmath.org/2612.00240v1"
   }
 
 @[bib "CS04"]
