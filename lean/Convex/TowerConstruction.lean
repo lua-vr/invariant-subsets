@@ -44,7 +44,6 @@ def Tower.nums (P : Tower) : ℕ → List (ℝ × ℝ × ℝ)
 
 /-- The step used in the construction: Proposition 5.3 with $`c_{\mathrm{step}} = c`, as a
 hypothesis. -/
-@[blueprint]
 def HasStep (c : ℝ) : Prop :=
   ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
     (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K → ∀ τ : ℝ, 0 < τ → τ ≤ 1 - ‖t‖ →
@@ -280,7 +279,6 @@ $`n`. Then there is a tower with initial block $`(K_0, t_0)` such that for every
 (i) $`\tau_{n+1} \le b_n`; (ii) $`(K_{n+1}, t_{n+1}) = (K_n^D, S_\varepsilon)`, with $`D` and
 $`S_\varepsilon` given by the step applied to $`(K_n, t_n)` with $`\tau = \tau_{n+1}` and an
 admissible $`\varepsilon`; (iii) $`\Gamma_{n+1} = c\,L(t_n)\tau_{n+1}`. -/
-@[blueprint]
 theorem lem_construction {c : ℝ} (hc : 2 ≤ c) (hstep : HasStep c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
@@ -300,7 +298,6 @@ theorem lem_construction {c : ℝ} (hc : 2 ≤ c) (hstep : HasStep c)
 /-- The bounds $`b_n = \min\{2^{-nd_n}/(2d_n), \exp(-2n\,d_n^2)\}` at the end of the proof of
 Lemma 5.4, with $`2d_n + 1` in place of $`2d_n` so as to have a positive number for every list;
 for $`n = 0` this is $`1/(2d_0 + 1)`, where the paper takes $`b_0 = 1/(2d_0)`. -/
-@[blueprint]
 def bT56 (l : List Blk) (_ : List (ℝ × ℝ × ℝ)) : ℝ :=
   match l with
   | [] => 1
@@ -320,7 +317,6 @@ theorem Tower.length_blocks (P : Tower) (n : ℕ) : (P.blocks n).length = n + 1 
 
 /-- Lemma 5.4, last assertion, complex case: every block $`(K_0, t_0)` with $`\|t_0\| < 1` is the
 initial block of a tower satisfying (T5) and (T6). -/
-@[blueprint]
 theorem exists_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1) :

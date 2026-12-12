@@ -23,7 +23,6 @@ namespace ConvexISP
 /-- One-sided bounds do not control Taylor coefficients: for $`A > 0` the polynomial
 $`p(t) = C - (1 - At)^2` satisfies $`p \le C` on $`[0, \infty)`, $`p(0) = C - 1` and
 $`p'(0) = 2A`. -/
-@[blueprint]
 theorem one_sided_example (A C : ℝ) (_hA : 0 < A) :
     let p : ℝ → ℝ := fun t => C - (1 - A * t) ^ 2
     (∀ t, 0 ≤ t → p t ≤ C) ∧ p 0 = C - 1 ∧ deriv p 0 = 2 * A := by
@@ -47,7 +46,6 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 
 /-- If $`T` leaves invariant a closed convex cone $`K` other than $`\{0\}` and $`X`, then $`K` is
 a non-trivial closed invariant convex set for $`I + T`. -/
-@[blueprint]
 theorem cone_invariant (T : X →L[𝕜] X) (K : Set X) (hne : K.Nonempty) (hcl : IsClosed K)
     (hconv : Convex ℝ K) (hcone : ∀ x ∈ K, ∀ t : ℝ, 0 ≤ t → t • x ∈ K) (hinv : IsInvariant T K)
     (h0 : K ≠ {0}) (h1 : K ≠ univ) :
@@ -107,7 +105,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ
 /-- Remark 2.3: $`S \in \mathcal{C}_{\mathrm{triv}}(X)` if and only if
 $`S_{\mathrm{rl}} \in \mathcal{C}_{\mathrm{triv}}(X_{\mathrm{rl}})`, since convexity refers to real
 convex combinations. -/
-@[blueprint]
 theorem ctriv_restrictScalars (S : X →L[ℂ] X) : Ctriv (S.restrictScalars ℝ) ↔ Ctriv S := Iff.rfl
 
 /-- For real $`\lambda`, $`w`, the realification of $`\lambda(I + wT)` is
@@ -122,7 +119,6 @@ theorem restrictScalars_real_translate (T : X →L[ℂ] X) (lam w : ℝ) :
 
 /-- For $`T` on a complex space and real $`\lambda`, $`w`, the operator $`\lambda(I + wT)` has no
 non-trivial closed invariant convex set if and only if $`\lambda(I + wT_{\mathrm{rl}})` has none. -/
-@[blueprint]
 theorem ctriv_real_iff (T : X →L[ℂ] X) (lam w : ℝ) :
     Ctriv ((lam : ℂ) • (1 + (w : ℂ) • T)) ↔ Ctriv (lam • (1 + w • T.restrictScalars ℝ)) := by
   rw [← restrictScalars_real_translate]
@@ -130,7 +126,6 @@ theorem ctriv_real_iff (T : X →L[ℂ] X) (lam w : ℝ) :
 
 /-- If $`\lambda(I + wT)` has no non-trivial closed invariant convex set for real $`\lambda`, $`w`,
 then $`T_{\mathrm{rl}}` has trivial lattice. -/
-@[blueprint]
 theorem ltriv_rl_of_ctriv (T : X →L[ℂ] X) (lam w : ℝ)
     (h : Ctriv ((lam : ℂ) • (1 + (w : ℂ) • T))) : Ltriv (T.restrictScalars ℝ) :=
   ltriv_of_Lat_subset (necessary_a _ ((ctriv_real_iff T lam w).1 h))
@@ -139,7 +134,6 @@ theorem ltriv_rl_of_ctriv (T : X →L[ℂ] X) (lam w : ℝ)
 /-- Proof of Proposition 6.5: every closed complex subspace is a closed real subspace, so
 $`\operatorname{Lat}(T) \subset \operatorname{Lat}(T_{\mathrm{rl}})`, and $`\operatorname{Lat}(T)`
 is trivial if $`\operatorname{Lat}(T_{\mathrm{rl}})` is. -/
-@[blueprint]
 theorem ltriv_of_ltriv_rl (T : X →L[ℂ] X) (h : Ltriv (T.restrictScalars ℝ)) : Ltriv T := by
   unfold Ltriv at h ⊢
   apply Subset.antisymm
@@ -168,7 +162,6 @@ lemma restrictScalars_pow (A : X →L[ℂ] X) (n : ℕ) :
 /-- Proof of Proposition 6.5: the operators $`(N_j)_{\mathrm{rl}}` are nilpotent, with the same
 norms and the same distances to $`T_{\mathrm{rl}}`; so
 $`T_{\mathrm{rl}} \in \mathrm{SA}(X_{\mathrm{rl}})`. -/
-@[blueprint]
 theorem SA.restrictScalars {T : X →L[ℂ] X} (hT : SA T) : SA (T.restrictScalars ℝ) := by
   obtain ⟨N, d, M, ℓ, h⟩ := hT
   refine ⟨fun j => (N j).restrictScalars ℝ, d, M, ℓ, h.one_le_d, fun j => ?_, fun j => ?_, h.ℓ_pos,
@@ -202,7 +195,6 @@ variable [CompleteSpace X]
 /-- Lemma 2.2(b) for $`\lambda(I + cQ)`, $`Q` quasinilpotent: if $`|\lambda| < 1`, then
 $`r(\lambda(I + cQ)) = |\lambda| < 1`, and the operator has a non-trivial closed invariant convex
 set when $`X \ne \{0\}`. -/
-@[blueprint]
 theorem not_ctriv_of_norm_lt_one [Nontrivial X] {Q : X →L[ℂ] X} (hQ : Quasinilpotent Q) (lam c : ℂ)
     (hlam : ‖lam‖ < 1) : ¬Ctriv (lam • (1 + c • Q)) := by
   intro hC
@@ -262,7 +254,6 @@ omit [IsScalarTower ℝ ℂ H] in
 /-- Example in Remark 2.3: if $`H = H_\mathbb{R} \oplus iH_\mathbb{R} \ne \{0\}` and $`B` maps
 $`H_\mathbb{R}` into itself, then $`H_\mathbb{R}` is a non-trivial closed invariant convex set of
 $`B`. -/
-@[blueprint]
 theorem IsRealStr.nontrivialClosedInvariant [Nontrivial H] (h : IsRealStr HR) (B : H →L[ℂ] H)
     (hB : ∀ x ∈ HR, B x ∈ HR) :
     Convex ℝ (HR : Set H) ∧ IsNontrivialClosedInvariant (⇑B) (HR : Set H) := by
@@ -295,7 +286,6 @@ theorem IsRealStr.nontrivialClosedInvariant [Nontrivial H] (h : IsRealStr HR) (B
 /-- If $`H = H_\mathbb{R} \oplus iH_\mathbb{R} \ne \{0\}` and $`B` maps $`H_\mathbb{R}` into
 itself, then for all real $`\lambda`, $`w` the operator $`\lambda(I + wB)` leaves $`H_\mathbb{R}`
 invariant, and $`H_\mathbb{R}` is a non-trivial closed invariant convex set. -/
-@[blueprint]
 theorem realStr_nontrivial_invariant [Nontrivial H] (h : IsRealStr HR) (B : H →L[ℂ] H)
     (hB : ∀ x ∈ HR, B x ∈ HR) (lam w : ℝ) :
     Convex ℝ (HR : Set H) ∧
@@ -410,7 +400,6 @@ $`\operatorname{Lat}(T_{\mathrm{rl}}) = \{\{0\}, H\}` from polynomials $`p_n` wi
 coefficients such that $`p_n(T) \to iT^2` in the strong operator topology. A closed real invariant
 subspace $`M \ne \{0\}` satisfies $`iT^2 M \subset M`, so the closed complex invariant subspace
 $`M \cap iM` contains $`T^2 x \ne 0` for $`x \in M \setminus \{0\}`; hence $`M \cap iM = X`. -/
-@[blueprint]
 theorem ltriv_rl_of_real_polys (hdim : 2 ≤ Module.rank ℂ X) (T : X →L[ℂ] X) (hL : Ltriv T)
     (p : ℕ → Polynomial ℝ)
     (hp : ∀ x : X, Tendsto (fun n => Polynomial.aeval T ((p n).map (algebraMap ℝ ℂ)) x) atTop
@@ -479,7 +468,6 @@ theorem ltriv_rl_of_real_polys (hdim : 2 ≤ Module.rank ℂ X) (T : X →L[ℂ]
 the tower of \[Badea, Theorem B\] with phase $`e^{i\pi/4}`, and to its proof for the triviality of
 $`\operatorname{Lat}(T_{\mathrm{rl}})` (via `ltriv_rl_of_real_polys`), with the additional bounds
 (T6). -/
-@[blueprint]
 theorem exists_SA_ltriv_rl :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2,
       SA T ∧ Ltriv (T.restrictScalars ℝ) := by

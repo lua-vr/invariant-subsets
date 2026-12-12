@@ -11,7 +11,7 @@ open ConvexISP ConvexISP.Tower
 set_option verso.blueprint.foldCodeBlocks true
 
 -- TODO: once `Convex/TheoremC.lean` builds past its `#exit`, write `{bpref "thm:C"}[]` for
--- "Theorem C", and place `two_le_rank` and `thmC_a` after the proof of (a), and
+-- "Theorem C", and name `two_le_rank` and `thmC_a` after the proof of (a), and
 -- `RealStr.two_le_rank_HR`, `thmC_b` and `thmC_b_iff` after the proof of (b).
 
 #doc (Manual) "Towers with super-decay" =>
@@ -32,59 +32,41 @@ and $`\mathcal I_1(t) = \{A \in \mathcal I(t) : \|A\| \le 1\}`. Every $`A \in \m
 $`q_A(t)` for a unique polynomial $`q_A(z) = \sum_{j=2}^{d-1} a_jz^j`, and the coefficient bound of the
 block is finite because $`\mathcal I(t)` is finite-dimensional.
 
-{blueprint_decl Lset}
-
-{blueprint_decl L}
+In Lean: `Lset`, `L`.
 
 For $`D \ge 3`, the orthogonal sum $`K^D` of $`D` copies of $`K` consists of the vectors
 $`(v_0, \dots, v_{D-1})`; the $`s`th copy is _slot_ $`s`. Let $`\iota_-` and $`\iota_+` be the
 inclusions of $`K` as the first and the last slot.
 
-{blueprint_decl slotLift}
-
-{blueprint_decl slotι}
-
-{blueprint_decl slotLift_slotι}
-
-{blueprint_decl slotVm}
-
-{blueprint_decl slotVp}
-
-{blueprint_decl slotSep}
+In Lean: `slotLift`, `slotι`, `slotLift_slotι`, `slotVm`, `slotVp`, `slotSep`.
 
 # Towers and the limit operator
 
 {blueprint_decl Tower}
 
 Here $`\tau_n` bounds the perturbation made at level $`n`, $`\mu_n` is a _Reach constant_ of the block
-$`(K_n, t_n)`, and $`\Gamma_n` bounds the error of Split at level $`n`. Besides the condition (T5) of
-fast towers we use the condition (T6).
+$`(K_n, t_n)`, and $`\Gamma_n` bounds the error of Split at level $`n`. With $`d_n = \dim K_n`, the
+tower is _fast_ if
 
-{blueprint_decl T5}
+(T5) _Decay._ $`2d_n\tau_{n+1} \le 2^{-nd_n}` for every $`n \ge 0`.
 
-{blueprint_decl T6}
+Besides (T5), we use the condition
 
-{blueprint_decl three_pow_le_d}
+(T6) _Super-decay._ $`\tau_{n+1} \le \exp(-2n\,d_n^2)` for every $`n \ge 1`.
+
+In Lean: `T5`, `T6`, `three_pow_le_d`.
 
 The maps $`\iota` give isometries $`K_{n-1} \to K_n`, and the limit space $`H` is the completion of
 $`\bigcup_n K_n`. For $`A \in \mathcal B(K_n)` the operators $`A \otimes I_{D_{n+1}} \otimes \cdots
 \otimes I_{D_m}` on $`K_m` are compatible with the inclusions and define the _amplification_
 $`\widehat A` on $`H`.
 
-{blueprint_decl exists_hat}
-
-{blueprint_decl hat}
-
-{blueprint_decl hat_amp1}
+In Lean: `exists_hat`, `hat`, `hat_amp1`.
 
 By (T1), $`\|\widehat t_{n+1} - \widehat t_n\| \le \tau_{n+1}`, and $`\sum_{m > n}\tau_m \le
 2\tau_{n+1}`. Hence the operators $`\widehat t_n` converge in norm to the _limit operator_ $`T`.
 
-{blueprint_decl norm_hat_succ_sub_le}
-
-{blueprint_decl limitOp}
-
-{blueprint_decl limitOp_estimates}
+In Lean: `norm_hat_succ_sub_le`, `limitOp`, `limitOp_estimates`.
 
 {blueprint_decl tower_theorem}
 
@@ -92,11 +74,7 @@ The first assertion uses only (T1)–(T4); in Lean it is the main theorem of `Mi
 follows from the estimates above and (T5):
 $`\|T^{d_n}\| = \|T^{d_n} - \widehat t_n^{\,d_n}\| \le d_n\|T - \widehat t_n\| \le 2^{-nd_n}`.
 
-{blueprint_decl no_invariant_subspace}
-
-{blueprint_decl thm_tower}
-
-{blueprint_decl thm_tower_fast}
+In Lean: `no_invariant_subspace`, `thm_tower`, `thm_tower_fast`.
 
 # The step and the order of choices
 
@@ -107,24 +85,14 @@ $`\varepsilon`; only the block $`S_\varepsilon` and the Reach constant $`\mu(\va
 
 {blueprint_decl step}
 
-{blueprint_decl Seps}
-
-{blueprint_decl IsStep'}
-
-{blueprint_decl IsStep}
+In Lean: `Seps`, `IsStep'`, `IsStep`.
 
 The complex step is formalized with the constant $`c_{\mathrm{step}} = 24` of `Minimal/`. The
 statements with the constants $`18` of {citet Bad26a}[] and $`7` of the real companion step of
 {citet Bad26b}[] are cited, not formalized. The value of $`c_{\mathrm{step}}` plays no role: only
 $`c_{\mathrm{step}} \ge 2` is used.
 
-{blueprint_decl prop_step'}
-
-{blueprint_decl prop_step}
-
-{blueprint_decl prop_step_Exp}
-
-{blueprint_decl prop_step_real}
+In Lean: `prop_step'`, `prop_step`, `prop_step_Exp`, `prop_step_real`.
 
 {blueprint_decl construction}
 
@@ -138,19 +106,7 @@ quantities which depend on $`\varepsilon_{n+1}` enter only into the bounds for
 $`\tau_{n+2}, \tau_{n+3}, \dots`, which are chosen afterwards. For the last assertion one takes
 $`b_n = \min\{2^{-nd_n}/(2d_n), \exp(-2n\,d_n^2)\}`.
 
-{blueprint_decl HasStep}
-
-{blueprint_decl lem_construction}
-
-{blueprint_decl bT56}
-
-{blueprint_decl exists_tower_T5_T6}
-
-{blueprint_decl HasStepReal}
-
-{blueprint_decl lem_construction_real}
-
-{blueprint_decl exists_real_tower_T5_T6}
+In Lean: `HasStep`, `lem_construction`, `bT56`, `exists_tower_T5_T6`, `HasStepReal`, `lem_construction_real`, `exists_real_tower_T5_T6`.
 
 # Real towers
 
@@ -159,29 +115,7 @@ $`t` maps $`K_\mathbb R` into itself. In a real tower the closure $`H_\mathbb R`
 $`\bigcup_n K_{n,\mathbb R}` satisfies $`H = H_\mathbb R \oplus iH_\mathbb R`, and $`T` maps
 $`H_\mathbb R` into itself.
 
-{blueprint_decl IsRealForm}
-
-{blueprint_decl cxToE}
-
-{blueprint_decl restrictR}
-
-{blueprint_decl norm_restrictR_le}
-
-{blueprint_decl RealStr}
-
-{blueprint_decl RealStr.HR}
-
-{blueprint_decl RealStr.hat_mem}
-
-{blueprint_decl RealStr.limitOp_mem}
-
-{blueprint_decl RealStr.limitOpR}
-
-{blueprint_decl RealStr.hatR}
-
-{blueprint_decl QtrivR}
-
-{blueprint_decl ltriv_of_ltriv_complexify}
+In Lean: `IsRealForm`, `cxToE`, `restrictR`, `norm_restrictR_le`, `RealStr`, `RealStr.HR`, `RealStr.hat_mem`, `RealStr.limitOp_mem`, `RealStr.limitOpR`, `RealStr.hatR`, `QtrivR`, `ltriv_of_ltriv_complexify`.
 
 # Super-fast approximation
 
@@ -193,27 +127,11 @@ and $`\ell_n/d_n^2 = n \to \infty`; also $`\|T\| \le 1`, $`\|\widehat t_n\| \le 
 $`\widehat t_n^{\,d_n} = 0`. In a real tower, restriction to $`H_\mathbb R` does not increase norms,
 so the same estimates hold for the restrictions.
 
-{blueprint_decl ell}
-
-{blueprint_decl ell_mul_exp_mul_norm_le}
-
-{blueprint_decl isSAData}
-
-{blueprint_decl prop_tower_SA}
-
-{blueprint_decl prop_tower_quasinilpotent}
-
-{blueprint_decl prop_tower_Ltriv}
-
-{blueprint_decl RealStr.isSAData}
-
-{blueprint_decl RealStr.prop_tower_SA}
-
-{blueprint_decl RealStr.prop_tower_Qtriv}
+In Lean: `ell`, `ell_mul_exp_mul_norm_le`, `isSAData`, `prop_tower_SA`, `prop_tower_quasinilpotent`, `prop_tower_Ltriv`, `RealStr.isSAData`, `RealStr.prop_tower_SA`, `RealStr.prop_tower_Qtriv`.
 
 Condition (T6) implies (T5) for $`n \ge 1`, so (T5) need not be assumed separately in Theorem C.
 
-{blueprint_decl T6_imp_T5}
+In Lean: `T6_imp_T5`.
 
 # Proof of Theorem C
 
@@ -229,9 +147,7 @@ $`|\lambda| \ge 1`, apply (a). If $`|\lambda| < 1`, then $`r(\lambda(I + wT)) < 
 $`H_\mathbb R` into itself, and $`H_\mathbb R` is a non-trivial closed invariant convex set
 ({bpref "rem:realification"}[]).
 
-{blueprint_decl not_ctriv_of_norm_lt_one}
-
-{blueprint_decl realStr_nontrivial_invariant}
+In Lean: `not_ctriv_of_norm_lt_one`, `realStr_nontrivial_invariant`.
 
 Operators to which Theorem B applies can also be obtained directly from Theorem A of {citet Bad26b}[],
 which provides, within any prescribed distance of an amplified nilpotent matrix, operators

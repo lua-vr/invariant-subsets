@@ -15,7 +15,6 @@ noncomputable section
 namespace ConvexISP
 
 /-- The half-line $`[a, \infty)`, as a subset of $`\mathbb{C}`. -/
-@[blueprint]
 def realIci (a : ℝ) : Set ℂ := ((↑) : ℝ → ℂ) '' Ici a
 
 
@@ -41,7 +40,6 @@ lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {c : ℕ → ℂ} {f : ℂ → �
 with $`\Omega \cup V = \mathbb{C}` and $`g_1 = f` on $`\Omega \cap V`. If $`V` contains a
 neighbourhood of infinity and $`f(z) \to 0` as $`z \to \infty`, then $`g_1 = 0` on $`\Omega` and
 $`f = 0` on $`V` (Liouville). -/
-@[blueprint]
 lemma glue_liouville {Ω V : Set ℂ} (hΩ : IsOpen Ω) (hV : IsOpen V) (hcov : Ω ∪ V = univ)
     {g₁ f : ℂ → ℂ} (hg₁ : DifferentiableOn ℂ g₁ Ω) (hf : DifferentiableOn ℂ f V)
     (heq : ∀ z ∈ Ω ∩ V, g₁ z = f z) (hVc : V ∈ cocompact ℂ)
@@ -74,12 +72,10 @@ section GenFun
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℂ Y] [CompleteSpace Y]
 
 /-- The generating function of an orbit, $`f(z) = \langle (I - zB)^{-1} y, y^* \rangle`. -/
-@[blueprint]
 def genFun (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) (z : ℂ) : ℂ :=
   ys (Ring.inverse (1 - z • B) y)
 
 /-- $`I - zB` is invertible when $`z = 0` or $`1/z \notin \sigma(B)`. -/
-@[blueprint]
 lemma isUnit_one_sub_smul (B : Y →L[ℂ] Y) {z : ℂ} (hz : z = 0 ∨ z⁻¹ ∉ spectrum ℂ B) :
     IsUnit (1 - z • B) := by
   rcases eq_or_ne z 0 with rfl | hz0
@@ -106,7 +102,6 @@ lemma genFun_analyticAt (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z :
   exact ((ys.comp (ContinuousLinearMap.apply ℂ Y y)).analyticAt _).comp h3
 
 /-- Near $`0`, $`f(z) = \sum_{n \ge 0} \langle B^n y, y^* \rangle z^n`. -/
-@[blueprint]
 lemma genFun_hasSum (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z : ℂ}
     (hz : z ∈ Metric.eball (0 : ℂ) ‖B‖ₑ⁻¹) :
     HasSum (fun n : ℕ => ys ((B ^ n) y) * z ^ n) (genFun B y ys z) := by
@@ -136,7 +131,6 @@ lemma genFun_eq_resolvent (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z
 
 /-- If $`B` is invertible, then $`f(z) \to 0` as $`z \to \infty`, since
 $`(I - zB)^{-1} = -z^{-1}(B - z^{-1} I)^{-1}`. -/
-@[blueprint]
 lemma genFun_tendsto_cocompact (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y)
     (h0 : (0 : ℂ) ∉ spectrum ℂ B) : Tendsto (genFun B y ys) (cocompact ℂ) (𝓝 0) := by
   have hc : ContinuousAt (fun w : ℂ => ys (resolvent B w y)) 0 := by
@@ -158,7 +152,6 @@ open FormalMultilinearSeries in
 /-- If $`g` is holomorphic near $`[0, \infty)` and $`g(z) = \sum_n b_n z^n` near $`0`, with real
 $`b_n \le M`, then the radius of convergence $`R` of $`\sum_n b_n z^n` is $`\infty` if $`M = 0`, and
 $`R \ge 1` in general. -/
-@[blueprint]
 lemma radius_claim (g : ℂ → ℂ) (b : ℕ → ℝ) (hg : ∀ t : ℝ, 0 ≤ t → AnalyticAt ℂ g t)
     (hgb : HasFPowerSeriesAt g (ofScalars ℂ fun n => (b n : ℂ)) 0) (M : ℝ) (hb : ∀ n, b n ≤ M) :
     (M = 0 → (ofScalars ℂ fun n => (b n : ℂ)).radius = ⊤) ∧
@@ -201,7 +194,6 @@ open FormalMultilinearSeries in
 (b) ($`K \subset \mathbb{D}`, $`\Omega = \mathbb{D}`) together: if
 $`\operatorname{Re} \langle B^n y, y^* \rangle \le M` for all $`n`, then
 $`\langle B^n y, y^* \rangle = 0` for all $`n`. -/
-@[blueprint]
 theorem core_complex (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B) (K : Set ℂ)
     (hK : PC (spectrum ℂ B) K) (y : Y) (ys : StrongDual ℂ Y) (M : ℝ)
     (hM : ∀ n : ℕ, (ys ((B ^ n) y)).re ≤ M) (hcase : M = 0 ∨ K ⊆ 𝔻) :
@@ -322,7 +314,6 @@ open FormalMultilinearSeries in
 complex space with $`0 \notin \sigma(B)` and $`\sigma(B) \cap [0,\infty) = \emptyset`, the numbers
 $`b_n = \langle B^n y, y^* \rangle` are real and $`b_n \le M`; case (a) is $`M = 0`, case (b) is
 $`\sigma(B) \cap \overline{\mathbb{D}} = \emptyset`. Then all $`b_n` vanish. -/
-@[blueprint]
 theorem core_real (B : Y →L[ℂ] Y) (h0 : (0 : ℂ) ∉ spectrum ℂ B)
     (hP : spectrum ℂ B ∩ realIci 0 = ∅) (y : Y) (ys : StrongDual ℂ Y) (b : ℕ → ℝ)
     (hb : ∀ n : ℕ, ys ((B ^ n) y) = (b n : ℂ)) (M : ℝ) (hM : ∀ n, b n ≤ M)
@@ -447,7 +438,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X
 /-- Part (a), complex case, in the stronger form: if
 $`\operatorname{Re} \langle A^n x, x^* \rangle \le 0` for all $`n`, then
 $`\langle A^n x, x^* \rangle = 0` for all $`n`. -/
-@[blueprint]
 theorem half_bounded_complex_a (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (x : X) (xs : StrongDual ℂ X)
     (h : ∀ n : ℕ, (xs ((A ^ n) x)).re ≤ 0) : ∀ n : ℕ, xs ((A ^ n) x) = 0 :=
@@ -456,7 +446,6 @@ theorem half_bounded_complex_a (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum 
 /-- Part (b), complex case, in the stronger form: if $`K \subset \mathbb{D}` and
 $`\sup_n \operatorname{Re} \langle A^n x, x^* \rangle < \infty`, then
 $`\langle A^n x, x^* \rangle = 0` for all $`n`. -/
-@[blueprint]
 theorem half_bounded_complex_b (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (hKD : K ⊆ 𝔻) (x : X)
     (xs : StrongDual ℂ X) (h : BddAbove (range fun n : ℕ => (xs ((A ^ n) x)).re)) :
@@ -466,7 +455,6 @@ theorem half_bounded_complex_b (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum 
 
 /-- On a complex space every continuous real-linear functional $`f` has the form
 $`\operatorname{Re} x^*` for some $`x^* \in X^*`. -/
-@[blueprint]
 lemma exists_re_eq (φ : X →L[ℝ] ℝ) : ∃ xs : StrongDual ℂ X, ∀ u, (xs u).re = φ u :=
   ⟨StrongDual.extendRCLike φ, fun u => by
     have := StrongDual.re_extendRCLike_apply (𝕜 := ℂ) φ u
@@ -474,7 +462,6 @@ lemma exists_re_eq (φ : X →L[ℝ] ℝ) : ∃ xs : StrongDual ℂ X, ∀ u, (x
 
 /-- Part (a), complex case: if $`\varphi(A^n x) \le 0` for all $`n`, then $`\varphi(A^n x) = 0`
 for all $`n`. -/
-@[blueprint]
 theorem half_bounded_complex_a' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (x : X) (φ : X →L[ℝ] ℝ)
     (h : ∀ n : ℕ, φ ((A ^ n) x) ≤ 0) : ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
@@ -485,7 +472,6 @@ theorem half_bounded_complex_a' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum
 
 /-- Part (b), complex case: if $`K \subset \mathbb{D}` and $`\sup_n \varphi(A^n x) < \infty`,
 then $`\varphi(A^n x) = 0` for all $`n`. -/
-@[blueprint]
 theorem half_bounded_complex_b' (A : X →L[ℂ] X) (h0 : (0 : ℂ) ∉ spectrum ℂ A) (K : Set ℂ)
     (hK : PC (spectrum ℂ A) K) (hKD : K ⊆ 𝔻) (x : X) (φ : X →L[ℝ] ℝ) (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) :
     ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
@@ -506,7 +492,6 @@ lemma dualCx_complexify_pow (A : X →L[ℝ] X) (x : X) (φ : X →L[ℝ] ℝ) (
 
 /-- Part (a), real case: if $`\varphi(A^n x) \le 0` for all $`n`, then $`\varphi(A^n x) = 0` for
 all $`n`. -/
-@[blueprint]
 theorem half_bounded_real_a (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : ∀ n : ℕ, φ ((A ^ n) x) ≤ 0) : ∀ n : ℕ, φ ((A ^ n) x) = 0 :=
@@ -515,7 +500,6 @@ theorem half_bounded_real_a (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
 
 /-- Part (b), real case: if $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset` and
 $`\sup_n \varphi(A^n x) < \infty`, then $`\varphi(A^n x) = 0` for all $`n`. -/
-@[blueprint]
 theorem half_bounded_real_b (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (hD : σℝ A ∩ 𝔻bar = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) : ∀ n : ℕ, φ ((A ^ n) x) = 0 := by

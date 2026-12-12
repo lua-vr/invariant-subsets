@@ -33,7 +33,6 @@ variable {P : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 the operator $`\lambda(I + wT)` satisfies $`(R_1)` but not $`(R_3)`, and
 $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` is a non-trivial weakly closed invariant set
 for it. -/
-@[blueprint]
 theorem RealStr.weak (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) (hlam : lam.im ≠ 0)
     (hlam1 : 1 ≤ ‖lam‖) :
     HasR (lam • (1 + (w : ℂ) • P.limitOp J hJ)) 1 ∧

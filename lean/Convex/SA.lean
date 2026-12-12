@@ -25,7 +25,6 @@ theorem opNorm_pow_le' (A : X →L[𝕜] X) (m : ℕ) : ‖A ^ m‖ ≤ ‖A‖ 
 /-- Telescoping estimate used in Lemma 4.5(b) and in Proposition 4.8: if
 $`\|A\|, \|B\| \le M`, then $`\|A^n - B^n\| \le n M^{n-1}\|A - B\|`, from
 $`A^n - B^n = \sum_{k<n} A^k (A-B) B^{n-1-k}`. -/
-@[blueprint]
 theorem norm_pow_sub_pow_le {R : Type*} [NormedRing R] {A B : R} {M : ℝ} (hA : ‖A‖ ≤ M)
     (hB : ‖B‖ ≤ M) (n : ℕ) : ‖A ^ n - B ^ n‖ ≤ n * M ^ (n - 1) * ‖A - B‖ := by
   have hM : 0 ≤ M := (norm_nonneg _).trans hA
@@ -57,7 +56,6 @@ theorem norm_pow_sub_pow_le {R : Type*} [NormedRing R] {A B : R} {M : ℝ} (hA :
 /-- The step $`r(T) = \inf_k \|T^k\|^{1/k}` in the proof of Lemma 4.5(b): if for every
 $`\varepsilon > 0` there is $`d \ge 1` with $`\|T^d\|^{1/d} \le \varepsilon`, then $`T` is
 quasinilpotent. -/
-@[blueprint]
 theorem Quasinilpotent.of_forall_exists_pow_le {T : X →L[𝕜] X}
     (h : ∀ ε : ℝ, 0 < ε → ∃ d : ℕ, 1 ≤ d ∧ ‖T ^ d‖ ≤ ε ^ d) : Quasinilpotent T := by
   unfold Quasinilpotent
@@ -142,7 +140,6 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 /-- The data of Definition 4.4: operators $`N_j`, integers $`d_j \ge 1` with $`N_j^{d_j} = 0`, a
 constant $`M \ge \sup_j \max\{\|T\|, \|N_j\|\}` and numbers $`\ell_j > 0` such that
 $$`\ell_j e^{M\ell_j}\|T - N_j\| \le 1 \quad (j \ge 1), \qquad \frac{\ell_j}{d_j^2} \to \infty.` -/
-@[blueprint "eq:SA"]
 structure IsSAData (T : X →L[𝕜] X) (N : ℕ → X →L[𝕜] X) (d : ℕ → ℕ) (M : ℝ) (ℓ : ℕ → ℝ) :
     Prop where
   /-- $`d_j \ge 1`. -/
@@ -178,7 +175,6 @@ theorem IsSAData.norm_N_le (h : IsSAData T N d M ℓ) (j : ℕ) : ‖N j‖ ≤ 
   (le_max_right _ _).trans (h.le_M j)
 
 /-- Lemma 4.5(a): $`\ell_j \to \infty` and $`\|T - N_j\| \le 1/\ell_j \to 0`. -/
-@[blueprint]
 theorem IsSAData.lemma_a (h : IsSAData T N d M ℓ) :
     Tendsto ℓ atTop atTop ∧ (∀ j, ‖T - N j‖ ≤ 1 / ℓ j) ∧
       Tendsto (fun j => 1 / ℓ j) atTop (𝓝 0) := by
@@ -202,7 +198,6 @@ theorem IsSAData.lemma_a (h : IsSAData T N d M ℓ) :
     simpa only [one_div, Function.comp_def] using this
 
 /-- $`N_j \to T` in operator norm, by Lemma 4.5(a). -/
-@[blueprint]
 theorem IsSAData.tendsto_N (h : IsSAData T N d M ℓ) : Tendsto N atTop (𝓝 T) := by
   obtain ⟨-, h2, h3⟩ := h.lemma_a
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -212,7 +207,6 @@ theorem IsSAData.tendsto_N (h : IsSAData T N d M ℓ) : Tendsto N atTop (𝓝 T)
 /-- The estimate in the proof of Lemma 4.5(b): if $`\ell_j \ge 1`, then
 $$`\|T^{d_j}\|^{1/d_j} \le 2\max\{1, M\}\exp\Bigl(-M\frac{\ell_j}{d_j}\Bigr),`
 here stated without the root. -/
-@[blueprint]
 theorem IsSAData.norm_pow_le (h : IsSAData T N d M ℓ) {j : ℕ} (hℓ1 : 1 ≤ ℓ j) :
     ‖T ^ d j‖ ≤ (2 * max 1 M * Real.exp (-(M * (ℓ j / (d j : ℝ))))) ^ d j := by
   have hd1 : 1 ≤ d j := h.one_le_d j
@@ -244,7 +238,6 @@ theorem IsSAData.norm_pow_le (h : IsSAData T N d M ℓ) {j : ℕ} (hℓ1 : 1 ≤
         rw [mul_pow, mul_pow]
 
 /-- Lemma 4.5(b): every $`T \in \mathrm{SA}(X)` is quasinilpotent. -/
-@[blueprint]
 theorem SA.quasinilpotent (hT : SA T) : Quasinilpotent T := by
   obtain ⟨N, d, M, ℓ, h⟩ := hT
   refine Quasinilpotent.of_forall_exists_pow_le fun ε hε => ?_
@@ -273,7 +266,6 @@ theorem SA.quasinilpotent (hT : SA T) : Quasinilpotent T := by
 /-- Lemma 4.5(c): if $`V : X \to Y` is an invertible operator onto a Banach space $`Y` and $`c`
 is a non-zero scalar, then $`cVTV^{-1} \in \mathrm{SA}(Y)`, with the constant $`|c|\kappa M` and
 the numbers $`\ell_j/(|c|\kappa)`, where $`\kappa = \|V\|\|V^{-1}\|`. -/
-@[blueprint]
 theorem SA.smul_conj {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] (hT : SA T)
     (V : X ≃L[𝕜] Y) {c : 𝕜} (hc : c ≠ 0) :
     SA (c • ((V : X →L[𝕜] Y) ∘L T ∘L (V.symm : Y →L[𝕜] X))) := by
@@ -336,12 +328,10 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 /-- Condition (∗):
 $$`\liminf_{d \to \infty} d^2\|T^d\|^{1/d} = 0.`
 The liminf is taken in `ℝ≥0∞`, where it always exists. -/
-@[blueprint "eq:star"]
 def PowStar (T : X →L[𝕜] X) : Prop :=
   liminf (fun d : ℕ => ENNReal.ofReal ((d : ℝ) ^ 2 * ‖T ^ d‖ ^ (1 / (d : ℝ)))) atTop = 0
 
 /-- Under (∗), $`d^2\|T^d\|^{1/d} < \varepsilon` for infinitely many $`d`. -/
-@[blueprint]
 theorem PowStar.frequently_lt {T : X →L[𝕜] X} (hT : PowStar T) {ε : ℝ} (hε : 0 < ε) :
     ∃ᶠ d : ℕ in atTop, (d : ℝ) ^ 2 * ‖T ^ d‖ ^ (1 / (d : ℝ)) < ε := by
   have h : liminf (fun d : ℕ => ENNReal.ofReal ((d : ℝ) ^ 2 * ‖T ^ d‖ ^ (1 / (d : ℝ)))) atTop <
@@ -351,7 +341,6 @@ theorem PowStar.frequently_lt {T : X →L[𝕜] X} (hT : PowStar T) {ε : ℝ} (
     (ENNReal.ofReal_lt_ofReal_iff hε).1 hd
 
 /-- Lemma 4.6(a): if $`T` satisfies (∗), then $`T` is quasinilpotent. -/
-@[blueprint]
 theorem PowStar.quasinilpotent {T : X →L[𝕜] X} (hT : PowStar T) : Quasinilpotent T := by
   refine Quasinilpotent.of_forall_exists_pow_le fun ε hε => ?_
   obtain ⟨d, hd, hd1⟩ := ((hT.frequently_lt hε).and_eventually (eventually_ge_atTop 1)).exists
@@ -367,7 +356,6 @@ theorem PowStar.quasinilpotent {T : X →L[𝕜] X} (hT : PowStar T) : Quasinilp
 with $`d^2\|T^d\|^{1/d} < \varepsilon`. If $`T` is nilpotent, (∗) is clear. Otherwise the
 numbers $`d^2\|T^d\|^{1/d}`, $`d \ge 1`, are positive, and choosing $`\varepsilon` below the
 first $`n` of them forces $`d > n`. -/
-@[blueprint]
 theorem PowStar.of_forall_exists {T : X →L[𝕜] X}
     (h : ∀ ε : ℝ, 0 < ε → ∃ d : ℕ, 1 ≤ d ∧ (d : ℝ) ^ 2 * ‖T ^ d‖ ^ (1 / (d : ℝ)) < ε) :
     PowStar T := by
@@ -408,7 +396,6 @@ theorem PowStar.of_forall_exists {T : X →L[𝕜] X}
 Lemma 4.5(b), and as $`\ell_j/d_j^2 \to \infty`,
 $$`d_j^2\|T^{d_j}\|^{1/d_j} \le 2\max\{1,M\}\,d_j^2\exp\Bigl(-M\,\frac{\ell_j}{d_j^2}\,d_j\Bigr)`
 is small for large $`j`, uniformly in $`d_j`, because $`d_j^2 \le e^{2d_j}`. -/
-@[blueprint]
 theorem SA.powStar {T : X →L[𝕜] X} (hT : SA T) : PowStar T := by
   obtain ⟨N, d, M, ℓ, h⟩ := hT
   refine PowStar.of_forall_exists fun ε hε => ?_
@@ -559,7 +546,6 @@ theorem coe_invCubeShift_pow (d : ℕ) (x : lp (fun _ : ℕ => 𝕜) 2) :
 
 /-- $`\|W^d\| = (d!)^{-3}`: the bound from above holds since $`W^d` is the $`d`-fold shift with
 weights $`\prod_{i=k+1}^{k+d} i^{-3} \le (d!)^{-3}`, and equality is attained at $`e_0`. -/
-@[blueprint]
 theorem norm_invCubeShift_pow (d : ℕ) :
     ‖(invCubeShift ^ d : lp (fun _ : ℕ => 𝕜) 2 →L[𝕜] lp (fun _ : ℕ => 𝕜) 2)‖
       = ((d ! : ℝ) ^ 3)⁻¹ := by
@@ -576,7 +562,6 @@ theorem norm_invCubeShift_pow (d : ℕ) :
 
 /-- First half of Lemma 4.6(c): $`W` satisfies (∗), since $`d! \ge (d/e)^d` gives
 $`d^2\|W^d\|^{1/d} \le d^2(e/d)^3 = e^3/d`. -/
-@[blueprint]
 theorem powStar_invCubeShift :
     PowStar (invCubeShift : lp (fun _ : ℕ => 𝕜) 2 →L[𝕜] lp (fun _ : ℕ => 𝕜) 2) := by
   refine PowStar.of_forall_exists fun ε hε => ?_
@@ -608,7 +593,6 @@ theorem powStar_invCubeShift :
 /-- Second half of Lemma 4.6(c): $`W \notin \mathrm{SA}(\ell^2)`. By the estimate in the proof of
 Lemma 4.5(b), $`d_j^{-3} \le \|W^{d_j}\|^{1/d_j} \le 2\max\{1,M\}\exp(-M\ell_j/d_j)`, which is
 impossible for large $`j`, as $`M\ell_j/d_j \ge (3 + 2\max\{1,M\})d_j` and $`d^3 \le e^{3d}`. -/
-@[blueprint]
 theorem not_sa_invCubeShift :
     ¬ SA (invCubeShift : lp (fun _ : ℕ => 𝕜) 2 →L[𝕜] lp (fun _ : ℕ => 𝕜) 2) := by
   rintro ⟨N, d, M, ℓ, h⟩

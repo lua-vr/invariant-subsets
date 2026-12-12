@@ -22,7 +22,6 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 Proposition 4.8: for operators $`A, B` of norm at most $`M`,
 $`\|e^{zA} - e^{zB}\| \le |z| e^{M|z|}\|A - B\|`. It is proved here from the power series and
 $`\|A^n - B^n\| \le nM^{n-1}\|A - B\|` instead of the integral formula. -/
-@[blueprint]
 theorem norm_exp_smul_sub_exp_smul_le {A B : X →L[𝕜] X} {M : ℝ} (hA : ‖A‖ ≤ M) (hB : ‖B‖ ≤ M)
     (z : 𝕜) : ‖exp (z • A) - exp (z • B)‖ ≤ ‖z‖ * Real.exp (M * ‖z‖) * ‖A - B‖ := by
   have hs := (exp_series_hasSum_exp' (𝕂 := 𝕜) (z • A)).sub
@@ -71,7 +70,6 @@ private theorem norm_ι (c : 𝕜) : ‖ι c‖ = ‖c‖ := by
 
 /-- If $`N^d = 0`, then $`\langle e^{cN}x, x^*\rangle = \sum_{k<d} c^k\langle N^k x, x^*\rangle/k!`
 is a polynomial in $`c` of degree less than $`d`. -/
-@[blueprint]
 theorem apply_exp_smul_of_pow_eq_zero {N : X →L[𝕜] X} {d : ℕ} (hN : N ^ d = 0) (x : X)
     (xs : StrongDual 𝕜 X) (c : 𝕜) :
     xs (exp (c • N) x) = ∑ k ∈ Finset.range d, ((k ! : 𝕜)⁻¹ * c ^ k) * xs ((N ^ k) x) := by
@@ -92,7 +90,6 @@ theorem apply_exp_smul_of_pow_eq_zero {N : X →L[𝕜] X} {d : ℕ} (hN : N ^ d
 $`p(t) = \sum_{i<d} (t\omega)^i c_i/i!` satisfies $`|p| \le B` on $`[0, L]`, then
 $`|c_k| \le (2d^2/L)^k B` for $`k < d`, by Lemma 4.7 applied to $`p`, as
 $`p^{(k)}(0) = \omega^k c_k`. -/
-@[blueprint]
 theorem norm_le_of_taylor_bound (c : ℕ → 𝕜) {ω : 𝕜} (hω : ‖ω‖ = 1) {d : ℕ} {L B : ℝ}
     (hL : 0 < L)
     (hb : ∀ t ∈ Set.Icc (0 : ℝ) L,
@@ -203,7 +200,6 @@ theorem prop_markov {T : X →L[𝕜] X} (hT : SA T) (x : X) (xs : StrongDual �
 /-- The tail estimate in the proof of Proposition 4.9: if $`\|A^n\|/n! \le 2^{-n}` for
 $`n \ge d \ge 1`, then
 $`\bigl|\langle e^A x, x^*\rangle - \langle \sum_{i<d} A^i x/i!, x^*\rangle\bigr| \le \|x\|\|x^*\|`. -/
-@[blueprint]
 theorem norm_apply_exp_sub_taylor_le {A : X →L[𝕜] X} {d : ℕ} (hd : 1 ≤ d)
     (hA : ∀ n, d ≤ n → ‖A ^ n‖ / n ! ≤ (1 / 2 : ℝ) ^ n) (x : X) (xs : StrongDual 𝕜 X) :
     ‖xs (exp A x) - xs ((∑ i ∈ Finset.range d, (i ! : 𝕜)⁻¹ • A ^ i) x)‖ ≤ ‖x‖ * ‖xs‖ := by
@@ -387,7 +383,6 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 
 omit [CompleteSpace X] in
 /-- A scalar multiple of a quasinilpotent operator is quasinilpotent. -/
-@[blueprint]
 theorem Quasinilpotent.smul {T : X →L[𝕜] X} (hT : Quasinilpotent T) (c : 𝕜) :
     Quasinilpotent (c • T) := by
   unfold Quasinilpotent at *
@@ -514,7 +509,6 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ ℂ X] in
 /-- The equivalent formulation in Corollary B1: for $`\lambda \in \mathbb{C} \setminus \mathbb{R}`,
 $`|\lambda| \ge 1`, $`w \ne 0` and $`S = \lambda(I + wT)`,
 $`\sup_n \operatorname{Re}\langle S^n x, x^*\rangle = +\infty` for all non-zero $`x`, $`x^*`. -/
-@[blueprint]
 theorem corB1_condIII (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0) :
     CondIII (lam • (1 + w • T)) := by
@@ -568,7 +562,6 @@ theorem corB1_condIII (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT :
 
 /-- Corollary B1, first assertion: $`S = \lambda(I + wT)` has no non-trivial closed invariant
 convex set, by Lemma 2.1(iii). -/
-@[blueprint]
 theorem corB1 (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0) :
     Ctriv (lam • (1 + w • T)) :=
@@ -576,7 +569,6 @@ theorem corB1 (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T �
 
 /-- Corollary B1, last sentence: if $`X` is reflexive, the same holds for $`S^*`, by
 Lemma 2.2(c). -/
-@[blueprint]
 theorem corB1_adj (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0)
     (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual ℂ X)) :
@@ -607,7 +599,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpa
 
 /-- Corollary B1, last sentence, for the Hilbert space adjoint $`S^*` of an operator on a complex
 Hilbert space. -/
-@[blueprint]
 theorem corB1_adjoint (hdim : 2 ≤ Module.rank ℂ H) {T : H →L[ℂ] H} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0) :
     Ctriv (ContinuousLinearMap.adjoint (lam • (1 + w • T))) :=
@@ -620,7 +611,6 @@ section CorB2
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
 
 /-- Corollary B2 in the form (iii) of Lemma 2.1. -/
-@[blueprint]
 theorem corB2_condIII (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {ρ : ℝ} (hρ : 1 ≤ ρ) {w : ℝ} (hw : w ≠ 0) :
     CondIII ((-ρ) • (1 + w • T)) := by
@@ -676,7 +666,6 @@ open scoped Pointwise
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- $`D_\lambda`, the closed convex hull of $`\{\lambda^n : n \ge 0\}` in the scalar field. -/
-@[blueprint]
 noncomputable def powHull (lam : 𝕜) : Set 𝕜 := closedConvexHull ℝ (range fun n : ℕ => lam ^ n)
 
 lemma isCompact_powHull {lam : 𝕜} (hlam : ‖lam‖ ≤ 1) : IsCompact (powHull lam) := by
@@ -689,7 +678,6 @@ lemma isCompact_powHull {lam : 𝕜} (hlam : ‖lam‖ ≤ 1) : IsCompact (powHu
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
 /-- $`Y_x`, the closed linear span of $`\{T^k x : k \ge 1\}`. -/
-@[blueprint]
 def orbitTail (T : X →L[𝕜] X) (x : X) : Submodule 𝕜 X :=
   (Submodule.span 𝕜 (range fun k : ℕ => (T ^ (k + 1)) x)).topologicalClosure
 
@@ -741,7 +729,6 @@ variable [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]
 $`\sup_n \operatorname{Re}\langle S^n x, x^*\rangle < \infty` vanishes at $`T^k x` for $`k \ge 1`,
 then the closed convex hull of the orbit of $`x` under $`S = \lambda(I + wT)` is
 $`D_\lambda x + Y_x` (Hahn--Banach separation). -/
-@[blueprint]
 theorem closedConvexHull_orbit_eq (T : X →L[𝕜] X) (w lam : 𝕜) (hlam : ‖lam‖ ≤ 1) (x : X)
     (hv : ∀ f : StrongDual 𝕜 X,
       (∃ M : ℝ, ∀ n : ℕ, RCLike.re (f (((lam • (1 + w • T)) ^ n) x)) ≤ M) →
@@ -799,7 +786,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X
 $`\lambda \notin \mathbb{R}`, if $`\sup_n \operatorname{Re}\langle S^n x, x^*\rangle < \infty`,
 then $`\langle T^k x, x^*\rangle = 0` for $`k \ge 1` (Lemma 4.1(a) with $`Q = wT`, then
 Proposition 4.8 or 4.9 with $`\omega = w/|w|`). -/
-@[blueprint]
 theorem vanish_of_bddAbove_complex {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T) {w : ℂ} (hw : w ≠ 0)
     {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : ‖lam‖ = 1) (x : X) (xs : StrongDual ℂ X)
     (hM : ∃ M : ℝ, ∀ n : ℕ, RCLike.re (xs (((lam • (1 + w • T)) ^ n) x)) ≤ M) :
@@ -845,7 +831,6 @@ variable [NormedSpace ℝ X] [IsScalarTower ℝ ℂ X]
 
 /-- Theorem 4.10, complex case, first assertion: the closed convex hull of the orbit of $`x` under
 $`S = \lambda(I + wT)` is $`D_\lambda x + Y_x`. -/
-@[blueprint]
 theorem orbit_hull_complex {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T) {w : ℂ} (hw : w ≠ 0)
     {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : ‖lam‖ = 1) (x : X) :
     closedConvexHull ℝ (orbit (lam • (1 + w • T)) x) =
@@ -865,7 +850,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X
 /-- The analytic step of Theorem 4.10, real case: if
 $`\sup_n \langle (-(I + wT))^n x, x^*\rangle < \infty`, then $`\langle T^k x, x^*\rangle = 0` for
 $`k \ge 1` (Lemma 4.1(b) with $`Q = wT`, then Proposition 4.8 or 4.9 with $`\omega = w/|w|`). -/
-@[blueprint]
 theorem vanish_of_bddAbove_real {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T) {w : ℝ} (hw : w ≠ 0)
     (x : X) (xs : StrongDual ℝ X)
     (hM : ∃ M : ℝ, ∀ n : ℕ, RCLike.re (xs ((((-1 : ℝ) • (1 + w • T)) ^ n) x)) ≤ M) :
@@ -894,7 +878,6 @@ theorem vanish_of_bddAbove_real {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T) {w
 
 /-- Theorem 4.10, real case, first assertion: the closed convex hull of the orbit of $`x` under
 $`S = -(I + wT)` is $`D_{-1} x + Y_x`. -/
-@[blueprint]
 theorem orbit_hull_real {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T) {w : ℝ} (hw : w ≠ 0) (x : X) :
     closedConvexHull ℝ (orbit ((-1 : ℝ) • (1 + w • T)) x) =
       (fun c : ℝ => c • x) '' powHull (-1 : ℝ) + (orbitTail T x : Set X) :=
@@ -916,7 +899,6 @@ lemma norm_lmul_le (B : X →L[𝕜] X) : ‖lmul 𝕜 (X →L[𝕜] X) B‖ ≤
 /-- If $`T \in \mathrm{SA}(X)` with the nilpotent operators $`N_j`, then
 $`L_T \in \mathrm{SA}(\mathcal{B}(X))` with the nilpotent operators $`L_{N_j}`, because
 $`L_T^d = L_{T^d}` and $`\|L_B\| \le \|B\|`. -/
-@[blueprint]
 theorem SA.lmul {T : X →L[𝕜] X} (hT : SA T) : SA (ConvexISP.lmul 𝕜 (X →L[𝕜] X) T) := by
   obtain ⟨N, d, M, ℓ, h⟩ := hT
   refine ⟨fun j => ConvexISP.lmul 𝕜 _ (N j), d, M, ℓ,
@@ -928,7 +910,6 @@ theorem SA.lmul {T : X →L[𝕜] X} (hT : SA T) : SA (ConvexISP.lmul 𝕜 (X �
     exact (mul_le_mul_of_nonneg_left (norm_lmul_le _) (by positivity)).trans (h.approx j)
 
 /-- If $`T` satisfies (∗), so does $`L_T`, because $`\|L_T^d\| \le \|T^d\|`. -/
-@[blueprint]
 theorem PowStar.lmul {T : X →L[𝕜] X} (hT : PowStar T) :
     PowStar (ConvexISP.lmul 𝕜 (X →L[𝕜] X) T) := by
   unfold PowStar at *
@@ -940,7 +921,6 @@ theorem PowStar.lmul {T : X →L[𝕜] X} (hT : PowStar T) :
 /-- If $`\dim X \ge 2` and $`\operatorname{Lat}(T)` is trivial, then $`Y_x = X` for every
 $`x \ne 0`: $`Y_x` is a closed invariant subspace, and $`Y_x = \{0\}` would give $`Tx = 0`, so that
 $`\ker T` and then $`\mathbb{F}x` would be non-trivial invariant subspaces. -/
-@[blueprint]
 theorem orbitTail_eq_top (hdim : 2 ≤ Module.rank 𝕜 X) {T : X →L[𝕜] X} (hL : Ltriv T) {x : X}
     (hx : x ≠ 0) : orbitTail T x = ⊤ := by
   rw [Ltriv] at hL
@@ -1002,7 +982,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ
 /-- Theorem 4.10, complex case, second assertion: in the operator norm,
 $`\overline{\operatorname{conv}}\{S^n\} = D_\lambda I + \overline{\operatorname{span}}\{T^k : k \ge 1\}`.
 Proof: the first assertion for $`L_T` on $`\mathcal{B}(X)` and the vector $`I`. -/
-@[blueprint]
 theorem orbit_hull_norm_complex {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T) {w : ℂ} (hw : w ≠ 0)
     {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : ‖lam‖ = 1) :
     closedConvexHull ℝ (range fun n : ℕ => (lam • (1 + w • T)) ^ n) =
@@ -1023,7 +1002,6 @@ theorem orbit_hull_norm_complex {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T) {w
 /-- Remark after Theorem 4.10, complex case: if moreover $`\dim X \ge 2` and
 $`\operatorname{Lat}(T)` is trivial, then the orbit of every non-zero vector under $`S` has a dense
 convex hull. -/
-@[blueprint]
 theorem condII_of_orbit_hull_complex (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X}
     (hT : SA T ∨ PowStar T) (hL : Ltriv T) {w : ℂ} (hw : w ≠ 0) {lam : ℂ} (hlam : lam.im ≠ 0)
     (hlam1 : ‖lam‖ = 1) : CondII (lam • (1 + w • T)) := by
@@ -1044,7 +1022,6 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X
 /-- Theorem 4.10, real case, second assertion: in the operator norm,
 $`\overline{\operatorname{conv}}\{S^n\} = D_{-1} I + \overline{\operatorname{span}}\{T^k : k \ge 1\}`
 for $`S = -(I + wT)`. -/
-@[blueprint]
 theorem orbit_hull_norm_real {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T) {w : ℝ} (hw : w ≠ 0) :
     closedConvexHull ℝ (range fun n : ℕ => ((-1 : ℝ) • (1 + w • T)) ^ n) =
       (fun c : ℝ => c • (1 : X →L[ℝ] X)) '' powHull (-1 : ℝ) +
@@ -1064,7 +1041,6 @@ theorem orbit_hull_norm_real {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T) {w : 
 
 /-- Remark after Theorem 4.10, real case: if moreover $`\dim X \ge 2` and $`\operatorname{Lat}(T)`
 is trivial, then the orbit of every non-zero vector under $`-(I + wT)` has a dense convex hull. -/
-@[blueprint]
 theorem condII_of_orbit_hull_real (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X}
     (hT : SA T ∨ PowStar T) (hL : Ltriv T) {w : ℝ} (hw : w ≠ 0) :
     CondII ((-1 : ℝ) • (1 + w • T)) := by
@@ -1082,7 +1058,6 @@ open Set
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- $`D_{-1} = [-1, 1]`. -/
-@[blueprint]
 theorem powHull_neg_one : powHull (-1 : 𝕜) = segment ℝ (-1) 1 := by
   have hr : (range fun n : ℕ => (-1 : 𝕜) ^ n) = {-1, 1} := by
     ext z
@@ -1097,7 +1072,6 @@ theorem powHull_neg_one : powHull (-1 : 𝕜) = segment ℝ (-1) 1 := by
 
 /-- If $`\lambda^m = 1` with $`m \ge 1`, then $`D_\lambda` is the convex polygon with the vertices
 $`\lambda^n`, $`n < m`. -/
-@[blueprint]
 theorem powHull_of_pow_eq_one {lam : 𝕜} {m : ℕ} (hm : 0 < m) (h : lam ^ m = 1) :
     powHull lam = convexHull ℝ ((fun n : ℕ => lam ^ n) '' Iio m) := by
   have hr : (range fun n : ℕ => lam ^ n) = (fun n : ℕ => lam ^ n) '' Iio m := by
@@ -1116,7 +1090,6 @@ theorem powHull_of_pow_eq_one {lam : 𝕜} {m : ℕ} (hm : 0 < m) (h : lam ^ m =
 /-- If $`\lambda = e^{i\theta}` with $`\theta/\pi` irrational, then $`D_\lambda` is the closed unit
 disc: $`\{\lambda^n : n \ge 0\}` is dense in the unit circle (an irrational rotation), and the
 convex hull of the circle is the disc. -/
-@[blueprint]
 theorem powHull_exp_of_irrational {θ : ℝ} (hθ : Irrational (θ / Real.pi)) :
     powHull (Complex.exp (θ * Complex.I)) = Metric.closedBall 0 1 := by
   have : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
@@ -1171,7 +1144,6 @@ $`|\lambda| = 1` if $`\mathbb{F} = \mathbb{C}`, and let $`\lambda = -1` if $`\ma
 Put $`S = \lambda(I + wT)` and, for $`x \in X`, let $`Y_x` be the closed linear span of
 $`\{T^k x : k \ge 1\}` over $`\mathbb{F}`. Then
 $$`\overline{\operatorname{conv}}\{S^n x : n \ge 0\} = D_\lambda x + Y_x \qquad (x \in X).` -/
-@[blueprint "eq:hull"]
 theorem orbit_hull :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]
       [IsScalarTower ℝ ℂ X] [CompleteSpace X] (T : X →L[ℂ] X), SA T ∨ PowStar T →
@@ -1187,9 +1159,13 @@ theorem orbit_hull :
 
 open scoped Pointwise in
 universe u in
-/-- Orbit hulls on the unit circle. With $`T`, $`w`, $`\lambda`, $`S` and $`Y_x` as in
-\[eq:hull\], the closed convex hull of $`\{S^n x : n \ge 0\}` is $`D_\lambda x + Y_x` for every
-$`x \in X`. Moreover, in the operator norm of $`\mathcal{B}(X)`,
+/-- Orbit hulls on the unit circle. Let $`T \in \mathcal{B}(X)` belong to $`\mathrm{SA}(X)` or
+satisfy (∗), and let $`w \in \mathbb{F} \setminus \{0\}`. Let $`\lambda \in \mathbb{C} \setminus
+\mathbb{R}` with $`|\lambda| = 1` if $`\mathbb{F} = \mathbb{C}`, and let $`\lambda = -1` if
+$`\mathbb{F} = \mathbb{R}`. Put $`S = \lambda(I + wT)` and, for $`x \in X`, let $`Y_x` be the closed
+linear span of $`\{T^k x : k \ge 1\}` over $`\mathbb{F}`. Then
+$$`\overline{\operatorname{conv}}\{S^n x : n \ge 0\} = D_\lambda x + Y_x \qquad (x \in X).`
+Moreover, in the operator norm of $`\mathcal{B}(X)`,
 $$`\overline{\operatorname{conv}}\{S^n : n \ge 0\} = D_\lambda I + \overline{\operatorname{span}}_\mathbb{F}\{T^k : k \ge 1\}.` -/
 @[blueprint "thm:hull"]
 theorem orbit_hull_theorem :

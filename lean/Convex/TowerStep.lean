@@ -131,7 +131,6 @@ theorem coeffBound_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 
 /-! ### Proposition 5.3 (the step) -/
 
 /-- $`S_\varepsilon = t \otimes I_D + \varepsilon R`, with $`D = m + 1`. -/
-@[blueprint]
 def Seps {m : ℕ} (t : K →L[ℂ] K) (R : Pw m K →L[ℂ] Pw m K) (ε : ℝ) : Pw m K →L[ℂ] Pw m K :=
   IspMinimal.lift m t + (ε : ℂ) • R
 
@@ -140,7 +139,6 @@ $`\tau > 0` and $`c_{\mathrm{step}} = c`; here $`D = m + 1`. It says that $`D \g
 every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau` the pair $`(K^D, S_\varepsilon)` is a
 block of size $`dD` and there is $`\mu = \mu(\varepsilon) > 0` with (a) Near, (b) Reach and
 (c) Split. -/
-@[blueprint]
 def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[ℂ] Pw m K) : Prop :=
   2 * finrank ℂ K + 1 ≤ m + 1 ∧ ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ →
     IsBlock (Seps t R ε) (finrank ℂ K * (m + 1)) ∧ ∃ μ : ℝ, 0 < μ ∧
@@ -150,14 +148,12 @@ def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[
       (∀ Am ∈ I1 t, ∀ Ap ∈ I1 t, ∃ G ∈ I1 (Seps t R ε), ‖G - sepOp m Ap Am‖ ≤ c * L t * τ)
 
 /-- The property of $`(D, R)` in Proposition 5.3, indexed by $`D`; see `IsStep'`. -/
-@[blueprint]
 def IsStep (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K) : Prop :=
   1 ≤ D ∧ IsStep' c t τ (D - 1) R
 
 /-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, the constant of `lean/Minimal/`: let
 $`(K, t)` be a block of size $`d`, and $`0 < \tau \le 1 - \|t\|`. There are $`D \ge 2d + 1` and $`R`
 on $`K^D` with the property `IsStep'`. -/
-@[blueprint]
 theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (m : ℕ) (R : Pw m K →L[ℂ] Pw m K), IsStep' 24 t τ m R := by
@@ -189,7 +185,6 @@ theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 
     (coeffBound_L ht hd) Ap Am hAp hAm
 
 /-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, in the form with $`D`. -/
-@[blueprint]
 theorem prop_step {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 24 t τ D R := by
@@ -198,7 +193,6 @@ theorem prop_step {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 �
 
 /-- Proposition 5.3 with $`c_{\mathrm{step}} = 18` for the step of \[Exp, Proposition 5.1(c) and
 Remark 5.11\]. Cited, not formalized; `lean/Minimal/` has $`c_{\mathrm{step}} = 24`, see `prop_step`. -/
-@[blueprint]
 theorem prop_step_Exp {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R := by

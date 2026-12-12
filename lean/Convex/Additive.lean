@@ -30,7 +30,6 @@ lemma abs_sub_lt_of_floor_eq {N : ℕ} (hN : 0 < N) {x y : ℝ} (hx : 0 ≤ x) (
 $`a, b \in \mathbb{R}` and $`N \ge 1` there are integers $`q \ge 1`, $`m`, $`n` with
 $`|qa - m| < 1/N` and $`|qb - n| < 1/N`, by the pigeonhole principle on $`N^2 + 1` points of
 $`[0,1)^2`. -/
-@[blueprint]
 lemma exists_simultaneous_approx (a b : ℝ) {N : ℕ} (hN : 0 < N) :
     ∃ q : ℕ, 1 ≤ q ∧ ∃ m n : ℤ, |q * a - m| < 1 / N ∧ |q * b - n| < 1 / N := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
@@ -65,7 +64,6 @@ lemma exists_simultaneous_approx (a b : ℝ) {N : ℕ} (hN : 0 < N) :
 /-- Step 1 of the proof of Theorem 3.11: for $`\lambda \in \mathbb{C} \setminus \mathbb{R}` there
 are natural numbers $`q \ge 1`, $`m`, $`n` and $`k \ge 1` with
 $`|q + m\lambda^k + n\lambda^{k+1}| < 1`. -/
-@[blueprint]
 lemma exists_nat_poly_lt_one (lam : ℂ) (hlam : lam.im ≠ 0) :
     ∃ q m n k : ℕ, 1 ≤ q ∧ 1 ≤ k ∧ ‖(q : ℂ) + m * lam ^ k + n * lam ^ (k + 1)‖ < 1 := by
   -- the polynomial has real coefficients, so we may replace `λ` by `λ̄`
@@ -191,7 +189,6 @@ omit [CompleteSpace X] in
 /-- Step 2 of the proof of Theorem 3.11: a set $`F` with $`F + F \subset F` which is invariant
 under $`S` is invariant under $`P(S)`, for every non-zero polynomial $`P` with non-negative integer
 coefficients. -/
-@[blueprint]
 lemma aeval_mem_of_add (S : X →L[ℂ] X) (F : Set X) (hinv : IsInvariant S F) (hadd : F + F ⊆ F)
     (P : Polynomial ℕ) (hP : P ≠ 0) (u : X) (hu : u ∈ F) : (Polynomial.aeval S P) u ∈ F := by
   have hadd' : ∀ a b, a ∈ F → b ∈ F → a + b ∈ F := fun a b ha hb => hadd ⟨a, ha, b, hb, rfl⟩
@@ -214,7 +211,6 @@ lemma aeval_mem_of_add (S : X →L[ℂ] X) (F : Set X) (hinv : IsInvariant S F) 
 
 /-- Steps 2 and 3 of the proof of Theorem 3.11: if $`\sigma(T) \subset \{\mu\}` with $`|\mu| < 1`,
 then $`\sum_n \|T^n x\| < \infty`. -/
-@[blueprint]
 lemma summable_norm_pow_apply (T : X →L[ℂ] X) (μ : ℂ) (hσ : spectrum ℂ T ⊆ {μ}) (hμ1 : ‖μ‖ < 1)
     (x : X) : Summable fun n : ℕ => ‖(T ^ n) x‖ := by
   obtain ⟨q, hq1, hq2⟩ := exists_between hμ1

@@ -24,27 +24,7 @@ invariant convex sets of $`S` are $`\emptyset`, $`\{0\}` and $`X`. Moreover $`r(
 1`, and $`\|x\|/\|S^{-n}\| \le \|S^nx\| \le \|S^n\|\|x\|`, where both bounds have $`n`th roots tending
 to $`|\lambda|`.
 
-{blueprint_decl Lat_smul_one_add}
-
-{blueprint_decl PC_singleton}
-
-{blueprint_decl norm_pow_apply_tendsto}
-
-{blueprint_decl translate_complex_hyp}
-
-{blueprint_decl translate_complex}
-
-{blueprint_decl translate_complex_convexCyclic}
-
-{blueprint_decl translate_complex_norm}
-
-{blueprint_decl translate_real_hyp}
-
-{blueprint_decl translate_real}
-
-{blueprint_decl translate_real_convexCyclic}
-
-{blueprint_decl translate_real_norm}
+In Lean: `Lat_smul_one_add`, `PC_singleton`, `norm_pow_apply_tendsto`, `translate_complex_hyp`, `translate_complex`, `translate_complex_convexCyclic`, `translate_complex_norm`, `translate_real_hyp`, `translate_real`, `translate_real_convexCyclic`, `translate_real_norm`.
 
 For an arbitrary quasinilpotent $`Q`, Theorem A says that the non-empty closed invariant convex sets
 of $`\lambda I + Q` are exactly the closed invariant subspaces of $`Q`. The next statement extends this
@@ -57,9 +37,7 @@ $`-c`, and radius $`r(B)`. Every $`w` in this disc satisfies $`|w| \ge c - r(B) 
 case $`\operatorname{Im} w > 0`, so that {bpref "lem:half-plane"}[] gives $`(\mathrm A_\mathbb C)`,
 and in the real case $`\operatorname{Re} w < 0`, so that $`(\mathrm A_\mathbb R)` holds.
 
-{blueprint_decl affine_complex}
-
-{blueprint_decl affine_real}
+In Lean: `affine_complex`, `affine_real`.
 
 Thus the invariant subspace problem for an operator $`B` on a complex Banach space is equivalent to
 the problem whether the translate $`B + icI` has a closed invariant convex set other than
@@ -79,18 +57,14 @@ axis, so $`-1 = a\lambda^k + b\lambda^{k+1}` with $`a, b \ge 0`. Simultaneous Di
 of $`a` and $`b` gives a non-constant polynomial $`P(z) = q + mz^k + nz^{k+1}` with non-negative
 integer coefficients, $`q \ge 1`, and $`|P(\lambda)| < 1`.
 
-{blueprint_decl exists_simultaneous_approx}
-
-{blueprint_decl exists_nat_poly_lt_one}
+In Lean: `exists_simultaneous_approx`, `exists_nat_poly_lt_one`.
 
 _Step 2: $`F` is a group._ Put $`L = P(S)`. As $`F + F \subset F`, every polynomial in $`S` with
 non-negative integer coefficients, not zero, maps $`F` into $`F`. Since
 $`\sigma(L) = \{P(\lambda)\}`, $`r(L) < 1`. For $`u \in F` and $`j \ge 1`,
 $`L^ju - u = (P^j - 1)(S)u \in F`, and $`L^ju \to 0`; as $`F` is closed, $`-u \in F`.
 
-{blueprint_decl aeval_mem_of_add}
-
-{blueprint_decl summable_norm_pow_apply}
+In Lean: `aeval_mem_of_add`, `summable_norm_pow_apply`.
 
 _Step 3: density._ Let $`x \in F \setminus \{0\}`, and let $`V_N` be the closed real-linear span of the
 vectors $`S^rL^jx`, $`0 \le r < \deg P`, $`j \ge N`. It is invariant under $`S` and contains

@@ -223,7 +223,6 @@ private theorem exists_unit (M : Submodule ℂ H) (h : M ≠ ⊥) : ∃ x ∈ M,
 
 /-- Theorem 5.2, first assertion, in the form of `lean/Minimal/`: every closed subspace invariant
 under the limit operator of a tower is $`\{0\}` or $`H`. Only (T1)–(T4) are used. -/
-@[blueprint]
 theorem no_invariant_subspace (M : Submodule ℂ H) (hM : IsClosed (M : Set H))
     (hinv : ∀ x ∈ M, P.limitOp J hJ x ∈ M) : M = ⊥ ∨ M = ⊤ := by
   by_contra hcon
@@ -251,7 +250,6 @@ theorem no_invariant_subspace (M : Submodule ℂ H) (hM : IsClosed (M : Set H))
 
 /-- Theorem 5.2, first assertion: the limit operator of a tower has trivial lattice,
 $`\operatorname{Lat}(T) = \{\{0\}, H\}`. -/
-@[blueprint]
 theorem thm_tower : Ltriv (P.limitOp J hJ) := by
   ext M
   constructor
@@ -267,7 +265,6 @@ theorem thm_tower : Ltriv (P.limitOp J hJ) := by
 /-- Theorem 5.2, second assertion: the limit operator of a fast tower is quasinilpotent, since by
 (5.1) and (T5)
 $$`\|T^{d_n}\| = \|T^{d_n} - \widehat t_n^{\,d_n}\| \le d_n\|T - \widehat t_n\| \le 2d_n\tau_{n+1} \le 2^{-nd_n}.` -/
-@[blueprint]
 theorem thm_tower_fast (h5 : P.T5) : Quasinilpotent (P.limitOp J hJ) := by
   refine Quasinilpotent.of_forall_exists_pow_le fun ε hε => ?_
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (2 : ℝ)⁻¹ < 1)

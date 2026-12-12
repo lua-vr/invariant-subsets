@@ -21,7 +21,6 @@ variable (P : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
 /-- The numbers $`\ell_n = n\,d_n^2` of Proposition 5.5. -/
-@[blueprint]
 def ell (n : ℕ) : ℝ := n * (P.d n : ℝ) ^ 2
 
 theorem ell_pos {n : ℕ} (hn : 1 ≤ n) : 0 < P.ell n := by
@@ -31,7 +30,6 @@ theorem ell_pos {n : ℕ} (hn : 1 ≤ n) : 0 < P.ell n := by
 
 /-- The displayed estimate in the proof of Proposition 5.5: by (5.1) and (T6),
 $$`\ell_n e^{\ell_n}\|T - \widehat t_n\| \le 2n\,d_n^2 e^{n d_n^2} e^{-2n d_n^2} = 2n\,d_n^2 e^{-n d_n^2} \le \frac{2}{e} \qquad (n \ge 1).` -/
-@[blueprint]
 theorem ell_mul_exp_mul_norm_le (h6 : P.T6) {n : ℕ} (hn : 1 ≤ n) :
     P.ell n * Real.exp (1 * P.ell n) * ‖P.limitOp J hJ - P.hat J hJ n (P.t n)‖ ≤ 2 / Real.exp 1 := by
   have hx := P.ell_pos hn
@@ -73,7 +71,6 @@ theorem two_div_exp_one_lt : 2 / Real.exp 1 < 1 := by
 /-- Proposition 5.5, first assertion, with the data: for the limit operator $`T` of a tower
 satisfying (T6), $`N_n = \widehat t_n`, $`d_n = \dim K_n`, $`M = 1` and $`\ell_n = n\,d_n^2`
 ($`n \ge 1`, index $`j = n - 1`) are data as in Definition 4.4. -/
-@[blueprint]
 theorem isSAData (h6 : P.T6) :
     IsSAData (P.limitOp J hJ) (fun j => P.hat J hJ (j + 1) (P.t (j + 1))) (fun j => P.d (j + 1)) 1
       (fun j => P.ell (j + 1)) where
@@ -92,21 +89,17 @@ theorem isSAData (h6 : P.T6) :
     exact tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
 
 /-- Proposition 5.5, first assertion: $`T \in \mathrm{SA}(H)`. -/
-@[blueprint]
 theorem prop_tower_SA (h6 : P.T6) : SA (P.limitOp J hJ) := ⟨_, _, _, _, P.isSAData J hJ h6⟩
 
 /-- Proposition 5.5: $`T` is quasinilpotent, by Lemma 4.5(b). -/
-@[blueprint]
 theorem prop_tower_quasinilpotent (h6 : P.T6) : Quasinilpotent (P.limitOp J hJ) :=
   (P.prop_tower_SA J hJ h6).quasinilpotent
 
 /-- Proposition 5.5: $`\operatorname{Lat}(T) = \{\{0\}, H\}`, by Theorem 5.2; (T6) is not used. -/
-@[blueprint]
 theorem prop_tower_Ltriv : Ltriv (P.limitOp J hJ) := P.thm_tower J hJ
 
 /-- Remark after Proposition 5.5: (T6) implies (T5) for $`n \ge 1`, since
 $`2d_n\exp(-2n\,d_n^2) < 2^{-nd_n}`. -/
-@[blueprint]
 theorem T6_imp_T5 (h6 : P.T6) {n : ℕ} (hn : 1 ≤ n) :
     2 * (P.d n : ℝ) * P.τ (n + 1) ≤ (2 : ℝ)⁻¹ ^ (n * P.d n) := by
   have hd : (1 : ℝ) ≤ P.d n := by exact_mod_cast P.d_pos n

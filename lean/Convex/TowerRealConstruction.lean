@@ -20,7 +20,6 @@ open IspMinimal
 /-- The real companion step (Proposition 5.3, real case) with $`c_{\mathrm{step}} = c`, as a
 hypothesis: for a real block $`(K, t)` with real subspace $`K_\mathbb{R}`, the step $`(D, R)` has
 the property `IsStep c`, and every $`S_\varepsilon` maps $`K_\mathbb{R}^D` into itself. -/
-@[blueprint]
 def HasStepReal (c : ℝ) : Prop :=
   ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
     (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K →
@@ -242,7 +241,6 @@ open Construction in
 block, with real subspace $`K_\mathbb{R}`, with $`\|t_0\| < 1`, and the real companion step is used,
 then the tower of Lemma 5.4 is real, with real subspace $`K_\mathbb{R}` at level $`0`;
 (i)–(iii) hold as in `lem_construction`. -/
-@[blueprint]
 theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
@@ -265,7 +263,6 @@ theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
 $`K_\mathbb{R}`, and with $`\|t_0\| < 1` is the initial block of a real tower satisfying (T5) and
 (T6), with real subspace $`K_\mathbb{R}` at level $`0`. Uses the real companion step with
 $`c_{\mathrm{step}} = 7` (`prop_step_real`, cited). -/
-@[blueprint]
 theorem exists_real_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)

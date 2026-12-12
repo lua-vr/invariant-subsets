@@ -20,7 +20,6 @@ namespace ConvexISP
 norm $`\|x+iy\| = \sup_\theta \|x\cos\theta + y\sin\theta\|`. It is realized as the space of
 continuous real-linear maps $`\mathbb{C} \to Y`, the vector $`x + iy` being
 $`w \mapsto (\operatorname{Re} w) x - (\operatorname{Im} w) y`. -/
-@[blueprint]
 def Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Type _ := ℂ →L[ℝ] X
 
 namespace Cx
@@ -147,7 +146,6 @@ variable (X) in
 /-- For an operator $`T` on a real Banach space $`Y`, the complexification $`T_\mathbb{C}` is
 $`T_\mathbb{C}(x+iy) = Tx + iTy`; here as a ring homomorphism
 $`\mathcal{B}(Y) \to \mathcal{B}(Y_\mathbb{C})`. -/
-@[blueprint]
 def complexify : (X →L[ℝ] X) →+* (Cx X →L[ℂ] Cx X) where
   toFun := map
   map_one' := by ext L w; rfl
@@ -174,7 +172,6 @@ lemma complexify_algebraMap (t : ℝ) :
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, complexify_smul, map_one]
 
 /-- $`\|T_\mathbb{C}\| = \|T\|`. -/
-@[blueprint]
 lemma norm_complexify (T : X →L[ℝ] X) : ‖complexify X T‖ = ‖T‖ :=
   opNorm_map T
 
@@ -203,7 +200,6 @@ def realEquiv : Cx ℝ ≃ₗᵢ[ℂ] ℂ :=
 /-- The complexification $`\varphi_\mathbb{C}` of a continuous real-linear functional $`\varphi`
 on $`Y`, $`\varphi_\mathbb{C}(x+iy) = \varphi(x) + i\varphi(y)`. It is the complexification of
 $`\varphi : Y \to \mathbb{R}` followed by $`\mathbb{R}_\mathbb{C} = \mathbb{C}`. -/
-@[blueprint]
 def dualCx (φ : X →L[ℝ] ℝ) : Cx X →L[ℂ] ℂ :=
   realEquiv.toLinearIsometry.toContinuousLinearMap.comp (map φ)
 
