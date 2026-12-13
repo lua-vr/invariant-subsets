@@ -64,9 +64,6 @@ theorem norm_pow_le_B₀ {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) (k : �
 
 /-! ### Two isometries with orthogonal ranges -/
 
-theorem mul_app {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] (A B : F →L[ℂ] F) (x : F) :
-    (A * B) x = A (B x) := rfl
-
 theorem adj_J (J : K →ₗᵢ[ℂ] E) (v : K) : adjoint J.toContinuousLinearMap (J v) = v :=
   IspMinimal.adj_J J v
 
@@ -81,31 +78,20 @@ theorem norm_adjoint_J_le (J : K →ₗᵢ[ℂ] E) : ‖adjoint J.toContinuousLi
   rw [LinearIsometryEquiv.norm_map]
   exact J.norm_toContinuousLinearMap_le
 
-theorem norm_adjoint_J_apply_le (J : K →ₗᵢ[ℂ] E) (x : E) :
-    ‖adjoint J.toContinuousLinearMap x‖ ≤ ‖x‖ :=
-  ((adjoint J.toContinuousLinearMap).le_opNorm x).trans
-    (mul_le_of_le_one_left (norm_nonneg _) (norm_adjoint_J_le J))
-
 theorem conjIso_mul (J : K →ₗᵢ[ℂ] E) (A B : K →L[ℂ] K) :
     conjIso J A * conjIso J B = conjIso J (A * B) := by
   ext x
-  simp only [mul_app, conjIso_apply, adj_J]
+  simp only [mul_apply_eq_comp, conjIso_apply, adj_J]
 
 theorem conjIso_mul_of_orth {J J' : K →ₗᵢ[ℂ] E} (h : ∀ v w : K, ⟪J v, J' w⟫_ℂ = 0)
     (A B : K →L[ℂ] K) : conjIso J A * conjIso J' B = 0 := by
   ext x
-  simp only [mul_app, conjIso_apply, adj_J_of_orth h, map_zero,
+  simp only [mul_apply_eq_comp, conjIso_apply, adj_J_of_orth h, map_zero,
     zero_apply]
 
 theorem conjIso_neg (J : K →ₗᵢ[ℂ] E) (A : K →L[ℂ] K) : conjIso J (-A) = -conjIso J A := by
   ext x
   simp only [conjIso_apply, neg_apply, map_neg]
-
-theorem norm_conjIso_le (J : K →ₗᵢ[ℂ] E) (A : K →L[ℂ] K) : ‖conjIso J A‖ ≤ ‖A‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => ?_
-  rw [conjIso_apply, LinearIsometry.norm_map]
-  exact (A.le_opNorm _).trans
-    (mul_le_mul_of_nonneg_left (norm_adjoint_J_apply_le J x) (norm_nonneg _))
 
 section Orth
 
@@ -184,7 +170,7 @@ theorem D_mul_Z {Jm Jp : K →ₗᵢ[ℂ] E} {t : K →L[ℂ] K} {D : E →L[ℂ
   have h1 := DFunLike.congr_fun hm (t (adjoint Jm.toContinuousLinearMap x))
   have h2 := DFunLike.congr_fun hp (t (adjoint Jp.toContinuousLinearMap x))
   simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap] at h1 h2
-  simp only [mul_app, sub_apply, conjIso_apply, map_sub,
+  simp only [mul_apply_eq_comp, sub_apply, conjIso_apply, map_sub,
     h1, h2, sq]
 
 /-! ### The polynomials of `W_±` -/
@@ -443,7 +429,7 @@ theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam B) (J : K →ₗᵢ[�
       rw [mul_comm, map_mul, map_pow, aeval_X]
     rw [e2]
     ext x
-    simp only [mul_app, sub_apply,
+    simp only [mul_apply_eq_comp, sub_apply,
       add_apply, ContinuousLinearMap.comp_apply, conjIso_apply, map_sub,
       LinearIsometry.coe_toContinuousLinearMap]
     abel

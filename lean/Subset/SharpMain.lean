@@ -4,6 +4,7 @@ Theorem A and Corollary B of `overleaf/subset.tex` (§1.a), with the proof of Th
 -/
 
 import Subset.SharpLimit
+import Subset.RatPoly
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -73,6 +74,47 @@ theorem isHypercyclicVector_of_tendsto {H : Type*} [NormedAddCommGroup H] [Norme
   rw [Metric.mem_ball] at hz ⊢
   simp only at hz
   linarith [dist_triangle ((B ^ k j) x) (aeval B p x) y]
+
+/-- The lower bound for the norms in Theorem A: if `T^{m_j} → A` strongly and `‖T^k‖ ≥ 1` for all
+`k`, then for every `r < max{1, ‖A‖}`, eventually `r < ‖T^{m_j}‖`, since the norm is lower
+semicontinuous for the strong operator topology. -/
+theorem eventually_lt_norm_pow {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
+    (T : H →L[ℂ] H) (h1 : ∀ k : ℕ, 1 ≤ ‖T ^ k‖) {α : Type*} (m : α → ℕ) (l : Filter α)
+    (A : H →L[ℂ] H) (hA : ∀ x, Tendsto (fun j => (T ^ m j) x) l (𝓝 (A x))) (r : ℝ)
+    (hr : r < max 1 ‖A‖) : ∀ᶠ j in l, r < ‖T ^ m j‖ := by
+  rcases lt_max_iff.1 hr with h | h
+  · exact Eventually.of_forall fun j => h.trans_le (h1 _)
+  · by_cases hr0 : 0 ≤ r
+    · obtain ⟨x, hx⟩ := A.exists_mul_lt_of_lt_opNorm hr0 h
+      have hx0 : 0 < ‖x‖ := by
+        rcases eq_or_lt_of_le (norm_nonneg x) with h0 | h0
+        · rw [norm_eq_zero.1 h0.symm] at hx
+          simp at hx
+        · exact h0
+      filter_upwards [(tendsto_order.1 (hA x).norm).1 _ hx] with j hj
+      have := (T ^ m j).le_opNorm x
+      by_contra hcon
+      push Not at hcon
+      nlinarith
+    · exact Eventually.of_forall fun j => (lt_of_not_ge hr0).trans_le (norm_nonneg _)
+
+/-- The remark after Theorem A: for an operator with `‖T^k‖ ≥ 1` for all `k` (every hypercyclic
+operator, since then `r(T) ≥ 1`), if `T^{m_j} → A` strongly, then
+`liminf_j ‖T^{m_j}‖ ≥ max{1, ‖A‖}`. (The `liminf` is taken in `[-∞, ∞]`, so that it is meaningful for
+unbounded sequences.) -/
+theorem norm_lower {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] (T : H →L[ℂ] H)
+    (h1 : ∀ k : ℕ, 1 ≤ ‖T ^ k‖) (m : ℕ → ℕ) (A : H →L[ℂ] H)
+    (hA : ∀ x, Tendsto (fun j => (T ^ m j) x) atTop (𝓝 (A x))) :
+    ((max 1 ‖A‖ : ℝ) : EReal) ≤ liminf (fun j => ((‖T ^ m j‖ : ℝ) : EReal)) atTop := by
+  refine le_of_forall_lt_imp_le_of_dense fun c hc => ?_
+  induction c using EReal.rec with
+  | bot => exact bot_le
+  | top => exact absurd hc not_top_lt
+  | coe r =>
+    have ev : ∀ᶠ j in atTop, (r : EReal) ≤ ((‖T ^ m j‖ : ℝ) : EReal) := by
+      filter_upwards [eventually_lt_norm_pow T h1 m atTop A hA r (EReal.coe_lt_coe_iff.1 hc)] with j hj
+      exact EReal.coe_le_coe_iff.2 hj.le
+    exact le_liminf_of_le (by isBoundedDefault) ev
 
 namespace SharpTower
 

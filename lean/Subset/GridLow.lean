@@ -226,7 +226,6 @@ theorem tabS_sub_tabD_recur (r : Fin G.rstar) (i : Fin G.c) {n : ℕ} {a : ℂ[X
   · rw [sub_zero]
   · rfl
 
-
 /-! ### Polynomials of `D` -/
 
 theorem norm_J_le_one (r : ℕ) : ‖G.J r‖ ≤ 1 :=
@@ -533,9 +532,6 @@ theorem eq_rank (hG : G.Valid) :
     finrank ℂ (LinearMap.range ((G.S - G.D : G.E →L[ℂ] G.E) : G.E →ₗ[ℂ] G.E)) ≤ 2 * G.rstar - 1 ∧
       ‖G.S - G.D‖ ≤ traceNorm (G.S - G.D) ∧ traceNorm (G.S - G.D) ≤ G.β :=
   ⟨G.finrank_range_S_sub_D_le hG, G.norm_S_sub_D_le_traceNorm hG, G.traceNorm_S_sub_D_le hG⟩
-
-theorem β_nonneg (hG : G.Valid) : 0 ≤ G.β :=
-  (traceNorm_nonneg _).trans (G.traceNorm_S_sub_D_le hG)
 
 /-! ### Lemma 2.2: low powers -/
 

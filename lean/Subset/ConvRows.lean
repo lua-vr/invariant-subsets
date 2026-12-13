@@ -50,17 +50,6 @@ theorem headProj_stdv (h n : ℕ) {i : ℕ} (hi : i < h) :
     headProj h n (stdv h i) = if i < n then stdv h i else 0 := by
   rw [stdv_of_lt hi, headProj, tab_single, ← stdv_of_lt hi]
 
-theorem norm_headProj_le (h n : ℕ) : ‖headProj h n‖ ≤ 1 := by
-  refine Hyp.norm_tab_le_of_orth _ 1 zero_le_one (fun p => ?_) (fun p p' hp => ?_)
-  · split_ifs
-    · exact norm_stdv_le _ _
-    · rw [norm_zero]; exact zero_le_one
-  · split_ifs
-    · rw [inner_stdv, ite_eq_right (fun h' => hp (Fin.ext h'.1))]
-    · exact inner_zero_right _
-    · exact inner_zero_left _
-    · exact inner_zero_left _
-
 section
 
 variable {t : K →L[ℂ] K} {e : K}

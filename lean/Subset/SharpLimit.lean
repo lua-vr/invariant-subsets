@@ -8,7 +8,7 @@ The proofs of Propositions 5.3 and 5.5 and of Lemma 5.4 are those of `Subset/Lim
 -/
 
 import Subset.SharpTower
-import Subset.SharpNorms
+import Subset.Spectrum
 import Subset.Hypercyclic
 
 open Polynomial Module Filter Topology

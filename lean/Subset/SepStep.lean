@@ -274,12 +274,4 @@ theorem exists_sepParams (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (τ η l
   rw [div_le_iff₀ (by positivity)] at h5
   linarith
 
-/-- Proposition 3.1 (`prop:sep-step`): for a block `(K, t, e)`, `0 < τ, η ≤ 1`, `λ ≥ 2` and `ξ > 0` there
-are `P`, `E`, `J₋`, `J₊`, `S`, `D` with the properties (a)–(e), bundled as `SepOut t e τ η lam ξ`. -/
-theorem exists_sepOut (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (τ η lam ξ : ℝ)
-    (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) (hξ : 0 < ξ) :
-    Nonempty (SepOut t e τ η lam ξ) := by
-  obtain ⟨u, P, h, hP, h1, h2, h3⟩ := exists_sepParams t e hb τ η lam ξ hτ hτ1 hη hlam hξ
-  exact ⟨h.sepOut hη hη1 hP h1 h2 h3⟩
-
 end Subset

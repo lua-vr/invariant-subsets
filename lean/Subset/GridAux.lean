@@ -198,10 +198,6 @@ theorem psum_sub (l : ℕ) (a : ℂ[X]) (f g : ℕ → E) :
     psum l a (fun k => f k - g k) = psum l a f - psum l a g := by
   simp only [psum, smul_sub, Finset.sum_sub_distrib]
 
-theorem psum_smul (l : ℕ) (a : ℂ[X]) (c : ℂ) (f : ℕ → E) :
-    psum l a (fun k => c • f k) = c • psum l a f := by
-  simp only [psum, Finset.smul_sum, smul_comm c]
-
 theorem map_psum {F : Type*} [AddCommGroup F] [Module ℂ F] {G : Type*} [FunLike G E F]
     [LinearMapClass G ℂ E F] (L : G) (l : ℕ) (a : ℂ[X]) (f : ℕ → E) :
     L (psum l a f) = psum l a (fun k => L (f k)) := by
@@ -256,20 +252,10 @@ theorem norm_rankOne_le (u y : K) : ‖rankOne u y‖ ≤ ‖u‖ * ‖y‖ := b
         mul_le_mul_of_nonneg_right (norm_inner_le_norm y x) (norm_nonneg _)
     _ = ‖u‖ * ‖y‖ * ‖x‖ := by ring
 
-/-- The range of a rank-one operator. -/
-theorem rankOne_mem_span (u y x : K) : rankOne u y x ∈ Submodule.span ℂ {u} := by
-  rw [rankOne_apply]
-  exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
-
 theorem traceNorm_set_bddBelow (C : K →L[ℂ] K) :
     BddBelow {s : ℝ | ∃ (n : ℕ) (u y : Fin n → K),
       C = ∑ i, rankOne (u i) (y i) ∧ s = ∑ i, ‖u i‖ * ‖y i‖} := by
   refine ⟨0, ?_⟩
-  rintro s ⟨n, u, y, -, rfl⟩
-  exact Finset.sum_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
-
-theorem traceNorm_nonneg (C : K →L[ℂ] K) : 0 ≤ traceNorm C := by
-  refine Real.sInf_nonneg ?_
   rintro s ⟨n, u, y, -, rfl⟩
   exact Finset.sum_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
 

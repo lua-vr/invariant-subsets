@@ -152,66 +152,6 @@ structure SepOut (t : K →L[ℂ] K) (e : K) (τ η lam ξ : ℝ) where
 
 attribute [instance] SepOut.nacg SepOut.ips SepOut.fd
 
-/-- The output of Proposition 4.1 (`prop:conversion`, polynomial conversion) for a block `(K, t, e)` of
-dimension `d`, a polynomial `q`, numbers `ϑ, τ, η, ξ`, an integer `m` (there are `m + 1` rows) and a row
-length `c`: a space `E` of dimension `(m + 1) c`, an isometry `J : K → E`, a block `(E, S, J e)` and an
-operator `D` on `E` with the properties (a)–(d). -/
-structure ConvOut (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (ϑ τ η ξ : ℝ) (m c : ℕ) where
-  /-- the new space `E` -/
-  E : Type
-  [nacg : NormedAddCommGroup E]
-  [ips : InnerProductSpace ℂ E]
-  [fd : FiniteDimensional ℂ E]
-  /-- the copy `J` -/
-  J : K →ₗᵢ[ℂ] E
-  /-- the new operator `S` -/
-  S : E →L[ℂ] E
-  /-- the comparison operator `D` -/
-  D : E →L[ℂ] E
-  /-- `dim E = (m + 1) c` -/
-  finrank_E : finrank ℂ E = (m + 1) * c
-  /-- `(E, S, J e)` is a block -/
-  block : IsBlock S (J e)
-  /-- (a) `D J = J t` -/
-  D_J : D ∘L J.toContinuousLinearMap = J.toContinuousLinearMap ∘L t
-  /-- (a) `J K` reduces `D`: `D† J = J t†` -/
-  Dadj_J : adjoint D ∘L J.toContinuousLinearMap = J.toContinuousLinearMap ∘L adjoint t
-  /-- (a) on `(JK)ᗮ`, `D` is an orthogonal sum of `m` truncated shifts of weight `1` and length `d` and
-  of `m + 1` truncated shifts of weight `ρ` and length `c − d` -/
-  shifts : IsTruncShifts D (LinearMap.range J.toLinearMap) (ι := Fin m ⊕ Fin (m + 1))
-    (Sum.elim (fun _ => finrank ℂ K) (fun _ => c - finrank ℂ K))
-    (Sum.elim (fun _ => 1) (fun _ => rho τ (finrank ℂ K)))
-  /-- (b) `rank (S − D) ≤ 2m + 1` -/
-  rank_le : finrank ℂ (LinearMap.range ((S - D : E →L[ℂ] E) : E →ₗ[ℂ] E)) ≤ 2 * m + 1
-  /-- (b) `‖S − D‖₁ ≤ ξ` -/
-  traceNorm_le : traceNorm (S - D) ≤ ξ
-  /-- (b), (2.8) `eq:low-diff` -/
-  low_diff : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K → ‖aeval S p - aeval D p‖ ≤ η * l1 p
-  /-- (b), (2.9) `eq:low-norm` -/
-  low_norm : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
-    ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.10) `eq:low-inter` -/
-  low_inter : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
-    ‖aeval S p ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.10) `eq:low-inter`, adjoints -/
-  low_inter_adj : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
-    ‖adjoint (aeval S p) ∘L J.toContinuousLinearMap
-      - J.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.11) `eq:low-comp` with the single copy head -/
-  low_comp : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
-    ‖aeval S p - conjIso J (aeval t p)‖ ≤ (1 + τ + η) * l1 p
-  /-- (c) `J† S^c J = q(t)` -/
-  compress_pow : adjoint J.toContinuousLinearMap ∘L (S ^ c) ∘L J.toContinuousLinearMap = aeval t q
-  /-- (c) `‖S^c J − J q(t)‖ ≤ η` -/
-  pow_inter : ‖(S ^ c) ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t q‖ ≤ η
-  /-- (c) `‖(S†)^c J − J q(t)†‖ ≤ η` -/
-  pow_inter_adj : ‖(adjoint S ^ c) ∘L J.toContinuousLinearMap
-      - J.toContinuousLinearMap ∘L adjoint (aeval t q)‖ ≤ η
-  /-- (d) `‖S^c‖ ≤ max{‖q(t)‖, ϑ} + η` -/
-  norm_pow : ‖S ^ c‖ ≤ max ‖aeval t q‖ ϑ + η
-
-attribute [instance] ConvOut.nacg ConvOut.ips ConvOut.fd
-
 /-! ### The isometries `V = (J₋ + J₊)/√2` and `Ṽ = (J₊ − J₋)/√2` of Proposition 3.1(a) -/
 
 namespace SepOut

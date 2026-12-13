@@ -371,10 +371,6 @@ theorem IsLimitOp.norm_le {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[�
   refine le_of_tendsto' (hT.tendsto x).norm fun n => ?_
   exact (compr ι 𝔗.T n).le_of_opNorm_le (norm_compr_le ι 𝔗.T hsup n) x
 
-theorem IsLimitOp.norm_le_three {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
-    (hT : 𝔗.IsLimitOp ι T) : ‖T‖ ≤ 3 :=
-  hT.norm_le.trans (ciSup_le 𝔗.norm_T_le_three)
-
 variable (𝔗)
 
 /-- `T_{m+1} V_m − V_m T_m` and its adjoint analogue: (4.2) for `p(z) = z`, pointwise. -/

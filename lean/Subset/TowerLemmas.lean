@@ -54,17 +54,6 @@ theorem aeval_comp_of_comp (A : F →L[ℂ] F) (B : E →L[ℂ] E) (Y : E →L[�
       Algebra.algebraMap_eq_smul_one, smul_mul_assoc, smul_mul_assoc, one_mul, one_mul,
       ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_smul, pow_comp_of_comp A B Y h]
 
-theorem l1_map_conj (p : ℂ[X]) : l1 (p.map (starRingEnd ℂ)) = l1 p := by
-  have hs : (p.map (starRingEnd ℂ)).support = p.support := by
-    ext k
-    simp [Polynomial.mem_support_iff, Polynomial.coeff_map]
-  rw [l1, l1, hs]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Polynomial.coeff_map, RCLike.norm_conj]
-
-theorem natDegree_map_conj (p : ℂ[X]) : (p.map (starRingEnd ℂ)).natDegree = p.natDegree :=
-  Polynomial.natDegree_map_eq_of_injective (starRingEnd ℂ).injective p
-
 end Algebra
 
 section Hilbert

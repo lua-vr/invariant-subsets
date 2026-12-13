@@ -217,13 +217,6 @@ theorem Valid.n_le (hG : G.Valid) (r : ℕ) : G.n r ≤ d := by
   · rw [G.n_recur hk]
     exact (hG.recur_ok _ _ _ _ hk).2.1
 
-theorem Valid.n_pos (hG : G.Valid) (r : ℕ) : 1 ≤ G.n r := by
-  rcases hk : G.head r with s | ⟨n, a, Γ⟩
-  · rw [G.n_copy hk]
-    exact hG.d_pos
-  · rw [G.n_recur hk]
-    exact (hG.recur_ok _ _ _ _ hk).1
-
 /-- A recursion head belongs to a row `r ≥ 1`. -/
 theorem Valid.recur_pos (hG : G.Valid) {r n : ℕ} {a : ℂ[X]} {Γ : ℝ}
     (hk : G.head r = .recur n a Γ) : 0 < r := by
@@ -269,7 +262,6 @@ def tabDf (p : Fin G.rstar × Fin G.c) : G.E :=
 /-- The part of `D` off the copy heads: the orthogonal sum of the truncated shifts. -/
 def Df : G.E →L[ℂ] G.E := tab (G.tabDf)
 
-
 /-- The copy of $`K` in row $`r`: the linear isometry $`\iota_r \colon K \to E` with
 $`\iota_r u_i = \varphi_{r,i}` for $`i < d`. -/
 def J (r : ℕ) : K →L[ℂ] G.E := ∑ i : Fin d, (innerSL ℂ (G.u r i)).smulRight (G.φ r i)
@@ -307,16 +299,6 @@ theorem inner_φ_J (r r' : ℕ) (i : Fin d) (v : K) :
     exact hj (Fin.ext h.symm)
   · intro h
     exact absurd (Finset.mem_univ i) h
-
-/-- `J r' v` vanishes at the positions `≥ d`. -/
-theorem inner_φ_J_of_le (r r' : ℕ) {i : ℕ} (hi : d ≤ i) (v : K) :
-    ⟪G.φ r i, G.J r' v⟫_ℂ = 0 := by
-  rw [J_apply, inner_sum]
-  refine Finset.sum_eq_zero fun j _ => ?_
-  rw [inner_smul_right, G.inner_φ_φ, ite_eq_right, mul_zero]
-  rintro ⟨-, h, -⟩
-  have := j.2
-  omega
 
 /-- adjointness -/
 theorem inner_J_left (r : ℕ) (v : K) (x : G.E) : ⟪G.J r v, x⟫_ℂ = ⟪v, G.Ja r x⟫_ℂ := by
@@ -404,9 +386,6 @@ theorem Ja_φ_eq_zero {r r' i : ℕ} (h : r ≠ r' ∨ d ≤ i) : G.Ja r (G.φ r
 /-- `J r` as a linear isometry. -/
 def Jₗᵢ {r : ℕ} (hr : r < G.rstar) (hd : d ≤ G.c) : K →ₗᵢ[ℂ] G.E :=
   { (G.J r : K →ₗ[ℂ] G.E) with norm_map' := fun v => G.norm_J hr hd v }
-
-@[simp] theorem Jₗᵢ_apply {r : ℕ} (hr : r < G.rstar) (hd : d ≤ G.c) (v : K) :
-    G.Jₗᵢ hr hd v = G.J r v := rfl
 
 /-! ### The chain -/
 
@@ -743,11 +722,6 @@ theorem S_pow_ch (hG : G.Valid) (k j : ℕ) : (G.S ^ k) (G.ch j) = G.ch (j + k) 
   | succ k ih =>
     rw [pow_succ, mul_apply_eq_comp, G.S_ch hG, ih, add_assoc, add_comm 1 k]
 
-theorem S_pow_h (hG : G.Valid) (r : ℕ) {i k : ℕ} (hik : i + k < G.c) :
-    (G.S ^ k) (G.h r i) = G.h r (i + k) := by
-  rw [← G.ch_mul_add r (by omega : i < G.c), G.S_pow_ch hG, add_assoc,
-    G.ch_mul_add r hik]
-
 /-- $`S^\pi h_{r,i} = h_{r+1,i}` for $`i < \pi`: the power $`S^\pi` maps each row of the chain to the
 next one (with $`h_{R,i} = 0`). -/
 theorem S_pow_c_h (hG : G.Valid) (r : ℕ) {i : ℕ} (hi : i < G.c) :
@@ -897,16 +871,6 @@ theorem Sc_φ_recur (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {n : ℕ} {a : �
   congr 2
   exact psum_congr G.l a fun k hk' => G.S_pow_c_h hG _ (by omega)
 
-/-- On a copy row $`r` with scale $`\sigma`,
-$`S^\pi \iota_r v = \sum_{l<d} \sigma^{-1} c_l(v)\, h_{r+1,l}`, where $`c_l(v)` are the coordinates
-of $`v` in the basis $`(t^l e)`. -/
-theorem Sc_J (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r = .copy s) (v : K) :
-    (G.S ^ G.c) (G.J r v) = ∑ l : Fin d, (coord t e l v / (s : ℂ)) • G.h (r + 1) l := by
-  rw [G.J_eq_sum_h hG hr hk, map_sum]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [map_smul, G.S_pow_c_h hG r (lt_trans l.2 hG.d_lt_c)]
-
-
 /-- Lemma 2.1(b), copy head: `S^c J_r t^i e = s_r⁻¹ h_{r+1,i}`. -/
 theorem Sc_J_pow (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r = .copy s)
     {i : ℕ} (hi : i < d) : (G.S ^ G.c) (G.J r ((t ^ i) e)) = (s : ℂ)⁻¹ • G.h (r + 1) i := by
@@ -982,7 +946,8 @@ theorem coordinates (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
 
 /-! ### The isometries `J_r` -/
 
-/-- `J_r` maps `K` onto the span of the head coordinates `φ_{r,i}`, `i < d`. -/
+/-- `J_r` maps `K` onto the span of the head coordinates `φ_{r,i}`, `i < d` (§2.b, the proof that
+the chain basis is a basis). -/
 theorem range_J (r : ℕ) :
     LinearMap.range (G.J r : K →ₗ[ℂ] G.E) = Submodule.span ℂ (Set.range fun i : Fin d => G.φ r i) := by
   apply le_antisymm

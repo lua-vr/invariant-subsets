@@ -12,7 +12,7 @@ of (4.4) comes from the spectral radius of `L = q(F) Π_d` (`Subset/ConvSpectral
 -/
 
 import Subset.ConvProp
-import Subset.TowerExists
+import Subset.ConvSplit
 import VersoBlueprint
 
 open Polynomial Module
