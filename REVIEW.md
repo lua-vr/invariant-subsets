@@ -33,7 +33,7 @@ constants, along the paper's argument.
   since the proof (line 544) uses 2kB²δ ≤ η for k ≤ d only.
 - Prop. 4.1 (line 1033), with Remark 4.3: the hypothesis ϑ > max{1, |q(0)|} can be weakened to
   ϑ ≥ 1 and ϑ > |q(0)|, which makes Remark 4.3 part of the proposition. The only uses of ϑ > 1
-  are line 1101 (where G_r ≥ Γ needs only ϑ ≥ 1) and the geometric sum in (4.8), line 1191.
+  are line 1101 (where G_r ≥ Γ needs only ϑ ≥ 1) and the geometric sum in (4.7), line 1191.
   There, bound the m recursion-head contributions by mγρ^{d′}(1 + |q|₁)/Γ, as Remark 4.3 does;
   this is enough because γ is chosen after m (Table 1, rows 12–13). Lean: `Subset.conversion`
   uses this bound (`ConvProp.lean`, constant `c3`), and `Subset.conversion_theta_one` is Remark 4.3.
