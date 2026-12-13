@@ -57,7 +57,7 @@ axis, so $`-1 = a\lambda^k + b\lambda^{k+1}` with $`a, b \ge 0`. Simultaneous Di
 of $`a` and $`b` gives a non-constant polynomial $`P(z) = q + mz^k + nz^{k+1}` with non-negative
 integer coefficients, $`q \ge 1`, and $`|P(\lambda)| < 1`.
 
-In Lean: `exists_simultaneous_approx`, `exists_nat_poly_lt_one`.
+In Lean: `exists_nat_poly_lt_one`, using Mathlib's `Real.exists_pi_nat_abs_mul_sub_lt`.
 
 _Step 2: $`F` is a group._ Put $`L = P(S)`. As $`F + F \subset F`, every polynomial in $`S` with
 non-negative integer coefficients, not zero, maps $`F` into $`F`. Since

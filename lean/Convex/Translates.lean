@@ -34,6 +34,11 @@ lemma Lat_smul_one_add (Q : X →L[𝕜] X) (c : 𝕜) : Lat (c • (1 : X →L[
     rw [SetLike.mem_coe, h2]
     exact M.add_mem (M.smul_mem c hy) h1
 
+lemma ltriv_smul_one_add {Q : X →L[𝕜] X} (hL : Ltriv Q) (c : 𝕜) :
+    Ltriv (c • (1 : X →L[𝕜] X) + Q) := by
+  rw [Ltriv, Lat_smul_one_add]
+  exact hL
+
 /-- If the closed invariant convex sets of `S` are its closed invariant subspaces and `Lat(S)` is
 trivial, then `S` has no non-trivial closed invariant convex set. -/
 lemma ctriv_of_ltriv [NormedSpace ℝ X] (S : X →L[𝕜] X) (hL : Ltriv S)
@@ -220,7 +225,7 @@ lemma translate_complex_hyp (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (lam : �
 theorem translate_complex (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q) (lam : ℂ)
     (hlam : lam.im ≠ 0) (hlam1 : 1 < ‖lam‖) : Ctriv (lam • (1 : X →L[ℂ] X) + Q) := by
   obtain ⟨hD, hK, hKD⟩ := translate_complex_hyp Q hQ lam hlam hlam1
-  exact ctriv_of_ltriv _ (by unfold Ltriv; rw [Lat_smul_one_add]; exact hL)
+  exact ctriv_of_ltriv _ (ltriv_smul_one_add hL lam)
     (theoremA_complex_b _ hD _ hK hKD)
 
 /-- Complex case: every non-zero vector is convex-cyclic for $`S`. -/
@@ -311,7 +316,7 @@ convex set. -/
 theorem translate_real (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Ltriv Q) (lam : ℝ)
     (hlam : lam < -1) : Ctriv (lam • (1 : X →L[ℝ] X) + Q) := by
   obtain ⟨-, hD, hA⟩ := translate_real_hyp Q hQ lam hlam
-  exact ctriv_of_ltriv _ (by unfold Ltriv; rw [Lat_smul_one_add]; exact hL)
+  exact ctriv_of_ltriv _ (ltriv_smul_one_add hL lam)
     (theoremA_real_b _ hD hA)
 
 /-- Real case: every non-zero vector is convex-cyclic for $`S`. -/

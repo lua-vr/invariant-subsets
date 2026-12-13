@@ -14,53 +14,6 @@ namespace ConvexISP
 
 /-! ### Step 1: a polynomial with non-negative integer coefficients -/
 
-/-- If `⌊N x⌋₊ = ⌊N y⌋₊` for `x, y ≥ 0`, then `|x − y| < 1/N`. -/
-lemma abs_sub_lt_of_floor_eq {N : ℕ} (hN : 0 < N) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (h : ⌊(N : ℝ) * x⌋₊ = ⌊(N : ℝ) * y⌋₊) : |x - y| < 1 / N := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have h1 := Nat.floor_le (mul_nonneg hN'.le hx)
-  have h2 := Nat.lt_floor_add_one ((N : ℝ) * x)
-  have h3 := Nat.floor_le (mul_nonneg hN'.le hy)
-  have h4 := Nat.lt_floor_add_one ((N : ℝ) * y)
-  rw [h] at h1 h2
-  rw [abs_sub_lt_iff, lt_div_iff₀ hN', lt_div_iff₀ hN']
-  constructor <;> nlinarith
-
-/-- Simultaneous Dirichlet approximation (Step 1 of the proof of Theorem 3.11): for
-$`a, b \in \mathbb{R}` and $`N \ge 1` there are integers $`q \ge 1`, $`m`, $`n` with
-$`|qa - m| < 1/N` and $`|qb - n| < 1/N`, by the pigeonhole principle on $`N^2 + 1` points of
-$`[0,1)^2`. -/
-lemma exists_simultaneous_approx (a b : ℝ) {N : ℕ} (hN : 0 < N) :
-    ∃ q : ℕ, 1 ≤ q ∧ ∃ m n : ℤ, |q * a - m| < 1 / N ∧ |q * b - n| < 1 / N := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  set f : ℕ → ℕ × ℕ := fun j =>
-    (⌊(N : ℝ) * Int.fract (j * a)⌋₊, ⌊(N : ℝ) * Int.fract (j * b)⌋₊) with hf
-  have hlt : ∀ z : ℝ, ⌊(N : ℝ) * Int.fract z⌋₊ < N := fun z => by
-    rw [Nat.floor_lt (mul_nonneg hN'.le (Int.fract_nonneg z))]
-    have := Int.fract_lt_one z
-    nlinarith
-  have hmaps : Set.MapsTo f (Finset.range (N ^ 2 + 1) : Set ℕ)
-      (Finset.range N ×ˢ Finset.range N : Finset (ℕ × ℕ)) := fun j _ => by
-    simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio, hf]
-    exact ⟨hlt _, hlt _⟩
-  have hcard : (Finset.range N ×ˢ Finset.range N).card < (Finset.range (N ^ 2 + 1)).card := by
-    simp [sq]
-  obtain ⟨i, -, j, -, hij, hfij⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
-  -- the smaller index is subtracted from the larger one
-  obtain ⟨i, j, hlt', hfij⟩ : ∃ i j : ℕ, i < j ∧ f i = f j := by
-    rcases lt_or_gt_of_ne hij with h | h
-    · exact ⟨i, j, h, hfij⟩
-    · exact ⟨j, i, h, hfij.symm⟩
-  simp only [hf, Prod.mk.injEq] at hfij
-  have key : ∀ c : ℝ, ((j - i : ℕ) : ℝ) * c - ((⌊(j : ℝ) * c⌋ - ⌊(i : ℝ) * c⌋ : ℤ) : ℝ)
-      = Int.fract ((j : ℝ) * c) - Int.fract ((i : ℝ) * c) := fun c => by
-    rw [Nat.cast_sub hlt'.le, Int.fract, Int.fract]; push_cast; ring
-  refine ⟨j - i, by omega, ⌊(j : ℝ) * a⌋ - ⌊(i : ℝ) * a⌋, ⌊(j : ℝ) * b⌋ - ⌊(i : ℝ) * b⌋, ?_, ?_⟩
-  · rw [key, abs_sub_comm]
-    exact abs_sub_lt_of_floor_eq hN (Int.fract_nonneg _) (Int.fract_nonneg _) hfij.1
-  · rw [key, abs_sub_comm]
-    exact abs_sub_lt_of_floor_eq hN (Int.fract_nonneg _) (Int.fract_nonneg _) hfij.2
-
 /-- Step 1 of the proof of Theorem 3.11: for $`\lambda \in \mathbb{C} \setminus \mathbb{R}` there
 are natural numbers $`q \ge 1`, $`m`, $`n` and $`k \ge 1` with
 $`|q + m\lambda^k + n\lambda^{k+1}| < 1`. -/
@@ -148,20 +101,19 @@ lemma exists_nat_poly_lt_one (lam : ℂ) (hlam : lam.im ≠ 0) :
     exact_mod_cast this
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN0
   have hN1 : (1 : ℝ) / N ≤ 1 := by rw [div_le_one hN']; exact_mod_cast hN0
-  obtain ⟨q, hq, m, n, hm, hn⟩ := exists_simultaneous_approx a b hN0
-  have hm0 : 0 ≤ m := by
-    have h1 : (-1 : ℝ) < m := by
-      linarith [(abs_lt.1 hm).2, mul_nonneg (Nat.cast_nonneg q : (0 : ℝ) ≤ q) ha0]
-    have : (-1 : ℤ) < m := by exact_mod_cast h1
-    omega
-  have hn0 : 0 ≤ n := by
-    have h1 : (-1 : ℝ) < n := by
-      linarith [(abs_lt.1 hn).2, mul_nonneg (Nat.cast_nonneg q : (0 : ℝ) ≤ q) hb0]
-    have : (-1 : ℤ) < n := by exact_mod_cast h1
-    omega
+  obtain ⟨j, q, hq, -, hj⟩ := Real.exists_pi_nat_abs_mul_sub_lt ![a, b] hN0
+  set m := j 0
+  set n := j 1
+  have hm : |q * a - m| < 1 / N := hj 0
+  have hn : |q * b - n| < 1 / N := hj 1
+  -- an integer within `1/N ≤ 1` of a non-negative real is non-negative
+  have htoNat {c : ℝ} {l : ℤ} (hc : 0 ≤ c) (hl : |c - l| < 1 / N) :
+      ((l.toNat : ℕ) : ℂ) = l := by
+    have : (-1 : ℝ) < l := by linarith [(abs_lt.1 hl).2]
+    rw [← Int.cast_natCast, Int.toNat_of_nonneg (by exact_mod_cast this)]
+  have hmc := htoNat (mul_nonneg q.cast_nonneg ha0) hm
+  have hnc := htoNat (mul_nonneg q.cast_nonneg hb0) hn
   refine ⟨q, m.toNat, n.toNat, k, hq, hk1, ?_⟩
-  have hmc : ((m.toNat : ℕ) : ℂ) = (m : ℂ) := by rw [← Int.cast_natCast, Int.toNat_of_nonneg hm0]
-  have hnc : ((n.toNat : ℕ) : ℂ) = (n : ℂ) := by rw [← Int.cast_natCast, Int.toNat_of_nonneg hn0]
   -- `P(λ) = (m − qa) λ^k + (n − qb) λ^{k+1}`
   have e : (q : ℂ) + (m.toNat : ℕ) * u + (n.toNat : ℕ) * v
       = (((m : ℝ) - q * a : ℝ) : ℂ) * u + (((n : ℝ) - q * b : ℝ) : ℂ) * v := by
@@ -191,7 +143,7 @@ under $`S` is invariant under $`P(S)`, for every non-zero polynomial $`P` with n
 coefficients. -/
 lemma aeval_mem_of_add (S : X →L[ℂ] X) (F : Set X) (hinv : IsInvariant S F) (hadd : F + F ⊆ F)
     (P : Polynomial ℕ) (hP : P ≠ 0) (u : X) (hu : u ∈ F) : (Polynomial.aeval S P) u ∈ F := by
-  have hadd' : ∀ a b, a ∈ F → b ∈ F → a + b ∈ F := fun a b ha hb => hadd ⟨a, ha, b, hb, rfl⟩
+  have hadd' : ∀ a b, a ∈ F → b ∈ F → a + b ∈ F := fun _ _ ha hb => hadd (Set.add_mem_add ha hb)
   have hnsmul : ∀ (a : ℕ), 1 ≤ a → ∀ v ∈ F, a • v ∈ F := by
     intro a ha v hv
     induction a, ha using Nat.le_induction with
@@ -244,7 +196,7 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
     (hinv : IsInvariant (lam • (1 : X →L[ℂ] X) + Q) F) (hadd : F + F ⊆ F) :
     F = ∅ ∨ F = {0} ∨ F = univ := by
   set S := lam • (1 : X →L[ℂ] X) + Q with hS
-  have hadd' : ∀ a b, a ∈ F → b ∈ F → a + b ∈ F := fun a b ha hb => hadd ⟨a, ha, b, hb, rfl⟩
+  have hadd' : ∀ a b, a ∈ F → b ∈ F → a + b ∈ F := fun _ _ ha hb => hadd (Set.add_mem_add ha hb)
   have hσS : spectrum ℂ S ⊆ {lam} := spectrum_translate Q hQ lam
   -- Step 1: `P(z) = q + m z^k + n z^{k+1}`, written as `P = P₀ + 1`
   obtain ⟨q, m, n, k, hq, hk, hPlam⟩ := exists_nat_poly_lt_one lam hlam
@@ -285,9 +237,7 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
   have hL1 : ∀ u ∈ F, L u - u ∈ F := fun u hu => by
     rw [hL₀, add_sub_cancel_right]
     exact aeval_mem_of_add S F hinv hadd P₀ hP₀0 u hu
-  have hLF : ∀ u ∈ F, L u ∈ F := fun u hu => by
-    rw [hL₀]
-    exact hadd' _ _ (aeval_mem_of_add S F hinv hadd P₀ hP₀0 u hu) hu
+  have hLF : ∀ u ∈ F, L u ∈ F := fun u hu => by simpa using hadd' _ _ (hL1 u hu) hu
   have hLinvF : IsInvariant L F := by rintro _ ⟨y, hy, rfl⟩; exact hLF y hy
   have hσL : spectrum ℂ L ⊆ {μ} := by
     rw [hLc, spectrum.map_polynomial_aeval]
@@ -306,11 +256,8 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
       rintro ⟨z, hz, hz0⟩
       rw [mem_singleton_iff.1 (hσS hz)] at hz0
       exact hh hz0
-    obtain ⟨w, hw⟩ := hhS
-    have hwinj : Function.Injective (Polynomial.aeval S h) := by
-      refine Function.LeftInverse.injective (g := ((↑w⁻¹ : X →L[ℂ] X) : X → X)) fun y => ?_
-      rw [← hw, ← mul_apply_eq_comp, Units.inv_mul]
-      rfl
+    have hwinj : Function.Injective (Polynomial.aeval S h) :=
+      (ContinuousLinearMap.isUnit_iff_bijective.1 hhS).1
     have hLfac : L = Q ^ (P.map (Nat.castRingHom ℂ)).rootMultiplicity lam
         * Polynomial.aeval S h := by
       rw [hLc]
@@ -383,7 +330,7 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
     simp only [hg, pow_zero, one_apply_eq_self]
     rw [show j + 1 + N = (j + N) + 1 by omega, pow_succ', mul_apply_eq_comp]
   -- `V_N` is invariant under `S`
-  have hVinv : ∀ N, ∀ y ∈ V N, S y ∈ V N := by
+  have hVinv : ∀ N, IsInvariant S (V N) := by
     intro N
     have hspan : Submodule.span ℝ (range (g N)) ≤
         (V N).comap ((S.restrictScalars ℝ : X →L[ℝ] X) : X →ₗ[ℝ] X) := by
@@ -400,14 +347,11 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
         · rw [← hgL]
           exact hgV N _
         · exact hgV N (⟨i, Finset.mem_range.1 hi⟩, j)
-    intro y hy
+    rintro _ ⟨y, hy, rfl⟩
     exact Submodule.topologicalClosure_minimal _ hspan
       ((Submodule.isClosed_topologicalClosure _).preimage (S.restrictScalars ℝ).continuous) hy
   -- `V_N = X`, by Corollary 3.6(a) for `S` and the vector `L^N x ≠ 0`
-  have hLS : Ltriv S := by
-    unfold Ltriv
-    rw [hS, Lat_smul_one_add]
-    exact hL
+  have hLS : Ltriv S := ltriv_smul_one_add hL lam
   have h0σ : (0 : ℂ) ∉ spectrum ℂ S := fun h => by
     have := mem_singleton_iff.1 (hσS h)
     rw [← this] at hlam
@@ -421,14 +365,7 @@ theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quas
       apply hLinj.iterate N
       rw [← pow_apply_eq_iterate, ← pow_apply_eq_iterate, ← hy, h0, map_zero]
     have hyV : y ∈ V N := by simpa [hg] using hgV N (⟨0, hPdeg⟩, 0)
-    have horb : orbit S y ⊆ V N := by
-      rintro _ ⟨n, rfl⟩
-      induction n with
-      | zero => simpa using hyV
-      | succ n ih =>
-        show (S ^ (n + 1)) y ∈ V N
-        rw [pow_succ', mul_apply_eq_comp]
-        exact hVinv N _ ih
+    have horb : orbit S y ⊆ V N := orbit_subset_of_invariant (hVinv N) hyV
     have hspan : orbitSpan S y = ⊤ := by
       have hmem : orbitSpan S y ∈ Lat S := by
         refine ⟨Submodule.isClosed_topologicalClosure _, ?_⟩
