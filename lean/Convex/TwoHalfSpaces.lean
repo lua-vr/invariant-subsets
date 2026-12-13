@@ -267,9 +267,8 @@ theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
   filter_upwards [Filter.eventually_lt_of_limsup_lt hrQ, eventually_ge_atTop 1] with n hn hn1
   have h1 : ‖T ^ n‖ ^ (1 / (n : ℝ)) < Q.toReal :=
     (ENNReal.ofReal_lt_iff_lt_toReal (by positivity) hQtop).1 hn
-  have h2 : ‖T ^ n‖ ≤ Q.toReal ^ n := by
-    have := pow_le_pow_left₀ (by positivity) h1.le n
-    rwa [one_div, Real.rpow_inv_natCast_pow (norm_nonneg _) (by omega)] at this
+  have h2 : ‖T ^ n‖ ≤ Q.toReal ^ n :=
+    (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) ENNReal.toReal_nonneg (by omega)).1 h1.le
   calc ‖x‖ = ‖(T ^ n) ((S ^ n) x)‖ := by rw [← hback n]
     _ ≤ ‖T ^ n‖ * ‖(S ^ n) x‖ := (T ^ n).le_opNorm _
     _ ≤ Q.toReal ^ n * ‖(S ^ n) x‖ := by gcongr

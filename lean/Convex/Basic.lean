@@ -17,6 +17,14 @@ open scoped ComplexConjugate NNReal ENNReal Pointwise
 
 noncomputable section
 
+lemma Real.rpow_one_div_natCast_le_iff {x y : ℝ} {n : ℕ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hn : n ≠ 0) :
+    x ^ (1 / n : ℝ) ≤ y ↔ x ≤ y ^ n := by
+  rw [one_div, Real.rpow_inv_le_iff_of_pos hx hy (by positivity), Real.rpow_natCast]
+
+lemma Real.le_rpow_one_div_natCast_iff {x y : ℝ} {n : ℕ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hn : n ≠ 0) :
+    x ≤ y ^ (1 / n : ℝ) ↔ x ^ n ≤ y := by
+  rw [one_div, Real.le_rpow_inv_iff_of_pos hx hy (by positivity), Real.rpow_natCast]
+
 namespace ConvexISP
 
 section Defs
@@ -345,14 +353,8 @@ lemma orbit_bounded_of_gelfandRadius_lt_one (S : X →L[𝕜] X) (h : gelfandRad
   have hle : ∀ n ≥ N, ‖S ^ n‖ ≤ 1 := by
     intro n hn
     obtain ⟨h1, h2⟩ := hN n hn
-    have h3 : ‖S ^ n‖ ^ (1 / (n : ℝ)) < 1 := by
-      have := (ENNReal.ofReal_lt_one).1 h1
-      exact this
-    by_contra hgt
-    push Not at hgt
-    have : (1 : ℝ) ≤ ‖S ^ n‖ ^ (1 / (n : ℝ)) :=
-      Real.one_le_rpow hgt.le (by positivity)
-    linarith
+    simpa using (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) zero_le_one (by omega)).1
+      (ENNReal.ofReal_lt_one.1 h1).le
   rw [isBounded_iff_forall_norm_le]
   refine ⟨‖x‖ + ∑ n ∈ Finset.range N, ‖(S ^ n) x‖, ?_⟩
   rintro _ ⟨n, rfl⟩

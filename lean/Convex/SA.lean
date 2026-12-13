@@ -348,9 +348,7 @@ theorem PowStar.quasinilpotent {T : X →L[𝕜] X} (hT : PowStar T) : Quasinilp
   have h1 : (1 : ℝ) ≤ (d : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hd1)
   have h2 : ‖T ^ d‖ ^ (1 / (d : ℝ)) ≤ ε :=
     (le_mul_of_one_le_left (by positivity) h1).trans hd.le
-  calc ‖T ^ d‖ = (‖T ^ d‖ ^ (1 / (d : ℝ))) ^ d := by
-        rw [one_div, Real.rpow_inv_natCast_pow (norm_nonneg _) (by omega)]
-    _ ≤ ε ^ d := pow_le_pow_left₀ (by positivity) h2 d
+  exact (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) hε.le (by omega)).1 h2
 
 /-- A criterion for (∗): it suffices that for every $`\varepsilon > 0` there is some $`d \ge 1`
 with $`d^2\|T^d\|^{1/d} < \varepsilon`. If $`T` is nilpotent, (∗) is clear. Otherwise the

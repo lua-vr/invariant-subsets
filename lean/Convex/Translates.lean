@@ -57,10 +57,7 @@ lemma tendsto_atTop_of_root (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (L : ℝ) 
   have hev : ∀ᶠ n : ℕ in atTop, ((1 + L) / 2) ^ n ≤ a n := by
     filter_upwards [h.eventually (lt_mem_nhds (show (1 + L) / 2 < L by linarith)),
       eventually_ge_atTop 1] with n hn hn1
-    have hn0 : n ≠ 0 := by omega
-    have := Real.rpow_inv_natCast_pow (ha n) hn0
-    rw [← this, ← one_div]
-    exact pow_le_pow_left₀ (by linarith) hn.le n
+    exact (Real.le_rpow_one_div_natCast_iff (by linarith) (ha n) (by omega)).1 hn.le
   exact tendsto_atTop_mono' _ hev (tendsto_pow_atTop_atTop_of_one_lt hq)
 
 end Generic

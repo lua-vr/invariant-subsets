@@ -306,13 +306,8 @@ theorem Quasinilpotent.tendsto_pow_apply {Q : X →L[𝕜] X} (hQ : Quasinilpote
   have hev : ∀ᶠ n : ℕ in atTop, ‖(Q ^ n) x‖ ≤ (1 / 2 : ℝ) ^ n * ‖x‖ := by
     filter_upwards [hQ.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num)),
       eventually_ge_atTop 1] with n hn h1
-    have e : ‖Q ^ n‖ = (‖Q ^ n‖ ^ (1 / (n : ℝ))) ^ n := by
-      rw [one_div, Real.rpow_inv_natCast_pow (norm_nonneg _) (by omega)]
-    calc ‖(Q ^ n) x‖ ≤ ‖Q ^ n‖ * ‖x‖ := (Q ^ n).le_opNorm x
-      _ ≤ (1 / 2 : ℝ) ^ n * ‖x‖ := by
-        gcongr
-        rw [e]
-        exact pow_le_pow_left₀ (Real.rpow_nonneg (norm_nonneg _) _) hn.le n
+    grw [(Q ^ n).le_opNorm x,
+      (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) (by norm_num) (by omega)).1 hn.le]
   have hlim : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n * ‖x‖) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).mul_const ‖x‖

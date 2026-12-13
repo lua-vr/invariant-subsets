@@ -175,12 +175,9 @@ lemma summable_norm_pow_apply (T : X →L[ℂ] X) (μ : ℂ) (hσ : spectrum ℂ
   have h1 := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius T
   have hev : ∀ᶠ n : ℕ in atTop, ‖(T ^ n) x‖ ≤ q ^ n * ‖x‖ := by
     filter_upwards [h1.eventually (gt_mem_nhds hrad), eventually_ge_atTop 1] with n hn hn1
-    have hn0 : n ≠ 0 := by omega
     have h2 : ‖T ^ n‖ ^ (1 / (n : ℝ)) < q := (ENNReal.ofReal_lt_ofReal_iff hq0).1 hn
-    have h3 : ‖T ^ n‖ ≤ q ^ n := by
-      rw [← Real.rpow_inv_natCast_pow (norm_nonneg (T ^ n)) hn0, ← one_div]
-      exact pow_le_pow_left₀ (Real.rpow_nonneg (norm_nonneg _) _) h2.le n
-    exact ((T ^ n).le_opNorm x).trans (mul_le_mul_of_nonneg_right h3 (norm_nonneg _))
+    grw [(T ^ n).le_opNorm x,
+      (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) hq0.le (by omega)).1 h2.le]
   refine Summable.of_norm_bounded_eventually_nat
     ((summable_geometric_of_lt_one hq0.le hq2).mul_right ‖x‖) ?_
   filter_upwards [hev] with n hn

@@ -94,14 +94,9 @@ theorem Quasinilpotent.exists_bound {Q : X →L[𝕜] X} (hQ : Quasinilpotent Q)
     (hε : 0 < ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ k, ‖Q ^ k‖ ≤ C * ε ^ k := by
   have hev : ∀ᶠ n : ℕ in atTop, ‖Q ^ n‖ ^ (1 / (n : ℝ)) < ε := hQ.eventually (gt_mem_nhds hε)
   obtain ⟨N, hN⟩ := eventually_atTop.mp hev
-  have hlarge : ∀ n, max N 1 ≤ n → ‖Q ^ n‖ ≤ ε ^ n := by
-    intro n hn
-    have hn0 : n ≠ 0 := by have := le_of_max_le_right hn; omega
-    have h1 := (hN n (le_of_max_le_left hn)).le
-    have h2 : (‖Q ^ n‖ ^ (1 / (n : ℝ))) ^ n = ‖Q ^ n‖ := by
-      rw [one_div]; exact Real.rpow_inv_natCast_pow (norm_nonneg _) hn0
-    rw [← h2]
-    exact pow_le_pow_left₀ (by positivity) h1 n
+  have hlarge : ∀ n, max N 1 ≤ n → ‖Q ^ n‖ ≤ ε ^ n := fun n hn =>
+    (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) hε.le (by omega)).1
+      (hN n (le_of_max_le_left hn)).le
   refine ⟨∑ k ∈ Finset.range (max N 1), ‖Q ^ k‖ / ε ^ k + 1, by positivity, fun k => ?_⟩
   have hs0 : 0 ≤ ∑ k ∈ Finset.range (max N 1), ‖Q ^ k‖ / ε ^ k :=
     Finset.sum_nonneg fun _ _ => by positivity
