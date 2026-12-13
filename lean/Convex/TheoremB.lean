@@ -919,49 +919,15 @@ theorem PowStar.lmul {T : X →L[𝕜] X} (hT : PowStar T) :
   exact norm_lmul_le _
 
 /-- If $`\dim X \ge 2` and $`\operatorname{Lat}(T)` is trivial, then $`Y_x = X` for every
-$`x \ne 0`: $`Y_x` is a closed invariant subspace, and $`Y_x = \{0\}` would give $`Tx = 0`, so that
-$`\ker T` and then $`\mathbb{F}x` would be non-trivial invariant subspaces. -/
+$`x \ne 0`: $`Y_x` is a closed invariant subspace, and $`Y_x = \{0\}` would give $`Tx = 0`,
+contradicting the injectivity of $`T`. -/
 theorem orbitTail_eq_top (hdim : 2 ≤ Module.rank 𝕜 X) {T : X →L[𝕜] X} (hL : Ltriv T) {x : X}
     (hx : x ≠ 0) : orbitTail T x = ⊤ := by
-  rw [Ltriv] at hL
-  have htriv : ∀ W : Submodule 𝕜 X, W ∈ Lat T → W = ⊥ ∨ W = ⊤ := fun W hW => by
-    have := hL ▸ hW
-    simpa using this
   have hY : orbitTail T x ∈ Lat T :=
     ⟨isClosed_orbitTail T x, by rintro _ ⟨y, hy, rfl⟩; exact apply_mem_orbitTail hy⟩
-  refine (htriv _ hY).resolve_left fun hbot => ?_
-  have hTx : T x = 0 := by
-    have := apply_self_mem_orbitTail T x
-    rw [hbot] at this
-    simpa using this
-  have hkerLat : LinearMap.ker (T : X →ₗ[𝕜] X) ∈ Lat T := by
-    refine ⟨T.isClosed_ker, ?_⟩
-    rintro _ ⟨y, hy, rfl⟩
-    have hy' : T y = 0 := hy
-    show T (T y) = 0
-    rw [hy', map_zero]
-  have hker : LinearMap.ker (T : X →ₗ[𝕜] X) = ⊤ := by
-    rcases htriv _ hkerLat with h | h
-    · exfalso
-      apply hx
-      have : x ∈ LinearMap.ker (T : X →ₗ[𝕜] X) := hTx
-      rw [h] at this
-      simpa using this
-    · exact h
-  have hspanLat : Submodule.span 𝕜 {x} ∈ Lat T := by
-    refine ⟨Submodule.isClosed_of_finiteDimensional _, ?_⟩
-    rintro _ ⟨y, -, rfl⟩
-    have hy : y ∈ LinearMap.ker (T : X →ₗ[𝕜] X) := hker ▸ Submodule.mem_top
-    have hy' : T y = 0 := hy
-    rw [hy']
-    exact Submodule.zero_mem _
-  rcases htriv _ hspanLat with h | h
-  · exact hx (Submodule.span_singleton_eq_bot.mp h)
-  · have h1 : Module.rank 𝕜 (Submodule.span 𝕜 ({x} : Set X)) ≤ 1 :=
-      (rank_span_le _).trans (by simp)
-    rw [h, rank_top] at h1
-    have h2 : (2 : Cardinal) ≤ 1 := hdim.trans h1
-    exact absurd h2 (by norm_num)
+  rw [hL] at hY
+  refine hY.resolve_left fun hbot => hx (injective_of_ltriv hdim hL ?_)
+  simpa [hbot] using apply_self_mem_orbitTail T x
 
 lemma image_powHull_add_univ (lam : 𝕜) (x : X) :
     (fun c : 𝕜 => c • x) '' powHull lam + (univ : Set X) = univ :=
