@@ -1,16 +1,17 @@
 /-
-The tower of `subset.tex`, §4.b (`sec:schedule`), as an abstract record.
+The tower of `overleaf/subset.tex`, §5.b (`sec:schedule`), as an abstract record.
 
-`Subset.Tower` bundles the data of §4.b together with the properties (T1)–(T6) of the Lemma
-"Properties of the steps", in the generality of Remark `rem:other-steps`: the conversion steps enter
-only through (T1)–(T4) and (T6), with numbers `η' (n+1)` and `Pi (n+1)` (the paper's `Π_{n+1}`; `Π` is a reserved token).
+`Subset.Tower` bundles the data of §5.b together with the properties (T1)–(T6) of Lemma 5.2
+(`lem:steps`), in a slightly greater generality: the conversion steps enter only through (T1)–(T4)
+and (T6), with numbers `η' (n+1)` and `Pi (n+1)` (`Π` is a reserved token). The towers of the paper,
+where (T6) holds with `η' (n+1) = η (n+1)`, are `Subset.SharpTower` (`Subset/SharpTower.lean`).
 
 Choices made here (see the docstring of `Tower`):
 * the base block `(K₀, T₀, e₀) = (ℂ, 0, 1)` is recorded up to unitary equivalence, as
   `finrank ℂ (K 0) = 1`, `T 0 = 0`, `‖e 0‖ = 1`, and `θ 0 = 1`;
 * `d n` is not a field: it is `finrank ℂ (K n)`;
 * `η 0`, `ν 0`, `η' 0`, `Π 0` have no meaning (the paper only has `η_{n+1}` etc.);
-* the consequences (4.2) `eq:rl-spill`, (4.3) `eq:rl-norm` of (T1)+(T2) and the bound for `‖T_n‖` are
+* the consequences (5.2) `eq:rl-spill`, (5.3) `eq:rl-norm` of (T1)+(T2) and the bound for `‖T_n‖` are
   derived lemmas (`Subset/TowerLemmas.lean`), not fields;
 * the summation bound of (T4) is stated for all finite partial sums `Σ_{n₀+2 ≤ j < N} ν_j`
   (equivalent to the bound for the series, as `ν_j > 0`).
@@ -28,12 +29,12 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-- A *tower* (`subset.tex`, §4.b): blocks `(K_n, T_n, e_n)` of dimensions `d_n = dim K_n`, isometries
+/-- A *tower* (§5.b): blocks `(K_n, T_n, e_n)` of dimensions `d_n = dim K_n`, isometries
 `V_n : K_n → K_{n+1}`, comparison operators `D_n` on `K_{n+1}`, operators `W_n^± : K_{n+1} → K_n`,
 a non-increasing sequence `τ_n ∈ (0, 1]`, tolerances `η_{n+1} ∈ (0, 2^{-n-1}]`, numbers
 `θ_n ∈ (0, 1]`, `ν_{n+1} > 0`, `μ_n > 0` (meaningful for `n ≡ 1 mod 3`), and at the conversion levels
 `n ≡ 2 mod 3` targets `q_n` with `deg q_n < d_n`, row lengths `c_n` and numbers `η'_{n+1}`, `Π_{n+1}`;
-with the properties (T1)–(T6) of the Lemma "Properties of the steps" and `d_{n+1} ≥ 2 d_n`.
+with the properties (T1)–(T6) of Lemma 5.2 and `d_{n+1} ≥ 2 d_n`.
 The tests are `𝒯_n = Tests (T n) (θ n)` (`Tower.tests`). -/
 structure Tower where
   /-- the spaces `K_n` -/

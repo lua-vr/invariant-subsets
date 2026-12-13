@@ -1,6 +1,6 @@
 /-
 Consequences of the output of the separation step (`Subset.SepOut`) in the form in which they enter a
-tower (`subset.tex`, §4.b, separation steps): `V = (J₋ + J₊)/√2`, `W^± = √2 J_±†`.
+tower (`overleaf/subset.tex`, §5.b, separation steps): `V = (J₋ + J₊)/√2`, `W^± = √2 J_±†`.
 
 * `SepOut.range_V_sup_range_Vt` : `V K ⊕ Ṽ K = J₋ K ⊕ J₊ K`;
 * `SepOut.Wp_V`, `SepOut.Wm_V`, `SepOut.pyth` : (T3) (`J_±† J_∓ = 0` and Bessel's inequality);

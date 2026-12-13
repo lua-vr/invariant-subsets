@@ -1,12 +1,12 @@
 /-
-Common definitions for the formalization of the main text of
-C. Badea, "A Hilbert space operator with every non-zero vector hypercyclic" (`subset.tex`).
+Common definitions for the formalization of `overleaf/subset.tex` (Badea, Calderaro, Noor,
+Viana Reis, "A Hilbert space counterexample to the invariant subset problem").
 
 * `Subset.IsBlock t e`      : a block `(K, t, e)` (§2.a);
 * `Subset.dnorm p`          : `‖p‖_𝔻 = max_{|z| ≤ 1} |p(z)|`; the coefficient norm `|p|₁` is `IspMinimal.l1`;
-* `Subset.Tests t θ`        : the set of tests `𝒯_θ(K, t)` (§4.a);
-* `Subset.IsTruncShifts`    : "on `Mᗮ`, `A` is an orthogonal sum of truncated shifts" (§1.d, §2.c);
-* `Subset.compression M A`  : the compression `P_M A|_M`;
+* `Subset.Tests t θ`        : the set of tests `𝒯_θ(K, t)` (§5.a);
+* `Subset.IsTruncShifts`    : "on `Mᗮ`, `A` is an orthogonal sum of truncated shifts" (§1.c, §2.c);
+* `Subset.compression M A`  : the compression `P_M A|_M` (§1.c);
 * `Subset.traceNorm`        : the trace norm `‖C‖₁`, defined as the nuclear norm.
 -/
 

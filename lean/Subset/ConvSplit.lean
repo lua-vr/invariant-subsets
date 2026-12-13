@@ -1,15 +1,6 @@
 /-
-Existence of towers (`subset.tex`, §4.a–§4.b):
-
-* `Subset.conv_split_of_low_comp` : the proof of `lem:conv-split`, tests across a conversion step;
-* `Subset.exists_tower`       : the towers constructed in §4.b (`sec:schedule`) exist, for every
-  non-increasing sequence `τ_n ∈ (0, 1]` and every rule for the targets.
-
-The recursion (`Construction.Level`, `Construction.Link`, `Construction.exists_next`) follows
-`Hyp/Construction.lean`. A level records the block `(K_n, T_n, e_n)`, `θ_n` and the running minimum
-`μ̄_n`; a link records the data of the step and the properties (T1)–(T6) for it. The budget (4.1)
-`eq:budget` is met by choosing `λ_n` and then `η_{n+1}`:
-`ν_{n+1} ≤ 2^{-n-3} μ̄_n`, and `6 θ_{n+1} ≤ 2^{-n-4} μ̄_n` if `n ≡ 1 mod 3`.
+The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step) of `overleaf/subset.tex`
+(`conv_split_of_low_comp`), and properties of `conjIso J A = J A J†` used in the construction of §5.b.
 -/
 
 import Subset.Tower

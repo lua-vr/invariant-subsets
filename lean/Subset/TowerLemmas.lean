@@ -1,8 +1,8 @@
 /-
-Consequences of (T1) and (T2) in a tower (`subset.tex`, Lemma "Properties of the steps"):
+Consequences of (T1) and (T2) in a tower (`overleaf/subset.tex`, Lemma 5.2 `lem:steps`):
 
-* `Tower.rl_spill`, `Tower.rl_spill_adj` : (4.2) `eq:rl-spill`;
-* `Tower.rl_norm`                        : (4.3) `eq:rl-norm`;
+* `Tower.rl_spill`, `Tower.rl_spill_adj` : (5.2) `eq:rl-spill`;
+* `Tower.rl_norm`                        : (5.3) `eq:rl-norm`;
 * `Tower.norm_T_le`                      : `‖T_n‖ ≤ 1 + τ₀ + Σ_{j ≤ n} η_j`.
 
 They are derived from the fields of `Subset.Tower` as in the paper's proof: `p(D_n) V_n = V_n p(T_n)`,
@@ -344,7 +344,7 @@ theorem norm_aeval_D_le (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   rw [Submodule.bot_orthogonal_eq_top]
   exact Submodule.mem_top
 
-/-- (4.2) `eq:rl-spill`, first part: `‖p(T_{n+1}) V_n − V_n p(T_n)‖ ≤ η_{n+1} |p|₁` for `deg p ≤ d_n`. -/
+/-- (5.2) `eq:rl-spill`, first part: `‖p(T_{n+1}) V_n − V_n p(T_n)‖ ≤ η_{n+1} |p|₁` for `deg p ≤ d_n`. -/
 theorem rl_spill (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T (n + 1)) p ∘L (𝔗.V n).toContinuousLinearMap
       - (𝔗.V n).toContinuousLinearMap ∘L aeval (𝔗.T n) p‖ ≤ 𝔗.η (n + 1) * l1 p := by
@@ -355,7 +355,7 @@ theorem rl_spill (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   calc _ ≤ 𝔗.η (n + 1) * l1 p * 1 := mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
     _ = _ := mul_one _
 
-/-- (4.2) `eq:rl-spill`, second part: `‖p(T_{n+1})† V_n − V_n p(T_n)†‖ ≤ η_{n+1} |p|₁`. -/
+/-- (5.2) `eq:rl-spill`, second part: `‖p(T_{n+1})† V_n − V_n p(T_n)†‖ ≤ η_{n+1} |p|₁`. -/
 theorem rl_spill_adj (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖adjoint (aeval (𝔗.T (n + 1)) p) ∘L (𝔗.V n).toContinuousLinearMap
       - (𝔗.V n).toContinuousLinearMap ∘L adjoint (aeval (𝔗.T n) p)‖ ≤ 𝔗.η (n + 1) * l1 p := by
@@ -367,7 +367,7 @@ theorem rl_spill_adj (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   calc _ ≤ 𝔗.η (n + 1) * l1 p * 1 := mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
     _ = _ := mul_one _
 
-/-- (4.3) `eq:rl-norm`: `‖p(T_{n+1})‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + η_{n+1}|p|₁` for `deg p ≤ d_n`. -/
+/-- (5.3) `eq:rl-norm`: `‖p(T_{n+1})‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + η_{n+1}|p|₁` for `deg p ≤ d_n`. -/
 theorem rl_norm (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T (n + 1)) p‖ ≤
       max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) + 𝔗.η (n + 1) * l1 p := by
@@ -387,7 +387,7 @@ theorem τ_le_τ_zero (n : ℕ) : 𝔗.τ n ≤ 𝔗.τ 0 := by
 theorem τ_antitone {n m : ℕ} (h : n ≤ m) : 𝔗.τ m ≤ 𝔗.τ n :=
   antitone_nat_of_succ_le 𝔗.τ_anti h
 
-/-- `‖T_n‖ ≤ 1 + τ₀ + Σ_{j ≤ n} η_j` (the sum over `1 ≤ j ≤ n`): (4.3) for `p(z) = z`, by induction. -/
+/-- `‖T_n‖ ≤ 1 + τ₀ + Σ_{j ≤ n} η_j` (the sum over `1 ≤ j ≤ n`): (5.3) for `p(z) = z`, by induction. -/
 theorem norm_T_le (n : ℕ) : ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηSum n := by
   induction n with
   | zero =>

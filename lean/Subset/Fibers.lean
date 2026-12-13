@@ -1,6 +1,7 @@
 /-
 The finite-dimensional part of the proof of the universal cyclicity proposition
-(`prop:universal-cyclicity`, `subset.tex` §4.d): random paths and the tree replacement.
+(Proposition 5.5, `prop:universal-cyclicity`, `overleaf/subset.tex` §5.d): random paths and the tree
+replacement.
 
 Adaptation of `Hyp/GFibers.lean` to `Subset.Tower`. The expectation over the paths
 `ω = (ω_{n₀+1}, …, ω_{N-1})` is the normalized sum over `Fin k → Bool` (`true ↦ +`, `false ↦ -`).

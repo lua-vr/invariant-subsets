@@ -1,6 +1,7 @@
 /-
-Proposition 3.1 (`prop:sep-step`, two-ended separation) of `subset.tex`, in abstract form: for every block
-and all admissible parameters there is an output `Subset.SepOut` (see `Subset/StepSpec.lean`).
+The proof of Proposition 3.1 (`prop:sep-step`, two-ended separation) of `overleaf/subset.tex`, with
+its output bundled as `Subset.SepOut` (see `Subset/StepSpec.lean`; the proposition in the form of the
+paper is `Subset.separation`, `Subset/Separation.lean`).
 
 The proof follows the five steps of the paper:
 * Step 1 (the grid) and Step 2 (the boundary sum): `Subset/SepGrid.lean`;
@@ -8,7 +9,7 @@ The proof follows the five steps of the paper:
 * Step 4 (splitting, part (d)): `Subset/SepSplit.lean`;
 * Step 5 (reach, part (e)): `Subset/SepReach.lean`.
 Here the parts are assembled (`SepParams.sepOut`) and the numbers `u` and `P` are chosen
-(`exists_sepParams`, `exists_sepOut`).
+(`exists_sepParams`).
 -/
 
 import Subset.SepSplit

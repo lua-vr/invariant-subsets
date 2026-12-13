@@ -102,7 +102,7 @@ theorem SepParams.isSeparation (h : SepParams t e τ lam u P) {η : ℝ} (hη0 :
   have hL := h.low hP hη hη1
   have hS := h.splitHyp hη0 hη1 hP hη hC₂ (h.block.norm_pow_le_lowB (by linarith [h.τ_pos]))
     (le_max_left _ _)
-  -- the output of the first version, for its derived statements
+  -- the record `SepOut` of the same grid, for its derived statements
   let O := h.sepOut hη0 hη1 hP le_rfl hη hC₂
   exact
   { finrank_E := (sepGrid t e τ lam u P).finrank_E

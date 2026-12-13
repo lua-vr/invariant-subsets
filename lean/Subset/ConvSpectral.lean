@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows": the bound
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows": the bound
 `‖L^k‖ ≤ C_b b^k` for `L = q(F) Π_d` and every `b > |q(0)|`, from the spectral radius formula.
 
 * `exists_norm_pow_le_of_spectralRadius_lt`: in a complex Banach algebra, `r(a) < b` gives

@@ -1,5 +1,5 @@
 /-
-§2 "Row grids" of `subset.tex`, part 2 (§2.c): the comparison operator `D`, the boundary sum `β`,
+§2 "Row grids" of `overleaf/subset.tex`, part 2 (§2.c): the comparison operator `D`, the boundary sum `β`,
 the estimate (2.7) for `S - D` (rank and trace norm), and Lemma 2.2 (low powers).
 
 * `Grid.D` (defined in `Subset/Grid.lean`): `J_r t J_r^*` on each copy head, the truncated shift of

@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift", second part:
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift", second part:
 the Cauchy–Schwarz step on the intermediate heads and (4.6) `eq:taper-error`.
 -/
 

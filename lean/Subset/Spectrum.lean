@@ -1,15 +1,13 @@
 /-
-The spectrum of the limit operator (`subset.tex`, §6.b, Proposition 6.1 `prop:spectrum`).
+The Fredholm essential spectrum (`overleaf/subset.tex`, §1.c), with the facts about it used in the
+proof of Proposition 5.7 (`prop:tower-spectrum`, `Subset/SharpLimit.lean`):
 
-* `IsFredholm`, `IsSemiFredholm`, `essSpectrum`, `lreSpectrum` : the notions of the Conventions (§1.c),
-  which are not in Mathlib;
-* `Tower.SpecHyp`                        : the hypotheses of Proposition 6.1;
-* `Tower.IsLimitOp.spectrum_subset`      : `r(T) ≤ 1`;
-* `Tower.IsLimitOp.approx_eigen`         : weakly null approximate eigenvectors for `T` and `T†`;
-* `Tower.IsLimitOp.injective_denseRange` : `T − z`, `T† − z̄` are injective with dense range;
-* `Tower.IsLimitOp.spectrum_eq`          : `σ(T) = σ_ess(T) = σ_lre(T) = closed unit disc`;
-* `Tower.IsLimitOp.spectral_lower`       : (6.2) `eq:spectral-lower`;
-* `Tower.IsStandard.specHyp`             : a standard tower satisfies the hypotheses.
+* `IsFredholm`, `essSpectrum`        : the notions of the conventions (§1.c), which are not in Mathlib;
+* `essSpectrum_subset_spectrum`      : `σ_ess(A) ⊆ σ(A)`;
+* `not_weaklyNull_of_closedRange_ker` : an operator with closed range and finite-dimensional kernel
+  does not map a weakly null sequence of unit vectors to a norm-null sequence;
+* `Tower.weaklyNull_of_orth`         : unit vectors `x_j ⊥ ι_{n_j} K_{n_j}` with `n_j ≥ j` tend
+  weakly to `0`.
 -/
 
 import Subset.GapShift
@@ -114,7 +112,7 @@ theorem exists_preimage_bound (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A))
   exact ⟨x, congrArg Subtype.val hx, hxn⟩
 
 /-- An operator with closed range and finite-dimensional kernel cannot map a weakly null sequence of
-unit vectors to a norm-null sequence (proof of Proposition 6.1). -/
+unit vectors to a norm-null sequence (proof of Proposition 5.7). -/
 theorem not_weaklyNull_of_closedRange_ker (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A))
     (hfin : FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H))) (u : ℕ → H)
     (hu : ∀ j, ‖u j‖ = 1) (hw : WeaklyNull u) (h0 : Tendsto (fun j => A (u j)) atTop (𝓝 0)) :

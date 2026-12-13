@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, eq. (4.2) `eq:qF`: for the truncated shift `F` of weight `1` on `ℂ^h` and every
+§4 of `overleaf/subset.tex`, eq. (4.2) `eq:qF`: for the truncated shift `F` of weight `1` on `ℂ^h` and every
 polynomial `q`, `‖q(F)‖ ≤ ‖q‖_𝔻`.
 
 The paper identifies `ℂ^h` with the span of `1, z, …, z^{h-1}` in `L²(𝕋)`, so that `q(F)` is a compression

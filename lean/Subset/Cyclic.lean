@@ -1,5 +1,5 @@
 /-
-Universal cyclicity (`prop:universal-cyclicity`, `subset.tex` §4.d).
+Universal cyclicity (Proposition 5.5, `prop:universal-cyclicity`, `overleaf/subset.tex` §5.d).
 
 * `Tower.IsLimitOp.limit_step`          : the estimate of "Passage to `T`":
   `Re⟨q_N(T) x, y⟩ ≥ μ/4 − η̃_N − 3(‖(I − P_N)x‖ + ‖(I − P_N)y‖)`;
@@ -93,7 +93,7 @@ namespace Tower
 variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- For a test `q ∈ 𝒯_N`: `‖q(T)‖ ≤ 3`, by (4.5), since `deg q < d_N` and `|q|₁ ≤ 1`. -/
+/-- For a test `q ∈ 𝒯_N`: `‖q(T)‖ ≤ 3`, by (5.6), since `deg q < d_N` and `|q|₁ ≤ 1`. -/
 theorem IsLimitOp.norm_test_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (N : ℕ) (q : ℂ[X])
     (hq : q ∈ 𝔗.tests N) : ‖aeval T q‖ ≤ 3 := by
   obtain ⟨-, hqd, hql, hqn⟩ := hq

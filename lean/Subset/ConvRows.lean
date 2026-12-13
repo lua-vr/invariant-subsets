@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows":
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows":
 the maps `Υ_s, Δ_s : ℂ^h → E` (`h = d + l`), the recursion `Υ_s = w_s Υ_{s-1} q(F) Π_d + Δ_s`,
 the bounds `‖Δ_s‖ ≤ G_s`, `‖Υ_0‖ ≤ κ' + 1` under (4.3) `eq:eps-small`, and (4.4) `eq:K1`.
 -/

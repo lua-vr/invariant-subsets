@@ -1,13 +1,14 @@
 /-
-The limit operator of a tower (`subset.tex`, §4.c): Proposition 4.3 (`prop:limit`), parts (a) and (b).
+The limit operator of a tower (`overleaf/subset.tex`, §5.c): Proposition 5.3 (`prop:limit`), parts
+(a) and (b).
 
 The limit space `H` is any complete inner product space with isometries `ι n : K n → H` such that
 `ι (n+1) ∘ V n = ι n` and `⋃ ι n (K n)` is dense: `IspMinimal.IsEmbed 𝔗.V ι`. Such `ι` exist in
 `ℓ²(ℕ, ℂ)` (`Tower.exists_embed`). The projections are `P_n = ι_n ι_n†`.
 
 * `Tower.IsLimitOp ι T`  : `ι_n T_n ι_n† → T` strongly-*;
-* `Tower.limit_a`        : Proposition 4.3(a);
-* `Tower.IsLimitOp.transfer`, `.transfer_adj`, `.transfer_norm` : Proposition 4.3(b), (4.4) and (4.5).
+* `Tower.limit_a`        : Proposition 5.3(a);
+* `Tower.IsLimitOp.transfer`, `.transfer_adj`, `.transfer_norm` : Proposition 5.3(b), (5.5) and (5.6).
 
 The generic part (strong limits of compressions `ι_m B_m ι_m†` of operators `B_m` on `K_m`) is applied to
 `B_m = T_m` and to `B_m = T_m†`; it adapts `Hyp/GLimitOp.lean`.
@@ -373,7 +374,7 @@ theorem IsLimitOp.norm_le {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[�
 
 variable (𝔗)
 
-/-- `T_{m+1} V_m − V_m T_m` and its adjoint analogue: (4.2) for `p(z) = z`, pointwise. -/
+/-- `T_{m+1} V_m − V_m T_m` and its adjoint analogue: (5.2) for `p(z) = z`, pointwise. -/
 theorem inter_apply (m : ℕ) (w : 𝔗.K m) :
     ‖𝔗.T (m + 1) (𝔗.V m w) - 𝔗.V m (𝔗.T m w)‖ ≤ 𝔗.η (m + 1) * ‖w‖ := by
   have h := 𝔗.rl_spill m X (by rw [natDegree_X]; exact 𝔗.d_pos m)
@@ -388,7 +389,7 @@ theorem inter_adj_apply (m : ℕ) (w : 𝔗.K m) :
   rw [aeval_X, aeval_X, hl, mul_one] at h
   exact ContinuousLinearMap.le_of_opNorm_le _ h w
 
-/-- **Proposition 4.3(a)** (`prop:limit`). The operators `ι_n T_n ι_n†` converge strongly-* to an
+/-- **Proposition 5.3(a)** (`prop:limit`). The operators `ι_n T_n ι_n†` converge strongly-* to an
 operator `T` on `H`, the limit operator of the tower, and `‖T‖ ≤ sup_n ‖T_n‖ ≤ 1 + τ₀ + η̃₀`. -/
 theorem limit_a (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hι : IsEmbed 𝔗.V ι) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimitOp ι T ∧
@@ -417,7 +418,7 @@ section Transfer
 
 variable {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- **Proposition 4.3(b)**, (4.4) `eq:transfer`, first part: for `deg p ≤ d_n`,
+/-- **Proposition 5.3(b)**, (5.5) `eq:transfer`, first part: for `deg p ≤ d_n`,
 `‖p(T) ι_n − ι_n p(T_n)‖ ≤ η̃_n |p|₁`. -/
 theorem IsLimitOp.transfer (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
@@ -429,7 +430,7 @@ theorem IsLimitOp.transfer (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
     (l1_nonneg p) (fun m hm w => ?_) u
   exact ContinuousLinearMap.le_of_opNorm_le _ (𝔗.rl_spill m p (hp.trans (𝔗.d_mono hm))) w
 
-/-- **Proposition 4.3(b)**, (4.4) `eq:transfer`, second part: for `deg p ≤ d_n`,
+/-- **Proposition 5.3(b)**, (5.5) `eq:transfer`, second part: for `deg p ≤ d_n`,
 `‖p(T)† ι_n − ι_n p(T_n)†‖ ≤ η̃_n |p|₁`. -/
 theorem IsLimitOp.transfer_adj (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
@@ -447,7 +448,7 @@ theorem IsLimitOp.transfer_adj (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι
     exact ContinuousLinearMap.le_of_opNorm_le _ (𝔗.rl_spill_adj m p (hp.trans (𝔗.d_mono hm))) w
 
 omit [CompleteSpace H] in
-/-- Iterating (4.3): for `n ≤ m` and `deg p ≤ d_n`,
+/-- Iterating (5.3): for `n ≤ m` and `deg p ≤ d_n`,
 `‖p(T_m)‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + (η̃_n − η̃_m)|p|₁`. -/
 theorem norm_aeval_chain (𝔗 : Tower) (n m : ℕ) (hm : n ≤ m) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T m) p‖ ≤
@@ -468,7 +469,7 @@ theorem norm_aeval_chain (𝔗 : Tower) (n m : ℕ) (hm : n ≤ m) (p : ℂ[X]) 
         (𝔗.ηTail n - 𝔗.ηTail m) * l1 p + 𝔗.η (m + 1) * l1 p := by rw [h5]; ring
     linarith
 
-/-- **Proposition 4.3(b)**, (4.5) `eq:transfer-norm`: for `deg p ≤ d_n`,
+/-- **Proposition 5.3(b)**, (5.6) `eq:transfer-norm`: for `deg p ≤ d_n`,
 `‖p(T)‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + η̃_n |p|₁`. -/
 theorem IsLimitOp.transfer_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
@@ -479,13 +480,13 @@ theorem IsLimitOp.transfer_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp �
     mul_le_mul_of_nonneg_right (by have := 𝔗.ηTail_nonneg m; linarith) (l1_nonneg p)
   linarith
 
-/-- Pointwise form of (4.4). -/
+/-- Pointwise form of (5.5). -/
 theorem IsLimitOp.transfer_apply (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) (u : 𝔗.K n) :
     ‖aeval T p (ι n u) - ι n (aeval (𝔗.T n) p u)‖ ≤ 𝔗.ηTail n * l1 p * ‖u‖ :=
   ContinuousLinearMap.le_of_opNorm_le _ (hT.transfer hι n p hp) u
 
-/-- Pointwise form of (4.4), adjoints. -/
+/-- Pointwise form of (5.5), adjoints. -/
 theorem IsLimitOp.transfer_adj_apply (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) (u : 𝔗.K n) :
     ‖adjoint (aeval T p) (ι n u) - ι n (adjoint (aeval (𝔗.T n) p) u)‖ ≤ 𝔗.ηTail n * l1 p * ‖u‖ :=

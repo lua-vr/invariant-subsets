@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`: Proposition 4.1 (`prop:conversion`) for the concrete tapered grid
+§4 of `overleaf/subset.tex`: Proposition 4.1 (`prop:conversion`) for the concrete tapered grid
 `convGrid t e q ϑ τ Γ m γ c`: "The choice of the parameters" and the assertions (a)–(d).
 
 * `ConvGridOut t e q ϑ τ η ξ Γ m γ c` : the assertions (a)–(d) for the tapered grid;
@@ -70,18 +70,18 @@ structure ConvGridOut (η ξ : ℝ) : Prop where
     ≤ 2 * m + 1
   /-- (b) `‖S - D‖₁ ≤ ξ` -/
   traceNorm_le : traceNorm ((𝔊).S - (𝔊).D) ≤ ξ
-  /-- (b), (2.8) -/
-  low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval (𝔊).S p - aeval (𝔊).D p‖ ≤ η * l1 p
   /-- (b), (2.9) -/
+  low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval (𝔊).S p - aeval (𝔊).D p‖ ≤ η * l1 p
+  /-- (b), (2.10) -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval (𝔊).S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.10) -/
+  /-- (b), (2.11) -/
   low_inter : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval (𝔊).S p ∘L (𝔊).J 0 - (𝔊).J 0 ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.10), adjoints -/
+  /-- (b), (2.11), adjoints -/
   low_inter_adj : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval (𝔊).S p) ∘L (𝔊).J 0 - (𝔊).J 0 ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.11) with the single copy head `JK` -/
+  /-- (b), (2.12) with the single copy head `JK` -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval (𝔊).S p - (𝔊).J 0 ∘L aeval t p ∘L adjoint ((𝔊).J 0)‖ ≤ (1 + τ + η) * l1 p
   /-- (c) `J^* S^c J = q(t)` -/

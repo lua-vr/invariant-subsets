@@ -1,5 +1,5 @@
 /-
-§2 "Row grids" of `subset.tex`, part 1: the grid, the chain basis, the operator `S`, and Lemma 2.1.
+§2 "Row grids" of `overleaf/subset.tex`, part 1: the grid, the chain basis, the operator `S`, and Lemma 2.1.
 
 Given a block `(K, t, e)` of dimension `d`, a grid `G : Grid t e` consists of `r_*` rows of length `c`
 (coordinates `φ r i`, `r < r_*`, `i < c`, the standard basis of `G.E = ℂ^(r_* × c)`), a growth factor

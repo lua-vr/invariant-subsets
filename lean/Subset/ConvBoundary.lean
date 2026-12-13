@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, proof of Proposition 4.1 (`prop:conversion`): "The boundary sum", (4.7)
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`): "The boundary sum", (4.7)
 `eq:taper-boundary`, and part (a) (the description of `D` on the tapered grid).
 -/
 

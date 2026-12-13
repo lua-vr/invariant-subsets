@@ -1,12 +1,8 @@
 /-
-Abstract interfaces of the two finite-dimensional steps of `subset.tex`:
-
-* `Subset.SepOut t e τ η lam ξ`    : the output of Proposition 3.1 (`prop:sep-step`, two-ended separation);
-* `Subset.ConvOut t e q ϑ τ η ξ m c`: the output of Proposition 4.1 (`prop:conversion`, polynomial
-  conversion) for a given number of rows `m + 1` and a given row length `c`.
-
-The existence statements are `Subset.exists_sepOut` (`Subset/SepStep.lean`) and `Subset.exists_convOut`
-(`Subset/ConvStep.lean`).
+Common notions of the two finite-dimensional steps of `overleaf/subset.tex`, and the record
+`Subset.SepOut t e τ η lam ξ` of the output of the separation step (Proposition 3.1, `prop:sep-step`)
+with the consequences that enter a tower (built in `Subset/SepStep.lean`; Proposition 3.1 in the
+form of the paper is `Subset.separation`, `Subset/Separation.lean`).
 
 Conventions.
 * `J† = ContinuousLinearMap.adjoint J`; finite-dimensional spaces are complete by the scoped instance
@@ -111,26 +107,26 @@ structure SepOut (t : K →L[ℂ] K) (e : K) (τ η lam ξ : ℝ) where
   rank_le : finrank ℂ (LinearMap.range ((S - D : E →L[ℂ] E) : E →ₗ[ℂ] E)) ≤ 4 * finrank ℂ K - 1
   /-- (b) `‖S − D‖₁ ≤ ξ` -/
   traceNorm_le : traceNorm (S - D) ≤ ξ
-  /-- (b), (2.8) `eq:low-diff` -/
+  /-- (b), (2.9) `eq:low-diff` -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K → ‖aeval S p - aeval D p‖ ≤ η * l1 p
-  /-- (b), (2.9) `eq:low-norm` -/
+  /-- (b), (2.10) `eq:low-norm` -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.10) `eq:low-inter` for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter` for `J₋` -/
   low_inter_m : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jm.toContinuousLinearMap - Jm.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.10) `eq:low-inter` for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter` for `J₊` -/
   low_inter_p : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jp.toContinuousLinearMap - Jp.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.10) `eq:low-inter`, adjoints, for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₋` -/
   low_inter_adj_m : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖adjoint (aeval S p) ∘L Jm.toContinuousLinearMap
       - Jm.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.10) `eq:low-inter`, adjoints, for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₊` -/
   low_inter_adj_p : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖adjoint (aeval S p) ∘L Jp.toContinuousLinearMap
       - Jp.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.11) `eq:low-comp` with the two copy heads -/
+  /-- (b), (2.12) `eq:low-comp` with the two copy heads -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p - (conjIso Jm (aeval t p) + conjIso Jp (aeval t p))‖ ≤ (1 + τ + η) * l1 p
   /-- (c) `‖S^P − λ (J₊ t J₊† − J₋ t J₋†)‖ ≤ 2` -/

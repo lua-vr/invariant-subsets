@@ -1,9 +1,9 @@
 /-
-Proposition 3.1 (`prop:sep-step`) of `subset.tex`, Step 4 of the proof: splitting.
+Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Step 4 of the proof: splitting.
 
 The step uses only parts (b) and (c) of the proposition, so it is formalized for abstract data
 `Sep.SplitHyp`: isometries `J₋, J₊ : K → E` with orthogonal ranges, operators `S`, `D` on `E` and an
-integer `P ≥ 1` such that `D J_± = J_± t`, `‖S - D‖ ≤ η`, (2.9) `eq:low-norm`, (2.10) `eq:low-inter` and
+integer `P ≥ 1` such that `D J_± = J_± t`, `‖S - D‖ ≤ η`, (2.10) `eq:low-norm`, (2.11) `eq:low-inter` and
 `‖S^P - λ Z‖ ≤ 2` hold, where `Z = J₊ t J₊^* - J₋ t J₋^*`, and a number `B ≥ 1 + τ` with `‖t^k‖ ≤ B`
 for all `k`. The paper takes `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB`); since `t^d = 0`, the bound
 `‖t^k‖ ≤ B` then holds for every `k`, so the case distinction `d ≤ 2` / `d ≥ 3` of the paper is not
@@ -39,8 +39,9 @@ namespace Sep
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-- `B₀ = max{2, max_{0 ≤ k < d} ‖t^k‖}`, the constant `B` of Proposition 3.1(d) in the first
-version of the paper (root `subset.tex`). -/
+/-- `B₀ = max{2, max_{0 ≤ k < d} ‖t^k‖}`. Step 4 holds for every `B ≥ 1 + τ` with `‖t^k‖ ≤ B` for all
+`k`; the record `SepOut` uses `B₀`, and Proposition 3.1 in the form of the paper (`separation`) uses
+the paper's `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB`). -/
 def B₀ (t : K →L[ℂ] K) : ℝ := max 2 (maxPowNorm t (finrank ℂ K))
 
 /-- `ϖ = (3 B + 2)/λ + η B/2` (Proposition 3.1(d)). -/
@@ -229,15 +230,15 @@ structure SplitHyp (t : K →L[ℂ] K) (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →
   orth : ∀ v w : K, ⟪Jm v, Jp w⟫_ℂ = 0
   D_Jm : D ∘L Jm.toContinuousLinearMap = Jm.toContinuousLinearMap ∘L t
   D_Jp : D ∘L Jp.toContinuousLinearMap = Jp.toContinuousLinearMap ∘L t
-  /-- (2.8) for `p = z` -/
+  /-- (2.9) for `p = z` -/
   S_sub_D : ‖S - D‖ ≤ η
-  /-- (2.9) -/
+  /-- (2.10) -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (2.10) for `J₋` -/
+  /-- (2.11) for `J₋` -/
   low_inter_m : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jm.toContinuousLinearMap - Jm.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (2.10) for `J₊` -/
+  /-- (2.11) for `J₊` -/
   low_inter_p : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jp.toContinuousLinearMap - Jp.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
   /-- (c) -/
@@ -413,7 +414,7 @@ theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam B) (J : K →ₗᵢ[�
       (fun k _ => H.pow_le_B k) q (Nat.lt_succ_self _)
     calc ‖aeval t q‖ ≤ l1 q * B := this
       _ ≤ B * θ := by rw [mul_comm]; exact mul_le_mul_of_nonneg_left hl1 (by linarith)
-  -- `‖p̃(S)‖ ≤ (B + 1) θ`, by (2.9)
+  -- `‖p̃(S)‖ ≤ (B + 1) θ`, by (2.10)
   have h2 : ‖aeval S q‖ ≤ (B + 1) * θ := by
     refine (H.low_norm q hdeg).trans ?_
     have a1 : max ‖aeval t q‖ ((1 + τ) * l1 q) ≤ B * θ := by

@@ -1,5 +1,5 @@
 /-
-§4 of `subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift":
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift":
 the operator `A` (`convA`), (4.5) `eq:A-norm`, and the comparison of `S^c` with `A` on the coordinates
 (gaps, last head, intermediate heads, old head).
 -/

@@ -1,5 +1,5 @@
 /-
-Proposition 3.1 (`prop:sep-step`) of `subset.tex`, Steps 1 and 2 of the proof.
+Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Steps 1 and 2 of the proof.
 
 * `Grid.Group G r0 s c Γ γ`: a group of `d` rows of a grid, as in Step 1: row `r0` has a copy head of
   scale `s`, the rows `r0 + j`, `1 ≤ j < d`, have recursion heads of length `d - j` with the polynomial

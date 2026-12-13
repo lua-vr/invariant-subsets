@@ -207,7 +207,7 @@ theorem IsLimitOp.universally_cyclic (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimi
   ⟨(hT.universal_cyclicity hι).1, fun x hx =>
     (isCyclicVector_iff T x).2 ((hT.universal_cyclicity hι).2.1 x hx)⟩
 
-/-- `‖T^{d_n}‖ ≤ 1 + τ_n + η̃_n`: (5.3) `eq:transfer-norm` for `p = z^{d_n}`, as `T_n^{d_n} = 0`. -/
+/-- `‖T^{d_n}‖ ≤ 1 + τ_n + η̃_n`: (5.6) `eq:transfer-norm` for `p = z^{d_n}`, as `T_n^{d_n} = 0`. -/
 theorem IsLimitOp.norm_pow_d_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) :
     ‖T ^ 𝔗.d n‖ ≤ 1 + 𝔗.τ n + 𝔗.ηTail n := by
   have h := hT.transfer_norm hι n (X ^ 𝔗.d n) (by rw [natDegree_X_pow])

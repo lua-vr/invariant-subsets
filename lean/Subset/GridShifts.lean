@@ -1,5 +1,5 @@
 /-
-§2 "Row grids" of `subset.tex`, part 3: the description of the comparison operator `D` of §2.c, in the
+§2 "Row grids" of `overleaf/subset.tex`, part 3: the description of the comparison operator `D` of §2.c, in the
 form used in part (a) of Propositions 3.1 and 4.1.
 
 * `Grid.D_comp_J`, `Grid.adjoint_D_comp_J`: `D J_r = J_r t` and `D^* J_r = J_r t^*` on each copy head

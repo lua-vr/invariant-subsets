@@ -1,12 +1,12 @@
 /-
-Powers at the conversion levels (`subset.tex`, §4.e):
+Powers at the conversion levels (`overleaf/subset.tex`, §5.e): the steps of the proof of
+Proposition 5.6 (`prop:conv-level`) which hold in every `Tower`. The proposition itself is
+`SharpTower.conv_level` (`Subset/SharpLimit.lean`).
 
-* `Tower.IsLimitOp.conv_level`, `.conv_level_adj` : Proposition 4.5 (`prop:conv-level`), (4.6);
-* `Tower.IsLimitOp.conv_level_norm`               : (4.7) `eq:conv-level-norm`;
-* `Tower.IsLimitOp.taper_limitnorm`               : (4.8) `eq:taper-limitnorm`;
-* `Tower.IsLimitOp.conv_limit`                    : Corollary 4.6 (`cor:conv-limit`).
-
-"`n → ∞` in `𝔑`" is the filter `atTop ⊓ 𝓟 𝔑`.
+* `Tower.IsLimitOp.conv_level`          : (5.7) `eq:conv-level` for `E_n ι_n`;
+* `Tower.IsLimitOp.conv_level_norm`     : `‖T^{c_n}‖ ≤ max{Π_{n+1}, 1 + τ_{n+1}} + η̃_{n+1}`, from
+  (5.6) at level `n + 1`;
+* `Tower.IsLimitOp.norm_aeval_level_le` : `‖q(T_n)‖ ≤ ‖q(T)‖ + η̃_n |q|₁`, from (5.5) at level `n`.
 -/
 
 import Subset.LimitOp
@@ -30,7 +30,7 @@ namespace Tower
 variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- **Proposition 4.5** (`prop:conv-level`), (4.6) first part: for `n ≡ 2 mod 3`,
+/-- Proposition 5.6 (`prop:conv-level`), (5.7) for `E_n ι_n`: for `n ≡ 2 mod 3`,
 `‖(T^{c_n} − q_n(T)) ι_n‖ ≤ (1 + |q_n|₁) η̃_n`. -/
 theorem IsLimitOp.conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (hn : n % 3 = 2) :
@@ -58,8 +58,8 @@ theorem IsLimitOp.conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T
     rw [h5]; ring
   linarith
 
-/-- **Proposition 4.5**, (4.7) `eq:conv-level-norm`: for `n ≡ 2 mod 3`,
-`‖T^{c_n}‖ ≤ max{Π_{n+1}, 1 + τ_{n+1}} + η̃_{n+1}`. -/
+/-- The first step of the proof of (5.8) `eq:taper-limitnorm`: for `n ≡ 2 mod 3`,
+`‖T^{c_n}‖ ≤ max{Π_{n+1}, 1 + τ_{n+1}} + η̃_{n+1}`, by (5.6) at level `n + 1` and (T6). -/
 theorem IsLimitOp.conv_level_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (hn : n % 3 = 2) :
     ‖T ^ 𝔗.c n‖ ≤ max (𝔗.Pi (n + 1)) (1 + 𝔗.τ (n + 1)) + 𝔗.ηTail (n + 1) := by

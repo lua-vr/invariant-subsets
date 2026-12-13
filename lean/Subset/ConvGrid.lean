@@ -1,5 +1,5 @@
 /-
-§4 "The conversion step" of `subset.tex`: the tapered grid of Proposition 4.1 (`prop:conversion`).
+§4 "The conversion step" of `overleaf/subset.tex`: the tapered grid of Proposition 4.1 (`prop:conversion`).
 
 `convGrid t e q ϑ τ Γ m γ c` is the grid of §2.b with `m + 1` rows of length `c`; row `0` has a copy
 head with scale `1` (the isometry `J = J_0` is given by the standard orthonormal basis of `K`); the rows

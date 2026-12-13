@@ -1,5 +1,5 @@
 /-
-Proposition 3.1 (`prop:sep-step`) of `subset.tex`, Step 3 of the proof: one whole row.
+Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Step 3 of the proof: one whole row.
 
 `S^P` is computed on the coordinates by Lemma 2.1(b):
 * copy heads: `Group.norm_Sc_J_sub_le`, and (3.2) (`eq:sep-copy`) `SepParams.sep_copy_M`, `sep_copy_P`:

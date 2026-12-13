@@ -1,5 +1,5 @@
 /-
-Auxiliary material for §2 "Row grids" of `subset.tex`:
+Auxiliary material for §2 "Row grids" of `overleaf/subset.tex`:
 
 * the constants of a block (§2.a): the coordinate functionals `Subset.coord t e i` (`ℓ_i`) of the cyclic
   basis `e, te, …, t^{d-1}e`, the constants `Subset.κ t e = Σ ‖ℓ_i‖`, `Subset.κ' t e = Σ ‖t^i e‖`,
@@ -184,7 +184,7 @@ section Psum
 variable {E : Type*} [AddCommGroup E] [Module ℂ E]
 
 /-- The combination `Σ_{j=0}^{l} a_j • f j` of the values of `f` with the coefficients of the
-polynomial `a(z) = Σ_j a_j z^j` (as in the recursion heads, eq. (2.1) of `subset.tex`). -/
+polynomial `a(z) = Σ_j a_j z^j` (as in the recursion heads, eq. (2.1) of `overleaf/subset.tex`). -/
 def psum (l : ℕ) (a : ℂ[X]) (f : ℕ → E) : E := ∑ j ∈ Finset.range (l + 1), a.coeff j • f j
 
 theorem psum_congr (l : ℕ) (a : ℂ[X]) {f g : ℕ → E} (h : ∀ j, j ≤ l → f j = g j) :

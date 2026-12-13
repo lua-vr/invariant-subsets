@@ -1,19 +1,12 @@
 /-
-Towers with the free choices of §5.b (`sec:schedule`) of `subset.tex` exposed.
-
-`Subset.exists_tower` does not expose the free choices listed at the end of §5.b. `exists_tower_free'`
-re-runs the recursion with them (`Construction.Free`):
-* upper bounds for `η_{n+1}` and for `‖T_{n+1} − D_n‖₁`, which may depend on `n`, on the blocks
-  `(K_j, T_j)` at the levels `j ≤ n`, and (for the trace norm) on the sum `a_1 + ⋯ + a_{n+1}` of the rank
-  bounds;
-* at a conversion level, a divisor `cdiv n` of `c_n` and a lower bound `cmin n d_n` of `c_n`.
-It also records summands of `D_n` which the abstract property (T1) hides (`GapShift`): at a conversion
-level the truncated shift of weight `ρ_n` and length `c_n − d_n` carried by the gap of row 1 of the grid
-(`Tower.HasGapShift`; used in the proof of Proposition 6.1, `prop:spectrum`), and at a separation level
-the summands `F_k`, `1 ≤ k < d_n`.
+A single truncated shift as an orthogonal summand of an operator, orthogonal to the range of an
+isometry (`GapShift`). By (T1) of Lemma 5.2 (`overleaf/subset.tex`, `lem:steps`), at a conversion
+level `n` the operator `D_{n+1}` has such a summand of weight `1` and length `d_n` in
+`K_{n+1} ⊖ V_n K_n`; it gives the approximate eigenvectors in the proof of Proposition 5.7
+(`SharpTower.gapShift_one`, `GapShift.approx_eigen_one`).
 -/
 
-import Subset.ConvSplit
+import Subset.Defs
 
 open Polynomial Module
 open scoped InnerProductSpace
