@@ -110,7 +110,7 @@ the spectral radius $`r(T)`, we use the following two spectra.
 
 For polynomials we use two norms.
 
-:::definition "def:l1" (lean := "IspMinimal.l1")
+:::definition "IspMinimal.l1" (lean := "IspMinimal.l1")
 For a polynomial $`p(z) = \sum_j p_jz^j`, $`|p|_1 = \sum_j |p_j|`. Thus
 $`|pq|_1 \le |p|_1|q|_1`.
 :::
