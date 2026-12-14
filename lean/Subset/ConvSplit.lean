@@ -2,7 +2,7 @@ import Subset.Tower
 import Subset.SepStep
 import Subset.ConvProp
 import Subset.SepLemmas
-import Hyp.Poly
+import Subset.Poly
 
 /-!
 # Tests across a conversion step
@@ -77,8 +77,8 @@ theorem conv_split_of_low_comp {E : Type} [NormedAddCommGroup E] [InnerProductSp
   have hpd : p.natDegree < finrank ℂ K :=
     (natDegree_C_mul_le _ _).trans_lt ((natDegree_add_le _ _).trans_lt (max_lt hppd hpmd))
   have hpl : l1 p ≤ θ := by
-    rw [hp, Hyp.l1_C_mul, hhalf]
-    have := Hyp.l1_add_le pp pm
+    rw [hp, l1_C_mul, hhalf]
+    have := l1_add_le pp pm
     linarith
   have hpt : aeval t p = (1 / 2 : ℂ) • (aeval t pp + aeval t pm) := by
     rw [hp, map_mul, aeval_C, map_add, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
@@ -111,7 +111,7 @@ theorem conv_split_of_low_comp {E : Type} [NormedAddCommGroup E] [InnerProductSp
   have hgmem : g ∈ Tests S θ := by
     refine ⟨Dvd.dvd.mul_left hp2 _, ?_, ?_, ?_⟩
     · exact ((natDegree_C_mul_le _ _).trans_lt hpd).trans_le hfin
-    · rw [hg, Hyp.l1_C_mul, hnc]
+    · rw [hg, l1_C_mul, hnc]
       have := l1_nonneg p
       nlinarith
     · rw [hgS, norm_smul, hnc]

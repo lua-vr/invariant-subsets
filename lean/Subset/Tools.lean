@@ -1,32 +1,29 @@
-/-
-General tools for the concrete step constructions:
-* operators on `EuclideanSpace ℂ ι` given by a table of values on the standard basis (`tab`) and
-  norm bounds for them;
-* a block-diagonal norm lemma;
-* intertwining for polynomials;
-* a variant of `IsBlock.reach`.
--/
+import Subset.Poly
 
-import Hyp.Poly
+/-!
+# General tools
+
+* operators on `EuclideanSpace ℂ ι` given by their values on the standard basis (`tab`),
+  and norm bounds for them;
+* operators acting on orthogonal isometric copies of a space (`norm_le_of_blocks`);
+* intertwining for polynomials.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
 
 noncomputable section
 
-namespace Hyp
+namespace Subset
 
-open IspMinimal (l1 l1_nonneg IsBlock Alg2)
-
-/-! ### Table operators -/
+/-! ## Table operators -/
 
 section Tab
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 /-- The operator $`\mathbb C^\iota \to F` with prescribed values $`f(p)` on the standard basis vectors:
-$`x \mapsto \sum_p x_p f(p)`. The operators of the row systems are defined in this way. -/
-@[blueprint]
+$`x \mapsto \sum_p x_p f(p)`. -/
 def tab (f : ι → F) : EuclideanSpace ℂ ι →L[ℂ] F :=
   ∑ p : ι, (EuclideanSpace.proj p : EuclideanSpace ℂ ι →L[ℂ] ℂ).smulRight (f p)
 
@@ -72,12 +69,6 @@ theorem norm_tab_le_sum (f : ι → F) : ‖tab f‖ ≤ ∑ p, ‖f p‖ := by
   rw [norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le x p) (norm_nonneg _)
 
-/-- Crude bound for an arbitrary operator: `‖A‖ ≤ Σ_p ‖A e_p‖`. -/
-theorem norm_le_sum_single (A : EuclideanSpace ℂ ι →L[ℂ] F) :
-    ‖A‖ ≤ ∑ p, ‖A (EuclideanSpace.single p (1 : ℂ))‖ := by
-  have h := norm_tab_le_sum fun p => A (EuclideanSpace.single p (1 : ℂ))
-  rwa [← eq_tab A] at h
-
 end Tab
 
 /-- Pythagoras for a finite pairwise orthogonal family: `‖Σ_p g p‖² = Σ_p ‖g p‖²`. -/
@@ -106,7 +97,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [NormedAddCommGrou
 
 /-- If the values $`f(p)` are pairwise orthogonal and of norm at most $`c`, then the operator with
 these values on the standard basis has norm at most $`c`. -/
-@[blueprint]
 theorem norm_tab_le_of_orth (f : ι → F) (c : ℝ) (hc : 0 ≤ c) (h1 : ∀ p, ‖f p‖ ≤ c)
     (h2 : ∀ p q, p ≠ q → ⟪f p, f q⟫_ℂ = 0) : ‖tab f‖ ≤ c := by
   refine ContinuousLinearMap.opNorm_le_bound _ hc fun x => ?_
@@ -121,26 +111,9 @@ theorem norm_tab_le_of_orth (f : ι → F) (c : ℝ) (hc : 0 ≤ c) (h1 : ∀ p,
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (h1 p) 2) (sq_nonneg _)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg hc (norm_nonneg _)) two_ne_zero).1 hle
 
-/-- If $`g` has pairwise orthogonal values of norm at most $`c`, then
-$`\|A\| \le c + \sum_p \|Ae_p - g(p)\|`: an operator is bounded by the norm of a "main part" with
-orthogonal values plus the sizes of its deviations from it on the standard basis. -/
-@[blueprint]
-theorem norm_le_main_add_small (A : EuclideanSpace ℂ ι →L[ℂ] F) (g : ι → F) (c : ℝ) (hc : 0 ≤ c)
-    (h1 : ∀ p, ‖g p‖ ≤ c) (h2 : ∀ p q, p ≠ q → ⟪g p, g q⟫_ℂ = 0) :
-    ‖A‖ ≤ c + ∑ p, ‖A (EuclideanSpace.single p (1 : ℂ)) - g p‖ := by
-  have hA : A = tab g + tab (fun p => A (EuclideanSpace.single p (1 : ℂ)) - g p) := by
-    refine ext_single _ _ fun p => ?_
-    rw [_root_.add_apply, tab_single, tab_single]
-    abel
-  calc ‖A‖ = ‖tab g + tab (fun p => A (EuclideanSpace.single p (1 : ℂ)) - g p)‖ :=
-        congrArg norm hA
-    _ ≤ ‖tab g‖ + ‖tab (fun p => A (EuclideanSpace.single p (1 : ℂ)) - g p)‖ := norm_add_le _ _
-    _ ≤ c + ∑ p, ‖A (EuclideanSpace.single p (1 : ℂ)) - g p‖ :=
-        add_le_add (norm_tab_le_of_orth g c hc h1 h2) (norm_tab_le_sum _)
-
 end TabInner
 
-/-! ### Block-diagonal operators -/
+/-! ## Block-diagonal operators -/
 
 section Blocks
 
@@ -195,7 +168,6 @@ theorem blocks_decomp {J : Type} (s : Finset J) (ι : J → K →L[ℂ] E) (π :
 /-- Let $`\iota_j \colon K \to E` ($`j \in s`) be isometries with pairwise orthogonal ranges. If $`A`
 acts on each copy $`\iota_j K` as $`A_c`, and on the orthogonal complement of the copies as an
 operator $`A_f` leaving that complement invariant, then $`\|A\| \le \max(\|A_c\|, \|A_f\|)`. -/
-@[blueprint]
 theorem norm_le_of_blocks {J : Type} (s : Finset J) (ι : J → K →L[ℂ] E) (π : J → E →L[ℂ] K)
     (hadj : ∀ j ∈ s, ∀ (x : E) (v : K), ⟪ι j v, x⟫_ℂ = ⟪v, π j x⟫_ℂ)
     (hπι : ∀ j ∈ s, ∀ v : K, π j (ι j v) = v)
@@ -247,7 +219,7 @@ theorem norm_sub_blocks_le {J : Type} (s : Finset J) (ι : J → K →L[ℂ] E) 
 
 end Blocks
 
-/-! ### Polynomials and intertwining -/
+/-! ## Polynomials and intertwining -/
 
 section Intertwine
 
@@ -286,46 +258,20 @@ theorem aeval_eq_on (A A' : E →L[ℂ] E) (M : Submodule ℂ E)
 
 end Intertwine
 
-/-! ### A variant of `IsBlock.reach` -/
+/-! ## Inner products -/
 
-private theorem aeval_mul_apply {K : Type} [NormedAddCommGroup K] [NormedSpace ℂ K]
-    (T : K →L[ℂ] K) (f g : ℂ[X]) (x : K) : aeval T (f * g) x = aeval T f (aeval T g x) := by
-  rw [map_mul]; rfl
+section Inner
 
-private theorem aeval_X_pow_mul_apply {K : Type} [NormedAddCommGroup K] [NormedSpace ℂ K]
-    (T : K →L[ℂ] K) (k : ℕ) (g : ℂ[X]) (x : K) :
-    aeval T (X ^ k * g) x = (T ^ k) (aeval T g x) := by
-  rw [aeval_mul_apply, map_pow, aeval_X]
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- Let $`(K, T)` be a block. If $`\xi \notin \operatorname{ran} T^k` and
-$`v \in \operatorname{ran} T^{k+1}`, then $`v = A\xi` for some $`A \in T^2\mathbb C[T]`. Writing
-$`\xi = T^j f(T) x_0` with $`j < k` and $`f(0) \ne 0`, and $`v = T^{k+1} g(T) x_0`, where $`x_0` is
-the cyclic vector, one can take $`A = T^{k+1-j} g(T) f(T)^{-1}`; the inverse $`f(T)^{-1}` is a
-polynomial in the nilpotent operator $`T`. -/
-@[blueprint (uses := ["IspMinimal.IsBlock", "IspMinimal.Alg2"])]
-theorem IsBlock.reach' {K : Type} [NormedAddCommGroup K] [NormedSpace ℂ K] {T : K →L[ℂ] K} {Q : ℕ}
-    (h : IsBlock T Q) (k : ℕ) (ξ v : K) (hξ : ∀ w : K, (T ^ k) w ≠ ξ)
-    (hv : ∃ y : K, (T ^ (k + 1)) y = v) : ∃ A ∈ Alg2 T, A ξ = v := by
-  obtain ⟨x0, hc, ha⟩ := h
-  obtain ⟨f, rfl⟩ := hc ξ
-  obtain ⟨y, rfl⟩ := hv
-  obtain ⟨p, rfl⟩ := hc y
-  have hf : f ≠ 0 := by
-    rintro rfl
-    exact hξ 0 (by simp)
-  obtain ⟨l, g, hg, rfl⟩ := WfDvdMonoid.max_power_factor hf (irreducible_X (R := ℂ))
-  have hl : l < k := by
-    by_contra hlk
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (not_lt.1 hlk)
-    apply hξ (aeval T (X ^ m * g) x0)
-    rw [← aeval_X_pow_mul_apply, pow_add, mul_assoc]
-  obtain ⟨m, rfl⟩ : ∃ m, k = l + 1 + m := ⟨k - (l + 1), by omega⟩
-  have hcop : IsCoprime ((X : ℂ[X]) ^ Q) g :=
-    ((irreducible_X (R := ℂ)).coprime_iff_not_dvd.2 hg).pow_left
-  obtain ⟨a, b, hab⟩ := hcop
-  refine ⟨aeval T (X ^ 2 * (X ^ m * p * b)), ⟨_, rfl⟩, ?_⟩
-  rw [← aeval_X_pow_mul_apply, ← aeval_mul_apply, ← sub_eq_zero, ← _root_.sub_apply, ← map_sub, ha]
-  refine ⟨-(a * (X ^ (l + 1 + m + 1) * p)), ?_⟩
-  linear_combination (X ^ (l + 1 + m + 1) * p) * hab
+/-- If `re ⟪y, x⟫ = ‖y‖²` then `‖y‖ ≤ ‖x‖`. -/
+theorem norm_le_of_re_inner_eq_sq {x y : E} (h : (⟪y, x⟫_ℂ).re = ‖y‖ ^ 2) : ‖y‖ ≤ ‖x‖ := by
+  by_contra hlt
+  rw [not_le] at hlt
+  have h1 : (⟪y, x⟫_ℂ).re ≤ ‖y‖ * ‖x‖ := re_inner_le_norm (𝕜 := ℂ) y x
+  have hy : 0 < ‖y‖ := lt_of_le_of_lt (norm_nonneg x) hlt
+  nlinarith
 
-end Hyp
+end Inner
+
+end Subset

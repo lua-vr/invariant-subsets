@@ -19,8 +19,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
 local notation "d" => Module.finrank ℂ K
@@ -93,7 +91,7 @@ theorem convA_φ {r i : ℕ} (hr : r ≤ m) (hi : i < c) (h : r ≠ 0 ∨ d ≤ 
 
 theorem norm_convA'_le (hϑ : 1 ≤ ϑ) : ‖𝔄'‖ ≤ ϑ := by
   have hϑ0 : 0 ≤ ϑ := zero_le_one.trans hϑ
-  refine Hyp.norm_tab_le_of_orth _ ϑ hϑ0 (fun p => ?_) (fun p p' hp => ?_)
+  refine norm_tab_le_of_orth _ ϑ hϑ0 (fun p => ?_) (fun p p' hp => ?_)
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
     have h1 : |(if (p.2 : ℕ) < d then (if (p.1 : ℕ) = 0 then 0 else ϑ) else 1 : ℝ)| ≤ ϑ := by
       split_ifs
@@ -111,7 +109,7 @@ theorem norm_convA'_le (hϑ : 1 ≤ ϑ) : ‖𝔄'‖ ≤ ϑ := by
 /-- *Eq. (4.5)* (`eq:A-norm`), first part: $`\|A\| \le \max\{\|q(t)\|, \vartheta\}`. -/
 theorem norm_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) : ‖𝔄‖ ≤ max ‖aeval t q‖ ϑ := by
   have hc := P.lt_c
-  refine Hyp.norm_le_of_blocks ({0} : Finset ℕ) (𝔊).J (𝔊).Ja
+  refine norm_le_of_blocks ({0} : Finset ℕ) (𝔊).J (𝔊).Ja
     (fun j _ x v => (𝔊).inner_J_left j v x) ?_ ?_ 𝔄 (aeval t q) 𝔄' _ ?_ ?_ (le_max_left _ _)
     ((norm_convA'_le P.one_le_ϑ).trans (le_max_right _ _))
   · intro j hj v

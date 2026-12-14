@@ -18,8 +18,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
 local notation "d" => Module.finrank ℂ K

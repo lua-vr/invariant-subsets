@@ -57,7 +57,7 @@ related_formalizations:
     relationship: adapts
     note: >-
       Minimal/ is copied from it, modified only to port it to Lean/Mathlib v4.37.0-rc2 and the module
-      system; some files in Hyp/ adapt its proofs. See NOTICE.
+      system; Subset/Fibers.lean and Subset/LimitOp.lean adapt its proofs. See NOTICE.
 
 status:
   scope: >-

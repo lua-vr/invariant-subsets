@@ -111,7 +111,7 @@ theorem splitHyp (h : SepParams t e τ lam u P) {η : ℝ} (hη0 : 0 < η) (hη1
     S_sub_D := by
       have h1 := hL.low_diff X (natDegree_X_le.trans h.d_pos)
       have h2 : l1 (X : ℂ[X]) = 1 := by
-        have := Hyp.l1_X_pow 1
+        have := l1_X_pow 1
         rwa [pow_one] at this
       rwa [aeval_X, aeval_X, h2, mul_one] at h1
     low_norm := fun p hp => hL.low_norm p hp

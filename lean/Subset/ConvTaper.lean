@@ -18,8 +18,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
 local notation "d" => Module.finrank ℂ K
@@ -158,7 +156,7 @@ theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : �
     intro r
     rw [hy]
     show ‖∑ i ∈ Finset.range c, (if i < d then cx r i • stdv hh i else 0)‖ ^ 2 ≤ _
-    rw [Hyp.norm_sq_sum_of_orth]
+    rw [norm_sq_sum_of_orth]
     · refine Finset.sum_le_sum fun i _ => ?_
       split_ifs
       · rw [norm_smul]

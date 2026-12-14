@@ -1,5 +1,5 @@
 name = "invariant-subsets"
-defaultTargets = ["Statement", "Challenge", "Solution", "Hyp", "Minimal", "Subset", "Convex"]
+defaultTargets = ["Statement", "Challenge", "Solution", "Minimal", "Subset", "Convex"]
 # Non-module files import Mathlib, which sets `requiresModuleSystem`.
 allowNonModules = true
 
@@ -9,8 +9,9 @@ weak.verso.blueprint.project = "InvariantSubsets"
 
 # verso-blueprint's v4.37.0 branch pins the Lean 4.37.0-rc1 stack; the pins below select the rc2
 # releases matching this project's toolchain. Its library is not a `module`, so the files using
-# `@[blueprint]` (Hyp/, Solution.lean) are not modules either. The fork adds `allowNonModules` to
-# upstream's v4.37.0, silencing Lake's module-system warnings for its files.
+# `@[blueprint]` (Subset/, Convex/) and Solution.lean, which imports Subset/, are not modules
+# either. The fork adds `allowNonModules` to upstream's v4.37.0, silencing Lake's module-system
+# warnings for its files.
 [[require]]
 name = "verso-blueprint"
 git = "https://github.com/lua-vr/verso-blueprint"
@@ -56,17 +57,6 @@ weak.verso.blueprint.autoDeps = true
 
 [[lean_lib]]
 name = "Statement"
-
-[[lean_lib]]
-name = "Hyp"
-globs = ["Hyp.+"]
-[lean_lib.leanOptions]
-# Declaration docstrings use Verso markup (they are the blueprint's statements); module docstrings stay
-# Markdown. No role suggestions for the many plain code spans in docstrings.
-doc.verso = true
-weak.doc.verso.module = false
-weak.doc.verso.suggestions = false
-weak.verso.blueprint.autoDeps = true
 
 # `overleaf/subset.tex` (row grids, separation, conversion, tower). Module and declaration
 # docstrings use Verso markup.

@@ -24,8 +24,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single norm_tab_le_of_orth)
-
 section
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]

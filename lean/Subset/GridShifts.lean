@@ -22,8 +22,6 @@ noncomputable section
 
 namespace Subset
 
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 section
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]

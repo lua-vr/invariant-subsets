@@ -107,7 +107,7 @@ theorem GapShift.approx_eigen_one {V : K →ₗᵢ[ℂ] E} {D : E →L[ℂ] E} {
       simp only [smul_smul, Nat.sub_zero, ← pow_succ']
     rw [e1, e2, sub_add_cancel_left]
   have hn2 : ‖u₀‖ ^ 2 = ∑ i ∈ Finset.range (l' + 1), ‖z‖ ^ (2 * (l' - i)) := by
-    rw [hu₀, Hyp.norm_sq_sum_of_orth]
+    rw [hu₀, norm_sq_sum_of_orth]
     · refine Finset.sum_congr rfl fun i hi => ?_
       rw [norm_smul, hFn i (Finset.mem_range.1 hi), mul_one, norm_pow, ← pow_mul, mul_comm]
     · intro p hp q hq hpq
@@ -212,7 +212,7 @@ $`T_n^{d_n} = 0`. -/
 theorem IsLimitOp.norm_pow_d_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) :
     ‖T ^ 𝔗.d n‖ ≤ 1 + 𝔗.τ n + 𝔗.ηTail n := by
   have h := hT.transfer_norm hι n (X ^ 𝔗.d n) (by rw [natDegree_X_pow])
-  rw [aeval_X_pow, aeval_X_pow, Hyp.l1_X_pow, mul_one, mul_one] at h
+  rw [aeval_X_pow, aeval_X_pow, l1_X_pow, mul_one, mul_one] at h
   have h0 : 𝔗.T n ^ 𝔗.d n = 0 := (𝔗.block n).pow_finrank
   rw [h0, norm_zero, max_eq_right (by linarith [𝔗.τ_pos n])] at h
   exact h
@@ -247,7 +247,7 @@ $`n + 1` and by (T2) (proof of Proposition 5.7). -/
 theorem IsLimitOp.norm_sub_smul_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (u : 𝔗.K (n + 1)) (hu : ‖u‖ = 1) (z : ℂ) :
     ‖T (ι (n + 1) u) - z • ι (n + 1) u‖ ≤ ‖𝔗.D n u - z • u‖ + 𝔗.ηTail n := by
-  have hl1 : l1 (X : ℂ[X]) = 1 := by simpa using Hyp.l1_X_pow 1
+  have hl1 : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
   -- (b) with `p(z) = z` at level `n + 1`
   have h1 := hT.transfer_apply hι (n + 1) X (by rw [natDegree_X]; exact 𝔗.d_pos _) u
   rw [aeval_X, aeval_X, hl1, mul_one, hu, mul_one] at h1
@@ -289,7 +289,7 @@ theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ
     change ‖(adjoint T ^ 𝔗.c n) (ι n u) - adjoint (aeval T (𝔗.q n)) (ι n u)‖ ≤ _
     have h1 := hT.transfer_adj_apply hι (n + 1) (X ^ 𝔗.c n)
       (by rw [natDegree_X_pow]; exact (𝔗.c_lt n hn).le) (𝔗.V n u)
-    rw [aeval_X_pow, aeval_X_pow, Hyp.l1_X_pow, mul_one, hι.comp, LinearIsometry.norm_map,
+    rw [aeval_X_pow, aeval_X_pow, l1_X_pow, mul_one, hι.comp, LinearIsometry.norm_map,
       adjoint_pow, adjoint_pow] at h1
     have h2 : ‖ι (n + 1) ((adjoint (𝔗.T (n + 1)) ^ 𝔗.c n) (𝔗.V n u))
         - ι n (adjoint (aeval (𝔗.T n) (𝔗.q n)) u)‖ ≤ 𝔗.η (n + 1) * ‖u‖ := by

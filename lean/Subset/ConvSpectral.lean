@@ -62,13 +62,11 @@ theorem exists_norm_pow_le_of_spectralRadius_lt {A : Type*} [NormedRing A] [Norm
         _ ≤ (1 + ∑ k ∈ Finset.range N, ‖a ^ k‖ / b ^ k) * b ^ k :=
           le_mul_of_one_le_left hbk.le (by linarith)
 
-open Hyp (tab tab_single ext_single)
-
 /-- The coordinates of $`\Pi_n x`: $`(\Pi_n x)_k = x_k` for $`k < n` and $`0` otherwise. -/
 theorem headProj_apply (h n : ℕ) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) :
     headProj h n x k = if (k : ℕ) < n then x k else 0 := by
   have hx : x = ∑ i : Fin h, x i • stdv h i := by
-    conv_lhs => rw [← Hyp.sum_coord_smul_single x]
+    conv_lhs => rw [← sum_coord_smul_single x]
     exact Finset.sum_congr rfl fun i _ => by rw [stdv_of_lt i.2]
   conv_lhs => rw [hx]
   rw [map_sum, WithLp.ofLp_sum, Finset.sum_apply]

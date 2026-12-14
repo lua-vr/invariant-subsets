@@ -1,5 +1,5 @@
 import Subset.Tower
-import Hyp.Poly
+import Subset.Poly
 
 /-!
 # Consequences of the tower axioms
@@ -218,7 +218,7 @@ theorem IsTruncShifts.norm_aeval_apply_le {A : E →L[ℂ] E} {M : Submodule ℂ
     rcases hw i with hi | hi <;> rw [hi]
     · rw [abs_one]; exact h1
     · rw [abs_of_nonneg (by linarith)]
-  rw [Hyp.aeval_eq_sum_range A p (d + 1) (by omega), Hyp.l1_eq_sum_range p (d + 1) (by omega),
+  rw [aeval_eq_sum_range' (n := d + 1) (by omega) A, l1_eq_sum_range p (d + 1) (by omega),
     sum_apply, Finset.mul_sum, Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
   rw [smul_apply, norm_smul]
@@ -407,7 +407,7 @@ theorem norm_T_le (n : ℕ) : ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηSum n :=
     linarith
   | succ n ih =>
     have h := 𝔗.rl_norm n X (by rw [natDegree_X]; exact 𝔗.d_pos n)
-    have hl : l1 (X : ℂ[X]) = 1 := by simpa using Hyp.l1_X_pow 1
+    have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
     rw [aeval_X, aeval_X, hl, mul_one, mul_one] at h
     have h1 : max ‖𝔗.T n‖ (1 + 𝔗.τ n) ≤ 1 + 𝔗.τ 0 + 𝔗.ηSum n :=
       max_le ih (by have := 𝔗.τ_le_τ_zero n; have := 𝔗.ηSum_nonneg n; linarith)

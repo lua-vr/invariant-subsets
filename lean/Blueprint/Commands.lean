@@ -45,7 +45,7 @@ end Blueprint
 
 open Blueprint in
 /--
-Render the Blueprint node of a Lean declaration: {lit}`{blueprint_decl Hyp.GTower}`.
+Render the Blueprint node of a Lean declaration: {lit}`{blueprint_decl Subset.Tower}`.
 
 The identifier is resolved against the ambient {lit}`open` declarations and the current namespace.
 Accepts the options of {lit}`blueprint_node`.

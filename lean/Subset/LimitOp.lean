@@ -1,5 +1,4 @@
 import Subset.TowerLemmas
-import Hyp.GLimitOp
 
 /-!
 # The limit operator of a tower
@@ -18,7 +17,8 @@ $`P_n = \iota_n \iota_n^\dagger`.
   (5.6).
 
 The generic part (strong limits of compressions $`\iota_m B_m \iota_m^\dagger` of operators $`B_m`
-on $`K_m`) is applied to $`B_m = T_m` and to $`B_m = T_m^\dagger`; it adapts `Hyp/GLimitOp.lean`.
+on $`K_m`) is applied to $`B_m = T_m` and to $`B_m = T_m^\dagger`; it adapts the proofs of
+`Minimal/Limit.lean`.
 -/
 
 open Polynomial Module Filter Topology
@@ -30,6 +30,48 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg IsEmbed adj adj_J inner_adj norm_adj_le proj)
+
+/-! ## Projections onto an increasing union -/
+
+section Proj
+
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  {K : ℕ → Type} [∀ n, NormedAddCommGroup (K n)] [∀ n, InnerProductSpace ℂ (K n)]
+  [∀ n, CompleteSpace (K n)] {V : ∀ n, K n →ₗᵢ[ℂ] K (n + 1)} {J : ∀ n, K n →ₗᵢ[ℂ] H}
+
+/-- `‖x − P_N x‖ → 0`. -/
+theorem proj_tendsto (hJ : IsEmbed V J) (x : H) :
+    Tendsto (fun N => ‖x - proj (J N) x‖) atTop (𝓝 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N, hN⟩ := hJ.dense x (ε / 2) (by linarith)
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨v, hv⟩ := hN n hn
+  rw [dist_zero_right, Real.norm_of_nonneg (norm_nonneg _)]
+  exact lt_of_le_of_lt ((IspMinimal.norm_sub_proj_le (J n) x v).trans hv) (by linarith)
+
+/-- `P_N x → x`. -/
+theorem proj_tendsto' (hJ : IsEmbed V J) (x : H) :
+    Tendsto (fun N => proj (J N) x) atTop (𝓝 x) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  simpa only [norm_sub_rev] using proj_tendsto hJ x
+
+/-- Powers of a uniformly bounded, strongly convergent family of operators converge strongly:
+$`S_i^{k+1}x - T^{k+1}x = S_i(S_i^kx - T^kx) + (S_iT^kx - T^{k+1}x)`. -/
+theorem tendsto_pow_apply_of_tendsto {𝕜 E ι : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {l : Filter ι} {S : ι → E →L[𝕜] E} {T : E →L[𝕜] E}
+    {C : ℝ} (hC : ∀ i, ‖S i‖ ≤ C) (h : ∀ x, Tendsto (fun i => S i x) l (𝓝 (T x))) (k : ℕ)
+    (x : E) : Tendsto (fun i => (S i ^ k) x) l (𝓝 ((T ^ k) x)) := by
+  induction k generalizing x with
+  | zero => simpa using tendsto_const_nhds
+  | succ k ih =>
+    simp only [pow_succ', mul_apply_eq_comp]
+    have h1 : Tendsto (fun i => S i ((S i ^ k) x - (T ^ k) x)) l (𝓝 0) := by
+      refine squeeze_zero_norm (fun i => (S i).le_of_opNorm_le (hC i) _) ?_
+      simpa using (tendsto_iff_norm_sub_tendsto_zero.mp (ih x)).const_mul C
+    simpa using h1.add (h ((T ^ k) x))
+
+end Proj
 
 /-! ## Tails of a series dominated by $`\sum 2^{-n}` -/
 
@@ -259,9 +301,9 @@ theorem aeval_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ
     refine Tendsto.const_smul ?_ a
     rcases i with _ | k
     · simp only [pow_zero, one_apply_eq_self]
-      exact Hyp.proj_tendsto' hJ x
+      exact proj_tendsto' hJ x
     · simpa only [compr_pow_apply] using
-        Hyp.tendsto_pow_apply_of_tendsto (norm_compr_le J B hC) hL (k + 1) x
+        tendsto_pow_apply_of_tendsto (norm_compr_le J B hC) hL (k + 1) x
 
 /-- Transfer of a polynomial to the limit: the errors of the levels $`m \ge n` add up to the
 tail. -/
@@ -383,14 +425,14 @@ variable (𝔗)
 theorem inter_apply (m : ℕ) (w : 𝔗.K m) :
     ‖𝔗.T (m + 1) (𝔗.V m w) - 𝔗.V m (𝔗.T m w)‖ ≤ 𝔗.η (m + 1) * ‖w‖ := by
   have h := 𝔗.rl_spill m X (by rw [natDegree_X]; exact 𝔗.d_pos m)
-  have hl : l1 (X : ℂ[X]) = 1 := by simpa using Hyp.l1_X_pow 1
+  have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
   rw [aeval_X, aeval_X, hl, mul_one] at h
   exact ContinuousLinearMap.le_of_opNorm_le _ h w
 
 theorem inter_adj_apply (m : ℕ) (w : 𝔗.K m) :
     ‖adjoint (𝔗.T (m + 1)) (𝔗.V m w) - 𝔗.V m (adjoint (𝔗.T m) w)‖ ≤ 𝔗.η (m + 1) * ‖w‖ := by
   have h := 𝔗.rl_spill_adj m X (by rw [natDegree_X]; exact 𝔗.d_pos m)
-  have hl : l1 (X : ℂ[X]) = 1 := by simpa using Hyp.l1_X_pow 1
+  have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
   rw [aeval_X, aeval_X, hl, mul_one] at h
   exact ContinuousLinearMap.le_of_opNorm_le _ h w
 

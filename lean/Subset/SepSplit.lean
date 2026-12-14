@@ -1,5 +1,5 @@
 import Subset.StepSpec
-import Hyp.StepAux
+import Subset.Tools
 
 /-!
 # The separation step: splitting
@@ -37,9 +37,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (l1_smul l1_add_le l1_X_pow l1_mul_le ptrunc natDegree_ptrunc_lt l1_ptrunc_le
-  X_pow_dvd_ptrunc aeval_ptrunc norm_aeval_le_of_pow_le)
-
 namespace Sep
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
@@ -131,7 +128,7 @@ theorem bessel (x : E) :
     rw [h1, norm_sq_add orth, Complex.add_re, inner_self_eq_norm_sq_to_K,
       inner_self_eq_norm_sq_to_K]
     norm_cast
-  have h3 := Hyp.norm_le_of_re_inner_eq_sq h2
+  have h3 := norm_le_of_re_inner_eq_sq h2
   have h4 : ‖Jp a + Jm b‖ ^ 2 ≤ ‖x‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h3 2
   rwa [norm_sq_add orth] at h4
 
@@ -473,7 +470,7 @@ theorem split (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
   obtain ⟨⟨qp, rfl⟩, hdp, hlp, hnp⟩ := hpp
   obtain ⟨⟨qm, rfl⟩, hdm, hlm, hnm⟩ := hpm
-  rw [Hyp.l1_X_pow_mul] at hlp hlm
+  rw [l1_X_pow_mul] at hlp hlm
   have hθ : 0 ≤ θ := (l1_nonneg qp).trans hlp
   -- `G₀ = p̃₊(S) W₊ + p̃₋(S) W₋ = g₀(S)` and `A₀ = J₊ p₊(t) J₊^* + J₋ p₋(t) J₋^*`
   set g0 : ℂ[X] := qp * wpoly lam P 1 + qm * wpoly lam P (-1) with hg0

@@ -1,5 +1,5 @@
 import Subset.Defs
-import Hyp.Tools
+import Subset.Tools
 
 /-!
 # Row grids: auxiliary material

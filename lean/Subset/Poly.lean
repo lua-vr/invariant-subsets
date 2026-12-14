@@ -1,23 +1,25 @@
-/-
-Polynomial-norm toolkit for the hypercyclic construction.
-`l1 p = Σ |c_i|` (from `Minimal.Blocks`), truncation of polynomials, and the perturbation
-lemma ("Lemma P"): if `‖D^i‖ ≤ B` for `i < n` and `R` is small, then `p(D + R)` is close to `p(D)`
-for polynomials of degree `< n`.
--/
-
 import Minimal.Blocks
-import VersoBlueprint
+
+/-!
+# Polynomials: coefficient norm, truncation, perturbation
+
+The coefficient norm $`|p|_1` ({name}`IspMinimal.l1`) and its properties
+$`|pq|_1 \le |p|_1|q|_1` etc. (§1.3 of `overleaf/subset.tex`); the truncation of a polynomial
+below degree $`n` (the residue modulo $`z^n`); and the perturbation estimate behind Lemma 2.2: if
+$`\|D^i\| \le B` for $`i < n` and $`R` is small, then $`p(D + R)` is close to $`p(D)` for
+$`\deg p < n`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
 
 noncomputable section
 
-namespace Hyp
+namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-! ### The `ℓ¹` norm of the coefficients -/
+/-! ## The `ℓ¹` norm of the coefficients -/
 
 /-- `l1 p` may be computed as a sum over any finite set containing the support of `p`. -/
 theorem l1_eq_sum_of_support_subset (p : ℂ[X]) {s : Finset ℕ} (hs : p.support ⊆ s) :
@@ -94,11 +96,7 @@ theorem l1_mul_le (p q : ℂ[X]) : l1 (p * q) ≤ l1 p * l1 q := by
   refine Finset.sum_le_sum fun i _ => ?_
   rw [l1_smul, l1_X_pow_mul]
 
-theorem l1_C (a : ℂ) : l1 (C a) = ‖a‖ := by
-  rw [l1_eq_sum_range _ 1 (by rw [natDegree_C]; exact Nat.one_pos)]
-  simp
-
-/-! ### Truncation -/
+/-! ## Truncation -/
 
 /-- `p` truncated below degree `n`: `Σ_{i<n} c_i X^i`. -/
 def ptrunc (n : ℕ) (p : ℂ[X]) : ℂ[X] := ∑ i ∈ Finset.range n, monomial i (p.coeff i)
@@ -139,20 +137,9 @@ theorem X_pow_dvd_ptrunc (n k : ℕ) (p : ℂ[X]) (h : X ^ k ∣ p) : X ^ k ∣ 
   intro d hd
   rw [coeff_ptrunc, h d hd, ite_self]
 
-theorem ptrunc_of_natDegree_lt (n : ℕ) (p : ℂ[X]) (h : p.natDegree < n) : ptrunc n p = p := by
-  ext i
-  rw [coeff_ptrunc]
-  split_ifs with hi
-  · rfl
-  · exact (Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)).symm
-
 section Op
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-theorem aeval_eq_sum_range (A : E →L[ℂ] E) (p : ℂ[X]) (n : ℕ) (h : p.natDegree < n) :
-    aeval A p = ∑ k ∈ Finset.range n, p.coeff k • A ^ k :=
-  Polynomial.aeval_eq_sum_range' h A
 
 /-- If `A ^ n = 0` then truncating below degree `n` does not change `p(A)`. -/
 theorem aeval_ptrunc (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) (p : ℂ[X]) :
@@ -162,17 +149,16 @@ theorem aeval_ptrunc (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) (p : ℂ[X])
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Polynomial.aeval_monomial, Algebra.smul_def]
   have h2 : aeval A p = ∑ k ∈ Finset.range (n + (p.natDegree + 1)), p.coeff k • A ^ k :=
-    aeval_eq_sum_range A p _ (by omega)
+    aeval_eq_sum_range' (by omega) A
   rw [h1, h2, Finset.sum_range_add, left_eq_add]
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [pow_eq_zero_of_le (Nat.le_add_right n j) hA, smul_zero]
 
 /-- If $`\|A^k\| \le B` for all $`k < n`, then $`\|p(A)\| \le \|p\|_1 B` for every polynomial $`p` of
 degree less than $`n`. -/
-@[blueprint]
 theorem norm_aeval_le_of_pow_le (A : E →L[ℂ] E) (B : ℝ) (n : ℕ) (hB : ∀ k, k < n → ‖A ^ k‖ ≤ B)
     (p : ℂ[X]) (hp : p.natDegree < n) : ‖aeval A p‖ ≤ l1 p * B := by
-  rw [aeval_eq_sum_range A p n hp, l1_eq_sum_range p n hp, Finset.sum_mul]
+  rw [aeval_eq_sum_range' hp A, l1_eq_sum_range p n hp, Finset.sum_mul]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
   rw [norm_smul]
   exact mul_le_mul_of_nonneg_left (hB k (Finset.mem_range.1 hk)) (norm_nonneg _)
@@ -196,7 +182,7 @@ theorem add_pow_sub_pow_eq_sum {S : Type*} [Ring S] (D R : S) (k : ℕ) :
     · have h1 : k + 1 - 1 - k = 0 := by omega
       rw [h1, pow_zero, one_mul]
 
-/-- First half of Lemma P: if the powers `(D + R)^j`, `j < k`, are bounded by `2B`, then
+/-- If the powers `(D + R)^j`, `j < k`, are bounded by `2B`, then
 `‖(D + R)^k − D^k‖ ≤ 2 k B² ‖R‖ ≤ 2 n B² ‖R‖` (for `k ≤ n`). -/
 private theorem norm_pow_add_sub_pow_le_aux (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB0 : 0 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (k : ℕ) (hk : k ≤ n)
@@ -227,7 +213,6 @@ private theorem norm_pow_add_sub_pow_le_aux (D R : E →L[ℂ] E) (n : ℕ) (B :
 /-- Let $`B \ge 1`, $`\|D^i\| \le B` for $`i < n` and $`2nB\|R\| \le 1`. Then
 $`\|(D+R)^k\| \le 2B` for all $`k < n`. The proof is by induction on $`k`, using the expansion
 $`(D+R)^k - D^k = \sum_{j<k} D^{k-1-j} R (D+R)^j`. -/
-@[blueprint]
 theorem norm_add_pow_le_two_mul (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (k : ℕ) (hk : k < n) :
     ‖(D + R) ^ k‖ ≤ 2 * B := by
@@ -247,7 +232,6 @@ theorem norm_add_pow_le_two_mul (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 :
 
 /-- Under the hypotheses of {name}`norm_add_pow_le_two_mul`,
 $`\|(D+R)^k - D^k\| \le 2nB^2\|R\|` for all $`k < n`. -/
-@[blueprint]
 theorem norm_pow_add_sub_pow_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (k : ℕ) (hk : k < n) :
     ‖(D + R) ^ k - D ^ k‖ ≤ 2 * n * B ^ 2 * ‖R‖ :=
@@ -258,31 +242,16 @@ theorem norm_pow_add_sub_pow_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 :
 with $`\|D^i\| \le B` for $`i < n` and $`2nB\|R\| \le 1`. Then for every polynomial $`p` of degree
 less than $`n`,
 $$`\|p(D+R) - p(D)\| \le 2nB^2\|R\|\,\|p\|_1.` -/
-@[blueprint]
 theorem norm_aeval_add_sub_le (D R : E →L[ℂ] E) (n : ℕ) (B : ℝ) (hB1 : 1 ≤ B)
     (hD : ∀ i, i < n → ‖D ^ i‖ ≤ B) (hR : 2 * n * B * ‖R‖ ≤ 1) (p : ℂ[X]) (hp : p.natDegree < n) :
     ‖aeval (D + R) p - aeval D p‖ ≤ 2 * n * B ^ 2 * ‖R‖ * l1 p := by
-  rw [aeval_eq_sum_range (D + R) p n hp, aeval_eq_sum_range D p n hp, ← Finset.sum_sub_distrib,
+  rw [aeval_eq_sum_range' hp (D + R), aeval_eq_sum_range' hp D, ← Finset.sum_sub_distrib,
     l1_eq_sum_range p n hp, Finset.mul_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
   rw [← smul_sub, norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_right
     (norm_pow_add_sub_pow_le D R n B hB1 hD hR k (Finset.mem_range.1 hk)) (norm_nonneg _)
 
-/-- A nilpotent operator $`A` has bounded powers: there is $`B \ge 2` with $`\|A^k\| \le B` for all
-$`k`. -/
-@[blueprint]
-theorem exists_pow_bound (A : E →L[ℂ] E) (n : ℕ) (hA : A ^ n = 0) :
-    ∃ B : ℝ, 2 ≤ B ∧ ∀ k, ‖A ^ k‖ ≤ B := by
-  have hnn : 0 ≤ ∑ k ∈ Finset.range n, ‖A ^ k‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  refine ⟨2 + ∑ k ∈ Finset.range n, ‖A ^ k‖, by linarith, fun k => ?_⟩
-  rcases lt_or_ge k n with hk | hk
-  · have := Finset.single_le_sum (f := fun k => ‖A ^ k‖) (fun _ _ => norm_nonneg _)
-      (Finset.mem_range.2 hk)
-    linarith
-  · rw [pow_eq_zero_of_le hk hA, norm_zero]
-    linarith
-
 end Op
 
-end Hyp
+end Subset

@@ -2,7 +2,7 @@
 
 There is a bounded linear operator $T$ on the Hilbert space $\ell^2 = \ell^2(\mathbb{N}, \mathbb{C})$ such that the orbit $\lbrace T^n x : n \ge 0 \rbrace$ of every non-zero vector $x$ is dense. Equivalently, the only closed subsets $C \subseteq \ell^2$ with $T(C) \subseteq C$ are $\emptyset$, $\lbrace 0 \rbrace$ and $\ell^2$. So the *invariant subset problem* for separable infinite-dimensional complex Hilbert space has a negative answer.
 
-The proof builds on the counterexample to the invariant subspace problem on $\ell^2$ ([hexagon:2612.00240](https://hexagonmath.org/2612.00240v1), formalized in [anthropics/formal-math, `isp-hilbert-spaces/`](https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces)) and on the Read-type constructions of Grivaux and Roginskaya ([arXiv:1301.6143](https://arxiv.org/abs/1301.6143)). An exposition of the proof is in [`paper/paper.tex`](../paper/paper.tex). Work on understanding and presenting the proof and on cleaning up the Lean formalization is ongoing, and the proof may still change.
+The proof builds on the counterexample to the invariant subspace problem on $\ell^2$ ([hexagon:2612.00240](https://hexagonmath.org/2612.00240v1), formalized in [anthropics/formal-math, `isp-hilbert-spaces/`](https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces)) and on the Read-type constructions of Grivaux and Roginskaya ([arXiv:1301.6143](https://arxiv.org/abs/1301.6143)). The formalized proof is that of [`overleaf/subset.tex`](../overleaf/subset.tex) (C. Badea, F. Calderaro, W. Noor, L. Viana Reis, *A Hilbert space counterexample to the invariant subset problem*). Work on understanding and presenting the proof and on cleaning up the Lean formalization is ongoing, and the proof may still change.
 
 ## Statement
 
@@ -28,9 +28,9 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 ## Files
 
-`Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Hyp/`.
+`Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Subset/`, following `overleaf/subset.tex`; `Convex/` formalizes `convex/convex-ISP-05.tex`.
 
-`Hyp/` and `Solution.lean` are not modules: they import [verso-blueprint](https://github.com/leanprover/verso-blueprint) v4.37.0, which is not a module.
+`Subset/`, `Convex/` and `Solution.lean` are not modules: they import [verso-blueprint](https://github.com/leanprover/verso-blueprint) v4.37.0, which is not a module.
 
 ## Blueprint
 

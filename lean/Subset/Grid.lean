@@ -34,8 +34,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 /-- The head of a row of a grid (§2.b): a _copy head_ with scale $`s`, or a _recursion head_ with
 length $`n`, polynomial $`a` and head scale $`\Gamma`. -/
 inductive Head

@@ -20,8 +20,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
 local notation "d" => Module.finrank ℂ K
@@ -66,7 +64,7 @@ most $`\max |c_i|`. -/
 theorem norm_tab_smul_φ_le {h : ℕ} (s : ℕ) (cf : Fin h → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hcf : ∀ i, |cf i| ≤ C) :
     ‖tab (fun i : Fin h => ((cf i : ℝ) : ℂ) • G.φ s i)‖ ≤ C := by
-  refine Hyp.norm_tab_le_of_orth _ C hC (fun p => ?_) (fun p p' hp => ?_)
+  refine norm_tab_le_of_orth _ C hC (fun p => ?_) (fun p p' hp => ?_)
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
     exact (mul_le_mul (hcf p) (G.norm_φ_le _ _) (norm_nonneg _) hC).trans (by rw [mul_one])
   · rw [inner_smul_left, inner_smul_right, G.inner_φ_φ,
@@ -148,7 +146,7 @@ theorem norm_convΥ_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho 
     · rw [ite_eq_right hi, ite_eq_right hi, zero_add, convGrid_h_gap (Nat.zero_le m) (not_lt.1 hi)]
   rw [hsplit]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  · refine (Hyp.norm_tab_le_sum _).trans ?_
+  · refine (norm_tab_le_sum _).trans ?_
     have h1 : ∑ p : Fin hh, ‖(if (p : ℕ) < d then (𝔊).J 0 ((t ^ (p : ℕ)) e) else 0 : (𝔊).E)‖ ≤
         ∑ p ∈ Finset.range hh, if p < d then ‖(t ^ p) e‖ else 0 := by
       rw [← Fin.sum_univ_eq_sum_range (fun p => if p < d then ‖(t ^ p) e‖ else 0) hh]

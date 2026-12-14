@@ -183,7 +183,7 @@ theorem weaklyNull_of_orth (hι : IsEmbed 𝔗.V ι) (n : ℕ → ℕ) (hn : ∀
     (hu : ∀ j, ‖u j‖ = 1) (h : ∀ j w, ⟪ι (n j) w, u j⟫_ℂ = 0) : WeaklyNull u := by
   intro x
   have h0 : Tendsto (fun j => ‖x - proj (ι (n j)) x‖) atTop (𝓝 0) :=
-    (Hyp.proj_tendsto hι x).comp (tendsto_atTop_mono hn tendsto_id)
+    (proj_tendsto hι x).comp (tendsto_atTop_mono hn tendsto_id)
   refine squeeze_zero_norm (fun j => ?_) h0
   have e : ⟪x, u j⟫_ℂ = ⟪x - proj (ι (n j)) x, u j⟫_ℂ := by
     rw [inner_sub_left, proj, h, sub_zero]

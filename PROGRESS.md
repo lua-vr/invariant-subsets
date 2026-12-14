@@ -3,10 +3,10 @@
 (Read this, `STATEMENTS.md`, `REVIEW.md`, `jj log`.)
 
 ## Layout and decisions
-- `lean/Hyp/` is kept unchanged: `Solution.lean` depends on it. `overleaf/subset.tex` is formalized
-  in the library `lean/Subset/` (namespace `Subset`), the convex paper in `lean/Convex/`. Both are
-  registered in `lean/lakefile.toml` (globs `Subset.+`, `Convex.+`), so every file in those
-  directories must compile for `lake build` to pass.
+- `overleaf/subset.tex` is formalized in the library `lean/Subset/` (namespace `Subset`), the
+  convex paper in `lean/Convex/`. Both are registered in `lean/lakefile.toml` (globs `Subset.+`,
+  `Convex.+`), so every file in those directories must compile for `lake build` to pass.
+  `Solution.lean` derives the statements of `Statement.lean` from Theorem A of `subset.tex`.
 - `Subset/Defs.lean`: `IsBlock t e` (block (K,t,e), d = finrank), `dnorm` (‖p‖_𝔻), `Tests t θ`
   (𝒯_θ), `IsTruncShifts` (orthogonal sum of truncated shifts on Mᗮ). |p|₁ is `IspMinimal.l1`.
 - Numbering: the ledger uses the numbers LaTeX produces for the current `subset.tex`, plus labels
@@ -23,8 +23,7 @@
   with reasons in the ledger: `prop_step_Exp` (Prop 5.3 with c = 18, [Exp]; proved with c = 24,
   which is all the paper needs), `prop_step_real` ([Badea, Prop. 3.2]), `exists_SA_ltriv_rl`
   (example of §6.b, [Badea, Thm B]).
-- Possible next steps: formalize the cited real step from [Badea] once that paper is available;
-  `lean/Hyp/` (used by `Solution.lean`) could be rebased on `Subset/` but is left unchanged.
+- Possible next steps: formalize the cited real step from [Badea] once that paper is available.
 
 ## Pitfalls
 - Never run two `lake build` at once; memory ~8 GB.

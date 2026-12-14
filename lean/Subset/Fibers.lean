@@ -7,7 +7,8 @@ The finite-dimensional part of the proof of the universal cyclicity proposition
 (Proposition 5.5, `prop:universal-cyclicity`, `overleaf/subset.tex` §5.d): random paths and the tree
 replacement.
 
-Adaptation of `Hyp/GFibers.lean` to {name}`Subset.Tower`. The expectation over the paths
+The definitions and proofs adapt those of `Minimal/Tower.lean` to {name}`Subset.Tower`. The
+expectation over the paths
 $`\omega = (\omega_{n_0+1}, \dots, \omega_{N-1})` is the normalized sum over `Fin k → Bool`
 (`true ↦ +`, `false ↦ -`).
 
@@ -37,7 +38,7 @@ variable (𝔗 : Tower)
 theorem zero_mem_tests (n : ℕ) : (0 : ℂ[X]) ∈ 𝔗.tests n := by
   refine ⟨dvd_zero _, ?_, ?_, ?_⟩
   · rw [natDegree_zero]; exact 𝔗.d_pos n
-  · rw [Hyp.l1_zero]; exact (𝔗.θ_pos n).le
+  · rw [l1_zero]; exact (𝔗.θ_pos n).le
   · simp
 
 /-- The operators $`g(T_n)`, $`g \in \mathcal T_n`. -/
@@ -93,7 +94,7 @@ theorem sum_norm_sq_Ws_le (b k : ℕ) (u : 𝔗.K (b + k)) :
   induction k with
   | zero => simp [Ws]
   | succ k ih =>
-    rw [Hyp.GTower.sum_cons]
+    rw [IspMinimal.Tower.sum_cons]
     simp only [Ws_cons_apply, W]
     have h1 := ih (𝔗.Wp (b + k) u)
     have h2 := ih (𝔗.Wm (b + k) u)
@@ -175,7 +176,7 @@ theorem inner_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (
 $`\mathcal C_n(A_+, A_-)`. -/
 theorem norm_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (hp : ‖Bp‖ ≤ M) (hm : ‖Bm‖ ≤ M) :
     ‖𝔗.sep n Bp Bm‖ ≤ M :=
-  Hyp.GTower.opNorm_le_of_inner_le _ ((norm_nonneg _).trans hp) (𝔗.inner_sep_le n Bp Bm hp hm)
+  IspMinimal.Tower.opNorm_le_of_inner_le _ ((norm_nonneg _).trans hp) (𝔗.inner_sep_le n Bp Bm hp hm)
 
 /-- (T4) in operator form. -/
 theorem split_op (n : ℕ) (Ap Am : 𝔗.K n →L[ℂ] 𝔗.K n) (hAp : Ap ∈ 𝔗.cls n) (hAm : Am ∈ 𝔗.cls n) :
@@ -203,7 +204,7 @@ theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗
   | succ k ih =>
     simp only [Cop]
     refine (𝔗.inner_sep (b + k) _ _ v w).trans ?_
-    rw [ih, ih, Hyp.GTower.sum_cons]
+    rw [ih, ih, IspMinimal.Tower.sum_cons]
     simp only [Ws_cons_apply, W]
     rw [pow_succ]
     field_simp

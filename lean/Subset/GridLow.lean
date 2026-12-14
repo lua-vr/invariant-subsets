@@ -26,9 +26,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single aeval_intertwine aeval_eq_on norm_tab_le_of_orth
-  norm_le_of_blocks norm_sub_blocks_le norm_aeval_le_of_pow_le norm_aeval_add_sub_le l1_X_pow)
-
 section
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
@@ -591,7 +588,7 @@ theorem norm_D_pow_le (h : G.Low τ δ η) (i : ℕ) (hi : i < d + 1) : ‖G.D ^
 
 /-- *Lemma 2.2, (2.9)* (`eq:low-diff`): $`\|p(S) - p(D)\| \le \eta |p|_1` for $`\deg p \le d`. The
 proof is the paper's: $`\|D^k\| \le B`, then $`\|S^k\| \le 2B` by induction via the telescoping
-identity ({name}`Hyp.norm_aeval_add_sub_le`). -/
+identity ({name}`norm_aeval_add_sub_le`). -/
 theorem low_diff (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval G.S p - aeval G.D p‖ ≤ η * l1 p := by
   have hB := h.B_ge

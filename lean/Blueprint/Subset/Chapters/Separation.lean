@@ -24,10 +24,6 @@ square of $`S^P/\lambda` then has the same sign on both copies and its product w
 opposite signs; adding and subtracting these two polynomials in $`S` separates the two copies of
 $`t^2`. This is why the tests are polynomials divisible by $`z^2`.
 
-:::definition "IspMinimal.Alg2" (lean := "IspMinimal.Alg2")
-For an operator $`t`, $`t^2\mathbb C[t] = \{g(t) : g \in z^2\mathbb C[z]\}`.
-:::
-
 {blueprint_decl Subset.separation}
 
 _Step 1: the grid._ The grid has $`2d` rows of length $`P`, $`\ell = 1` and

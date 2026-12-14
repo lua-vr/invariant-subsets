@@ -45,7 +45,7 @@ theorem IsLimitOp.conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T
   change ‖(T ^ 𝔗.c n) (ι n u) - aeval T (𝔗.q n) (ι n u)‖ ≤ _
   have h1 := hT.transfer_apply hι (n + 1) (X ^ 𝔗.c n)
     (by rw [natDegree_X_pow]; exact (𝔗.c_lt n hn).le) (𝔗.V n u)
-  rw [aeval_X_pow, aeval_X_pow, Hyp.l1_X_pow, mul_one, hι.comp, LinearIsometry.norm_map] at h1
+  rw [aeval_X_pow, aeval_X_pow, l1_X_pow, mul_one, hι.comp, LinearIsometry.norm_map] at h1
   have h2 : ‖ι (n + 1) ((𝔗.T (n + 1) ^ 𝔗.c n) (𝔗.V n u)) - ι n (aeval (𝔗.T n) (𝔗.q n) u)‖ ≤
       𝔗.η (n + 1) * ‖u‖ := by
     rw [← hι.comp n, ← map_sub, LinearIsometry.norm_map]
@@ -70,7 +70,7 @@ theorem IsLimitOp.conv_level_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp
     ‖T ^ 𝔗.c n‖ ≤ max (𝔗.Pi (n + 1)) (1 + 𝔗.τ (n + 1)) + 𝔗.ηTail (n + 1) := by
   have h := hT.transfer_norm hι (n + 1) (X ^ 𝔗.c n)
     (by rw [natDegree_X_pow]; exact (𝔗.c_lt n hn).le)
-  rw [aeval_X_pow, aeval_X_pow, Hyp.l1_X_pow, mul_one, mul_one] at h
+  rw [aeval_X_pow, aeval_X_pow, l1_X_pow, mul_one, mul_one] at h
   exact h.trans (add_le_add_left (max_le_max (𝔗.conv_norm n hn) le_rfl) _)
 
 /-- $`\|q(T_n)\| \le \|q(T)\| + \tilde{\eta}_n |q|_1` for $`\deg q \le d_n`. -/

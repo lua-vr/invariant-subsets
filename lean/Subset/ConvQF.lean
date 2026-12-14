@@ -22,8 +22,6 @@ noncomputable section
 namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
-open Hyp (tab tab_apply tab_single eq_tab ext_single)
-
 /-! ## $`\|q\|_{\mathbb D}` -/
 
 theorem dnorm_bddAbove (q : ℂ[X]) :
@@ -172,7 +170,7 @@ theorem toPoly_natDegree_lt {h : ℕ} (hh : 0 < h) (x : EuclideanSpace ℂ (Fin 
 theorem aeval_truncShift_apply {h : ℕ} (q : ℂ[X]) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) :
     aeval (truncShift h) q x k = (q * toPoly x).coeff k := by
   have hx : x = ∑ i : Fin h, x i • stdv h i := by
-    conv_lhs => rw [← Hyp.sum_coord_smul_single x]
+    conv_lhs => rw [← sum_coord_smul_single x]
     exact Finset.sum_congr rfl fun i _ => by rw [stdv_of_lt i.2]
   conv_lhs => rw [hx]
   rw [map_sum, toPoly, Finset.mul_sum, finsetSum_coeff, WithLp.ofLp_sum, Finset.sum_apply]

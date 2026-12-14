@@ -199,8 +199,8 @@ theorem IsLimitOp.limit_step (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T
 $`x, y \in H` there is a polynomial $`q` with $`\operatorname{Re}\langle q(T)x, y\rangle > 0`. -/
 theorem IsLimitOp.exists_re_pos (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (x y : H)
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : ∃ q : ℂ[X], 0 < (⟪y, aeval T q x⟫_ℂ).re := by
-  have h1 := Hyp.proj_tendsto hι x
-  have h2 := Hyp.proj_tendsto hι y
+  have h1 := proj_tendsto hι x
+  have h2 := proj_tendsto hι y
   obtain ⟨N0, hN0⟩ := ((h1.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1 / 8))).and
     (h2.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1 / 8)))).exists_forall_of_atTop
   have hb := hN0 (3 * N0) (by omega)
