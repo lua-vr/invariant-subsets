@@ -1,4 +1,4 @@
-import Blueprint.Bibliography.ConvexSubset
+import Blueprint.Bibliography
 
 /-! The references cited only by the Convex blueprint. -/
 
@@ -68,6 +68,19 @@ def feldmanMcGuire2017 : Citable := .article
   , volume := inlines!"11"
   , number := .empty
   , pages := some (465, 492)
+  }
+
+@[bib "ISP26"]
+def isp2026 : Citable := .article
+  { title := inlines!"A counterexample to the invariant subspace problem on ℓ², with a Lean \
+      formalization"
+  , authors := #[inlines!"Claude (Anthropic)"]
+  , journal := inlines!"GitHub repository anthropics/formal-math, directory isp-hilbert-spaces"
+  , year := 2026
+  , month := none
+  , volume := .empty
+  , number := .empty
+  , url := some "https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces"
   }
 
 @[bib "Kit82"]

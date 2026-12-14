@@ -1,7 +1,7 @@
 import VersoManual
 
 /-!
-Style patches for the blueprint pages, shared by the Hyp and Convex blueprints: the JuliaMono code
+Style patches for the blueprint pages, shared by the blueprints: the JuliaMono code
 font, statement boxes in the style of the Verso manual's docstring boxes, and the Lean names in the
 statement headings.
 -/

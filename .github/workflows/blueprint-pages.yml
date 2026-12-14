@@ -56,12 +56,12 @@ jobs:
             ${{ runner.os }}-lean-build-v1-
       - name: Get Mathlib cache
         run: lake exe cache get || true
-      # The home page at the root of the site, the blueprints under /hyp/ and /convex/.
+      # The home page at the root of the site, the blueprints under /convex/ and /subset/.
       - name: Build Blueprint site
         run: |
           lake exe blueprint
           test -f _out/site/index.html
-          for b in hyp convex; do
+          for b in convex subset; do
             test -f _out/site/$b/index.html
             test -f _out/site/$b/-verso-data/blueprint-manifest.json
           done

@@ -1,6 +1,6 @@
 import VersoManual
 
-/-! The home page of the blueprint site, with links to the Hyp, Convex and Subset blueprints. -/
+/-! The home page of the blueprint site, with links to the Convex and Subset blueprints. -/
 
 open Verso.Genre Manual
 
@@ -9,21 +9,10 @@ open Verso.Genre Manual
 htmlSplit := .never
 %%%
 
-This site holds the blueprints of three Lean formalizations in the repository
+This site holds the blueprints of two Lean formalizations in the repository
 [lua-vr/invariant-subsets](https://github.com/lua-vr/invariant-subsets). A blueprint connects the
 statements of the Lean declarations, given in their docstrings, with prose following the paper,
 and shows which statements are formalized.
-
-*[A bounded operator on ℓ² without non-trivial closed invariant subsets](hyp/)*
-
-There is a bounded linear operator $`T` on $`\ell^2 = \ell^2(\mathbb N, \mathbb C)` such that the
-orbit $`\{T^nx : n \ge 0\}` of every non-zero vector $`x` is dense. Equivalently, the only closed
-subsets $`C \subseteq \ell^2` with $`T(C) \subseteq C` are $`\emptyset`, $`\{0\}` and $`\ell^2`, so
-the invariant subset problem on separable infinite-dimensional complex Hilbert space has a negative
-answer. The proof builds on a counterexample to the invariant subspace problem on $`\ell^2` and on
-the constructions of Read's type of Grivaux and Roginskaya.
-
-[Blueprint](hyp/) · [Dependency graph](hyp/Dependency-Graph/) · [Summary](hyp/Blueprint-Summary/)
 
 *[Invariant convex sets for operators without non-trivial invariant subspaces](convex/)*
 

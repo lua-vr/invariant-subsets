@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Serves _out/site/ on localhost:8000 and rebuilds it on every change.
-# Arguments are passed to `blueprint`, e.g. `./blueprint.sh hyp` renders only the Hyp blueprint.
+# Arguments are passed to `blueprint`, e.g. `./blueprint.sh convex` renders only the Convex blueprint.
 # Lake builds the executable (on the remote host, with the lake wrapper's remote mode); it runs
 # locally, since the HTML it writes to _out/ is not synced back.
 set -u
