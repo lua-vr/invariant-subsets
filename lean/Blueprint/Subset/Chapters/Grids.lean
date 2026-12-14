@@ -3,11 +3,15 @@ import VersoBlueprint
 import Blueprint.Commands
 import Blueprint.Subset.Bibliography
 import Subset.GridLow
+import Subset.GridShifts
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open Subset
 
 set_option verso.blueprint.foldCodeBlocks true
+set_option verso.docstring.allowMissing true
 
 #doc (Manual) "Row grids" =>
 %%%
@@ -35,7 +39,15 @@ An estimate on the cyclic basis gives an operator estimate: if a linear map $`A`
 normed space satisfies $`\|At^ie\| \le C` for all $`i < d`, then $`\|A\| \le \kappa C`, since
 $`Av = \sum_{i<d}\xi_i(v)\,At^ie`.
 
-In Lean: `coord` (the functionals $`\xi_i`), `κ'`, `IsBlock.sum_coord`, `IsBlock.norm_le_κ_mul`.
+In Lean: {name}`coord` (the functionals $`\xi_i`), {name}`κ'`, {name}`IsBlock.sum_coord`, {name}`IsBlock.norm_le_κ_mul`.
+
+{docstring coord}
+
+{docstring κ'}
+
+{docstring IsBlock.sum_coord}
+
+{docstring IsBlock.norm_le_κ_mul}
 
 # Grids and the chain basis
 
@@ -58,7 +70,15 @@ other end of the row, the coefficient taking $`\phi_{r,c-1}` to $`h_{r+1,0}` is
 $`(\gamma_r\rho^{c-1})^{-1}`, which is small when $`c` is large. With $`\rho = (1+\tau)^{1/d}`, the
 gain over any $`k \le d` consecutive steps inside a gap is only $`\rho^k \le 1 + \tau`.
 
-In Lean: `Grid.S_h`, `Grid.S_h_last`, `Grid.S_pow_c_h`, `Grid.isBlock_S`.
+In Lean: {name}`Grid.S_h`, {name}`Grid.S_h_last`, {name}`Grid.S_pow_c_h`, {name}`Grid.isBlock_S`.
+
+{docstring Grid.S_h}
+
+{docstring Grid.S_h_last}
+
+{docstring Grid.S_pow_c_h}
+
+{docstring Grid.isBlock_S}
 
 {blueprint_decl Subset.Grid.coordinates}
 
@@ -72,7 +92,11 @@ side is $`\Gamma_r\phi_{r,i+1}`; if $`i + 1 = n_r`, then $`h_{r,n_r} = g_{r,n_r}
 (b) Apply $`S^ch_{r,i} = h_{r+1,i}` to $`g_{r,i}`, to $`s_rJ_rt^ie`, and to the two sides of the
 recursion.
 
-In Lean: `Grid.coordinates_a`, `Grid.coordinates_b`.
+In Lean: {name}`Grid.coordinates_a`, {name}`Grid.coordinates_b`.
+
+{docstring Grid.coordinates_a}
+
+{docstring Grid.coordinates_b}
 
 # The comparison operator and low powers
 
@@ -86,8 +110,14 @@ rank-one maps, and $`\operatorname{rank}(S - D) \le 2r_* - 1` and $`\|S - D\| \l
 
 {blueprint_decl Subset.Grid.β}
 
-In Lean: `Grid.S_sub_D_eq`, `Grid.eq_rank` (which also bounds the trace norm of $`S - D` by
-$`\beta`), `Grid.isTruncShifts_D`.
+In Lean: {name}`Grid.S_sub_D_eq`, {name}`Grid.eq_rank` (which also bounds the trace norm of $`S - D` by
+$`\beta`), {name}`Grid.isTruncShifts_D`.
+
+{docstring Grid.S_sub_D_eq}
+
+{docstring Grid.eq_rank}
+
+{docstring Grid.isTruncShifts_D}
 
 {blueprint_decl Subset.Grid.Low.low_power}
 
@@ -102,5 +132,17 @@ $`p(D)^*J_r = J_rp(t)^*`, which gives the third estimate, and the restrictions o
 other heads and to the gaps have norm at most $`(1+\tau)|p|_1`, which gives the second and the
 fourth. The last assertion is the second estimate for $`p(z) = z`.
 
-In Lean: `Grid.Low.low_diff`, `Grid.Low.low_norm`, `Grid.Low.low_inter`,
-`Grid.Low.low_inter_adjoint`, `Grid.Low.low_comp`, `Grid.Low.norm_S_le`.
+In Lean: {name}`Grid.Low.low_diff`, {name}`Grid.Low.low_norm`, {name}`Grid.Low.low_inter`,
+{name}`Grid.Low.low_inter_adjoint`, {name}`Grid.Low.low_comp`, {name}`Grid.Low.norm_S_le`.
+
+{docstring Grid.Low.low_diff}
+
+{docstring Grid.Low.low_norm}
+
+{docstring Grid.Low.low_inter}
+
+{docstring Grid.Low.low_inter_adjoint}
+
+{docstring Grid.Low.low_comp}
+
+{docstring Grid.Low.norm_S_le}

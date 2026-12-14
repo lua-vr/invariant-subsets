@@ -6,6 +6,8 @@ import Convex.RealScalars
 import Convex.TwoHalfSpaces
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -25,7 +27,11 @@ Let $`Q` be a quasinilpotent operator with trivial lattice. Then $`Q^nx \to 0` f
 closure of the orbit of $`x \ne 0` is the compact countable set $`\{0\} \cup \{Q^nx : n \ge 0\}`,
 although its closed linear span is the whole space.
 
-In Lean: `Quasinilpotent.tendsto_pow_apply`, `Quasinilpotent.closure_orbit`.
+In Lean: {name}`Quasinilpotent.tendsto_pow_apply`, {name}`Quasinilpotent.closure_orbit`.
+
+{docstring Quasinilpotent.tendsto_pow_apply}
+
+{docstring Quasinilpotent.closure_orbit}
 
 The operators of {bpref "cor:B1"}[] and of Theorem C lie between the convex and the hypercyclic
 property. To compare them with weak hypercyclicity, let $`H \ne \{0\}` be a complex Hilbert space and
@@ -35,7 +41,17 @@ $`\{u \in H : \operatorname{Re}\langle u, y \rangle > c\}`, where $`y \ne 0` and
 For $`m \ge 1` we say that $`S` has _property_ $`(R_m)` if every non-zero orbit of $`S` meets every
 non-empty intersection of $`m` open real half-spaces.
 
-In Lean: `halfSpace`, `HasR`, `IsWeaklyClosed`, `IsWeaklyHypercyclic`, `IsNontrivialWeaklyClosedInvariant`.
+In Lean: {name}`halfSpace`, {name}`HasR`, {name}`IsWeaklyClosed`, {name}`IsWeaklyHypercyclic`, {name}`IsNontrivialWeaklyClosedInvariant`.
+
+{docstring halfSpace}
+
+{docstring HasR}
+
+{docstring IsWeaklyClosed}
+
+{docstring IsWeaklyHypercyclic}
+
+{docstring IsNontrivialWeaklyClosedInvariant}
 
 {blueprint_decl lemma_R}
 
@@ -45,7 +61,19 @@ $`4m` open half-spaces, since $`\operatorname{Im}\langle u, y \rangle = \operato
 \rangle`. The weak closure of an orbit is a weakly closed invariant set, because $`S` is weakly
 continuous.
 
-In Lean: `lemma_R_a`, `hasR_of_weaklyHypercyclic`, `weaklyHypercyclic_of_hasR`, `weakClosure_invariant`, `weaklyHypercyclic_iff_no_weaklyClosed`, `lemma_R_b`.
+In Lean: {name}`lemma_R_a`, {name}`hasR_of_weaklyHypercyclic`, {name}`weaklyHypercyclic_of_hasR`, {name}`weakClosure_invariant`, {name}`weaklyHypercyclic_iff_no_weaklyClosed`, {name}`lemma_R_b`.
+
+{docstring lemma_R_a}
+
+{docstring hasR_of_weaklyHypercyclic}
+
+{docstring weaklyHypercyclic_of_hasR}
+
+{docstring weakClosure_invariant}
+
+{docstring weaklyHypercyclic_iff_no_weaklyClosed}
+
+{docstring lemma_R_b}
 
 For operators which come from a real structure there is a simple obstruction to weak
 hypercyclicity.
@@ -60,7 +88,29 @@ $`Z = \frac12(U + V)`. On $`E` we have $`XY = UV \le Z^2`, while on the intersec
 $`X - Z > 0`, $`Y - Z > 0`, $`Z > 0` we have $`XY > Z^2`; the intersection contains
 $`2a + b + i(a + 2b)`.
 
-In Lean: `realCone`, `threeHalfSpaces`, `realCone_invariant`, `mem_realCone_iff`, `realCone_weaklyClosed`, `realCone_nontrivial`, `threeHalfSpaces_nonempty`, `realCone_disjoint_threeHalfSpaces`, `realCone_nontrivialWeaklyClosedInvariant`, `not_hasR_three`, `not_forall_weaklyHypercyclic`.
+In Lean: {name}`realCone`, {name}`threeHalfSpaces`, {name}`realCone_invariant`, {name}`mem_realCone_iff`, {name}`realCone_weaklyClosed`, {name}`realCone_nontrivial`, {name}`threeHalfSpaces_nonempty`, {name}`realCone_disjoint_threeHalfSpaces`, {name}`realCone_nontrivialWeaklyClosedInvariant`, {name}`not_hasR_three`, {name}`not_forall_weaklyHypercyclic`.
+
+{docstring realCone}
+
+{docstring threeHalfSpaces}
+
+{docstring realCone_invariant}
+
+{docstring mem_realCone_iff}
+
+{docstring realCone_weaklyClosed}
+
+{docstring realCone_nontrivial}
+
+{docstring threeHalfSpaces_nonempty}
+
+{docstring realCone_disjoint_threeHalfSpaces}
+
+{docstring realCone_nontrivialWeaklyClosedInvariant}
+
+{docstring not_hasR_three}
+
+{docstring not_forall_weaklyHypercyclic}
 
 Three is the least number of half-spaces with this property.
 
@@ -72,7 +122,9 @@ all of $`L(H)`, they are two distinct lines in $`\mathbb R^2`; since a real vect
 union of two proper subspaces, some $`u \in H_\mathbb R` has $`L(u) \ne 0` and $`L(iu) \ne 0`, and then
 $`L(\mathbb Cu) = \mathbb R^2` with $`\mathbb Cu \subset E`.
 
-In Lean: `exists_eq_smul_add_smul`.
+In Lean: {name}`exists_eq_smul_add_smul`.
+
+{docstring exists_eq_smul_add_smul}
 
 Thus the set $`E` gives no obstruction to $`(R_2)`. For particular operators there are other
 obstructions.
@@ -85,7 +137,9 @@ $`\Sigma` of opening less than $`\pi` which avoids them is the intersection of t
 bounded by lines through $`0`, so $`\{v : \langle v, a \rangle \in \Sigma\}` is a non-empty
 intersection of two open real half-spaces which the orbit of $`x` misses.
 
-In Lean: `not_hasR_two_of_root`.
+In Lean: {name}`not_hasR_two_of_root`.
+
+{docstring not_hasR_two_of_root}
 
 (b) Put $`u_n = S^nx`. Then $`\|u_n\| \ge \|x\|/\|S^{-n}\|`, and $`\|S^{-n}\|` tends to $`0`
 geometrically by the spectral radius formula. For such a sequence, a random choice
@@ -96,7 +150,13 @@ not formalized. The orbit of $`x` then misses the open strip
 $`\{v : |\operatorname{Re}\langle v, y \rangle| < \delta\}`, a non-empty intersection of two open real
 half-spaces.
 
-In Lean: `exists_forall_le_abs_re_inner`, `exists_strip_of_inv`, `not_hasR_two_of_inv`.
+In Lean: {name}`exists_forall_le_abs_re_inner`, {name}`exists_strip_of_inv`, {name}`not_hasR_two_of_inv`.
+
+{docstring exists_forall_le_abs_re_inner}
+
+{docstring exists_strip_of_inv}
+
+{docstring not_hasR_two_of_inv}
 
 Part (b) is a quantitative form, for a single strip, of the lemma of {citet DT03}[] (Lemma 1): a
 sequence whose norms grow geometrically does not have $`0` in its weak closure.
@@ -117,13 +177,21 @@ obstructions: an invariant closed convex cone of $`T` is invariant under $`I + T
 complexification of a real operator, then $`\lambda(I + wT)` leaves $`H_\mathbb R` invariant for all
 real $`\lambda` and $`w`.
 
-In Lean: `one_sided_example`, `cone_invariant`.
+In Lean: {name}`one_sided_example`, {name}`cone_invariant`.
+
+{docstring one_sided_example}
+
+{docstring cone_invariant}
 
 More generally, by {bpref "rem:realification"}[], for real $`\lambda` and $`w` the operator
 $`\lambda(I + wT)` has no non-trivial closed invariant convex set if and only if its realification has
 none; in particular $`T_{\mathrm{rl}}` must have trivial lattice.
 
-In Lean: `ctriv_real_iff`, `ltriv_rl_of_ctriv`.
+In Lean: {name}`ctriv_real_iff`, {name}`ltriv_rl_of_ctriv`.
+
+{docstring ctriv_real_iff}
+
+{docstring ltriv_rl_of_ctriv}
 
 The following complement to Theorem C(b) shows that this condition suffices for $`\lambda \le -1`
 if, in addition, $`T \in \mathrm{SA}(X)`.
@@ -136,7 +204,11 @@ For non-real $`\lambda` with $`|\lambda| \ge 1`, {bpref "cor:B1"}[] applies; for
 with $`\rho \ge 1`, {bpref "cor:B2"}[] for $`T_{\mathrm{rl}}` and {bpref "rem:realification"}[] apply;
 for $`|\lambda| < 1`, {bpref "lem:necessary"}[](b) applies.
 
-In Lean: `ltriv_of_ltriv_rl`, `SA.restrictScalars`.
+In Lean: {name}`ltriv_of_ltriv_rl`, {name}`SA.restrictScalars`.
+
+{docstring ltriv_of_ltriv_rl}
+
+{docstring SA.restrictScalars}
 
 Operators as in this proposition exist: the tower of Theorem B of {citet Bad26b}[], built with the
 phase $`e^{i\pi/4}` and with the additional bounds (T6), has a limit operator $`T \in \mathrm{SA}(H)`
@@ -144,6 +216,10 @@ with $`\operatorname{Lat}(T_{\mathrm{rl}})` trivial. The proof of the latter pro
 $`p_n` with real coefficients such that $`p_n(T) \to iT^2` in the strong operator topology; the last
 step of that argument is formalized, while the existence statement is cited.
 
-In Lean: `ltriv_rl_of_real_polys`, `exists_SA_ltriv_rl`.
+In Lean: {name}`ltriv_rl_of_real_polys`, {name}`exists_SA_ltriv_rl`.
+
+{docstring ltriv_rl_of_real_polys}
+
+{docstring exists_SA_ltriv_rl}
 
 For such an operator $`T` and real $`w \ne 0`, the values $`\lambda \in [1, \infty)` remain undecided.

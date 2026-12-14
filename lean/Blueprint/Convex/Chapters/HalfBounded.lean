@@ -5,6 +5,8 @@ import Blueprint.Convex.Bibliography
 import Convex.TheoremA
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -36,7 +38,13 @@ vertical segment far to the left or right; points of the upper half-plane are ha
 The statement is split into the part about $`E` and the two half-planes, using
 $`1/w = \overline w/|w|^2`.
 
-In Lean: `half_plane`, `half_plane_lower`, `half_plane_upper`.
+In Lean: {name}`half_plane`, {name}`half_plane_lower`, {name}`half_plane_upper`.
+
+{docstring half_plane}
+
+{docstring half_plane_lower}
+
+{docstring half_plane_upper}
 
 # Pringsheim's theorem, and the proof of the theorem
 
@@ -52,7 +60,9 @@ are non-negative and which coincides with $`M/(1 - z) - g(z)` near $`0`.
 
 {blueprint_decl pringsheim_use}
 
-In Lean: `radius_claim`.
+In Lean: {name}`radius_claim`.
+
+{docstring radius_claim}
 
 We also need an elementary topological fact: every component of $`\mathbb D \setminus L` meets the
 annulus $`\{r < |z| < 1\}`, where $`L \subset \{|z| \le r\}`, since a component which does not meet it
@@ -67,7 +77,15 @@ $$`f(z) = \langle (I - zA)^{-1}x, x^* \rangle`
 is holomorphic on $`\mathbb C \setminus K` with Taylor coefficients $`\langle A^nx, x^* \rangle`, and
 tends to $`0` at infinity because $`A` is invertible.
 
-In Lean: `genFun`, `isUnit_one_sub_smul`, `genFun_hasSum`, `genFun_tendsto_cocompact`.
+In Lean: {name}`genFun`, {name}`isUnit_one_sub_smul`, {name}`genFun_hasSum`, {name}`genFun_tendsto_cocompact`.
+
+{docstring genFun}
+
+{docstring isUnit_one_sub_smul}
+
+{docstring genFun_hasSum}
+
+{docstring genFun_tendsto_cocompact}
 
 The function $`g = \frac12(f + f^\#)`, where $`f^\#(z) = \overline{f(\overline z)}`, is holomorphic
 on $`G = \mathbb C \setminus (K \cup \widetilde K)`, which contains $`[0, \infty)`, and has the Taylor
@@ -79,13 +97,21 @@ and $`f = 2g_0 - f^\#` extends $`f` holomorphically across $`K`. The resulting e
 $`0` at infinity, so it vanishes by Liouville's theorem, and all the coefficients
 $`\langle A^nx, x^* \rangle` vanish.
 
-In Lean: `glue_liouville`, `core_complex`.
+In Lean: {name}`glue_liouville`, {name}`core_complex`.
+
+{docstring glue_liouville}
+
+{docstring core_complex}
 
 _The real case._ Here $`f(z) = \varphi_\mathbb C((I - zA_\mathbb C)^{-1}x)` already has the real
 Taylor coefficients $`b_n = \varphi(A^nx)`, and $`K = \sigma(A)^{-1}` is symmetric and does not meet
 $`[0, \infty)`. The same argument, applied to $`f` itself, shows that $`f` vanishes.
 
-In Lean: `realIci`, `core_real`.
+In Lean: {name}`realIci`, {name}`core_real`.
+
+{docstring realIci}
+
+{docstring core_real}
 
 This gives the four cases of the theorem, the complex ones in the stronger form with $`x^*`. In
 Lean: `exists_re_eq`, `half_bounded_complex_a`, `half_bounded_complex_b`, `half_bounded_complex_a'`, `half_bounded_complex_b'`, `half_bounded_real_a`, `half_bounded_real_b`.
@@ -101,14 +127,44 @@ the cone. By {bpref "thm:half-bounded"}[], $`\varphi` vanishes on $`E`; in the c
 the stronger conclusion $`\langle A^nx, x^* \rangle = 0`, since a real-linear functional vanishing at
 the vectors $`A^nx` need not vanish at $`iA^nx`. Hence $`\varphi(y) = 0 \le M`, a contradiction.
 
-In Lean: `hull_of_vanish`, `re_le_zero_of_cone`, `hull_complex_a`, `hull_complex_b`, `hull_real_a`, `hull_real_b`.
+In Lean: {name}`hull_of_vanish`, {name}`re_le_zero_of_cone`, {name}`hull_complex_a`, {name}`hull_complex_b`, {name}`hull_real_a`, {name}`hull_real_b`.
+
+{docstring hull_of_vanish}
+
+{docstring re_le_zero_of_cone}
+
+{docstring hull_complex_a}
+
+{docstring hull_complex_b}
+
+{docstring hull_real_a}
+
+{docstring hull_real_b}
 
 The proof of {bpref "thm:A"}[] follows. Part (a) is {bpref "cor:hull"}[](b). For (b), if $`C` is a
 non-empty closed invariant convex set, then $`C` contains, with each of its points $`x`, the closed
 convex hull of the orbit of $`x`, which is a subspace by (a). So $`C` is a union of subspaces, hence
 stable under multiplication by scalars, and, being convex, under addition.
 
-In Lean: `IsClosedConvexInvariant`, `closedConvexInvariant_iff_of_hull`, `real_hyp_of_A`, `theoremA_complex_a`, `theoremA_complex_a_cyclic`, `theoremA_complex_b`, `theoremA_real_a`, `theoremA_real_a_cyclic`, `theoremA_real_b`.
+In Lean: {name}`IsClosedConvexInvariant`, {name}`closedConvexInvariant_iff_of_hull`, {name}`real_hyp_of_A`, {name}`theoremA_complex_a`, {name}`theoremA_complex_a_cyclic`, {name}`theoremA_complex_b`, {name}`theoremA_real_a`, {name}`theoremA_real_a_cyclic`, {name}`theoremA_real_b`.
+
+{docstring IsClosedConvexInvariant}
+
+{docstring closedConvexInvariant_iff_of_hull}
+
+{docstring real_hyp_of_A}
+
+{docstring theoremA_complex_a}
+
+{docstring theoremA_complex_a_cyclic}
+
+{docstring theoremA_complex_b}
+
+{docstring theoremA_real_a}
+
+{docstring theoremA_real_a_cyclic}
+
+{docstring theoremA_real_b}
 
 The connectedness of $`\mathbb C \setminus (K \cup \widetilde K)` cannot be replaced by the condition
 $`\sigma(A) \cap \widetilde{\sigma(A)} = \emptyset`. The example is a multiplication operator on a
@@ -116,7 +172,11 @@ circle $`\Gamma` centred at $`4i`, together with the eigenvalue $`-4i`; the mean
 a real-linear functional which vanishes on the closed convex hull of an orbit but not on its closed
 linear span.
 
-In Lean: `opΓ`, `spectrum_opΓ`.
+In Lean: {name}`opΓ`, {name}`spectrum_opΓ`.
+
+{docstring opΓ}
+
+{docstring spectrum_opΓ}
 
 {blueprint_decl connectedness_example}
 
@@ -129,10 +189,22 @@ the isomorphism $`\mathcal B(X)_\mathbb C \cong \mathcal B(X_\mathbb C)`.
 
 {blueprint_decl norm_hull}
 
-In Lean: `lmul`, `σℝ_lmul_subset`, `norm_hull_complex`, `norm_hull_real`.
+In Lean: {name}`lmul`, {name}`σℝ_lmul_subset`, {name}`norm_hull_complex`, {name}`norm_hull_real`.
+
+{docstring lmul}
+
+{docstring σℝ_lmul_subset}
+
+{docstring norm_hull_complex}
+
+{docstring norm_hull_real}
 
 For multiplication operators this contains a convex Stone–Weierstrass theorem; for intervals it is
 the sufficiency part of the theorem of {citet FM15}[], by which the convex
 polynomials are dense in $`C([a, b])` if and only if $`b < -1`.
 
-In Lean: `not_mem_σℝ_of_isUnit`, `convex_stone_weierstrass`.
+In Lean: {name}`not_mem_σℝ_of_isUnit`, {name}`convex_stone_weierstrass`.
+
+{docstring not_mem_σℝ_of_isUnit}
+
+{docstring convex_stone_weierstrass}

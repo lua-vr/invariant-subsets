@@ -5,9 +5,12 @@ import Blueprint.Subset.Bibliography
 import Subset.SharpMain
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open Subset
 
 set_option verso.blueprint.foldCodeBlocks true
+set_option verso.docstring.allowMissing true
 
 #doc (Manual) "The tower and its limit" =>
 %%%
@@ -64,8 +67,18 @@ and its adjoint gives (T2). (T3) is the orthogonality of the two copies and Bess
 $`\nu_j \le 2^{-j-2}\mu_{n_0+1}` for $`j \ge n_0 + 2`. (T5) is {bpref "prop:sep-step"}[] (e), and (T6)
 is {bpref "prop:conversion"}[] (c) with {bpref "prop:sharp"}[].
 
-In Lean: `SharpConstruction.tower`, `SharpConstruction.sum_ν_le`, `Tower.rl_spill`,
-`Tower.rl_norm`, `Tower.norm_T_le`.
+In Lean: {name}`SharpConstruction.tower`, {name}`SharpConstruction.sum_ν_le`, {name}`Tower.rl_spill`,
+{name}`Tower.rl_norm`, {name}`Tower.norm_T_le`.
+
+{docstring SharpConstruction.tower}
+
+{docstring SharpConstruction.sum_ν_le}
+
+{docstring Tower.rl_spill}
+
+{docstring Tower.rl_norm}
+
+{docstring Tower.norm_T_le}
 
 # The limit operator
 
@@ -73,8 +86,12 @@ Choose compatible isometries $`\iota_n : K_n \to \ell^2` with $`\iota_{n+1}V_n =
 $`\iota_nK_n = \operatorname{span}\{b_1, \ldots, b_{d_n}\}`, and let $`P_n = \iota_n\iota_n^*`. We
 write $`\tilde\eta_n = \sum_{j>n}\eta_j \le 2^{-n}`.
 
-In Lean: `Tower.exists_embed`; the hypothesis `IspMinimal.IsEmbed` records compatibility and the
+In Lean: {name}`Tower.exists_embed`; the hypothesis {name}`IspMinimal.IsEmbed` records compatibility and the
 density of the union.
+
+{docstring Tower.exists_embed}
+
+{docstring IspMinimal.IsEmbed}
 
 {blueprint_decl Subset.Tower.IsLimitOp}
 
@@ -87,7 +104,11 @@ therefore strongly Cauchy on the dense union, and uniformly bounded, which gives
 telescoping (T2) over the levels $`n, \ldots, m-1` and iterating its norm bound, and then passing
 to the strong limits, gives the two estimates.
 
-In Lean: `Tower.limit_a`, `Tower.IsLimitOp.transfer_apply`.
+In Lean: {name}`Tower.limit_a`, {name}`Tower.IsLimitOp.transfer_apply`.
+
+{docstring Tower.limit_a}
+
+{docstring Tower.IsLimitOp.transfer_apply}
 
 # Every non-zero vector is cyclic
 
@@ -99,7 +120,9 @@ contractive in the maximum of the norms. Both parts are proved by induction on $
 and (b) by replacing each application of $`\mathcal C_n` by the choice of one test, by (T4), at the
 cost $`\nu_{n+1}`.
 
-In Lean: `Tower.Cop_eq`.
+In Lean: {name}`Tower.Cop_eq`.
+
+{docstring Tower.Cop_eq}
 
 {blueprint_decl Subset.Tower.IsLimitOp.universally_cyclic}
 
@@ -113,7 +136,11 @@ put $`p_\omega = 0`. By {bpref "lem:paths"}[] (b) and (T4) there is a test $`p_N
 $`N` with $`\operatorname{Re}\langle p_N(T_N)v, w\rangle \ge \mu/4`, and the transfer estimates give
 $`\operatorname{Re}\langle p_N(T)x, y\rangle > 0` for large $`N`.
 
-In Lean: `Tower.IsLimitOp.universal_cyclicity`, `Tower.IsLimitOp.exists_re_pos`.
+In Lean: {name}`Tower.IsLimitOp.universal_cyclicity`, {name}`Tower.IsLimitOp.exists_re_pos`.
+
+{docstring Tower.IsLimitOp.universal_cyclicity}
+
+{docstring Tower.IsLimitOp.exists_re_pos}
 
 # Powers at the conversion levels
 
@@ -140,8 +167,18 @@ $`\|(T - \zeta)x_n\| \le d_n^{-1/2} + \tilde\eta_n \to 0` for $`x_n = \iota_{n+1
 sequence. Hence $`\zeta \in \sigma_{\mathrm{ap}}(T)`, and, since $`x_n` tends weakly to $`0`, also
 $`\zeta \in \sigma_{\mathrm{ess}}(T)`.
 
-In Lean: `Tower.IsLimitOp.spectrum_subset_closedBall`, `SharpTower.gapShift_one`,
-`GapShift.approx_eigen_one`, `Tower.IsLimitOp.norm_sub_smul_le`, `SharpTower.approx_eigen`.
+In Lean: {name}`Tower.IsLimitOp.spectrum_subset_closedBall`, {name}`SharpTower.gapShift_one`,
+{name}`GapShift.approx_eigen_one`, {name}`Tower.IsLimitOp.norm_sub_smul_le`, {name}`SharpTower.approx_eigen`.
+
+{docstring Tower.IsLimitOp.spectrum_subset_closedBall}
+
+{docstring SharpTower.gapShift_one}
+
+{docstring GapShift.approx_eigen_one}
+
+{docstring Tower.IsLimitOp.norm_sub_smul_le}
+
+{docstring SharpTower.approx_eigen}
 
 # Completion of the construction
 
@@ -157,4 +194,10 @@ everywhere. Taking $`A = q(T)` puts $`q(T)x` in the orbit closure of $`x`, and t
 dense by {bpref "prop:universal-cyclicity"}[]; the adjoint convergence gives the same for $`T^*`.
 Finally $`\|T^k\| \ge r(T)^k = 1`.
 
-In Lean: `SharpTower.exists_pow_tendsto`, `exists_richSeq`, `isHypercyclicVector_of_tendsto`.
+In Lean: {name}`SharpTower.exists_pow_tendsto`, {name}`exists_richSeq`, {name}`isHypercyclicVector_of_tendsto`.
+
+{docstring SharpTower.exists_pow_tendsto}
+
+{docstring exists_richSeq}
+
+{docstring isHypercyclicVector_of_tendsto}

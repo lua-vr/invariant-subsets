@@ -5,6 +5,8 @@ import Blueprint.Convex.Bibliography
 import Convex.TheoremB
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -23,13 +25,31 @@ non-negative and $`\sum_n \pi_n(t) = 1`. If $`Q` is quasinilpotent, then for eve
 there is $`C_\varepsilon` with $`\|Q^k\| \le C_\varepsilon\varepsilon^k` for all $`k`, and the binomial
 formula and the exponential series give growth bounds.
 
-In Lean: `Quasinilpotent.exists_bound`, `Quasinilpotent.growth`, `norm_one_add_pow_le`, `norm_exp_smul_le`, `norm_F_le`.
+In Lean: {name}`Quasinilpotent.exists_bound`, {name}`Quasinilpotent.growth`, {name}`norm_one_add_pow_le`, {name}`norm_exp_smul_le`, {name}`norm_F_le`.
+
+{docstring Quasinilpotent.exists_bound}
+
+{docstring Quasinilpotent.growth}
+
+{docstring norm_one_add_pow_le}
+
+{docstring norm_exp_smul_le}
+
+{docstring norm_F_le}
 
 For $`x \in X` and $`x^* \in X^*` put $`b_n = \langle (I + Q)^nx, x^* \rangle` and
 $`F(z) = \langle e^{zQ}x, x^* \rangle`. The Poisson average of $`w^nb_n` is $`e^{t(w-1)}F(tw)`; in
 Lean the identities are stated without the factor $`e^{-t}`.
 
-In Lean: `hasSum_poisson_identity`, `exp_smul_one_add`, `hasSum_poisson`, `hasSum_poisson_complex`.
+In Lean: {name}`hasSum_poisson_identity`, {name}`exp_smul_one_add`, {name}`hasSum_poisson`, {name}`hasSum_poisson_complex`.
+
+{docstring hasSum_poisson_identity}
+
+{docstring exp_smul_one_add}
+
+{docstring hasSum_poisson}
+
+{docstring hasSum_poisson_complex}
 
 {blueprint_decl poisson}
 
@@ -41,7 +61,15 @@ $`\theta \notin \pi\mathbb Z`, the factors $`e^{-t(1 - \cos\theta)}` and $`e^{-t
 exponentially, while $`F` has exponential type zero; so $`F` is bounded on $`[0, \infty)`. Part (b)
 is the same argument with $`w = \pm 1`.
 
-In Lean: `poisson_ineq_complex`, `poisson_a`, `poisson_ineq_real`, `poisson_b`.
+In Lean: {name}`poisson_ineq_complex`, {name}`poisson_a`, {name}`poisson_ineq_real`, {name}`poisson_b`.
+
+{docstring poisson_ineq_complex}
+
+{docstring poisson_a}
+
+{docstring poisson_ineq_real}
+
+{docstring poisson_b}
 
 The proof of (a) needs $`\theta \notin \pi\mathbb Z`. For $`\theta = 0` the factor
 $`e^{-t(1 - \cos\theta)}` does not decay. For $`\theta = \pi` the term with $`\overline{b_n}`, which
@@ -64,12 +92,28 @@ $`\|T^{d_j}\|^{1/d_j} \le 2\max\{1, M\}\exp(-M\ell_j/d_j) \to 0`. No monotonicit
 needed. For (c), the nilpotent operators $`cVN_jV^{-1}` work, with the constant $`|c|\kappa M` and the
 numbers $`\ell_j/(|c|\kappa)`, where $`\kappa = \|V\|\|V^{-1}\|`.
 
-In Lean: `IsSAData.lemma_a`, `IsSAData.tendsto_N`, `norm_pow_sub_pow_le`, `IsSAData.norm_pow_le`, `Quasinilpotent.of_forall_exists_pow_le`, `SA.quasinilpotent`, `SA.smul_conj`.
+In Lean: {name}`IsSAData.lemma_a`, {name}`IsSAData.tendsto_N`, {name}`norm_pow_sub_pow_le`, {name}`IsSAData.norm_pow_le`, {name}`Quasinilpotent.of_forall_exists_pow_le`, {name}`SA.quasinilpotent`, {name}`SA.smul_conj`.
+
+{docstring IsSAData.lemma_a}
+
+{docstring IsSAData.tendsto_N}
+
+{docstring norm_pow_sub_pow_le}
+
+{docstring IsSAData.norm_pow_le}
+
+{docstring Quasinilpotent.of_forall_exists_pow_le}
+
+{docstring SA.quasinilpotent}
+
+{docstring SA.smul_conj}
 
 A simpler condition, which involves only the powers of $`T`, is
 $$`\liminf_{d \to \infty} d^2\|T^d\|^{1/d} = 0. \qquad (\ast)`
 
-In Lean: `PowStar`.
+In Lean: {name}`PowStar`.
+
+{docstring PowStar}
 
 {blueprint_decl powStar_lemma}
 
@@ -79,7 +123,21 @@ $`d^2\|W^d\|^{1/d} \to 0` and $`\|W^d\|^{1/d} \ge d^{-3}`, which is incompatible
 decay forced by $`\mathrm{SA}`. The operator $`W` has non-trivial invariant subspaces; it only shows
 that $`(\ast)` is weaker than super-fast approximation.
 
-In Lean: `PowStar.frequently_lt`, `PowStar.quasinilpotent`, `PowStar.of_forall_exists`, `SA.powStar`, `norm_invCubeShift_pow`, `powStar_invCubeShift`, `not_sa_invCubeShift`.
+In Lean: {name}`PowStar.frequently_lt`, {name}`PowStar.quasinilpotent`, {name}`PowStar.of_forall_exists`, {name}`SA.powStar`, {name}`norm_invCubeShift_pow`, {name}`powStar_invCubeShift`, {name}`not_sa_invCubeShift`.
+
+{docstring PowStar.frequently_lt}
+
+{docstring PowStar.quasinilpotent}
+
+{docstring PowStar.of_forall_exists}
+
+{docstring SA.powStar}
+
+{docstring norm_invCubeShift_pow}
+
+{docstring powStar_invCubeShift}
+
+{docstring not_sa_invCubeShift}
 
 # Markov's inequality
 
@@ -91,7 +149,13 @@ uses instead V. Markov's estimate at the endpoint of the interval, $`|P^{(k)}(1)
 with the Chebyshev polynomial $`T_m`, which gives the bound $`m^{2k}` directly. The complex case
 follows from the real one applied to $`\operatorname{Re}(\alpha p)` with $`|\alpha| = 1`.
 
-In Lean: `abs_iterate_derivative_eval_one_le`, `markov_real`, `markov_of_bound`.
+In Lean: {name}`abs_iterate_derivative_eval_one_le`, {name}`markov_real`, {name}`markov_of_bound`.
+
+{docstring abs_iterate_derivative_eval_one_le}
+
+{docstring markov_real}
+
+{docstring markov_of_bound}
 
 {blueprint_decl prop_markov}
 
@@ -103,7 +167,13 @@ $`|\langle N_j^kx, x^* \rangle| \le (C + \|x\|\|x^*\|)(2d_j^2/\ell_j)^k \to 0` f
 $`N_j \to T`. The paper obtains the exponential estimate from Duhamel's formula; the formalization
 derives it from the power series and the telescoping estimate.
 
-In Lean: `norm_exp_smul_sub_exp_smul_le`, `apply_exp_smul_of_pow_eq_zero`, `norm_le_of_taylor_bound`.
+In Lean: {name}`norm_exp_smul_sub_exp_smul_le`, {name}`apply_exp_smul_of_pow_eq_zero`, {name}`norm_le_of_taylor_bound`.
+
+{docstring norm_exp_smul_sub_exp_smul_le}
+
+{docstring apply_exp_smul_of_pow_eq_zero}
+
+{docstring norm_le_of_taylor_bound}
 
 {blueprint_decl prop_markov_star}
 
@@ -113,7 +183,9 @@ $`[0, L_d]` with $`L_d = d/(2eCa_d)`, the function $`F` differs from its Taylor 
 degree less than $`d` by at most $`\|x\|\|x^*\|`, and Markov's inequality gives
 $`|\langle T^kx, x^* \rangle| \le (C_0 + \|x\|\|x^*\|)(4eC\,da_d)^k \to 0`.
 
-In Lean: `norm_apply_exp_sub_taylor_le`.
+In Lean: {name}`norm_apply_exp_sub_taylor_le`.
+
+{docstring norm_apply_exp_sub_taylor_le}
 
 # Proofs of Theorem B and Corollaries B1 and B2
 
@@ -125,7 +197,9 @@ invariant and contained in $`\ker x^* \ne X`, so it is $`\{0\}`, and $`Tx' = 0`.
 non-zero invariant subspace, so $`T = 0`, which is impossible as $`\operatorname{Lat}(0)` is not
 trivial when $`\dim X \ge 2`.
 
-In Lean: `Quasinilpotent.smul`.
+In Lean: {name}`Quasinilpotent.smul`.
+
+{docstring Quasinilpotent.smul}
 
 The proof of {bpref "cor:B1"}[]: write $`\lambda = \rho e^{i\theta}` with $`\rho \ge 1` and
 $`\theta \notin \pi\mathbb Z`, and $`Q = wT`. A non-trivial closed invariant convex set of
@@ -134,11 +208,21 @@ $`\operatorname{Re}(e^{in\theta}b_n) \le C\rho^{-n} \le C`. By {bpref "lem:poiss
 $`F_{x,x^*}` is bounded on the half-line $`\{tw/|w| : t \ge 0\}`, contrary to Theorem B. The adjoint
 is handled by {bpref "lem:necessary"}[](c).
 
-In Lean: `corB1_condIII`, `corB1`, `corB1_adj`, `corB1_adjoint`.
+In Lean: {name}`corB1_condIII`, {name}`corB1`, {name}`corB1_adj`, {name}`corB1_adjoint`.
+
+{docstring corB1_condIII}
+
+{docstring corB1}
+
+{docstring corB1_adj}
+
+{docstring corB1_adjoint}
 
 The proof of {bpref "cor:B2"}[] is the same, with {bpref "lem:poisson"}[](b).
 
-In Lean: `corB2_condIII`.
+In Lean: {name}`corB2_condIII`.
+
+{docstring corB2_condIII}
 
 # Orbit hulls on the unit circle
 
@@ -149,11 +233,23 @@ If $`\lambda = e^{i\theta}` with $`\theta/\pi` irrational, then $`D_\lambda` is 
 $`\lambda` is a root of unity, $`D_\lambda` is the convex polygon with vertices $`\lambda^n`; and
 $`D_{-1} = [-1, 1]`.
 
-In Lean: `powHull`, `powHull_exp_of_irrational`, `powHull_of_pow_eq_one`, `powHull_neg_one`, `orbitTail`.
+In Lean: {name}`powHull`, {name}`powHull_exp_of_irrational`, {name}`powHull_of_pow_eq_one`, {name}`powHull_neg_one`, {name}`orbitTail`.
+
+{docstring powHull}
+
+{docstring powHull_exp_of_irrational}
+
+{docstring powHull_of_pow_eq_one}
+
+{docstring powHull_neg_one}
+
+{docstring orbitTail}
 
 {blueprint_decl orbit_hull_theorem}
 
-In Lean: `orbit_hull`.
+In Lean: {name}`orbit_hull`.
+
+{docstring orbit_hull}
 
 The right-hand side $`R_x = D_\lambda x + Y_x` is closed and convex, and $`S^nx \in \lambda^nx + Y_x`
 by the binomial formula. Conversely, if $`v = cx + y \in R_x` is separated from the orbit by
@@ -163,14 +259,38 @@ $`\langle T^kx, x^* \rangle = 0` for $`k \ge 1`. So $`\varphi` vanishes on $`Y_x
 $`\varphi(S^nx) = \varphi(\lambda^nx)`, whence $`\varphi(v) = \varphi(cx) \le \sup_n
 \varphi(\lambda^nx)`, a contradiction.
 
-In Lean: `closedConvexHull_orbit_eq`, `vanish_of_bddAbove_complex`, `orbit_hull_complex`, `vanish_of_bddAbove_real`, `orbit_hull_real`.
+In Lean: {name}`closedConvexHull_orbit_eq`, {name}`vanish_of_bddAbove_complex`, {name}`orbit_hull_complex`, {name}`vanish_of_bddAbove_real`, {name}`orbit_hull_real`.
+
+{docstring closedConvexHull_orbit_eq}
+
+{docstring vanish_of_bddAbove_complex}
+
+{docstring orbit_hull_complex}
+
+{docstring vanish_of_bddAbove_real}
+
+{docstring orbit_hull_real}
 
 The operator-norm assertion is the first one for the left multiplication $`L_T` on $`\mathcal B(X)`
 and the vector $`I`.
 
-In Lean: `SA.lmul`, `PowStar.lmul`, `orbit_hull_norm_complex`, `orbit_hull_norm_real`.
+In Lean: {name}`SA.lmul`, {name}`PowStar.lmul`, {name}`orbit_hull_norm_complex`, {name}`orbit_hull_norm_real`.
+
+{docstring SA.lmul}
+
+{docstring PowStar.lmul}
+
+{docstring orbit_hull_norm_complex}
+
+{docstring orbit_hull_norm_real}
 
 If $`\dim X \ge 2` and $`\operatorname{Lat}(T)` is trivial, then $`Y_x = X` for every $`x \ne 0`, and
 the theorem gives again Corollaries B1 and B2 on the unit circle.
 
-In Lean: `orbitTail_eq_top`, `condII_of_orbit_hull_complex`, `condII_of_orbit_hull_real`.
+In Lean: {name}`orbitTail_eq_top`, {name}`condII_of_orbit_hull_complex`, {name}`condII_of_orbit_hull_real`.
+
+{docstring orbitTail_eq_top}
+
+{docstring condII_of_orbit_hull_complex}
+
+{docstring condII_of_orbit_hull_real}

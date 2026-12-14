@@ -5,6 +5,8 @@ import Blueprint.Convex.Bibliography
 import Convex.TheoremC
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -25,7 +27,13 @@ docstrings of the Lean declarations in `Convex/`; the chapters follow the sectio
 Let $`S` be a bounded linear operator on a Banach space $`X` over $`\mathbb F = \mathbb R` or
 $`\mathbb C`.
 
-In Lean: `ConvexISP.IsInvariant`, `IsNontrivialClosedInvariant`, `orbit`.
+In Lean: {name}`ConvexISP.IsInvariant`, {name}`IsNontrivialClosedInvariant`, {name}`orbit`.
+
+{docstring ConvexISP.IsInvariant}
+
+{docstring IsNontrivialClosedInvariant}
+
+{docstring orbit}
 
 We consider four kinds of closed invariant sets: closed subspaces, closed convex sets, weakly closed
 sets and closed sets. Since closed convex sets are weakly closed, each kind contains the previous
@@ -36,7 +44,17 @@ only if every non-zero vector is _cyclic_, _convex-cyclic_ {citep Rez13 BBF16 FM
 hypercyclic_ {citep CS04}[] or _hypercyclic_. Convexity always refers to real convex combinations,
 also on complex spaces.
 
-In Lean: `ConvexISP.IsCyclic`, `IsConvexCyclic`, `ConvexISP.Lat`, `Ltriv`, `Ctriv`.
+In Lean: {name}`ConvexISP.IsCyclic`, {name}`IsConvexCyclic`, {name}`ConvexISP.Lat`, {name}`Ltriv`, {name}`Ctriv`.
+
+{docstring ConvexISP.IsCyclic}
+
+{docstring IsConvexCyclic}
+
+{docstring ConvexISP.Lat}
+
+{docstring Ltriv}
+
+{docstring Ctriv}
 
 The invariant subspace problem asks whether every operator on a separable infinite-dimensional
 complex Hilbert space has a non-trivial closed invariant subspace, and the invariant subset problem
@@ -66,17 +84,49 @@ We write $`\mathcal B(X)` for the algebra of operators on $`X`, $`X^*` for its d
 $`\langle u, x^* \rangle = x^*(u)`; on a Hilbert space this is the inner product, linear in the
 first variable.
 
-In Lean: `adj`.
+In Lean: {name}`adj`.
+
+{docstring adj}
 
 An operator $`S` is quasinilpotent if its spectral radius $`r(S)` vanishes. In Lean, $`r(S)` is
 defined by Gelfand's formula, which also makes sense on real spaces.
 
-In Lean: `Quasinilpotent`, `ConvexISP.gelfandRadius`, `gelfandRadius_eq_spectralRadius`, `quasinilpotent_iff_spectralRadius`, `gelfandRadius_eq_spectralRadius_complexify`, `quasinilpotent_iff_spectralRadius_complexify`, `𝔻`, `𝔻bar`, `tilde`, `invSet`.
+In Lean: {name}`Quasinilpotent`, {name}`ConvexISP.gelfandRadius`, {name}`gelfandRadius_eq_spectralRadius`, {name}`quasinilpotent_iff_spectralRadius`, {name}`gelfandRadius_eq_spectralRadius_complexify`, {name}`quasinilpotent_iff_spectralRadius_complexify`, {name}`𝔻`, {name}`𝔻bar`, {name}`tilde`, {name}`invSet`.
+
+{docstring Quasinilpotent}
+
+{docstring ConvexISP.gelfandRadius}
+
+{docstring gelfandRadius_eq_spectralRadius}
+
+{docstring quasinilpotent_iff_spectralRadius}
+
+{docstring gelfandRadius_eq_spectralRadius_complexify}
+
+{docstring quasinilpotent_iff_spectralRadius_complexify}
+
+{docstring 𝔻}
+
+{docstring 𝔻bar}
+
+{docstring tilde}
+
+{docstring invSet}
 
 For a real Banach space $`Y` and $`T \in \mathcal B(Y)` we use the complexifications $`Y_\mathbb C`
 and $`T_\mathbb C`; the spectrum of an operator on a real space is that of its complexification.
 
-In Lean: `Cx`, `Cx.complexify`, `Cx.norm_complexify`, `Cx.dualCx`, `σℝ`.
+In Lean: {name}`Cx`, {name}`Cx.complexify`, {name}`Cx.norm_complexify`, {name}`Cx.dualCx`, {name}`σℝ`.
+
+{docstring Cx}
+
+{docstring Cx.complexify}
+
+{docstring Cx.norm_complexify}
+
+{docstring Cx.dualCx}
+
+{docstring σℝ}
 
 For a complex space $`X`, $`X_{\mathrm{rl}}` is $`X` regarded as a real space and $`S_{\mathrm{rl}}`
 is $`S` regarded as an operator on $`X_{\mathrm{rl}}`. In Lean these are restrictions of scalars and

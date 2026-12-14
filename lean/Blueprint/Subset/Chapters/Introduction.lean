@@ -5,6 +5,8 @@ import Blueprint.Subset.Bibliography
 import Subset.SharpMain
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open Subset
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -77,7 +79,9 @@ Let $`T` be as in Theorem A, and let $`F` be a closed non-empty invariant set of
 $`\{0\}`. If $`x \in F \setminus \{0\}`, then $`F` contains the orbit of $`x` and hence its closure,
 which is $`\ell^2`. The same argument applies to $`T^*`.
 
-In Lean: `isUniversallyHypercyclic_of_forall`.
+In Lean: {name}`isUniversallyHypercyclic_of_forall`.
+
+{docstring isUniversallyHypercyclic_of_forall}
 
 # The construction
 

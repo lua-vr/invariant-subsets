@@ -5,6 +5,8 @@ import Blueprint.Convex.Bibliography
 import Convex.Additive
 
 open Verso.Genre Informal
+open Verso.Genre.Manual (docstring)
+open Verso.Genre.Manual.InlineLean (name)
 open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -24,7 +26,29 @@ invariant convex sets of $`S` are $`\emptyset`, $`\{0\}` and $`X`. Moreover $`r(
 1`, and $`\|x\|/\|S^{-n}\| \le \|S^nx\| \le \|S^n\|\|x\|`, where both bounds have $`n`th roots tending
 to $`|\lambda|`.
 
-In Lean: `Lat_smul_one_add`, `PC_singleton`, `norm_pow_apply_tendsto`, `translate_complex_hyp`, `translate_complex`, `translate_complex_convexCyclic`, `translate_complex_norm`, `translate_real_hyp`, `translate_real`, `translate_real_convexCyclic`, `translate_real_norm`.
+In Lean: {name}`Lat_smul_one_add`, {name}`PC_singleton`, {name}`norm_pow_apply_tendsto`, {name}`translate_complex_hyp`, {name}`translate_complex`, {name}`translate_complex_convexCyclic`, {name}`translate_complex_norm`, {name}`translate_real_hyp`, {name}`translate_real`, {name}`translate_real_convexCyclic`, {name}`translate_real_norm`.
+
+{docstring Lat_smul_one_add}
+
+{docstring PC_singleton}
+
+{docstring norm_pow_apply_tendsto}
+
+{docstring translate_complex_hyp}
+
+{docstring translate_complex}
+
+{docstring translate_complex_convexCyclic}
+
+{docstring translate_complex_norm}
+
+{docstring translate_real_hyp}
+
+{docstring translate_real}
+
+{docstring translate_real_convexCyclic}
+
+{docstring translate_real_norm}
 
 For an arbitrary quasinilpotent $`Q`, Theorem A says that the non-empty closed invariant convex sets
 of $`\lambda I + Q` are exactly the closed invariant subspaces of $`Q`. The next statement extends this
@@ -37,7 +61,11 @@ $`-c`, and radius $`r(B)`. Every $`w` in this disc satisfies $`|w| \ge c - r(B) 
 case $`\operatorname{Im} w > 0`, so that {bpref "lem:half-plane"}[] gives $`(\mathrm A_\mathbb C)`,
 and in the real case $`\operatorname{Re} w < 0`, so that $`(\mathrm A_\mathbb R)` holds.
 
-In Lean: `affine_complex`, `affine_real`.
+In Lean: {name}`affine_complex`, {name}`affine_real`.
+
+{docstring affine_complex}
+
+{docstring affine_real}
 
 Thus the invariant subspace problem for an operator $`B` on a complex Banach space is equivalent to
 the problem whether the translate $`B + icI` has a closed invariant convex set other than
@@ -57,14 +85,20 @@ axis, so $`-1 = a\lambda^k + b\lambda^{k+1}` with $`a, b \ge 0`. Simultaneous Di
 of $`a` and $`b` gives a non-constant polynomial $`P(z) = q + mz^k + nz^{k+1}` with non-negative
 integer coefficients, $`q \ge 1`, and $`|P(\lambda)| < 1`.
 
-In Lean: `exists_nat_poly_lt_one`, using Mathlib's `Real.exists_pi_nat_abs_mul_sub_lt`.
+In Lean: {name}`exists_nat_poly_lt_one`, using Mathlib's {name}`Real.exists_pi_nat_abs_mul_sub_lt`.
+
+{docstring exists_nat_poly_lt_one}
 
 _Step 2: $`F` is a group._ Put $`L = P(S)`. As $`F + F \subset F`, every polynomial in $`S` with
 non-negative integer coefficients, not zero, maps $`F` into $`F`. Since
 $`\sigma(L) = \{P(\lambda)\}`, $`r(L) < 1`. For $`u \in F` and $`j \ge 1`,
 $`L^ju - u = (P^j - 1)(S)u \in F`, and $`L^ju \to 0`; as $`F` is closed, $`-u \in F`.
 
-In Lean: `aeval_mem_of_add`, `summable_norm_pow_apply`.
+In Lean: {name}`aeval_mem_of_add`, {name}`summable_norm_pow_apply`.
+
+{docstring aeval_mem_of_add}
+
+{docstring summable_norm_pow_apply}
 
 _Step 3: density._ Let $`x \in F \setminus \{0\}`, and let $`V_N` be the closed real-linear span of the
 vectors $`S^rL^jx`, $`0 \le r < \deg P`, $`j \ge N`. It is invariant under $`S` and contains
