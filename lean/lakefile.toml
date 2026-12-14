@@ -16,10 +16,12 @@ name = "verso-blueprint"
 git = "https://github.com/lua-vr/verso-blueprint"
 rev = "allow-non-modules-v4.37.0"
 
+# The fork adds to upstream's v4.37.0-rc2 that `{docstring}` renders Verso docstrings from their
+# syntax tree, so that their math and roles survive (upstream renders them via Markdown).
 [[require]]
 name = "verso"
-git = "https://github.com/leanprover/verso"
-rev = "v4.37.0-rc2"
+git = "https://github.com/lua-vr/verso"
+rev = "docstring-verso-ast-v4.37.0-rc2"
 
 [[require]]
 name = "subverso"
