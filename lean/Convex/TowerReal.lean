@@ -91,8 +91,7 @@ theorem ltriv_of_ltriv_complexify {Y : Type*} [NormedAddCommGroup Y] [NormedSpac
     · have : (Nc : Set (Cx Y)) = ⋂ w, (fun L : Cx Y => Cx.toCLM L w) ⁻¹' N := by
         ext L; simp [Nc]
       rw [this]
-      exact isClosed_iInter fun w => hcl.preimage
-        ((ContinuousLinearMap.apply ℝ Y w).continuous.comp continuous_id)
+      exact isClosed_iInter fun w => hcl.preimage (by fun_prop)
     · rintro _ ⟨L, hL, rfl⟩ w
       rw [Cx.toCLM_complexify]
       exact hinv ⟨_, hL w, rfl⟩

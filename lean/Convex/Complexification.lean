@@ -2,8 +2,9 @@
 Complexification of a real Banach space and of its operators (`convex-ISP-05.tex`, §1.b,
 "Complexification and restriction of scalars").
 
-Mathlib has no complexification of real normed spaces. We realize `X_ℂ` as the space
-`ℂ →L[ℝ] X` of real-linear maps `ℂ → X` with the operator norm; `ℂ` acts by `(z • L) w = L (z * w)`.
+Mathlib has no complexification of real normed spaces. We realize `X_ℂ` as a one-field structure
+around the space `ℂ →L[ℝ] X` of real-linear maps `ℂ → X` with the operator norm; `ℂ` acts by
+`(z • L) w = L (z * w)`.
 The vector `x + i y` of the paper is `ι x + I • ι y`, i.e. the map `w ↦ re w • x - im w • y`, and its
 operator norm is `sup_θ ‖x cos θ + y sin θ‖`, the norm chosen in the paper.
 -/
@@ -20,30 +21,51 @@ namespace ConvexISP
 norm $`\|x+iy\| = \sup_\theta \|x\cos\theta + y\sin\theta\|`. It is realized as the space of
 continuous real-linear maps $`\mathbb{C} \to Y`, the vector $`x + iy` being
 $`w \mapsto (\operatorname{Re} w) x - (\operatorname{Im} w) y`. -/
-def Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] : Type _ := ℂ →L[ℝ] X
+structure Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] where
+  /-- Constructor from a real-linear map `ℂ → X`. -/
+  ofCLM ::
+  /-- The underlying real-linear map `ℂ → X`. -/
+  toCLM : ℂ →L[ℝ] X
 
 namespace Cx
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-instance : NormedAddCommGroup (Cx X) := inferInstanceAs (NormedAddCommGroup (ℂ →L[ℝ] X))
-
-instance [CompleteSpace X] : CompleteSpace (Cx X) :=
-  inferInstanceAs (CompleteSpace (ℂ →L[ℝ] X))
-
-/-- The underlying real-linear map `ℂ → X`. -/
-def toCLM (L : Cx X) : ℂ →L[ℝ] X := L
-
-/-- Constructor from a real-linear map `ℂ → X`. -/
-def ofCLM (L : ℂ →L[ℝ] X) : Cx X := L
-
 @[simp] lemma toCLM_ofCLM (L : ℂ →L[ℝ] X) : toCLM (ofCLM L) = L := rfl
 @[simp] lemma ofCLM_toCLM (L : Cx X) : ofCLM (toCLM L) = L := rfl
 
+/-- `toCLM` as an equivalence. -/
+def equivCLM : Cx X ≃ (ℂ →L[ℝ] X) where
+  toFun := toCLM
+  invFun := ofCLM
+
+instance : AddCommGroup (Cx X) := equivCLM.addCommGroup
+
+/-- `toCLM` as an additive equivalence. -/
+def toCLMAddEquiv : Cx X ≃+ (ℂ →L[ℝ] X) := { equivCLM with map_add' _ _ := rfl }
+
+instance : NormedAddCommGroup (Cx X) :=
+  NormedAddCommGroup.induced _ _ (toCLMAddEquiv (X := X)) toCLMAddEquiv.injective
+
 lemma norm_def (L : Cx X) : ‖L‖ = ‖toCLM L‖ := rfl
 
-@[ext] lemma ext {L M : Cx X} (h : ∀ w, toCLM L w = toCLM M w) : L = M :=
-  ContinuousLinearMap.ext h
+lemma isometry_toCLM : Isometry (toCLM : Cx X → ℂ →L[ℝ] X) :=
+  AddMonoidHomClass.isometry_of_norm toCLMAddEquiv fun _ => rfl
+
+lemma isometry_ofCLM : Isometry (ofCLM : (ℂ →L[ℝ] X) → Cx X) :=
+  AddMonoidHomClass.isometry_of_norm toCLMAddEquiv.symm fun _ => rfl
+
+@[fun_prop] lemma continuous_toCLM : Continuous (toCLM : Cx X → ℂ →L[ℝ] X) :=
+  isometry_toCLM.continuous
+
+@[fun_prop] lemma continuous_ofCLM : Continuous (ofCLM : (ℂ →L[ℝ] X) → Cx X) :=
+  isometry_ofCLM.continuous
+
+instance [CompleteSpace X] : CompleteSpace (Cx X) :=
+  (isometry_toCLM.isUniformInducing.completeSpace_congr equivCLM.surjective).2 inferInstance
+
+@[ext] lemma ext {L M : Cx X} (h : ∀ w, toCLM L w = toCLM M w) : L = M := by
+  cases L; cases M; congr; exact ContinuousLinearMap.ext h
 
 @[simp] lemma toCLM_add (L M : Cx X) : toCLM (L + M) = toCLM L + toCLM M := rfl
 @[simp] lemma toCLM_zero : toCLM (0 : Cx X) = 0 := rfl
@@ -125,7 +147,7 @@ def map (T : X →L[ℝ] Y) : Cx X →L[ℂ] Cx Y where
   toFun L := ofCLM (T.comp (toCLM L))
   map_add' L M := by ext w; simp
   map_smul' z L := by ext w; simp
-  cont := (ContinuousLinearMap.compL ℝ ℂ X Y T).continuous
+  cont := by fun_prop
 
 @[simp] lemma toCLM_map (T : X →L[ℝ] Y) (L : Cx X) (w : ℂ) :
     toCLM (map T L) w = T (toCLM L w) := rfl
