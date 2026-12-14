@@ -1,21 +1,25 @@
-/-
+import Subset.TowerLemmas
+import Hyp.GLimitOp
+
+/-!
+# The limit operator of a tower
+
 The limit operator of a tower (`overleaf/subset.tex`, §5.c): Proposition 5.3 (`prop:limit`), parts
 (a) and (b).
 
-The limit space `H` is any complete inner product space with isometries `ι n : K n → H` such that
-`ι (n+1) ∘ V n = ι n` and `⋃ ι n (K n)` is dense: `IspMinimal.IsEmbed 𝔗.V ι`. Such `ι` exist in
-`ℓ²(ℕ, ℂ)` (`Tower.exists_embed`). The projections are `P_n = ι_n ι_n†`.
+The limit space $`H` is any complete inner product space with isometries `ι n : K n → H` such that
+`ι (n+1) ∘ V n = ι n` and `⋃ ι n (K n)` is dense: `IspMinimal.IsEmbed 𝔗.V ι`. Such $`\iota` exist in
+$`\ell^2(\mathbb N, \mathbb C)` (`Tower.exists_embed`). The projections are
+$`P_n = \iota_n \iota_n^\dagger`.
 
-* `Tower.IsLimitOp ι T`  : `ι_n T_n ι_n† → T` strongly-*;
-* `Tower.limit_a`        : Proposition 5.3(a);
-* `Tower.IsLimitOp.transfer`, `.transfer_adj`, `.transfer_norm` : Proposition 5.3(b), (5.5) and (5.6).
+* `Tower.IsLimitOp ι T`: $`\iota_n T_n \iota_n^\dagger \to T` strongly-\*;
+* `Tower.limit_a`: Proposition 5.3(a);
+* `Tower.IsLimitOp.transfer`, `.transfer_adj`, `.transfer_norm` : Proposition 5.3(b), (5.5) and
+  (5.6).
 
-The generic part (strong limits of compressions `ι_m B_m ι_m†` of operators `B_m` on `K_m`) is applied to
-`B_m = T_m` and to `B_m = T_m†`; it adapts `Hyp/GLimitOp.lean`.
+The generic part (strong limits of compressions $`\iota_m B_m \iota_m^\dagger` of operators $`B_m`
+on $`K_m`) is applied to $`B_m = T_m` and to $`B_m = T_m^\dagger`; it adapts `Hyp/GLimitOp.lean`.
 -/
-
-import Subset.TowerLemmas
-import Hyp.GLimitOp
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -27,9 +31,9 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg IsEmbed adj adj_J inner_adj norm_adj_le proj)
 
-/-! ### Tails of a series dominated by `Σ 2^{-n}` -/
+/-! ## Tails of a series dominated by $`\sum 2^{-n}` -/
 
-/-- The tail `Σ_{j > n} ε_j`. -/
+/-- The tail $`\sum_{j > n} \varepsilon_j`. -/
 def tail (ε : ℕ → ℝ) (n : ℕ) : ℝ := ∑' j : ℕ, ε (n + 1 + j)
 
 section Tail
@@ -84,7 +88,7 @@ theorem tail_tendsto : Tendsto (tail ε) atTop (𝓝 0) :=
 
 end Tail
 
-/-! ### Strong limits of compressions -/
+/-! ## Strong limits of compressions -/
 
 section Generic
 
@@ -92,7 +96,7 @@ variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSp
   {K : ℕ → Type} [∀ n, NormedAddCommGroup (K n)] [∀ n, InnerProductSpace ℂ (K n)]
   [∀ n, FiniteDimensional ℂ (K n)] (V : ∀ n, K n →ₗᵢ[ℂ] K (n + 1)) (J : ∀ n, K n →ₗᵢ[ℂ] H)
 
-/-- `V_{n+k,n} = V_{n+k-1} ⋯ V_n : K_n → K_{n+k}`. -/
+/-- $`V_{n+k,n} = V_{n+k-1} \cdots V_n : K_n \to K_{n+k}`. -/
 def upV (n : ℕ) : ∀ k : ℕ, K n →ₗᵢ[ℂ] K (n + k)
   | 0 => LinearIsometry.id
   | k + 1 => (V (n + k)).comp (upV n k)
@@ -113,7 +117,7 @@ theorem adj_J_upV (hJ : IsEmbed V J) (n k : ℕ) (v : K n) :
 
 variable (J)
 
-/-- The compression `ι_n B ι_n†` of an operator `B` on `K_n`. -/
+/-- The compression $`\iota_n B \iota_n^\dagger` of an operator $`B` on $`K_n`. -/
 def compr (B : ∀ n, K n →L[ℂ] K n) (n : ℕ) : H →L[ℂ] H :=
   (J n).toContinuousLinearMap ∘L B n ∘L adj (J n)
 
@@ -143,7 +147,7 @@ theorem adjoint_compr (B : ∀ n, K n →L[ℂ] K n) (n : ℕ) :
 variable {J}
 
 omit [CompleteSpace H] in
-/-- Telescoping along the levels `n, …, n + k − 1`. -/
+/-- Telescoping along the levels $`n, \dots, n + k - 1`. -/
 theorem tele (hJ : IsEmbed V J) (F : ∀ m, K m →L[ℂ] K m) (n : ℕ) (c : ℝ) (ε : ℕ → ℝ)
     (h : ∀ m, n ≤ m → ∀ w : K m, ‖F (m + 1) (V m w) - V m (F m w)‖ ≤ ε (m + 1) * c * ‖w‖)
     (k : ℕ) (u : K n) :
@@ -165,9 +169,9 @@ theorem tele (hJ : IsEmbed V J) (F : ∀ m, K m →L[ℂ] K m) (n : ℕ) (c : �
     rw [Finset.sum_range_succ, add_mul, add_mul]
     linarith
 
-/-- If `‖B_{m+1} V_m − V_m B_m‖ ≤ ε_{m+1}` with `ε_{m+1} ≤ 2^{-m-1}` and `‖B_m‖ ≤ C`, the compressions
-`ι_m B_m ι_m†` converge strongly to an operator `L` with `‖L‖ ≤ C` and
-`‖L ι_n − ι_n B_n‖ ≤ Σ_{j>n} ε_j`. -/
+/-- If $`\|B_{m+1} V_m - V_m B_m\| \le \varepsilon_{m+1}` with $`\varepsilon_{m+1} \le 2^{-m-1}` and
+$`\|B_m\| \le C`, the compressions $`\iota_m B_m \iota_m^\dagger` converge strongly to an operator
+$`L` with $`\|L\| \le C` and $`\|L \iota_n - \iota_n B_n\| \le \sum_{j>n} \varepsilon_j`. -/
 theorem exists_strong_limit (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ}
     (hC : ∀ n, ‖B n‖ ≤ C) {ε : ℕ → ℝ} (hε0 : ∀ n, 0 ≤ ε (n + 1))
     (hε : ∀ n, ε (n + 1) ≤ (1 / 2) ^ (n + 1))
@@ -240,8 +244,8 @@ theorem exists_strong_limit (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C
   refine le_of_tendsto ((hf (J n v)).sub_const (J n (B n v))).norm ?_
   filter_upwards [eventually_ge_atTop n] with m hm using key n v m hm
 
-/-- If the compressions of `B_m` converge strongly to `L`, then `ι_m p(B_m) ι_m† → p(L)` strongly, for
-every polynomial `p`. -/
+/-- If the compressions of $`B_m` converge strongly to $`L`, then
+$`\iota_m p(B_m) \iota_m^\dagger \to p(L)` strongly, for every polynomial $`p`. -/
 theorem aeval_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ} (hC : ∀ n, ‖B n‖ ≤ C)
     (L : H →L[ℂ] H) (hL : ∀ x, Tendsto (fun m => compr J B m x) atTop (𝓝 (L x))) (p : ℂ[X])
     (x : H) : Tendsto (fun m => J m (aeval (B m) p (adj (J m) x))) atTop (𝓝 (aeval L p x)) := by
@@ -259,7 +263,8 @@ theorem aeval_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ
     · simpa only [compr_pow_apply] using
         Hyp.tendsto_pow_apply_of_tendsto (norm_compr_le J B hC) hL (k + 1) x
 
-/-- Transfer of a polynomial to the limit: the errors of the levels `m ≥ n` add up to the tail. -/
+/-- Transfer of a polynomial to the limit: the errors of the levels $`m \ge n` add up to the
+tail. -/
 theorem transfer_of_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ}
     (hC : ∀ n, ‖B n‖ ≤ C) (L : H →L[ℂ] H)
     (hL : ∀ x, Tendsto (fun m => compr J B m x) atTop (𝓝 (L x)))
@@ -275,7 +280,7 @@ theorem transfer_of_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (sum_le_tail hε0 hε n k) hc) (norm_nonneg _)
 
-/-- A bound for `‖p(B_m)‖`, `m ≥ n`, passes to the limit. -/
+/-- A bound for $`\|p(B_m)\|`, $`m \ge n`, passes to the limit. -/
 theorem norm_aeval_le_of_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K n) {C : ℝ}
     (hC : ∀ n, ‖B n‖ ≤ C) (L : H →L[ℂ] H)
     (hL : ∀ x, Tendsto (fun m => compr J B m x) atTop (𝓝 (L x)))
@@ -290,7 +295,7 @@ theorem norm_aeval_le_of_tendsto (hJ : IsEmbed V J) (B : ∀ n, K n →L[ℂ] K 
 
 end Generic
 
-/-! ### The limit operator of a tower -/
+/-! ## The limit operator of a tower -/
 
 namespace Tower
 
@@ -305,7 +310,8 @@ theorem d_lt (n : ℕ) : 𝔗.d n < 𝔗.d (n + 1) := by
   unfold d at *
   omega
 
-/-- Isometric embeddings `ι_n : K_n → ℓ²(ℕ, ℂ)` with `ι_{n+1} V_n = ι_n` and dense union. -/
+/-- Isometric embeddings $`\iota_n : K_n \to \ell^2(\mathbb N, \mathbb C)` with
+$`\iota_{n+1} V_n = \iota_n` and dense union. -/
 theorem exists_embed : ∃ ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] lp (fun _ : ℕ => ℂ) 2, IsEmbed 𝔗.V ι :=
   IspMinimal.exists_embed 𝔗.K 𝔗.V 𝔗.d_lt
 
@@ -316,7 +322,7 @@ theorem ηTail_eq (n : ℕ) : 𝔗.ηTail n = 𝔗.η (n + 1) + 𝔗.ηTail (n +
 
 theorem ηTail_nonneg (n : ℕ) : 0 ≤ 𝔗.ηTail n := tail_nonneg 𝔗.η_nonneg' 𝔗.η_le n
 
-/-- `η̃_n ≤ 2^{-n}`. -/
+/-- $`\tilde{\eta}_n \le 2^{-n}`. -/
 theorem ηTail_le (n : ℕ) : 𝔗.ηTail n ≤ (1 / 2) ^ n := tail_le 𝔗.η_nonneg' 𝔗.η_le n
 
 theorem ηTail_le_one (n : ℕ) : 𝔗.ηTail n ≤ 1 :=
@@ -331,7 +337,7 @@ theorem ηSum_le (n : ℕ) : 𝔗.ηSum n ≤ 𝔗.ηTail 0 := by
   refine le_trans (le_of_eq ?_) (sum_le_tail 𝔗.η_nonneg' 𝔗.η_le 0 n)
   exact Finset.sum_congr rfl fun j _ => by rw [zero_add, add_comm]
 
-/-- `sup_n ‖T_n‖ ≤ 1 + τ₀ + η̃₀`, termwise. -/
+/-- $`\sup_n \|T_n\| \le 1 + \tau_0 + \tilde{\eta}_0`, termwise. -/
 theorem norm_T_le' (n : ℕ) : ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηTail 0 :=
   (𝔗.norm_T_le n).trans (by have := 𝔗.ηSum_le n; linarith)
 
@@ -344,7 +350,6 @@ theorem norm_T_le_three (n : ℕ) : ‖𝔗.T n‖ ≤ 3 := by
 theorem bddAbove_norm_T : BddAbove (Set.range fun n => ‖𝔗.T n‖) :=
   ⟨3, by rintro _ ⟨n, rfl⟩; exact 𝔗.norm_T_le_three n⟩
 
-set_option doc.verso true in
 /-- The _limit operator_ of a tower is the strong-$`*` limit $`T` of the operators
 $`\iota_nT_n\iota_n^*` on $`\ell^2`.
 
@@ -364,7 +369,7 @@ theorem IsLimitOp.tendsto_adj' {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H �
     Tendsto (fun n => compr ι (fun n => adjoint (𝔗.T n)) n x) atTop (𝓝 (adjoint T x)) := by
   simpa only [adjoint_compr] using hT.tendsto_adj x
 
-/-- `‖T‖ ≤ sup_n ‖T_n‖` for a limit operator. -/
+/-- $`\|T\| \le \sup_n \|T_n\|` for a limit operator. -/
 theorem IsLimitOp.norm_le {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H} (hT : 𝔗.IsLimitOp ι T) :
     ‖T‖ ≤ ⨆ n, ‖𝔗.T n‖ := by
   have hsup : ∀ n, ‖𝔗.T n‖ ≤ ⨆ n, ‖𝔗.T n‖ := le_ciSup 𝔗.bddAbove_norm_T
@@ -374,7 +379,7 @@ theorem IsLimitOp.norm_le {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[�
 
 variable (𝔗)
 
-/-- `T_{m+1} V_m − V_m T_m` and its adjoint analogue: (5.2) for `p(z) = z`, pointwise. -/
+/-- $`T_{m+1} V_m - V_m T_m` and its adjoint analogue: (5.2) for $`p(z) = z`, pointwise. -/
 theorem inter_apply (m : ℕ) (w : 𝔗.K m) :
     ‖𝔗.T (m + 1) (𝔗.V m w) - 𝔗.V m (𝔗.T m w)‖ ≤ 𝔗.η (m + 1) * ‖w‖ := by
   have h := 𝔗.rl_spill m X (by rw [natDegree_X]; exact 𝔗.d_pos m)
@@ -389,8 +394,9 @@ theorem inter_adj_apply (m : ℕ) (w : 𝔗.K m) :
   rw [aeval_X, aeval_X, hl, mul_one] at h
   exact ContinuousLinearMap.le_of_opNorm_le _ h w
 
-/-- **Proposition 5.3(a)** (`prop:limit`). The operators `ι_n T_n ι_n†` converge strongly-* to an
-operator `T` on `H`, the limit operator of the tower, and `‖T‖ ≤ sup_n ‖T_n‖ ≤ 1 + τ₀ + η̃₀`. -/
+/-- *Proposition 5.3(a)* (`prop:limit`). The operators $`\iota_n T_n \iota_n^\dagger` converge
+strongly-\* to an operator $`T` on $`H`, the limit operator of the tower, and
+$`\|T\| \le \sup_n \|T_n\| \le 1 + \tau_0 + \tilde{\eta}_0`. -/
 theorem limit_a (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hι : IsEmbed 𝔗.V ι) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimitOp ι T ∧
       ‖T‖ ≤ ⨆ n, ‖𝔗.T n‖ ∧ ⨆ n, ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηTail 0 := by
@@ -418,8 +424,8 @@ section Transfer
 
 variable {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- **Proposition 5.3(b)**, (5.5) `eq:transfer`, first part: for `deg p ≤ d_n`,
-`‖p(T) ι_n − ι_n p(T_n)‖ ≤ η̃_n |p|₁`. -/
+/-- *Proposition 5.3(b)*, (5.5) `eq:transfer`, first part: for $`\deg p \le d_n`,
+$`\|p(T) \iota_n - \iota_n p(T_n)\| \le \tilde{\eta}_n |p|_1`. -/
 theorem IsLimitOp.transfer (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval T p ∘L (ι n).toContinuousLinearMap - (ι n).toContinuousLinearMap ∘L aeval (𝔗.T n) p‖
@@ -430,8 +436,8 @@ theorem IsLimitOp.transfer (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
     (l1_nonneg p) (fun m hm w => ?_) u
   exact ContinuousLinearMap.le_of_opNorm_le _ (𝔗.rl_spill m p (hp.trans (𝔗.d_mono hm))) w
 
-/-- **Proposition 5.3(b)**, (5.5) `eq:transfer`, second part: for `deg p ≤ d_n`,
-`‖p(T)† ι_n − ι_n p(T_n)†‖ ≤ η̃_n |p|₁`. -/
+/-- *Proposition 5.3(b)*, (5.5) `eq:transfer`, second part: for $`\deg p \le d_n`,
+$`\|p(T)^\dagger \iota_n - \iota_n p(T_n)^\dagger\| \le \tilde{\eta}_n |p|_1`. -/
 theorem IsLimitOp.transfer_adj (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
     ‖adjoint (aeval T p) ∘L (ι n).toContinuousLinearMap
@@ -448,8 +454,8 @@ theorem IsLimitOp.transfer_adj (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι
     exact ContinuousLinearMap.le_of_opNorm_le _ (𝔗.rl_spill_adj m p (hp.trans (𝔗.d_mono hm))) w
 
 omit [CompleteSpace H] in
-/-- Iterating (5.3): for `n ≤ m` and `deg p ≤ d_n`,
-`‖p(T_m)‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + (η̃_n − η̃_m)|p|₁`. -/
+/-- Iterating (5.3): for $`n \le m` and $`\deg p \le d_n`,
+$`\|p(T_m)\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + (\tilde{\eta}_n - \tilde{\eta}_m)|p|_1`. -/
 theorem norm_aeval_chain (𝔗 : Tower) (n m : ℕ) (hm : n ≤ m) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T m) p‖ ≤
       max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) + (𝔗.ηTail n - 𝔗.ηTail m) * l1 p := by
@@ -469,8 +475,8 @@ theorem norm_aeval_chain (𝔗 : Tower) (n m : ℕ) (hm : n ≤ m) (p : ℂ[X]) 
         (𝔗.ηTail n - 𝔗.ηTail m) * l1 p + 𝔗.η (m + 1) * l1 p := by rw [h5]; ring
     linarith
 
-/-- **Proposition 5.3(b)**, (5.6) `eq:transfer-norm`: for `deg p ≤ d_n`,
-`‖p(T)‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + η̃_n |p|₁`. -/
+/-- *Proposition 5.3(b)*, (5.6) `eq:transfer-norm`: for $`\deg p \le d_n`,
+$`\|p(T)\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + \tilde{\eta}_n |p|_1`. -/
 theorem IsLimitOp.transfer_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (p : ℂ[X])
     (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval T p‖ ≤ max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) + 𝔗.ηTail n * l1 p := by

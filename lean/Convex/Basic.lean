@@ -1,16 +1,20 @@
-/-
+import Convex.Complexification
+
+/-!
+# Invariant convex sets and half-spaces
+
 Definitions (§1.a, §1.b) and §2 "Invariant convex sets and half-spaces" of
 Badea, Calderaro, Noor, Viana Reis, "Invariant convex sets of operators without invariant subspaces"
 (`convex-ISP-05.tex`).
 
-The namespace is `ConvexISP` (a namespace `Convex` would clash with Mathlib's predicate `Convex` and
-its lemmas `Convex.closure`, ...).
+The namespace is `ConvexISP` (a namespace {name}`Convex` would clash with Mathlib's predicate
+{name}`Convex` and its lemmas {name}`Convex.closure`, ...).
 
-Conventions. `X` is a normed space over `𝕜` with `RCLike 𝕜` (`𝕜 = ℝ` or `ℂ`), and it carries a
-compatible real structure (`[NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]`), since convexity always refers
-to real convex combinations. Real parts are `RCLike.re`, which is the identity for `𝕜 = ℝ`.
+Conventions. $`X` is a normed space over $`\Bbbk` with `RCLike 𝕜` ($`\Bbbk = \mathbb R` or
+$`\mathbb C`), and it carries a compatible real structure
+(`[NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]`), since convexity always refers to real convex
+combinations. Real parts are {name}`RCLike.re`, which is the identity for $`\Bbbk = \mathbb R`.
 -/
-import Convex.Complexification
 
 open Set Filter Topology
 open scoped ComplexConjugate NNReal ENNReal Pointwise
@@ -114,7 +118,7 @@ def CondIII (S : X →L[𝕜] X) : Prop :=
     ⨆ n : ℕ, ((RCLike.re (f ((S ^ n) x)) : ℝ) : EReal) = ⊤
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- `sup_n Re ⟨Sⁿ x, x*⟩ = +∞` means: unbounded above. -/
+/-- $`\sup_n \operatorname{Re} \langle S^n x, x^*\rangle = +\infty` means: unbounded above. -/
 lemma condIII_iff (S : X →L[𝕜] X) :
     CondIII S ↔ ∀ x : X, x ≠ 0 → ∀ f : StrongDual 𝕜 X, f ≠ 0 →
       ∀ c : ℝ, ∃ n : ℕ, c < RCLike.re (f ((S ^ n) x)) := by
@@ -303,8 +307,8 @@ theorem necessary_a_eigen (hdim : 2 ≤ Module.rank 𝕜 X) (S : X →L[𝕜] X)
     exact absurd this (by norm_num)
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
-/-- If $`\dim X \ge 2` and $`\operatorname{Lat}(S) = \{\{0\}, X\}`, then $`S` is injective: $`\ker S`
-is an invariant subspace, and $`S \ne 0` since $`\operatorname{Lat}(0)` is not trivial. -/
+/-- If $`\dim X \ge 2` and $`\operatorname{Lat}(S) = \{\{0\}, X\}`, then $`S` is injective:
+$`\ker S` is an invariant subspace, and $`S \ne 0` since $`\operatorname{Lat}(0)` is not trivial. -/
 lemma injective_of_ltriv (hdim : 2 ≤ Module.rank 𝕜 X) {S : X →L[𝕜] X} (hL : Ltriv S) :
     Function.Injective S := by
   have hker : LinearMap.ker (S : X →ₗ[𝕜] X) ∈ Lat S := by
@@ -559,7 +563,7 @@ end Rotation
 
 section Radius
 
-/-! ### The spectral radius: agreement of the norm formulas with `r(S)` (§1.b) -/
+/-! ### The spectral radius: agreement of the norm formulas with $`r(S)` (§1.b) -/
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
@@ -609,7 +613,7 @@ theorem quasinilpotent_iff_spectralRadius_complexify (S : Y →L[ℝ] Y) :
     Quasinilpotent S ↔ spectralRadius ℂ (Cx.complexify Y S) = 0 := by
   rw [← quasinilpotent_complexify, quasinilpotent_iff_spectralRadius]
 
-/-- `T_ℂ` is invertible iff `T` is. -/
+/-- $`T_{\mathbb C}` is invertible iff $`T` is. -/
 lemma isUnit_complexify_iff (T : Y →L[ℝ] Y) : IsUnit (Cx.complexify Y T) ↔ IsUnit T := by
   constructor
   · rintro ⟨w, hw⟩
@@ -630,8 +634,8 @@ lemma isUnit_complexify_iff (T : Y →L[ℝ] Y) : IsUnit (Cx.complexify Y T) ↔
       simpa using this
   · exact fun h => h.map (Cx.complexify Y)
 
-/-- Sanity check for the definition of `σℝ`: the real points of the spectrum of the complexification
-are the points of the real spectrum. -/
+/-- Sanity check for the definition of {name}`σℝ`: the real points of the spectrum of the
+complexification are the points of the real spectrum. -/
 theorem ofReal_mem_σℝ_iff (A : Y →L[ℝ] Y) (t : ℝ) : (t : ℂ) ∈ σℝ A ↔ t ∈ spectrum ℝ A := by
   unfold σℝ
   rw [spectrum.mem_iff, spectrum.mem_iff, ← Cx.complexify_algebraMap, ← map_sub,

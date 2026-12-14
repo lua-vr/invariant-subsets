@@ -1,14 +1,19 @@
-/-
-`convex-ISP-05.tex`, §5.3: Lemma 5.4 (`lem:construction`), the construction of towers with prescribed upper
-bounds `τ_{n+1} ≤ b_n`, following the paper's proof (the order of choices).  The counterpart in
-`lean/Minimal/` is `Minimal/Construction.lean` (`IspMinimal.tower`), which starts from `(ℂ, 0)`, has no bounds
-`b_n` and hides the slots behind a choice; so the argument is run again here for Definition 5.1.
-
-"`b_n` depends only on the blocks `(K_m, t_m)` and the numbers `τ_m, µ_m, Γ_m` with `m ≤ n`" is formalized as:
-`b` is a function of the list of blocks `[(K_n, t_n), …, (K_0, t_0)]` and of the list of triples
-`[(τ_n, µ_n, Γ_n), …, (τ_1, µ_1, Γ_1)]`.
--/
 import Convex.TowerStep
+
+/-!
+# Construction of towers
+
+`convex-ISP-05.tex`, §5.3: Lemma 5.4 (`lem:construction`), the construction of towers with
+prescribed upper bounds $`\tau_{n+1} \le b_n`, following the paper's proof (the order of choices).
+The counterpart in `lean/Minimal/` is `Minimal/Construction.lean` ({name}`IspMinimal.tower`), which
+starts from $`(\mathbb C, 0)`, has no bounds $`b_n` and hides the slots behind a choice; so the
+argument is run again here for Definition 5.1.
+
+"$`b_n` depends only on the blocks $`(K_m, t_m)` and the numbers $`\tau_m, \mu_m, \Gamma_m` with
+$`m \le n`" is formalized as: $`b` is a function of the list of blocks
+$`[(K_n, t_n), \dots, (K_0, t_0)]` and of the list of triples
+$`[(\tau_n, \mu_n, \Gamma_n), \dots, (\tau_1, \mu_1, \Gamma_1)]`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -29,15 +34,15 @@ structure Blk where
 
 attribute [instance] Blk.nacg Blk.ips Blk.fd
 
-/-- The blocks `(K_n, t_n)` of a tower, bundled. -/
+/-- The blocks $`(K_n, t_n)` of a tower, bundled. -/
 def Tower.blk (P : Tower) (n : ℕ) : Blk := ⟨P.K n, P.t n⟩
 
-/-- `[(K_n, t_n), …, (K_0, t_0)]`. -/
+/-- $`[(K_n, t_n), \dots, (K_0, t_0)]`. -/
 def Tower.blocks (P : Tower) : ℕ → List Blk
   | 0 => [P.blk 0]
   | n + 1 => P.blk (n + 1) :: Tower.blocks P n
 
-/-- `[(τ_n, µ_n, Γ_n), …, (τ_1, µ_1, Γ_1)]`. -/
+/-- $`[(\tau_n, \mu_n, \Gamma_n), \dots, (\tau_1, \mu_1, \Gamma_1)]`. -/
 def Tower.nums (P : Tower) : ℕ → List (ℝ × ℝ × ℝ)
   | 0 => []
   | n + 1 => (P.τ (n + 1), P.μ (n + 1), P.Γ (n + 1)) :: Tower.nums P n
@@ -53,8 +58,9 @@ theorem hasStep_24 : HasStep 24 := fun _ _ _ _ _ ht hd _ hτ hτ1 => prop_step h
 
 namespace Construction
 
-/-- The tower up to some level `n`: the block `(K_n, t_n)`, the numbers `τ_n, µ_n, Γ_n` (`σ` is `τ_n` for
-`n ≥ 1` and `1 − ‖t_0‖` for `n = 0`), `µmin = min_{1 ≤ m ≤ n} µ_m`, and the history. -/
+/-- The tower up to some level $`n`: the block $`(K_n, t_n)`, the numbers $`\tau_n, \mu_n, \Gamma_n`
+($`\sigma` is $`\tau_n` for $`n \ge 1` and $`1 - \|t_0\|` for $`n = 0`),
+$`\mu_{\min} = \min_{1 \le m \le n} \mu_m`, and the history. -/
 structure Stage where
   K : Type
   [nacg : NormedAddCommGroup K]
@@ -80,7 +86,7 @@ attribute [instance] Stage.nacg Stage.ips Stage.fd
 
 variable (c : ℝ) (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ)
 
-/-- The data joining level `n` (stage `a`) to level `n + 1` (stage `s`). -/
+/-- The data joining level $`n` (stage $`a`) to level $`n + 1` (stage $`s`). -/
 structure Link (n : ℕ) (a s : Stage) where
   D : ℕ
   three_le_D : 3 ≤ D
@@ -101,8 +107,8 @@ structure Link (n : ℕ) (a s : Stage) where
 
 variable {c b}
 
-/-- Proof of Lemma 5.4, one stage: the choice of `τ_{n+1}`, then of `D_{n+1}` and `R` by the step, then
-of `ε_{n+1}`. -/
+/-- Proof of Lemma 5.4, one stage: the choice of $`\tau_{n+1}`, then of $`D_{n+1}` and $`R` by the
+step, then of $`\varepsilon_{n+1}`. -/
 theorem exists_next (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l') (a : Stage) (n : ℕ) :
     Nonempty (Σ s : Stage, Link c b n a s) := by
   have hL := one_le_L a.t
@@ -160,7 +166,7 @@ theorem exists_next (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l
 
 variable {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
 
-/-- Level `0`: the initial block `(K_0, t_0)` with `‖t_0‖ < 1`. -/
+/-- Level $`0`: the initial block $`(K_0, t_0)` with $`\|t_0\| < 1`. -/
 def base (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0)
     (hn0 : ‖t0‖ < 1) : Stage where
   K := K0

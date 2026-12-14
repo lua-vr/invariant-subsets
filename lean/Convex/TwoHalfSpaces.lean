@@ -1,7 +1,10 @@
-/-
+import Convex.RealForms
+
+/-!
+# Two half-spaces
+
 `convex-ISP-05.tex`, §6.a: Proposition 6.3 (`prop:R2`, "Two half-spaces").
 -/
-import Convex.RealForms
 
 open Set Filter Topology Module
 open scoped InnerProductSpace ComplexConjugate
@@ -244,9 +247,10 @@ theorem exists_forall_le_abs_re_inner {u : ℕ → H} (hu : ∀ n, u n ≠ 0)
   sorry
 
 /-- Proposition 6.4(b), first assertion: if $`S` is invertible with $`r(S^{-1}) < 1`, then for every
-$`x \ne 0` there are $`y` and $`\delta > 0` with $`|\operatorname{Re}\langle S^n x, y\rangle| \ge \delta`
-for all $`n \ge 0`. The norms $`\|S^n x\| \ge \|x\|/\|S^{-n}\|` grow geometrically by Gelfand's
-formula, and the probabilistic step applies. -/
+$`x \ne 0` there are $`y` and $`\delta > 0` with
+$`|\operatorname{Re}\langle S^n x, y\rangle| \ge \delta` for all $`n \ge 0`. The norms
+$`\|S^n x\| \ge \|x\|/\|S^{-n}\|` grow geometrically by Gelfand's formula, and the probabilistic
+step applies. -/
 theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
     (hr : gelfandRadius (↑hS.unit⁻¹ : H →L[ℂ] H) < 1) {x : H} (hx : x ≠ 0) :
     ∃ y : H, ∃ δ > 0, ∀ n : ℕ, δ ≤ |(⟪y, (S ^ n) x⟫_ℂ).re| := by
@@ -306,7 +310,7 @@ theorem not_hasR_two_of_inv [Nontrivial H] {S : H →L[ℂ] H} (hS : IsUnit S)
   $`|\operatorname{Re}\langle S^n x, y\rangle| \ge \delta` for all $`n \ge 0`. In particular, $`S`
   does not have $`(R_2)`.
 
-The probabilistic step of (b) is `exists_forall_le_abs_re_inner`, which is not formalized. -/
+The probabilistic step of (b) is {name}`exists_forall_le_abs_re_inner`, which is not formalized. -/
 @[blueprint "prop:R2-obstr"]
 theorem R2_obstructions [Nontrivial H] :
     (∀ {HR : Submodule ℝ H}, IsRealStr HR → ∀ B : H →L[ℂ] H, (∀ x ∈ HR, B x ∈ HR) →

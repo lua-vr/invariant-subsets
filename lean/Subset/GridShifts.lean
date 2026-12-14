@@ -1,17 +1,19 @@
-/-
-§2 "Row grids" of `overleaf/subset.tex`, part 3: the description of the comparison operator `D` of §2.c, in the
-form used in part (a) of Propositions 3.1 and 4.1.
-
-* `Grid.D_comp_J`, `Grid.adjoint_D_comp_J`: `D J_r = J_r t` and `D^* J_r = J_r t^*` on each copy head
-  (so `J_r K` reduces `D`, and `D` acts there as `J_r t J_r^*`);
-* `Grid.isTruncShifts_D`: on the orthogonal complement `G.copySpaceᗮ` of the copy heads, `D` is an
-  orthogonal sum of truncated shifts (in the sense of `Subset.IsTruncShifts`): one of weight `1` and
-  length `n_r` on each recursion head (index `Sum.inl r`; length `0` if row `r` has a copy head), and one
-  of weight `ρ` and length `c - n_r` on each gap (index `Sum.inr r`), with respect to the coordinates
-  `φ_{r,i}`.
--/
-
 import Subset.GridLow
+
+/-!
+# Row grids: the comparison operator as a sum of shifts
+
+§2 "Row grids" of `overleaf/subset.tex`, part 3: the description of the comparison operator $`D` of
+§2.c, in the form used in part (a) of Propositions 3.1 and 4.1.
+
+* `Grid.D_comp_J`, `Grid.adjoint_D_comp_J`: $`D J_r = J_r t` and $`D^* J_r = J_r t^*` on each copy
+  head (so $`J_r K` reduces $`D`, and $`D` acts there as $`J_r t J_r^*`);
+* `Grid.isTruncShifts_D`: on the orthogonal complement `G.copySpaceᗮ` of the copy heads, $`D` is an
+  orthogonal sum of truncated shifts (in the sense of {name}`Subset.IsTruncShifts`): one of weight
+  $`1` and length $`n_r` on each recursion head (index `Sum.inl r`; length $`0` if row $`r` has a
+  copy head), and one of weight $`\rho` and length $`c - n_r` on each gap (index `Sum.inr r`), with
+  respect to the coordinates $`\varphi_{r,i}`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -32,21 +34,22 @@ namespace Grid
 
 variable {t : K →L[ℂ] K} {e : K} (G : Grid t e)
 
-/-- §2.c: `D J_r = J_r t` on a copy head. -/
+/-- §2.c: $`D J_r = J_r t` on a copy head. -/
 theorem D_comp_J (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) : G.D ∘L G.J r = G.J r ∘L t :=
   ContinuousLinearMap.ext fun v => G.D_J hG hr v
 
-/-- §2.c: `D^* J_r = J_r t^*` on a copy head. -/
+/-- §2.c: $`D^* J_r = J_r t^*` on a copy head. -/
 theorem adjoint_D_comp_J [CompleteSpace K] (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) :
     ContinuousLinearMap.adjoint G.D ∘L G.J r = G.J r ∘L ContinuousLinearMap.adjoint t := by
   have h := G.adjoint_aeval_D_comp_J hG hr X
   rwa [aeval_X, aeval_X] at h
 
-/-- The span of the copy heads: the sum of the subspaces `J_r K` over the rows `r` with a copy head. -/
+/-- The span of the copy heads: the sum of the subspaces $`J_r K` over the rows $`r` with a copy
+head. -/
 def copySpace : Submodule ℂ G.E := ⨆ r ∈ G.copies, LinearMap.range (G.J r : K →ₗ[ℂ] G.E)
 
-/-- The lengths of the truncated shifts of `D` off the copy heads: `n_r` for the recursion head of
-row `r` (`0` if the head of row `r` is a copy head), and `c - n_r` for the gap of row `r`. -/
+/-- The lengths of the truncated shifts of $`D` off the copy heads: $`n_r` for the recursion head of
+row $`r` ($`0` if the head of row $`r` is a copy head), and $`c - n_r` for the gap of row $`r`. -/
 def shiftLen : Fin G.rstar ⊕ Fin G.rstar → ℕ
   | .inl r =>
       match G.head r with
@@ -54,18 +57,19 @@ def shiftLen : Fin G.rstar ⊕ Fin G.rstar → ℕ
       | .recur n _ _ => n
   | .inr r => G.c - G.n r
 
-/-- The weights of the truncated shifts of `D`: `1` on the recursion heads, `ρ` on the gaps. -/
+/-- The weights of the truncated shifts of $`D`: $`1` on the recursion heads, $`\rho` on the
+gaps. -/
 def shiftW : Fin G.rstar ⊕ Fin G.rstar → ℝ
   | .inl _ => 1
   | .inr _ => G.ρ
 
-/-- The orthonormal basis of the complement of the copy heads: the coordinates of the recursion heads
-and of the gaps. -/
+/-- The orthonormal basis of the complement of the copy heads: the coordinates of the recursion
+heads and of the gaps. -/
 def shiftVec : (Σ x : Fin G.rstar ⊕ Fin G.rstar, Fin (G.shiftLen x)) → G.E
   | ⟨.inl r, j⟩ => G.φ r j
   | ⟨.inr r, j⟩ => G.φ r (G.n r + j)
 
-/-- The position `(r, i)` of the coordinate `shiftVec z`. -/
+/-- The position $`(r, i)` of the coordinate `shiftVec z`. -/
 def shiftPos : (Σ x : Fin G.rstar ⊕ Fin G.rstar, Fin (G.shiftLen x)) → ℕ × ℕ
   | ⟨.inl r, j⟩ => (r, j)
   | ⟨.inr r, j⟩ => (r, G.n r + j)
@@ -143,7 +147,7 @@ theorem orthonormal_shiftVec (hG : G.Valid) : Orthonormal ℂ G.shiftVec := by
     rintro ⟨e1, e2, -, -⟩
     exact h (G.shiftPos_injective (Prod.ext e1 e2))
 
-/-- The orthogonal complement of the copy heads consists of the vectors killed by all `J_r^*`. -/
+/-- The orthogonal complement of the copy heads consists of the vectors killed by all $`J_r^*`. -/
 theorem mem_copySpace_orthogonal {x : G.E} :
     x ∈ G.copySpaceᗮ ↔ ∀ r ∈ G.copies, G.Ja r x = 0 := by
   constructor
@@ -213,7 +217,7 @@ theorem D_φ {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) :
     G.D (G.φ r i) = G.tabD (⟨r, hr⟩, ⟨i, hi⟩) := by
   rw [D, G.φ_of_lt hr hi, tab_single]
 
-/-- In a gap, `D φ_{r,i} = ρ φ_{r,i+1}` (and `0` at the end of the row). -/
+/-- In a gap, $`D \varphi_{r,i} = \rho \varphi_{r,i+1}` (and $`0` at the end of the row). -/
 theorem D_φ_gap {r i : ℕ} (hr : r < G.rstar) (hi : G.n r ≤ i) (hi' : i < G.c) :
     G.D (G.φ r i) = G.gapD r i := by
   rw [G.D_φ hr hi']
@@ -224,7 +228,7 @@ theorem D_φ_gap {r i : ℕ} (hr : r < G.rstar) (hi : G.n r ≤ i) (hi' : i < G.
     rw [G.tabD_recur (r := ⟨r, hr⟩) hk, G.tabDf_recur (r := ⟨r, hr⟩) hk,
       ite_eq_right (show ¬(i + 1 < n) by omega), ite_eq_right (show ¬(i + 1 = n) by omega)]
 
-/-- On a recursion head, `D φ_{r,i} = φ_{r,i+1}` (and `0` at the end of the head). -/
+/-- On a recursion head, $`D \varphi_{r,i} = \varphi_{r,i+1}` (and $`0` at the end of the head). -/
 theorem D_φ_recur (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {n : ℕ} {a : ℂ[X]} {Γ : ℝ}
     (hk : G.head r = .recur n a Γ) {i : ℕ} (hi : i < n) :
     G.D (G.φ r i) = if i + 1 < n then G.φ r (i + 1) else 0 := by
@@ -235,10 +239,10 @@ theorem D_φ_recur (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {n : ℕ} {a : �
   · rw [ite_eq_left h, ite_eq_left h]
   · rw [ite_eq_right h, ite_eq_right h, ite_eq_left (show i + 1 = n by omega)]
 
-/-- **§2.c, the description of `D`** off the copy heads: on the orthogonal complement of the span of
-the copy heads, `D` is an orthogonal sum of truncated shifts, of weight `1` and length `n_r` on each
-recursion head and of weight `ρ` and length `c - n_r` on each gap, with respect to the coordinates
-`φ_{r,i}`. -/
+/-- *§2.c, the description of $`D`* off the copy heads: on the orthogonal complement of the span of
+the copy heads, $`D` is an orthogonal sum of truncated shifts, of weight $`1` and length $`n_r` on
+each recursion head and of weight $`\rho` and length $`c - n_r` on each gap, with respect to the
+coordinates $`\varphi_{r,i}`. -/
 theorem isTruncShifts_D (hG : G.Valid) : IsTruncShifts G.D G.copySpace G.shiftLen G.shiftW := by
   refine ⟨G.shiftVec, G.orthonormal_shiftVec hG, G.span_shiftVec, ?_⟩
   have hc := hG.c_ge

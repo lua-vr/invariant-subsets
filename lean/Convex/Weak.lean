@@ -1,14 +1,17 @@
-/-
-`convex-ISP-05.tex`, §6.a "Weakly closed invariant sets": open real half-spaces, property `(R_m)`,
-weakly hypercyclic vectors, weakly closed sets, and the (unnumbered) lemma after the definition of
-`(R_m)` (.tex line 1572).
-
-Conventions. The paper's inner product `⟨u, y⟩` is linear in the first variable; Mathlib's `⟪y, u⟫_ℂ`
-is linear in the second one. So the paper's `⟨u, y⟩` is `⟪y, u⟫_ℂ` here.
-The weak topology is Mathlib's `WeakSpace ℂ H`, and subsets of `H` are transported along
-`toWeakSpace ℂ H` (the identity map).
--/
 import Convex.Basic
+
+/-!
+# Weakly closed invariant sets
+
+`convex-ISP-05.tex`, §6.a "Weakly closed invariant sets": open real half-spaces, property $`(R_m)`,
+weakly hypercyclic vectors, weakly closed sets, and the (unnumbered) lemma after the definition of
+$`(R_m)` (.tex line 1572).
+
+Conventions. The paper's inner product $`\langle u, y\rangle` is linear in the first variable;
+Mathlib's $`\langle y, u\rangle_{\mathbb C}` is linear in the second one. So the paper's
+$`\langle u, y\rangle` is $`\langle y, u\rangle_{\mathbb C}` here. The weak topology is Mathlib's
+`WeakSpace ℂ H`, and subsets of $`H` are transported along `toWeakSpace ℂ H` (the identity map).
+-/
 
 open Set Filter Topology
 open scoped InnerProductSpace ComplexConjugate
@@ -58,8 +61,8 @@ lemma isOpen_halfSpace (y : H) (c : ℝ) : IsOpen (toWeakSpace ℂ H '' halfSpac
   refine isOpen_Ioi.preimage (Complex.continuous_re.comp ?_)
   exact LinearMap.IsWeak.continuous_eval (WeakSpace.pairing ℂ H) (innerSL ℂ y)
 
-/-- `(R_m)` for all `m ≥ 1` gives the same for families indexed by any finite type (including the
-empty one, where the intersection is `H`). -/
+/-- $`(R_m)` for all $`m \ge 1` gives the same for families indexed by any finite type (including
+the empty one, where the intersection is $`H`). -/
 lemma HasR.of_fintype {S : H →L[ℂ] H} (h : ∀ m, 1 ≤ m → HasR S m) {ι : Type*} [Fintype ι]
     (x : H) (hx : x ≠ 0) (y : ι → H) (c : ι → ℝ) (hy : ∀ j, y j ≠ 0)
     (hne : (⋂ j, halfSpace (y j) (c j)).Nonempty) :
@@ -294,7 +297,7 @@ theorem lemma_R [Nontrivial H] (S : H →L[ℂ] H) :
 
 end Lemma
 
-/-! ### The opening remark of §6.a: orbits of a quasinilpotent operator -/
+/-! ## The opening remark of §6.a: orbits of a quasinilpotent operator -/
 
 section Orbit
 

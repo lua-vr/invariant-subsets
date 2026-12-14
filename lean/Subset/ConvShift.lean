@@ -1,10 +1,12 @@
-/-
-§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift":
-the operator `A` (`convA`), (4.5) `eq:A-norm`, and the comparison of `S^c` with `A` on the coordinates
-(gaps, last head, intermediate heads, old head).
--/
-
 import Subset.ConvRows
+
+/-!
+# The conversion step: the row shift
+
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift":
+the operator $`A` (`convA`), (4.5) `eq:A-norm`, and the comparison of $`S^c` with $`A` on the
+coordinates (gaps, last head, intermediate heads, old head).
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -29,17 +31,19 @@ local notation "𝔊" => convGrid t e q ϑ τ Γ m γ c
 local notation "hh" => d + convL q
 
 variable (t e q ϑ τ Γ m γ c) in
-/-- The part of `A` off the old head: `φ_{s,i} ↦ φ_{s+1,i}` on the gaps, `φ_{s,i} ↦ ϑ φ_{s+1,i}` on the
-heads of the rows `s ≥ 1`, and `0` on the old head (recall `φ_{m+1,i} = 0`). -/
+/-- The part of $`A` off the old head: $`\varphi_{s,i} \mapsto \varphi_{s+1,i}` on the gaps,
+$`\varphi_{s,i} \mapsto \vartheta \varphi_{s+1,i}` on the heads of the rows $`s \ge 1`, and $`0` on
+the old head (recall $`\varphi_{m+1,i} = 0`). -/
 def convA' : (𝔊).E →L[ℂ] (𝔊).E :=
   tab fun p : Fin (𝔊).rstar × Fin (𝔊).c =>
     ((if (p.2 : ℕ) < d then (if (p.1 : ℕ) = 0 then 0 else ϑ) else 1 : ℝ) : ℂ)
       • (𝔊).φ ((p.1 : ℕ) + 1) p.2
 
 variable (t e q ϑ τ Γ m γ c) in
-/-- The operator `A` of the proof of Proposition 4.1: `A J = J q(t)`; `A φ_{s,i} = φ_{s+1,i}` on the gaps
-of the rows `s < m`; `A φ_{s,i} = ϑ φ_{s+1,i}` on the heads of the rows `1 ≤ s < m`; `A = 0` on the head
-and on the gap of row `m`. -/
+/-- The operator $`A` of the proof of Proposition 4.1: $`A J = J q(t)`;
+$`A \varphi_{s,i} = \varphi_{s+1,i}` on the gaps of the rows $`s < m`;
+$`A \varphi_{s,i} = \vartheta \varphi_{s+1,i}` on the heads of the rows $`1 \le s < m`; $`A = 0` on
+the head and on the gap of row $`m`. -/
 def convA : (𝔊).E →L[ℂ] (𝔊).E :=
   (𝔊).J 0 ∘L aeval t q ∘L (𝔊).Ja 0 + convA' t e q ϑ τ Γ m γ c
 
@@ -64,7 +68,7 @@ theorem convA'_J (P : ConvPar t e q ϑ τ Γ m γ c) (v : K) : 𝔄' ((𝔊).J 0
   rw [map_smul, convA'_φ (Nat.zero_le m) (by have := i.2; omega), ite_eq_left i.2, ite_eq_left rfl,
     Complex.ofReal_zero, zero_smul, smul_zero]
 
-/-- (4.5) `eq:A-norm`, second part: `A J = J q(t)`. -/
+/-- (4.5) `eq:A-norm`, second part: $`A J = J q(t)`. -/
 theorem convA_J (P : ConvPar t e q ϑ τ Γ m γ c) (v : K) :
     𝔄 ((𝔊).J 0 v) = (𝔊).J 0 (aeval t q v) := by
   have hc := P.lt_c
@@ -77,7 +81,7 @@ theorem Ja_convA (P : ConvPar t e q ϑ τ Γ m γ c) (x : (𝔊).E) :
   rw [convA, _root_.add_apply, map_add, Ja_convA', add_zero, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, (𝔊).Ja_J (Nat.succ_pos m) (show d ≤ c by omega)]
 
-/-- `A` off the old head. -/
+/-- $`A` off the old head. -/
 theorem convA_of_Ja {x : (𝔊).E} (hx : (𝔊).Ja 0 x = 0) : 𝔄 x = 𝔄' x := by
   rw [convA, _root_.add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, hx,
     map_zero, map_zero, zero_add]
@@ -104,7 +108,7 @@ theorem norm_convA'_le (hϑ : 1 ≤ ϑ) : ‖𝔄'‖ ≤ ϑ := by
       exact hp (Prod.ext (Fin.ext (Nat.succ_injective h1)) (Fin.ext h2))
     rw [inner_smul_left, inner_smul_right, h0, mul_zero, mul_zero]
 
-/-- **Eq. (4.5)** (`eq:A-norm`), first part: `‖A‖ ≤ max{‖q(t)‖, ϑ}`. -/
+/-- *Eq. (4.5)* (`eq:A-norm`), first part: $`\|A\| \le \max\{\|q(t)\|, \vartheta\}`. -/
 theorem norm_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) : ‖𝔄‖ ≤ max ‖aeval t q‖ ϑ := by
   have hc := P.lt_c
   refine Hyp.norm_le_of_blocks ({0} : Finset ℕ) (𝔊).J (𝔊).Ja
@@ -124,7 +128,7 @@ theorem norm_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) : ‖𝔄‖ ≤ max �
     rw [Finset.mem_singleton.1 hj]
     exact Ja_convA' _
 
-/-- **Eq. (4.5)** (`eq:A-norm`), third part: `A^* J = J q(t)^*`. -/
+/-- *Eq. (4.5)* (`eq:A-norm`), third part: $`A^* J = J q(t)^*`. -/
 theorem adjoint_convA_comp_J (P : ConvPar t e q ϑ τ Γ m γ c) :
     adjoint 𝔄 ∘L (𝔊).J 0 = (𝔊).J 0 ∘L adjoint (aeval t q) := by
   refine ContinuousLinearMap.ext fun v => ext_inner_right ℂ fun x => ?_
@@ -132,9 +136,9 @@ theorem adjoint_convA_comp_J (P : ConvPar t e q ϑ τ Γ m γ c) :
     ContinuousLinearMap.adjoint_inner_left, (𝔊).inner_J_left, (𝔊).inner_J_left, Ja_convA P,
     ContinuousLinearMap.adjoint_inner_left]
 
-/-! ### The comparison of `S^c` with `A` on the coordinates -/
+/-! ## The comparison of $`S^c` with $`A` on the coordinates -/
 
-/-- On the gaps, `S^c = A`. -/
+/-- On the gaps, $`S^c = A`. -/
 theorem convGrid_Sc_gap (P : ConvPar t e q ϑ τ Γ m γ c) {r i : ℕ} (hr : r ≤ m) (hi : d ≤ i)
     (hic : i < c) : ((𝔊).S ^ c) ((𝔊).φ r i) = 𝔄 ((𝔊).φ r i) := by
   have h1 : ((𝔊).S ^ c) ((𝔊).φ r i) = ((γ * rho τ d ^ i : ℝ) : ℂ)⁻¹ • (𝔊).h (r + 1) i :=
@@ -161,15 +165,15 @@ theorem convGrid_Sc_last_aux (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (hs :
     convA_φ (by omega) (by omega) (Or.inl (Nat.succ_ne_zero _)), hφ, smul_zero]
   simp [psum]
 
-/-- On the head of row `m`, `S^c = 0 = A`. -/
+/-- On the head of row $`m`, $`S^c = 0 = A`. -/
 theorem convGrid_Sc_last (P : ConvPar t e q ϑ τ Γ m γ c) {i : ℕ} (hi : i < d) :
     ((𝔊).S ^ c) ((𝔊).φ m i) = 𝔄 ((𝔊).φ m i) := by
   have hm := P.two_le_m
   have h := convGrid_Sc_last_aux P (s := m - 1) (by omega) hi
   rwa [Nat.sub_add_cancel (by omega)] at h
 
-/-- On the head of a row `1 ≤ s < m`:
-`(S^c - A) φ_{s,i} = ((w_{s+1} - w_s)/G_s) Σ_j q_j h_{s,i+j} = -(1/((m-1) G_s)) Υ_s q(F) e'_i`. -/
+/-- On the head of a row $`1 \le s < m`:
+$`(S^c - A) \varphi_{s,i} = ((w_{s+1} - w_s)/G_s) \sum_j q_j h_{s,i+j} = -(1/((m-1) G_s)) \Upsilon_s q(F) e'_i`. -/
 theorem convGrid_Sc_head (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (hs1 : 1 ≤ s) (hs : s < m)
     {i : ℕ} (hi : i < d) :
     ((𝔊).S ^ c) ((𝔊).φ s i) - 𝔄 ((𝔊).φ s i) =
@@ -203,8 +207,8 @@ theorem convGrid_Sc_head (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (hs1 : 1 
   rw [hw, smul_sub, smul_add, smul_smul, smul_smul, smul_smul, e1, mul_sub, sub_smul]
   abel
 
-/-- On the old head: `S^c J t^i e - J q(t) t^i e` consists of `Γ φ_{1,i}` and of the gap vectors
-`q_j h_{0,i+j}` with `i + j ≥ d`. -/
+/-- On the old head: $`S^c J t^i e - J q(t) t^i e` consists of $`\Gamma \varphi_{1,i}` and of the
+gap vectors $`q_j h_{0,i+j}` with $`i + j \ge d`. -/
 theorem convGrid_Sc_old (P : ConvPar t e q ϑ τ Γ m γ c) {i : ℕ} (hi : i < d) :
     ((𝔊).S ^ c) ((𝔊).J 0 ((t ^ i) e)) - (𝔊).J 0 (aeval t q ((t ^ i) e)) =
       (Γ : ℂ) • (𝔊).φ 1 i + psum (convL q) q (fun j =>
@@ -227,7 +231,7 @@ theorem convGrid_Sc_old (P : ConvPar t e q ϑ τ Γ m γ c) {i : ℕ} (hi : i < 
   · rw [ite_eq_right hij, convGrid_h_gap (Nat.zero_le m) (not_lt.1 hij),
       pow_eq_zero_of_le (not_lt.1 hij) P.block.pow_finrank, _root_.zero_apply, map_zero, sub_zero]
 
-/-- The old-head error: `‖S^c J t^i e - J q(t) t^i e‖ ≤ Γ + γ ρ^h |q|₁`. -/
+/-- The old-head error: $`\|S^c J t^i e - J q(t) t^i e\| \le \Gamma + \gamma \rho^h |q|_1`. -/
 theorem norm_convGrid_Sc_old_le (P : ConvPar t e q ϑ τ Γ m γ c) {i : ℕ} (hi : i < d) :
     ‖((𝔊).S ^ c) ((𝔊).J 0 ((t ^ i) e)) - (𝔊).J 0 (aeval t q ((t ^ i) e))‖ ≤
       Γ + γ * rho τ d ^ hh * l1 q := by
@@ -247,14 +251,14 @@ theorem norm_convGrid_Sc_old_le (P : ConvPar t e q ϑ τ Γ m γ c) {i : ℕ} (h
       rw [mul_one]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ P.one_le_ρ (by omega)) P.γ_pos.le
 
-/-- The old-head part of (4.6): `‖(S^c - A) J‖ ≤ κ (Γ + γ ρ^h |q|₁)`. -/
+/-- The old-head part of (4.6): $`\|(S^c - A) J\| \le \kappa (\Gamma + \gamma \rho^h |q|_1)`. -/
 theorem norm_Sc_sub_convA_comp_J_le (P : ConvPar t e q ϑ τ Γ m γ c) :
     ‖((𝔊).S ^ c - 𝔄) ∘L (𝔊).J 0‖ ≤ κ t e * (Γ + γ * rho τ d ^ hh * l1 q) := by
   refine P.block.norm_le_κ_mul _ _ fun i hi => ?_
   rw [ContinuousLinearMap.comp_apply, _root_.sub_apply, convA_J P]
   exact norm_convGrid_Sc_old_le P hi
 
-/-- Proposition 4.1(c), first assertion: `J^* S^c J = q(t)` (with `J^* = Ja 0`). -/
+/-- Proposition 4.1(c), first assertion: $`J^* S^c J = q(t)` (with `J^* = Ja 0`). -/
 theorem convGrid_compress (P : ConvPar t e q ϑ τ Γ m γ c) :
     (𝔊).Ja 0 ∘L ((𝔊).S ^ c) ∘L (𝔊).J 0 = aeval t q := by
   have hc := P.lt_c

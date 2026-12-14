@@ -66,21 +66,25 @@ weak.doc.verso.module = false
 weak.doc.verso.suggestions = false
 weak.verso.blueprint.autoDeps = true
 
-# `overleaf/subset.tex` (row grids, separation, conversion, tower). Docstrings stay Markdown; the
-# blueprint nodes switch to Verso one by one with `set_option doc.verso true in`.
+# `overleaf/subset.tex` (row grids, separation, conversion, tower). Module and declaration
+# docstrings use Verso markup.
 [[lean_lib]]
 name = "Subset"
 globs = ["Subset.+"]
 [lean_lib.leanOptions]
+doc.verso = true
+weak.doc.verso.module = true
+weak.doc.verso.suggestions = false
 weak.verso.blueprint.autoDeps = true
 
-# `convex/convex-ISP-05.tex` (invariant convex sets).
+# `convex/convex-ISP-05.tex` (invariant convex sets). Module and declaration docstrings use Verso
+# markup.
 [[lean_lib]]
 name = "Convex"
 globs = ["Convex.+"]
 [lean_lib.leanOptions]
 doc.verso = true
-weak.doc.verso.module = false
+weak.doc.verso.module = true
 weak.doc.verso.suggestions = false
 weak.verso.blueprint.autoDeps = true
 

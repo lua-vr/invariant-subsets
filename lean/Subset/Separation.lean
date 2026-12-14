@@ -1,12 +1,14 @@
-/-
-Proposition 3.1 (`prop:sep-step`, two-ended separation) of `overleaf/subset.tex` in the form of the
-paper: `IsSeparation` collects parts (a)–(e), and `separation` is the proposition. The proof is the
-one of `Subset/SepStep.lean` (Steps 1–5), with the constant `B = max{1 + τ, max_{k<d} ‖t^k‖}` of
-Lemma 2.2 in part (d).
--/
-
 import Subset.SepStep
 import VersoBlueprint
+
+/-!
+# The separation step
+
+Proposition 3.1 (`prop:sep-step`, two-ended separation) of `overleaf/subset.tex` in the form of the
+paper: `IsSeparation` collects parts (a)–(e), and `separation` is the proposition. The proof is the
+one of `Subset/SepStep.lean` (Steps 1–5), with the constant
+$`B = \max\{1 + \tau, \max_{k<d} \|t^k\|\}` of Lemma 2.2 in part (d).
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -22,59 +24,60 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- Parts (a)–(e) of Proposition 3.1 (`prop:sep-step`) for a block `(K, t, e)`, numbers `τ, η, λ`,
-an integer `P`, isometries `J₋, J₊ : K → E`, a block `(E, S, J₋e)` and an operator `D` on `E`.
-In (d), `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB t τ`) and `ϖ = (3B + 2)/λ + ηB/2` (`Sep.ω`); the
-membership `g ∈ Tests S θ'` says `g ∈ z²ℂ[z]`, `deg g < dim E = 2dP`, `|g|₁ ≤ θ'` and `‖g(S)‖ ≤ 1`. -/
+/-- Parts (a)–(e) of Proposition 3.1 (`prop:sep-step`) for a block $`(K, t, e)`, numbers
+$`\tau, \eta, \lambda`, an integer $`P`, isometries $`J_-, J_+ : K \to E`, a block $`(E, S, J_-e)`
+and an operator $`D` on $`E`. In (d), $`B = \max\{1 + \tau, \max_{k<d} \|t^k\|\}` (`lowB t τ`) and
+$`\varpi = (3B + 2)/\lambda + \eta B/2` ({name}`Sep.ω`); the membership `g ∈ Tests S θ'` says
+$`g \in z^2\mathbb C[z]`, $`\deg g < \dim E = 2dP`, $`|g|_1 \le \theta'` and $`\|g(S)\| \le 1`. -/
 structure IsSeparation (t : K →L[ℂ] K) (e : K) (τ η lam : ℝ) (P : ℕ)
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
     (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →L[ℂ] E) : Prop where
-  /-- `dim E = 2dP` -/
+  /-- $`\dim E = 2dP` -/
   finrank_E : finrank ℂ E = 2 * d * P
-  /-- the ranges of `J₋` and `J₊` are orthogonal -/
+  /-- the ranges of $`J_-` and $`J_+` are orthogonal -/
   orth : ∀ v w : K, ⟪Jm v, Jp w⟫_ℂ = 0
-  /-- `(E, S, J₋e)` is a block -/
+  /-- $`(E, S, J_-e)` is a block -/
   block : IsBlock S (Jm e)
-  /-- (a) `D J₋ = J₋ t` -/
+  /-- (a) $`D J_- = J_- t` -/
   D_Jm : D ∘L Jm.toContinuousLinearMap = Jm.toContinuousLinearMap ∘L t
-  /-- (a) `D J₊ = J₊ t` -/
+  /-- (a) $`D J_+ = J_+ t` -/
   D_Jp : D ∘L Jp.toContinuousLinearMap = Jp.toContinuousLinearMap ∘L t
-  /-- (a) `J₋K` reduces `D` -/
+  /-- (a) $`J_-K` reduces $`D` -/
   Dadj_Jm : adjoint D ∘L Jm.toContinuousLinearMap = Jm.toContinuousLinearMap ∘L adjoint t
-  /-- (a) `J₊K` reduces `D` -/
+  /-- (a) $`J_+K` reduces $`D` -/
   Dadj_Jp : adjoint D ∘L Jp.toContinuousLinearMap = Jp.toContinuousLinearMap ∘L adjoint t
-  /-- (a) on `(J₋K ⊕ J₊K)ᗮ`, `D` is an orthogonal sum of truncated shifts of weight `1` or
-  `ρ = (1 + τ)^{1/d}` -/
+  /-- (a) on $`(J_-K \oplus J_+K)^\perp`, $`D` is an orthogonal sum of truncated shifts of weight $`1`
+  or $`\rho = (1 + \tau)^{1/d}` -/
   shifts : ∃ (ι : Type) (len : ι → ℕ) (w : ι → ℝ), (∀ i, w i = 1 ∨ w i = rho τ d) ∧
     IsTruncShifts D (LinearMap.range Jm.toLinearMap ⊔ LinearMap.range Jp.toLinearMap) len w
-  /-- (a) `V = (J₋ + J₊)/√2` satisfies `D V = V t` -/
+  /-- (a) $`V = (J_- + J_+)/\sqrt 2` satisfies $`D V = V t` -/
   D_V : D ∘L ((Real.sqrt 2 : ℂ)⁻¹ • (Jm.toContinuousLinearMap + Jp.toContinuousLinearMap)) =
     ((Real.sqrt 2 : ℂ)⁻¹ • (Jm.toContinuousLinearMap + Jp.toContinuousLinearMap)) ∘L t
-  /-- (b) `‖S − D‖ ≤ η` -/
+  /-- (b) $`\|S - D\| \le \eta` -/
   norm_sub_le : ‖S - D‖ ≤ η
   /-- (b), (2.9) `eq:low-diff` -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval S p - aeval D p‖ ≤ η * l1 p
   /-- (b), (2.10) `eq:low-norm` -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (b), (2.11) `eq:low-inter` for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter` for $`J_-` -/
   low_inter_m : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p ∘L Jm.toContinuousLinearMap - Jm.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.11) `eq:low-inter` for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter` for $`J_+` -/
   low_inter_p : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p ∘L Jp.toContinuousLinearMap - Jp.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₋` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for $`J_-` -/
   low_inter_adj_m : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L Jm.toContinuousLinearMap
       - Jm.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.11) `eq:low-inter`, adjoints, for `J₊` -/
+  /-- (b), (2.11) `eq:low-inter`, adjoints, for $`J_+` -/
   low_inter_adj_p : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L Jp.toContinuousLinearMap
       - Jp.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
   /-- (b), (2.12) `eq:low-comp` with the two copy heads -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p - (conjIso Jm (aeval t p) + conjIso Jp (aeval t p))‖ ≤ (1 + τ + η) * l1 p
-  /-- (c) `‖S^P − λ (J₊ t J₊† − J₋ t J₋†)‖ ≤ 2` -/
+  /-- (c) $`\|S^P - \lambda (J_+ t J_+^\dagger - J_- t J_-^\dagger)\| \le 2` -/
   long_power : ‖S ^ P - (lam : ℂ) • (conjIso Jp t - conjIso Jm t)‖ ≤ 2
   /-- (d) splitting -/
   split : ∀ θ : ℝ, 0 < θ → ∀ pp ∈ Tests t θ, ∀ pm ∈ Tests t θ,
@@ -90,7 +93,7 @@ structure IsSeparation (t : K →L[ℂ] K) (e : K) (τ η lam : ℝ) (P : ℕ)
 variable {t : K →L[ℂ] K} {e : K} {τ lam u : ℝ} {P : ℕ}
 
 /-- Steps 1–5 of the proof of Proposition 3.1: the separation grid satisfies (a)–(e) if
-`M₀ ≤ u⁶ ρ^{P−1}`, `2(d + 1)B²(4d − 1)C₁u ≤ η` and `C₂u ≤ 1`. -/
+$`M_0 \le u^6 \rho^{P-1}`, $`2(d + 1)B^2(4d - 1)C_1u \le \eta` and $`C_2u \le 1`. -/
 theorem SepParams.isSeparation (h : SepParams t e τ lam u P) {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
     (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1))
     (hη : 2 * ((d : ℝ) + 1) * lowB t τ ^ 2 * ((4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u) ≤ η)
@@ -133,12 +136,11 @@ theorem SepParams.isSeparation (h : SepParams t e τ lam u P) {η : ℝ} (hη0 :
     split := fun θ _ pp hpp pm hpm => hS.split h.d_pos θ pp hpp pm hpm
     reach := O.reach }
 
-set_option doc.verso true in
 /-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, and let $`0 < \tau, \eta \le 1` and
-$`\lambda \ge 2`. There is an integer $`P_0 \ge d + 2` with the following property. For every integer
-$`P \ge P_0` there are a Hilbert space $`E` of dimension $`2dP`, isometries $`J_-, J_+ : K \to E`
-with orthogonal ranges, a block $`(E, S, J_-e)` and an operator $`D` on $`E` such that the following
-hold.
+$`\lambda \ge 2`. There is an integer $`P_0 \ge d + 2` with the following property. For every
+integer $`P \ge P_0` there are a Hilbert space $`E` of dimension $`2dP`, isometries
+$`J_-, J_+ : K \to E` with orthogonal ranges, a block $`(E, S, J_-e)` and an operator $`D` on $`E`
+such that the following hold.
 (a) Comparison. The subspaces $`J_\pm K` reduce $`D`, and $`DJ_\pm = J_\pm t`. On
 $`(J_-K \oplus J_+K)^\perp`, $`D` is an orthogonal sum of truncated shifts of weight $`1` or
 $`\rho = (1 + \tau)^{1/d}`. The isometry $`V = (J_- + J_+)/\sqrt2` satisfies $`DV = Vt`.
@@ -147,13 +149,13 @@ $`p` of degree at most $`d`, with the two copy heads $`J_-K` and $`J_+K`.
 (c) A long power. $`\|S^P - \lambda(J_+tJ_+^* - J_-tJ_-^*)\| \le 2`.
 (d) Splitting. Put $`B = \max\{1 + \tau, \max_{0 \le k < d}\|t^k\|\}` and
 $`\varpi = (3B + 2)/\lambda + \eta B/2`. Let $`\theta > 0`, and let $`p_\pm \in z^2\mathbb C[z]` be
-polynomials of degree less than $`d` with $`|p_\pm|_1 \le \theta` and $`\|p_\pm(t)\| \le 1`. There is
-$`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le 2\theta/\lambda`,
+polynomials of degree less than $`d` with $`|p_\pm|_1 \le \theta` and $`\|p_\pm(t)\| \le 1`. There
+is $`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le 2\theta/\lambda`,
 $`\|g(S)\| \le 1` and
 $`\|g(S) - J_+p_+(t)J_+^* - J_-p_-(t)J_-^*\| \le 4\theta[(B + 1)\varpi + \eta B]`.
 (e) Reach. For every $`\theta' > 0` there is $`\mu > 0` with the following property. If
-$`v, w \in E` satisfy $`\|v\|, \|w\| \le 2` and $`\|\sqrt2J_-^*v\|, \|\sqrt2J_+^*w\| \ge \frac12`, then
-there is $`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le \theta'`,
+$`v, w \in E` satisfy $`\|v\|, \|w\| \le 2` and $`\|\sqrt2J_-^*v\|, \|\sqrt2J_+^*w\| \ge \frac12`,
+then there is $`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le \theta'`,
 $`\|g(S)\| \le 1` and $`\operatorname{Re}\langle g(S)v, w\rangle \ge \mu`. -/
 @[blueprint "prop:sep-step"]
 theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
@@ -171,8 +173,9 @@ theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : �
       (pow_le_pow_right₀ (one_lt_rho hτ hb.finrank_pos).le (by omega)) (by positivity))
   exact ⟨_, _, _, _, _, _, _, _, h'.isSeparation hη hη1 hP' h2 h3⟩
 
-/-- Proposition 3.1 together with the record `SepOut` of the same grid, which carries the derived
-maps `V = (J₋ + J₊)/√2`, `W^± = √2 J_±†` of a separation step of the tower (`SepLemmas.lean`). -/
+/-- Proposition 3.1 together with the record {name}`SepOut` of the same grid, which carries the
+derived maps $`V = (J_- + J_+)/\sqrt 2`, $`W^\pm = \sqrt 2 J_\pm^\dagger` of a separation step of
+the tower (`SepLemmas.lean`). -/
 theorem exists_sepOut_isSeparation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) :
     ∃ P₀ : ℕ, d + 2 ≤ P₀ ∧ ∀ P : ℕ, P₀ ≤ P →

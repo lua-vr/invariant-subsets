@@ -1,14 +1,18 @@
-/-
+import Convex.Defs
+
+/-!
+# Markov's inequality
+
 §4.b of `convex-ISP-05.tex`: Markov's inequality for polynomials (Lemma 4.7, `lem:markov`).
 
-The paper cites A. A. Markov's inequality `max |q'| ≤ m² max |q|` on `[-1,1]` and iterates it.
-Mathlib does not have that inequality, but it has the extremal property of the Chebyshev
-polynomials for iterated derivatives at the endpoint `1`
-(`Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`), which is all that
-is needed for the derivatives at the endpoint `0` of `[0,L]`.  The reduction from complex to
-real coefficients (`q = Re (α p)`) and the affine change of variable are the paper's.
+The paper cites A. A. Markov's inequality $`\max |q'| \le m^2 \max |q|` on $`[-1,1]` and iterates
+it. Mathlib does not have that inequality, but it has the extremal property of the Chebyshev
+polynomials for iterated derivatives at the endpoint $`1`
+({name}`Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`), which is all that is
+needed for the derivatives at the endpoint $`0` of $`[0,L]`. The reduction from complex to real
+coefficients ($`q = \operatorname{Re} (\alpha p)`) and the affine change of variable are the
+paper's.
 -/
-import Convex.Defs
 
 open Polynomial Finset
 

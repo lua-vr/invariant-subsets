@@ -1,12 +1,15 @@
-/-
-§4.b–c of `convex-ISP-05.tex`: Propositions 4.8 (`prop:markov`) and 4.9 (`prop:markov-star`), and
-the proofs of Theorem B (`thm:B`) and Corollaries B1, B2 (`cor:B1`, `cor:B2`); §4.d, orbit hulls on
-the unit circle (`thm:hull`).
--/
 import Convex.SA
 import Convex.Markov
 import Convex.Poisson
 import Convex.TheoremA
+
+/-!
+# Theorem B
+
+§4.b–c of `convex-ISP-05.tex`: Propositions 4.8 (`prop:markov`) and 4.9 (`prop:markov-star`), and
+the proofs of Theorem B (`thm:B`) and Corollaries B1, B2 (`cor:B1`, `cor:B2`); §4.d, orbit hulls on
+the unit circle (`thm:hull`).
+-/
 
 open Filter Topology NormedSpace
 open scoped Nat
@@ -53,7 +56,8 @@ theorem norm_exp_smul_sub_exp_smul_le {A B : X →L[𝕜] X} {M : ℝ} (hA : ‖
       ≤ ((n ! : ℝ))⁻¹ * (‖z‖ ^ n * (n * M ^ (n - 1) * ‖A - B‖)) := by gcongr
     _ = ‖z‖ ^ n / n ! * (n * M ^ (n - 1) * ‖A - B‖) := by ring
 
-/-- The inclusion of the scalar field `𝔽 = ℝ` or `ℂ` into `ℂ`, as an additive map. -/
+/-- The inclusion of the scalar field $`\mathbb F = \mathbb R` or $`\mathbb C` into $`\mathbb C`, as
+an additive map. -/
 private noncomputable def ι : 𝕜 →+ ℂ where
   toFun c := ⟨RCLike.re c, RCLike.im c⟩
   map_zero' := by apply Complex.ext <;> simp
@@ -221,8 +225,8 @@ theorem norm_apply_exp_sub_taylor_le {A : X →L[𝕜] X} {d : ℕ} (hd : 1 ≤ 
 
 /-- Let $`T \in \mathcal{B}(X)` satisfy (∗), let $`x \in X` and $`x^* \in X^*`, and let
 $`\omega \in \mathbb{F}` with $`|\omega| = 1`. If
-$`\sup_{t \ge 0}|\langle e^{t\omega T}x, x^*\rangle| < \infty`, then $`\langle T^k x, x^*\rangle = 0`
-for every $`k \ge 1`. -/
+$`\sup_{t \ge 0}|\langle e^{t\omega T}x, x^*\rangle| < \infty`, then
+$`\langle T^k x, x^*\rangle = 0` for every $`k \ge 1`. -/
 @[blueprint "prop:markov-star"]
 theorem prop_markov_star {T : X →L[𝕜] X} (hT : PowStar T) (x : X) (xs : StrongDual 𝕜 X) {ω : 𝕜}
     (hω : ‖ω‖ = 1)
@@ -656,7 +660,7 @@ theorem corB2 (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT : SA T �
 
 end CorB2
 
-/-! ### Theorem 4.10: orbit hulls on the unit circle -/
+/-! ## Theorem 4.10: orbit hulls on the unit circle -/
 
 section OrbitHull
 
@@ -1106,9 +1110,9 @@ open scoped Pointwise in
 universe u in
 /-- Let $`T \in \mathcal{B}(X)` belong to $`\mathrm{SA}(X)` or satisfy (∗), and let
 $`w \in \mathbb{F} \setminus \{0\}`. Let $`\lambda \in \mathbb{C} \setminus \mathbb{R}` with
-$`|\lambda| = 1` if $`\mathbb{F} = \mathbb{C}`, and let $`\lambda = -1` if $`\mathbb{F} = \mathbb{R}`.
-Put $`S = \lambda(I + wT)` and, for $`x \in X`, let $`Y_x` be the closed linear span of
-$`\{T^k x : k \ge 1\}` over $`\mathbb{F}`. Then
+$`|\lambda| = 1` if $`\mathbb{F} = \mathbb{C}`, and let $`\lambda = -1` if
+$`\mathbb{F} = \mathbb{R}`. Put $`S = \lambda(I + wT)` and, for $`x \in X`, let $`Y_x` be the closed
+linear span of $`\{T^k x : k \ge 1\}` over $`\mathbb{F}`. Then
 $$`\overline{\operatorname{conv}}\{S^n x : n \ge 0\} = D_\lambda x + Y_x \qquad (x \in X).` -/
 theorem orbit_hull :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]

@@ -1,13 +1,17 @@
-/-
-Consequences of the output of the separation step (`Subset.SepOut`) in the form in which they enter a
-tower (`overleaf/subset.tex`, §5.b, separation steps): `V = (J₋ + J₊)/√2`, `W^± = √2 J_±†`.
-
-* `SepOut.range_V_sup_range_Vt` : `V K ⊕ Ṽ K = J₋ K ⊕ J₊ K`;
-* `SepOut.Wp_V`, `SepOut.Wm_V`, `SepOut.pyth` : (T3) (`J_±† J_∓ = 0` and Bessel's inequality);
-* `SepOut.half_sum_eq` : `½ Σ_s (W^s)† A_s W^s = Σ_s J_s A_s J_s†`.
--/
-
 import Subset.StepSpec
+
+/-!
+# Consequences of the separation step
+
+Consequences of the output of the separation step ({name}`Subset.SepOut`) in the form in which they
+enter a tower (`overleaf/subset.tex`, §5.b, separation steps): $`V = (J_- + J_+)/\sqrt 2`,
+$`W^\pm = \sqrt 2 J_\pm^\dagger`.
+
+* `SepOut.range_V_sup_range_Vt` : $`V K \oplus \tilde V K = J_- K \oplus J_+ K`;
+* `SepOut.Wp_V`, `SepOut.Wm_V`, `SepOut.pyth` : (T3) ($`J_\pm^\dagger J_\mp = 0` and Bessel's
+  inequality);
+* `SepOut.half_sum_eq` : $`\tfrac12 \sum_s (W^s)^\dagger A_s W^s = \sum_s J_s A_s J_s^\dagger`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -43,7 +47,7 @@ theorem Jm_eq (v : K) : X.Jm v = ((Real.sqrt 2 : ℂ)⁻¹) • (X.V v + (-1 : �
     rw [V_apply, Vt_apply]; module
   rw [h, inv_sq, one_smul]
 
-/-- `V K ⊕ Ṽ K = J₋ K ⊕ J₊ K`. -/
+/-- $`V K \oplus \tilde V K = J_- K \oplus J_+ K`. -/
 theorem range_V_sup_range_Vt :
     LinearMap.range X.V.toLinearMap ⊔ LinearMap.range X.Vt.toLinearMap =
       LinearMap.range X.Jm.toLinearMap ⊔ LinearMap.range X.Jp.toLinearMap := by
@@ -91,20 +95,20 @@ theorem adj_Jm_Jp (v : K) : adjoint X.Jm.toContinuousLinearMap (X.Jp v) = 0 := b
   rw [ContinuousLinearMap.adjoint_inner_left, inner_zero_left, ← inner_conj_symm]
   exact (congrArg (starRingEnd ℂ) (X.orth w v)).trans (map_zero _)
 
-/-- `W⁺ = √2 J₊†`. -/
+/-- $`W^+ = \sqrt 2 J_+^\dagger`. -/
 def Wp : X.E →L[ℂ] K := (Real.sqrt 2 : ℂ) • adjoint X.Jp.toContinuousLinearMap
 
-/-- `W⁻ = √2 J₋†`. -/
+/-- $`W^- = \sqrt 2 J_-^\dagger`. -/
 def Wm : X.E →L[ℂ] K := (Real.sqrt 2 : ℂ) • adjoint X.Jm.toContinuousLinearMap
 
-/-- (T3) at a separation step: `W⁺ V = I`. -/
+/-- (T3) at a separation step: $`W^+ V = I`. -/
 theorem Wp_V : X.Wp ∘L X.V.toContinuousLinearMap = ContinuousLinearMap.id ℂ K := by
   ext v
   change (Real.sqrt 2 : ℂ) • adjoint X.Jp.toContinuousLinearMap (X.V v) = v
   rw [V_apply, map_smul, map_add, adj_Jp_Jp, adj_Jp_Jm, add_zero, smul_smul,
     mul_inv_cancel₀ sqrt2_ne, one_smul]
 
-/-- (T3) at a separation step: `W⁻ V = I`. -/
+/-- (T3) at a separation step: $`W^- V = I`. -/
 theorem Wm_V : X.Wm ∘L X.V.toContinuousLinearMap = ContinuousLinearMap.id ℂ K := by
   ext v
   change (Real.sqrt 2 : ℂ) • adjoint X.Jm.toContinuousLinearMap (X.V v) = v
@@ -149,7 +153,7 @@ theorem pyth (v : X.E) : 1 / 2 * (‖X.Wp v‖ ^ 2 + ‖X.Wm v‖ ^ 2) ≤ ‖v�
   rw [e1, e2]
   nlinarith
 
-/-- `½ Σ_s (W^s)† A_s W^s = Σ_s J_s A_s J_s†` at a separation step. -/
+/-- $`\tfrac12 \sum_s (W^s)^\dagger A_s W^s = \sum_s J_s A_s J_s^\dagger` at a separation step. -/
 theorem half_sum_eq (A B : K →L[ℂ] K) :
     (1 / 2 : ℂ) • (adjoint X.Wp ∘L A ∘L X.Wp + adjoint X.Wm ∘L B ∘L X.Wm) =
       conjIso X.Jp A + conjIso X.Jm B := by

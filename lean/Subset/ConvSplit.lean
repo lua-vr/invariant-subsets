@@ -1,13 +1,16 @@
-/-
-The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step) of `overleaf/subset.tex`
-(`conv_split_of_low_comp`), and properties of `conjIso J A = J A J†` used in the construction of §5.b.
--/
-
 import Subset.Tower
 import Subset.SepStep
 import Subset.ConvProp
 import Subset.SepLemmas
 import Hyp.Poly
+
+/-!
+# Tests across a conversion step
+
+The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step) of `overleaf/subset.tex`
+(`conv_split_of_low_comp`), and properties of `conjIso J A = J A J†` used in the construction of
+§5.b.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -55,7 +58,7 @@ theorem conjIso_add {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   simp [conjIso_apply]
 
 /-- The proof of Lemma 5.1 (`lem:conv-split`, tests across a conversion step), which uses only the
-estimate (2.12) `eq:low-comp` with the single copy head `JK`. -/
+estimate (2.12) `eq:low-comp` with the single copy head $`JK`. -/
 theorem conv_split_of_low_comp {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] {t : K →L[ℂ] K} (J : K →ₗᵢ[ℂ] E) (S : E →L[ℂ] E) {τ η : ℝ}
     (hlow : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →

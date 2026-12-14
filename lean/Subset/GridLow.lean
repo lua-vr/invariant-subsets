@@ -1,19 +1,22 @@
-/-
-§2 "Row grids" of `overleaf/subset.tex`, part 2 (§2.c): the comparison operator `D`, the boundary sum `β`,
-the estimate (2.7) for `S - D` (rank and trace norm), and Lemma 2.2 (low powers).
+import Subset.Grid
 
-* `Grid.D` (defined in `Subset/Grid.lean`): `J_r t J_r^*` on each copy head, the truncated shift of
-  weight `1` on each recursion head and of weight `ρ` on each gap. `Grid.D_J`, `Grid.Ja_D`:
-  `D J_r = J_r t`, `J_r^* D = t J_r^*`. (The description of `D` off the copy heads as an orthogonal sum
-  of truncated shifts is in `Subset/GridShifts.lean`.)
+/-!
+# Row grids: the comparison operator and low powers
+
+§2 "Row grids" of `overleaf/subset.tex`, part 2 (§2.c): the comparison operator $`D`, the boundary
+sum $`\beta`, the estimate (2.7) for $`S - D` (rank and trace norm), and Lemma 2.2 (low powers).
+
+* {name (full := Subset.Grid.D)}`Grid.D` (defined in `Subset/Grid.lean`): $`J_r t J_r^*` on each
+  copy head, the truncated shift of weight $`1` on each recursion head and of weight $`\rho` on each
+  gap. `Grid.D_J`, `Grid.Ja_D`: $`D J_r = J_r t`, $`J_r^* D = t J_r^*`. (The description of $`D` off
+  the copy heads as an orthogonal sum of truncated shifts is in `Subset/GridShifts.lean`.)
 * `Grid.β`: the boundary sum (eq:boundary-sum).
-* `Grid.S_sub_D_eq`: `S - D` is a sum of `2 r_* - 1` rank-one operators; `Grid.finrank_range_S_sub_D_le`,
-  `Grid.norm_S_sub_D_le_traceNorm`, `Grid.traceNorm_S_sub_D_le`, bundled in `Grid.eq_rank`: (2.7).
+* `Grid.S_sub_D_eq`: $`S - D` is a sum of $`2 r_* - 1` rank-one operators;
+  `Grid.finrank_range_S_sub_D_le`, `Grid.norm_S_sub_D_le_traceNorm`, `Grid.traceNorm_S_sub_D_le`,
+  bundled in `Grid.eq_rank`: (2.7).
 * `Grid.Low τ δ η`: the hypotheses of Lemma 2.2; `Grid.Low.low_diff`, `low_norm`, `low_inter`,
   `low_inter_adjoint`, `low_comp`, `norm_S_le`, bundled in `Grid.Low.low_power`: Lemma 2.2.
 -/
-
-import Subset.Grid
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -50,24 +53,24 @@ namespace Grid
 
 variable {t : K →L[ℂ] K} {e : K} (G : Grid t e)
 
-/-! ### The main part `D` -/
+/-! ## The main part $`D` -/
 
-/-- The table of `D` on a copy row. -/
+/-- The table of $`D` on a copy row. -/
 theorem tabD_copy {r : Fin G.rstar} {s : ℝ} (hk : G.head r = .copy s) (i : Fin G.c) :
     G.tabD (r, i) = if h : (i : ℕ) < d then G.J r (t (G.u r ⟨i, h⟩)) else G.gapD r i := by
   simp only [tabD, hk]
 
-/-- The table of `D` on a recur row. -/
+/-- The table of $`D` on a recur row. -/
 theorem tabD_recur {r : Fin G.rstar} {n : ℕ} {a : ℂ[X]} {Γ : ℝ} (hk : G.head r = .recur n a Γ)
     (i : Fin G.c) : G.tabD (r, i) = G.tabDf (r, i) := by
   simp only [tabD, hk]
 
-/-- The table of `Df` on a copy row. -/
+/-- The table of {name}`Df` on a copy row. -/
 theorem tabDf_copy {r : Fin G.rstar} {s : ℝ} (hk : G.head r = .copy s) (i : Fin G.c) :
     G.tabDf (r, i) = if (i : ℕ) < d then 0 else G.gapD r i := by
   simp only [Grid.tabDf, hk]
 
-/-- The table of `Df` on a recur row. -/
+/-- The table of {name}`Df` on a recur row. -/
 theorem tabDf_recur {r : Fin G.rstar} {n : ℕ} {a : ℂ[X]} {Γ : ℝ} (hk : G.head r = .recur n a Γ)
     (i : Fin G.c) :
     G.tabDf (r, i) = if (i : ℕ) + 1 < n then G.φ r ((i : ℕ) + 1)
@@ -81,7 +84,7 @@ theorem gapD_eq (r i : ℕ) : G.gapD r i = (G.ρ : ℂ) • G.φ r (i + 1) := by
   · rfl
   · rw [G.φ_eq_zero (fun h' => h h'.2), smul_zero]
 
-/-- `D` on the standard basis vectors of a copy head. -/
+/-- $`D` on the standard basis vectors of a copy head. -/
 theorem D_φ_copy (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r = .copy s) {i : ℕ}
     (hi : i < d) : G.D (G.φ r i) = G.J r (t (G.u r ⟨i, hi⟩)) := by
   have hi' : i < G.c := by have := hG.c_ge; omega
@@ -104,7 +107,8 @@ theorem aeval_D_J (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) (p : ℂ[X]) (v
     aeval (G.D) p (G.J r v) = G.J r (aeval t p v) :=
   aeval_intertwine (G.D) t (G.J r) (fun w => G.D_J hG hr w) p v
 
-/-- Every value of the table of `Df` is a multiple `c • φ r (i+1)` with `0 ≤ c ≤ ρ`. -/
+/-- Every value of the table of {name}`Df` is a multiple `c • φ r (i+1)` with
+$`0 \le c \le \rho`. -/
 theorem tabDf_eq_smul (hρ : 1 ≤ G.ρ) (p : Fin G.rstar × Fin G.c) :
     ∃ c : ℝ, 0 ≤ c ∧ c ≤ G.ρ ∧ G.tabDf p = (c : ℂ) • G.φ p.1 ((p.2 : ℕ) + 1) := by
   obtain ⟨r, i⟩ := p
@@ -145,7 +149,7 @@ theorem coord_eq_zero_of_Ja {x : G.E} (hx : ∀ r ∈ G.copies, G.Ja r x = 0)
   have h2 : G.φ r i = G.J r (G.u r ⟨i, hi⟩) := (G.J_u r ⟨i, hi⟩).symm
   rw [← h1, h2, inner_J_left, hx r hr, inner_zero_right]
 
-/-- On the vectors orthogonal to all copies, `D` coincides with its flat part `Df`. -/
+/-- On the vectors orthogonal to all copies, $`D` coincides with its flat part {name}`Df`. -/
 theorem D_eq_Df_of_Ja {x : G.E} (hx : ∀ r ∈ G.copies, G.Ja r x = 0) :
     G.D x = G.Df x := by
   rw [D, Grid.Df, tab_apply, tab_apply]
@@ -160,7 +164,7 @@ theorem D_eq_Df_of_Ja {x : G.E} (hx : ∀ r ∈ G.copies, G.Ja r x = 0) :
   | recur n a Γ =>
     rw [G.tabD_recur hk]
 
-/-- The values of the table of `Df` are orthogonal to all copies. -/
+/-- The values of the table of {name}`Df` are orthogonal to all copies. -/
 theorem Ja_tabDf {r : ℕ} (hr : r ∈ G.copies) (p : Fin G.rstar × Fin G.c) :
     G.Ja r (G.tabDf p) = 0 := by
   obtain ⟨hrR, s, hk⟩ := G.mem_copies.1 hr
@@ -183,13 +187,14 @@ theorem Ja_tabDf {r : ℕ} (hr : r ∈ G.copies) (p : Fin G.rstar × Fin G.c) :
     · exact map_zero _
     · rw [G.gapD_eq, map_smul, G.Ja_φ_eq_zero (Or.inl hne), smul_zero]
 
-/-- The range of `Df` is orthogonal to all copies. -/
+/-- The range of {name}`Df` is orthogonal to all copies. -/
 theorem Ja_Df_eq_zero {r : ℕ} (hr : r ∈ G.copies) (x : G.E) : G.Ja r (G.Df x) = 0 := by
   rw [Grid.Df, tab_apply, map_sum]
   refine Finset.sum_eq_zero fun p _ => ?_
   rw [map_smul, G.Ja_tabDf hr, smul_zero]
 
-/-- On the vectors orthogonal to all copies, `p(D) = p(Df)`, and `p(Df)` preserves this subspace. -/
+/-- On the vectors orthogonal to all copies, $`p(D) = p(Df)`, and $`p(Df)` preserves this
+subspace. -/
 theorem aeval_D_eq_aeval_Df (p : ℂ[X]) {x : G.E} (hx : ∀ r ∈ G.copies, G.Ja r x = 0) :
     aeval (G.D) p x = aeval (G.Df) p x ∧
       ∀ r ∈ G.copies, G.Ja r (aeval (G.Df) p x) = 0 := by
@@ -202,7 +207,7 @@ theorem aeval_D_eq_aeval_Df (p : ℂ[X]) {x : G.E} (hx : ∀ r ∈ G.copies, G.J
     ⟨G.D_eq_Df_of_Ja hy, fun r hr => G.Ja_Df_eq_zero hr y⟩
   exact aeval_eq_on (G.D) (G.Df) M hM p x hx
 
-/-- The table of `S − D` on a copy row. -/
+/-- The table of $`S - D` on a copy row. -/
 theorem tabS_sub_tabD_copy (r : Fin G.rstar) (i : Fin G.c) {s : ℝ} (hk : G.head r = .copy s) :
     G.tabS (r, i) - G.tabD (r, i) =
       if h : (i : ℕ) < d then (coord t e (d - 1) (G.u r ⟨i, h⟩) / (s : ℂ)) • G.g r d
@@ -212,7 +217,7 @@ theorem tabS_sub_tabD_copy (r : Fin G.rstar) (i : Fin G.c) {s : ℝ} (hk : G.hea
   · rw [add_sub_cancel_left]
   · rfl
 
-/-- The table of `S − D` on a recur row. -/
+/-- The table of $`S - D` on a recur row. -/
 theorem tabS_sub_tabD_recur (r : Fin G.rstar) (i : Fin G.c) {n : ℕ} {a : ℂ[X]} {Γ : ℝ}
     (hk : G.head r = .recur n a Γ) :
     G.tabS (r, i) - G.tabD (r, i) =
@@ -226,14 +231,14 @@ theorem tabS_sub_tabD_recur (r : Fin G.rstar) (i : Fin G.c) {n : ℕ} {a : ℂ[X
   · rw [sub_zero]
   · rfl
 
-/-! ### Polynomials of `D` -/
+/-! ## Polynomials of $`D` -/
 
 theorem norm_J_le_one (r : ℕ) : ‖G.J r‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     rw [one_mul]
     exact G.norm_J_le r v
 
-/-- `J_r^* D = t J_r^*` on a copy head. -/
+/-- $`J_r^* D = t J_r^*` on a copy head. -/
 theorem Ja_D (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) (x : G.E) :
     G.Ja r (G.D x) = t (G.Ja r x) := by
   obtain ⟨hrR, s, hk⟩ := G.mem_copies.1 hr
@@ -262,12 +267,12 @@ theorem Ja_D (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) (x : G.E) :
       rw [G.tabD_recur hk', G.Ja_tabDf hr, G.Ja_φ_eq_zero (Or.inl hne), map_zero]
   exact congrArg (fun A : G.E →L[ℂ] K => A x) key
 
-/-- `J_r^* p(D) = p(t) J_r^*` on a copy head. -/
+/-- $`J_r^* p(D) = p(t) J_r^*` on a copy head. -/
 theorem Ja_aeval_D (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies) (p : ℂ[X]) (x : G.E) :
     G.Ja r (aeval G.D p x) = aeval t p (G.Ja r x) :=
   (aeval_intertwine t G.D (G.Ja r) (fun w => (G.Ja_D hG hr w).symm) p x).symm
 
-/-- On a copy head, `p(D)^* J_r = J_r p(t)^*`. -/
+/-- On a copy head, $`p(D)^* J_r = J_r p(t)^*`. -/
 theorem adjoint_aeval_D_comp_J [CompleteSpace K] (hG : G.Valid) {r : ℕ} (hr : r ∈ G.copies)
     (p : ℂ[X]) :
     ContinuousLinearMap.adjoint (aeval G.D p) ∘L G.J r =
@@ -278,8 +283,9 @@ theorem adjoint_aeval_D_comp_J [CompleteSpace K] (hG : G.Valid) {r : ℕ} (hr : 
   rw [ContinuousLinearMap.adjoint_inner_left, G.inner_J_left, G.Ja_aeval_D hG hr, G.inner_J_left,
     ContinuousLinearMap.adjoint_inner_left]
 
-/-- Off the copy heads, `‖D^k‖ ≤ ρ^k ≤ 1 + τ` for `k ≤ d`; hence `‖p(D)‖ ≤ (1 + τ) |p|₁` there for
-every polynomial `p` of degree at most `d` (proof of Lemma 2.2). -/
+/-- Off the copy heads, $`\|D^k\| \le \rho^k \le 1 + \tau` for $`k \le d`; hence
+$`\|p(D)\| \le (1 + \tau) |p|_1` there for every polynomial $`p` of degree at most $`d` (proof of
+Lemma 2.2). -/
 theorem norm_aeval_Df_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) (p : ℂ[X])
     (hp : p.natDegree ≤ d) : ‖aeval (G.Df) p‖ ≤ (1 + τ) * l1 p := by
   have hρ0 : (0 : ℝ) ≤ G.ρ := by linarith [hG.ρ_ge]
@@ -298,7 +304,8 @@ theorem norm_aeval_Df_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) (
   have := norm_aeval_le_of_pow_le (G.Df) (1 + τ) (d + 1) h2 p (by omega)
   linarith
 
-/-- `‖p(D)‖ ≤ max{‖p(t)‖, (1 + τ) |p|₁}` for every polynomial `p` of degree at most `d`. -/
+/-- $`\|p(D)\| \le \max\{\|p(t)\|, (1 + \tau) |p|_1\}` for every polynomial $`p` of degree at most
+$`d`. -/
 theorem norm_aeval_D_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) (p : ℂ[X])
     (hp : p.natDegree ≤ d) : ‖aeval (G.D) p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) := by
   have hd : d ≤ G.c := by have := hG.c_ge; omega
@@ -311,7 +318,7 @@ theorem norm_aeval_D_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) (p
     (fun x hx => G.aeval_D_eq_aeval_Df p hx)
     (le_max_left _ _) ((G.norm_aeval_Df_le hG hρ p hp).trans (le_max_right _ _))
 
-/-- `‖p(D) x - Σ_{copy heads} J_r p(t) J_r^* x‖ ≤ (1 + τ) |p|₁ ‖x‖`. -/
+/-- $`\|p(D) x - \sum_{\text{copy heads}} J_r p(t) J_r^* x\| \le (1 + \tau) |p|_1 \|x\|`. -/
 theorem norm_aeval_D_sub_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) (p : ℂ[X])
     (hp : p.natDegree ≤ d) (x : G.E) :
     ‖aeval (G.D) p x - ∑ r ∈ G.copies, G.J r (aeval t p (G.Ja r x))‖ ≤ (1 + τ) * l1 p * ‖x‖ := by
@@ -325,16 +332,16 @@ theorem norm_aeval_D_sub_le (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ
     (fun x hx => G.aeval_D_eq_aeval_Df p hx) x
   exact h.trans (mul_le_mul_of_nonneg_right (G.norm_aeval_Df_le hG hρ p hp) (norm_nonneg _))
 
-/-! ### The boundary sum and the rank-one decomposition of `S - D` -/
+/-! ## The boundary sum and the rank-one decomposition of $`S - D` -/
 
-/-- The term of the boundary sum for the head of row `r`: `‖ℓ_{d-1}‖ γ_r ρ^d / s_r` for a copy head,
-`(1/Γ_r) ‖g_{r,n_r} - Σ_j a_{r,j} h_{r-1,n_r+j}‖` for a recursion head. -/
+/-- The term of the boundary sum for the head of row $`r`: $`\|\ell_{d-1}\| \gamma_r \rho^d / s_r`
+for a copy head, $`(1/\Gamma_r) \|g_{r,n_r} - \sum_j a_{r,j} h_{r-1,n_r+j}\|` for a recursion
+head. -/
 def βhead (r : ℕ) : ℝ :=
   match G.head r with
   | .copy s => ‖coord t e (d - 1)‖ * (G.γ r * G.ρ ^ d) / s
   | .recur n a Γ => 1 / Γ * ‖G.g r n - psum G.l a (fun j => G.h (r - 1) (n + j))‖
 
-set_option doc.verso true in
 /-- The operator $`S - D` of a grid is the sum of rank-one maps, one for each head and one for
 the last coordinate of each row but the last. The _boundary sum_ $`\beta` is the sum of their
 norms:
@@ -352,11 +359,11 @@ theorem βhead_recur {r n : ℕ} {a : ℂ[X]} {Γ : ℝ} (hk : G.head r = .recur
     G.βhead r = 1 / Γ * ‖G.g r n - psum G.l a (fun j => G.h (r - 1) (n + j))‖ := by
   simp only [βhead, hk]
 
-/-- The index set of the rank-one summands of `S - D`: `inl r` (`r < r_*`) for the head of row `r`,
-`inr r` (`r < r_* - 1`) for the end of row `r`. -/
+/-- The index set of the rank-one summands of $`S - D`: `inl r` ($`r < r_*`) for the head of row
+$`r`, `inr r` ($`r < r_* - 1`) for the end of row $`r`. -/
 def bidx : Finset (ℕ ⊕ ℕ) := (Finset.range G.rstar).disjSum (Finset.range (G.rstar - 1))
 
-/-- The range vectors of the rank-one summands of `S - D`. -/
+/-- The range vectors of the rank-one summands of $`S - D`. -/
 def bu : ℕ ⊕ ℕ → G.E
   | .inl r =>
       match G.head r with
@@ -364,7 +371,7 @@ def bu : ℕ ⊕ ℕ → G.E
       | .recur n a Γ => (Γ : ℂ)⁻¹ • G.recEnd r n a
   | .inr r => ((G.γ r * G.ρ ^ (G.c - 1) : ℝ) : ℂ)⁻¹ • G.h (r + 1) 0
 
-/-- The vectors defining the functionals of the rank-one summands of `S - D`. -/
+/-- The vectors defining the functionals of the rank-one summands of $`S - D`. -/
 def bv : ℕ ⊕ ℕ → G.E
   | .inl r =>
       match G.head r with
@@ -426,7 +433,7 @@ theorem rankOne_inl_φ_of_ne {r' r i : ℕ} (h : r' ≠ r) :
       rw [e1, G.inner_φ_φ, ite_eq_right (fun h' => h h'.1)]
   rw [h0, zero_smul]
 
-/-- `S - D` on a coordinate vector: the head term plus the row-end term. -/
+/-- $`S - D` on a coordinate vector: the head term plus the row-end term. -/
 theorem tabS_sub_tabD_eq (hG : G.Valid) (r : Fin G.rstar) (i : Fin G.c) :
     G.tabS (r, i) - G.tabD (r, i) =
       rankOne (G.bu (.inl r)) (G.bv (.inl r)) (G.φ r i) +
@@ -457,9 +464,9 @@ theorem tabS_sub_tabD_eq (hG : G.Valid) (r : Fin G.rstar) (i : Fin G.c) :
           ite_eq_right (by omega), add_zero]
       · rw [ite_eq_right h2, ite_eq_right (by omega), zero_smul, zero_add, G.gapS_sub_gapD i.2]
 
-/-- `S - D` is the sum of the rank-one maps listed after the definition of `D` in §2.c: one for each
-head (the last coordinate of a recursion head; the functional `ℓ_{d-1} ∘ J_r^*` on a copy head) and one
-for the last coordinate of each row but the last. -/
+/-- $`S - D` is the sum of the rank-one maps listed after the definition of $`D` in §2.c: one for
+each head (the last coordinate of a recursion head; the functional $`\ell_{d-1} \circ J_r^*` on a
+copy head) and one for the last coordinate of each row but the last. -/
 theorem S_sub_D_eq (hG : G.Valid) : G.S - G.D = ∑ x ∈ G.bidx, rankOne (G.bu x) (G.bv x) := by
   refine ext_single _ _ fun p => ?_
   obtain ⟨r, i⟩ := p
@@ -482,17 +489,17 @@ theorem norm_g_le (hG : G.Valid) (r i : ℕ) : ‖G.g r i‖ ≤ G.γ r * G.ρ ^
   rw [Grid.g, norm_smul, Complex.norm_real, Real.norm_of_nonneg (hG.gap_pos r i).le]
   exact mul_le_of_le_one_right (hG.gap_pos r i).le (G.norm_φ_le r i)
 
-/-- (2.7), first part (`eq:rank`): `rank (S - D) ≤ 2 r_* - 1`. -/
+/-- (2.7), first part (`eq:rank`): $`\operatorname{rank} (S - D) \le 2 r_* - 1`. -/
 theorem finrank_range_S_sub_D_le (hG : G.Valid) :
     finrank ℂ (LinearMap.range ((G.S - G.D : G.E →L[ℂ] G.E) : G.E →ₗ[ℂ] G.E)) ≤ 2 * G.rstar - 1 := by
   rw [← G.card_bidx hG]
   exact finrank_range_le_of_eq_sum _ _ _ _ (G.S_sub_D_eq hG)
 
-/-- (2.7), second part (`eq:rank`): `‖S - D‖ ≤ ‖S - D‖₁`. -/
+/-- (2.7), second part (`eq:rank`): $`\|S - D\| \le \|S - D\|_1`. -/
 theorem norm_S_sub_D_le_traceNorm (hG : G.Valid) : ‖G.S - G.D‖ ≤ traceNorm (G.S - G.D) :=
   norm_le_traceNorm _ _ _ _ (G.S_sub_D_eq hG)
 
-/-- (2.7), third part (`eq:rank`): `‖S - D‖₁ ≤ β`. -/
+/-- (2.7), third part (`eq:rank`): $`\|S - D\|_1 \le \beta`. -/
 theorem traceNorm_S_sub_D_le (hG : G.Valid) : traceNorm (G.S - G.D) ≤ G.β := by
   refine (traceNorm_le_of_eq_sum _ _ _ _ (G.S_sub_D_eq hG)).trans ?_
   rw [bidx, Finset.sum_disjSum, β]
@@ -527,30 +534,32 @@ theorem traceNorm_S_sub_D_le (hG : G.Valid) : traceNorm (G.S - G.D) ≤ G.β := 
     exact mul_le_of_le_one_right (mul_nonneg (inv_nonneg.2 hpos.le) (norm_nonneg _))
       (G.norm_φ_le r _)
 
-/-- **Equation (2.7)** (`eq:rank`): `rank (S - D) ≤ 2 r_* - 1` and `‖S - D‖ ≤ ‖S - D‖₁ ≤ β`. -/
+/-- *Equation (2.7)* (`eq:rank`): $`\operatorname{rank} (S - D) \le 2 r_* - 1` and
+$`\|S - D\| \le \|S - D\|_1 \le \beta`. -/
 theorem eq_rank (hG : G.Valid) :
     finrank ℂ (LinearMap.range ((G.S - G.D : G.E →L[ℂ] G.E) : G.E →ₗ[ℂ] G.E)) ≤ 2 * G.rstar - 1 ∧
       ‖G.S - G.D‖ ≤ traceNorm (G.S - G.D) ∧ traceNorm (G.S - G.D) ≤ G.β :=
   ⟨G.finrank_range_S_sub_D_le hG, G.norm_S_sub_D_le_traceNorm hG, G.traceNorm_S_sub_D_le hG⟩
 
-/-! ### Lemma 2.2: low powers -/
+/-! ## Lemma 2.2: low powers -/
 
-/-- The hypotheses of Lemma 2.2 (`lem:low-power`): the grid is valid, `0 < τ ≤ 1`, `ρ^d ≤ 1 + τ`,
-`β ≤ δ` and `2 (d + 1) B² δ ≤ η ≤ 1`, where `B = max{1 + τ, max_{0 ≤ k < d} ‖t^k‖}` (`lowB t τ`). -/
+/-- The hypotheses of Lemma 2.2 (`lem:low-power`): the grid is valid, $`0 < \tau \le 1`,
+$`\rho^d \le 1 + \tau`, $`\beta \le \delta` and $`2 (d + 1) B^2 \delta \le \eta \le 1`, where
+$`B = \max\{1 + \tau, \max_{0 \le k < d} \|t^k\|\}` (`lowB t τ`). -/
 structure Low (τ δ η : ℝ) : Prop where
   /-- the grid satisfies the conditions of §2.b -/
   valid : G.Valid
-  /-- `0 < τ` -/
+  /-- $`0 < \tau` -/
   τ_pos : 0 < τ
-  /-- `τ ≤ 1` -/
+  /-- $`\tau \le 1` -/
   τ_le : τ ≤ 1
-  /-- `ρ^d ≤ 1 + τ` -/
+  /-- $`\rho^d \le 1 + \tau` -/
   ρ_pow : G.ρ ^ d ≤ 1 + τ
-  /-- `β ≤ δ` -/
+  /-- $`\beta \le \delta` -/
   β_le : G.β ≤ δ
-  /-- `2 (d + 1) B² δ ≤ η` -/
+  /-- $`2 (d + 1) B^2 \delta \le \eta` -/
   δ_le : 2 * (((d : ℕ) : ℝ) + 1) * lowB t τ ^ 2 * δ ≤ η
-  /-- `η ≤ 1` -/
+  /-- $`\eta \le 1` -/
   η_le : η ≤ 1
 
 namespace Low
@@ -562,7 +571,7 @@ theorem B_ge (h : G.Low τ δ η) : 1 ≤ lowB t τ := by
   have h2 := h.τ_pos
   linarith
 
-/-- `‖S - D‖ ≤ δ`, by (2.7). -/
+/-- $`\|S - D\| \le \delta`, by (2.7). -/
 theorem norm_S_sub_D_le (h : G.Low τ δ η) : ‖G.S - G.D‖ ≤ δ :=
   (G.norm_S_sub_D_le_traceNorm h.valid).trans ((G.traceNorm_S_sub_D_le h.valid).trans h.β_le)
 
@@ -574,15 +583,15 @@ theorem η_nonneg (h : G.Low τ δ η) : 0 ≤ η := by
   have h3 : 0 ≤ 2 * (((d : ℕ) : ℝ) + 1) * lowB t τ ^ 2 * δ := by positivity
   exact h3.trans h.δ_le
 
-/-- Proof of Lemma 2.2: `‖D^k‖ ≤ B` for `0 ≤ k ≤ d`. -/
+/-- Proof of Lemma 2.2: $`\|D^k\| \le B` for $`0 \le k \le d`. -/
 theorem norm_D_pow_le (h : G.Low τ δ η) (i : ℕ) (hi : i < d + 1) : ‖G.D ^ i‖ ≤ lowB t τ := by
   have h1 := G.norm_aeval_D_le h.valid h.ρ_pow (X ^ i) (by rw [natDegree_X_pow]; omega)
   simp only [map_pow, aeval_X, l1_X_pow, mul_one] at h1
   exact h1.trans (max_le (h.valid.block.norm_pow_le_lowB (by linarith [h.τ_pos]) i) (le_lowB τ))
 
-/-- **Lemma 2.2, (2.9)** (`eq:low-diff`): `‖p(S) - p(D)‖ ≤ η |p|₁` for `deg p ≤ d`. The proof is the
-paper's: `‖D^k‖ ≤ B`, then `‖S^k‖ ≤ 2B` by induction via the telescoping identity
-(`Hyp.norm_aeval_add_sub_le`). -/
+/-- *Lemma 2.2, (2.9)* (`eq:low-diff`): $`\|p(S) - p(D)\| \le \eta |p|_1` for $`\deg p \le d`. The
+proof is the paper's: $`\|D^k\| \le B`, then $`\|S^k\| \le 2B` by induction via the telescoping
+identity ({name}`Hyp.norm_aeval_add_sub_le`). -/
 theorem low_diff (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval G.S p - aeval G.D p‖ ≤ η * l1 p := by
   have hB := h.B_ge
@@ -608,7 +617,8 @@ theorem low_diff (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
   push_cast at key
   exact key.trans (mul_le_mul_of_nonneg_right hR' (l1_nonneg p))
 
-/-- **Lemma 2.2, (2.10)** (`eq:low-norm`): `‖p(S)‖ ≤ max{‖p(t)‖, (1 + τ) |p|₁} + η |p|₁`. -/
+/-- *Lemma 2.2, (2.10)* (`eq:low-norm`):
+$`\|p(S)\| \le \max\{\|p(t)\|, (1 + \tau) |p|_1\} + \eta |p|_1`. -/
 theorem low_norm (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval G.S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p := by
   have h1 := G.norm_aeval_D_le h.valid h.ρ_pow p hp
@@ -617,8 +627,8 @@ theorem low_norm (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     _ ≤ ‖aeval G.D p‖ + ‖aeval G.S p - aeval G.D p‖ := norm_add_le _ _
     _ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p := add_le_add h1 h2
 
-/-- **Lemma 2.2, (2.11), first part** (`eq:low-inter`): `‖p(S) J_r - J_r p(t)‖ ≤ η |p|₁` for each copy
-head. -/
+/-- *Lemma 2.2, (2.11), first part* (`eq:low-inter`): $`\|p(S) J_r - J_r p(t)\| \le \eta |p|_1` for
+each copy head. -/
 theorem low_inter (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) {r : ℕ}
     (hr : r ∈ G.copies) : ‖aeval G.S p ∘L G.J r - G.J r ∘L aeval t p‖ ≤ η * l1 p := by
   have e : aeval G.S p ∘L G.J r - G.J r ∘L aeval t p = (aeval G.S p - aeval G.D p) ∘L G.J r := by
@@ -633,8 +643,8 @@ theorem low_inter (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) {r 
           (mul_nonneg h.η_nonneg (l1_nonneg p))
     _ = η * l1 p := mul_one _
 
-/-- **Lemma 2.2, (2.11), second part** (`eq:low-inter`): `‖p(S)^* J_r - J_r p(t)^*‖ ≤ η |p|₁` for each
-copy head. -/
+/-- *Lemma 2.2, (2.11), second part* (`eq:low-inter`): $`\|p(S)^* J_r - J_r p(t)^*\| \le \eta |p|_1`
+for each copy head. -/
 theorem low_inter_adjoint [CompleteSpace K] (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d)
     {r : ℕ} (hr : r ∈ G.copies) :
     ‖ContinuousLinearMap.adjoint (aeval G.S p) ∘L G.J r -
@@ -651,7 +661,8 @@ theorem low_inter_adjoint [CompleteSpace K] (h : G.Low τ δ η) (p : ℂ[X]) (h
           (mul_nonneg h.η_nonneg (l1_nonneg p))
     _ = η * l1 p := mul_one _
 
-/-- (2.12), pointwise form: `‖p(S) x - Σ_{copy heads} J_r p(t) J_r^* x‖ ≤ (1 + τ + η) |p|₁ ‖x‖`. -/
+/-- (2.12), pointwise form:
+$`\|p(S) x - \sum_{\text{copy heads}} J_r p(t) J_r^* x\| \le (1 + \tau + \eta) |p|_1 \|x\|`. -/
 theorem low_comp_apply (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) (x : G.E) :
     ‖aeval G.S p x - ∑ r ∈ G.copies, G.J r (aeval t p (G.Ja r x))‖ ≤ (1 + τ + η) * l1 p * ‖x‖ := by
   have h1 := G.norm_aeval_D_sub_le h.valid h.ρ_pow p hp x
@@ -669,8 +680,8 @@ theorem low_comp_apply (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d
   rw [h3]
   exact add_le_add h2 h1
 
-/-- **Lemma 2.2, (2.12)** (`eq:low-comp`):
-`‖p(S) - Σ_{copy heads} J_r p(t) J_r^*‖ ≤ (1 + τ + η) |p|₁`. -/
+/-- *Lemma 2.2, (2.12)* (`eq:low-comp`):
+$`\|p(S) - \sum_{\text{copy heads}} J_r p(t) J_r^*\| \le (1 + \tau + \eta) |p|_1`. -/
 theorem low_comp [CompleteSpace K] (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.natDegree ≤ d) :
     ‖aeval G.S p - ∑ r ∈ G.copies, G.J r ∘L aeval t p ∘L ContinuousLinearMap.adjoint (G.J r)‖ ≤
       (1 + τ + η) * l1 p := by
@@ -685,13 +696,13 @@ theorem low_comp [CompleteSpace K] (h : G.Low τ δ η) (p : ℂ[X]) (hp : p.nat
   rw [e]
   exact h.low_comp_apply p hp x
 
-/-- **Lemma 2.2, last assertion**: `‖S‖ ≤ max{‖t‖, 1 + τ} + η` ((2.10) for `p(z) = z`). -/
+/-- *Lemma 2.2, last assertion*: $`\|S\| \le \max\{\|t\|, 1 + \tau\} + \eta` ((2.10) for
+$`p(z) = z`). -/
 theorem norm_S_le (h : G.Low τ δ η) : ‖G.S‖ ≤ max ‖t‖ (1 + τ) + η := by
   have h1 := h.low_norm X (by rw [natDegree_X]; exact h.valid.d_pos)
   have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
   rwa [aeval_X, aeval_X, hl, mul_one, mul_one] at h1
 
-set_option doc.verso true in
 /-- Let $`0 < \tau \le 1` and suppose that $`\rho^d \le 1 + \tau`. Put
 $`B = \max\{1 + \tau, \max_{0 \le k < d}\|t^k\|\}`, and suppose that $`\beta \le \delta`, where
 $`2(d + 1)B^2\delta \le \eta \le 1`. Then for every polynomial $`p` of degree at most $`d` and

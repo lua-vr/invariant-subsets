@@ -1,14 +1,21 @@
-/-
-`convex-ISP-05.tex`, §5.1 and §5.3: the constant `L(t)` of a block, and Proposition 5.3 (`prop:step`), the
-perturbation step, which the paper cites from [Exp, Proposition 5.1] and [Badea, Proposition 3.2].
-
-`lean/Minimal/` contains the step as `IspMinimal.lemma2` (Lemma 3.2 of [CL]); its pieces
-(`exists_multipliers`, `exists_S`, `qual_reach`, `reach_of_qual`, `split`) give Proposition 5.3 in the form
-stated in the paper — `D ≥ 2d + 1` and `R` independent of `ε` — with `c_step = 24` (`prop_step`).
-The paper's values `c_step = 18` ([Exp]) and `c_step = 7` ([Badea], real companion step) are not in
-`Minimal/`; only `c_step ≥ 2` is used.
--/
 import Convex.Tower
+
+/-!
+# The perturbation step
+
+`convex-ISP-05.tex`, §5.1 and §5.3: the constant $`L(t)` of a block, and Proposition 5.3
+(`prop:step`), the perturbation step, which the paper cites from \[Exp, Proposition 5.1\] and
+\[Badea, Proposition 3.2\].
+
+`lean/Minimal/` contains the step as {name}`IspMinimal.lemma2` (Lemma 3.2 of \[CL\]); its pieces
+({name (full := IspMinimal.exists_multipliers)}`exists_multipliers`,
+{name (full := IspMinimal.exists_S)}`exists_S`, {name (full := IspMinimal.qual_reach)}`qual_reach`,
+{name (full := IspMinimal.reach_of_qual)}`reach_of_qual`, `split`) give Proposition 5.3 in the form
+stated in the paper — $`D \ge 2d + 1` and $`R` independent of $`\varepsilon` — with
+$`c_{\mathrm{step}} = 24` (`prop_step`). The paper's values $`c_{\mathrm{step}} = 18` (\[Exp\]) and
+$`c_{\mathrm{step}} = 7` (\[Badea\], real companion step) are not in `Minimal/`; only
+$`c_{\mathrm{step}} \ge 2` is used.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -19,9 +26,10 @@ namespace ConvexISP
 
 open IspMinimal
 
-/-! ### The constant `L(t)` -/
+/-! ## The constant $`L(t)` -/
 
-/-- If `q` has degree `< d` and `q ≡ r` modulo `z^d`, then `Σ j|q_j| ≤ Σ j|r_j|`. -/
+/-- If $`q` has degree $`< d` and $`q \equiv r` modulo $`z^d`, then
+$`\sum j|q_j| \le \sum j|r_j|`. -/
 theorem ell_le_of_dvd_sub {q r : ℂ[X]} {d : ℕ} (hq : q.natDegree < d) (h : X ^ d ∣ q - r) :
     ell q ≤ ell r := by
   have hc : ∀ j ∈ q.support, q.coeff j = r.coeff j := by
@@ -44,7 +52,8 @@ theorem ell_le_of_dvd_sub {q r : ℂ[X]} {d : ℕ} (hq : q.natDegree < d) (h : X
         Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ =>
           mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)
 
-/-- `Σ (i+1)|c_i| ≤ Σ (i+2)|c_i| = Σ j|a_j|` for `q = z² Σ c_i z^i = Σ a_j z^j`. -/
+/-- $`\sum (i+1)|c_i| \le \sum (i+2)|c_i| = \sum j|a_j|` for
+$`q = z^2 \sum c_i z^i = \sum a_j z^j`. -/
 theorem l1_add_ell_le (p : ℂ[X]) : l1 p + ell p ≤ ell (X ^ 2 * p) := by
   have hinj : Set.InjOn (fun i : ℕ => i + 2) (p.support : Set ℕ) := fun a _ b _ h => by
     simpa using h
@@ -74,8 +83,8 @@ section Block
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
 
-/-- The supremum in the definition of `L(t)` is finite ("because `I(t)` is finite-dimensional"); here by
-comparison with the constant `Lconst t` of `Minimal/`. -/
+/-- The supremum in the definition of $`L(t)` is finite ("because $`I(t)` is finite-dimensional");
+here by comparison with the constant `Lconst t` of `Minimal/`. -/
 theorem Lset_le {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) :
     ∀ x ∈ Lset t, x ≤ 2 * Lconst t := by
   rintro x ⟨q, ⟨f, rfl⟩, hdeg, hn, rfl⟩
@@ -89,12 +98,13 @@ theorem L_le_two_Lconst {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) : L
   max_le (by linarith [one_le_Lconst t])
     (Real.sSup_le (Lset_le ht) (by linarith [one_le_Lconst t]))
 
-/-- `Σ_{j=2}^{d-1} j|a_j| ≤ L(t)` for `A = q_A(t) ∈ I₁(t)`. -/
+/-- $`\sum_{j=2}^{d-1} j|a_j| \le L(t)` for $`A = q_A(t) \in I_1(t)`. -/
 theorem ell_le_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) {q : ℂ[X]} (h2 : X ^ 2 ∣ q)
     (hdeg : q.natDegree < finrank ℂ K) (hn : ‖aeval t q‖ ≤ 1) : ell q ≤ L t :=
   le_max_of_le_right (le_csSup ⟨_, Lset_le ht⟩ ⟨q, h2, hdeg, hn, rfl⟩)
 
-/-- Every `A ∈ I₁(t)` is `q_A(t)` with `q_A = Σ_{j=2}^{d-1} a_j z^j`, `Σ j|a_j| ≤ L(t)`. -/
+/-- Every $`A \in I_1(t)` is $`q_A(t)` with $`q_A = \sum_{j=2}^{d-1} a_j z^j`,
+$`\sum j|a_j| \le L(t)`. -/
 theorem exists_qA {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {A : K →L[ℂ] K} (hA : A ∈ I1 t) :
     ∃ p : ℂ[X], A = aeval t (X ^ 2 * p) ∧ (X ^ 2 * p).natDegree < finrank ℂ K ∧
@@ -121,22 +131,22 @@ theorem exists_qA {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 �
       omega
   exact ⟨p, hAp, hdeg, ell_le_L ht (dvd_mul_right _ _) hdeg (by rw [← hAp]; exact hn)⟩
 
-/-- The paper's `L(t)` is a coefficient bound in the sense of `Minimal/`. -/
+/-- The paper's $`L(t)` is a coefficient bound in the sense of `Minimal/`. -/
 theorem coeffBound_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K) :
     CoeffBound t (L t) := by
   refine ⟨one_le_L t, fun A hA => ?_⟩
   obtain ⟨p, hp, -, hL⟩ := exists_qA ht hd hA
   exact ⟨p, hp, (l1_add_ell_le p).trans hL⟩
 
-/-! ### Proposition 5.3 (the step) -/
+/-! ## Proposition 5.3 (the step) -/
 
 /-- $`S_\varepsilon = t \otimes I_D + \varepsilon R`, with $`D = m + 1`. -/
 def Seps {m : ℕ} (t : K →L[ℂ] K) (R : Pw m K →L[ℂ] Pw m K) (ε : ℝ) : Pw m K →L[ℂ] Pw m K :=
   IspMinimal.lift m t + (ε : ℂ) • R
 
 /-- The property of $`(D, R)` in Proposition 5.3, for a block $`(K, t)` of size $`d = \dim K`,
-$`\tau > 0` and $`c_{\mathrm{step}} = c`; here $`D = m + 1`. It says that $`D \ge 2d + 1`, and that for
-every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau` the pair $`(K^D, S_\varepsilon)` is a
+$`\tau > 0` and $`c_{\mathrm{step}} = c`; here $`D = m + 1`. It says that $`D \ge 2d + 1`, and that
+for every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau` the pair $`(K^D, S_\varepsilon)` is a
 block of size $`dD` and there is $`\mu = \mu(\varepsilon) > 0` with (a) Near, (b) Reach and
 (c) Split. -/
 def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[ℂ] Pw m K) : Prop :=
@@ -147,13 +157,13 @@ def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[
         ∃ A ∈ I1 (Seps t R ε), μ ≤ (⟪w, A v⟫_ℂ).re) ∧
       (∀ Am ∈ I1 t, ∀ Ap ∈ I1 t, ∃ G ∈ I1 (Seps t R ε), ‖G - sepOp m Ap Am‖ ≤ c * L t * τ)
 
-/-- The property of $`(D, R)` in Proposition 5.3, indexed by $`D`; see `IsStep'`. -/
+/-- The property of $`(D, R)` in Proposition 5.3, indexed by $`D`; see {name}`IsStep'`. -/
 def IsStep (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K) : Prop :=
   1 ≤ D ∧ IsStep' c t τ (D - 1) R
 
 /-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, the constant of `lean/Minimal/`: let
 $`(K, t)` be a block of size $`d`, and $`0 < \tau \le 1 - \|t\|`. There are $`D \ge 2d + 1` and $`R`
-on $`K^D` with the property `IsStep'`. -/
+on $`K^D` with the property {name}`IsStep'`. -/
 theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (m : ℕ) (R : Pw m K →L[ℂ] Pw m K), IsStep' 24 t τ m R := by
@@ -192,7 +202,8 @@ theorem prop_step {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 �
   exact ⟨m + 1, R, by omega, h⟩
 
 /-- Proposition 5.3 with $`c_{\mathrm{step}} = 18` for the step of \[Exp, Proposition 5.1(c) and
-Remark 5.11\]. Cited, not formalized; `lean/Minimal/` has $`c_{\mathrm{step}} = 24`, see `prop_step`. -/
+Remark 5.11\]. Cited, not formalized; `lean/Minimal/` has $`c_{\mathrm{step}} = 24`, see
+{name}`prop_step`. -/
 theorem prop_step_Exp {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R := by

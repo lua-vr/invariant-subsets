@@ -1,11 +1,15 @@
-/-
-§3.a and §3.b of `convex-ISP-05.tex`: Theorem 3.1 (`thm:half-bounded`), functionals which are bounded
-above on an orbit.
-
-The theorem is stated separately for complex spaces (hypothesis (P_ℂ), structure `PC`) and for real
-spaces (hypothesis (P_ℝ); the spectrum is that of the complexification, `σℝ`).
--/
 import Convex.Pringsheim
+
+/-!
+# Functionals bounded above on an orbit
+
+§3.a and §3.b of `convex-ISP-05.tex`: Theorem 3.1 (`thm:half-bounded`), functionals which are
+bounded above on an orbit.
+
+The theorem is stated separately for complex spaces (hypothesis $`(P_{\mathbb C})`, structure
+{name (full := ConvexISP.PC)}`PC`) and for real spaces (hypothesis $`(P_{\mathbb R})`; the spectrum
+is that of the complexification, {name (full := ConvexISP.σℝ)}`σℝ`).
+-/
 
 open Set Filter Topology Metric
 open scoped ComplexConjugate NNReal ENNReal
@@ -19,7 +23,7 @@ def realIci (a : ℝ) : Set ℂ := ((↑) : ℝ → ℂ) '' Ici a
 
 
 open FormalMultilinearSeries in
-/-- `g(z) = ∑ cₙ zⁿ` on a disc, as a `HasFPowerSeriesOnBall` statement. -/
+/-- $`g(z) = \sum c_n z^n` on a disc, as a {name}`HasFPowerSeriesOnBall` statement. -/
 lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {c : ℕ → ℂ} {f : ℂ → ℂ} {r : ℝ≥0∞} (hr : 0 < r)
     (h : ∀ z ∈ Metric.eball (0 : ℂ) r, HasSum (fun n => c n * z ^ n) (f z)) :
     HasFPowerSeriesOnBall f (ofScalars ℂ c) 0 r := by
@@ -88,7 +92,7 @@ lemma isUnit_one_sub_smul (B : Y →L[ℂ] Y) {z : ℂ} (hz : z = 0 ∨ z⁻¹ �
     rw [this]
     exact h.smul _
 
-/-- `f` is holomorphic where `I - zB` is invertible. -/
+/-- $`f` is holomorphic where $`I - zB` is invertible. -/
 lemma genFun_analyticAt (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z : ℂ}
     (hz : IsUnit (1 - z • B)) : AnalyticAt ℂ (genFun B y ys) z := by
   have h1 : AnalyticAt ℂ (fun w : ℂ => (1 : Y →L[ℂ] Y) - w • B) z :=
@@ -118,7 +122,7 @@ lemma genFun_hasFPowerSeriesOnBall (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual 
       (FormalMultilinearSeries.ofScalars ℂ fun n : ℕ => ys ((B ^ n) y)) 0 ‖B‖ₑ⁻¹ :=
   hasFPowerSeriesOnBall_ofScalars_of_hasSum (by simp) fun _ hz => genFun_hasSum B y ys hz
 
-/-- `(I - zB)⁻¹ = z⁻¹ (z⁻¹ - B)⁻¹` for `z ≠ 0`. -/
+/-- $`(I - zB)^{-1} = z^{-1} (z^{-1} - B)^{-1}` for $`z \ne 0`. -/
 lemma genFun_eq_resolvent (B : Y →L[ℂ] Y) (y : Y) (ys : StrongDual ℂ Y) {z : ℂ} (hz : z ≠ 0) :
     genFun B y ys z = z⁻¹ * ys (resolvent B z⁻¹ y) := by
   have h := spectrum.units_smul_resolvent (r := (Units.mk0 z hz)⁻¹) (s := z⁻¹) (a := B)
@@ -513,7 +517,8 @@ universe u in
 /-- Let $`A` be an operator on a Banach space $`X` over $`\mathbb{F} = \mathbb{R}` or
 $`\mathbb{C}` with $`0 \notin \sigma(A)`. Assume that
 
-* $`(\mathrm{P}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then $`\sigma(A) \cap [0,\infty) = \emptyset`;
+* $`(\mathrm{P}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then
+  $`\sigma(A) \cap [0,\infty) = \emptyset`;
 * $`(\mathrm{P}_\mathbb{C})`: if $`\mathbb{F} = \mathbb{C}`, then $`\sigma(A)^{-1} \subset K` for a
   compact set $`K \subset \mathbb{C}` such that $`K \cap \widetilde K = \emptyset` and
   $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.

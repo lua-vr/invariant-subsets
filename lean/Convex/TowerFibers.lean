@@ -1,12 +1,16 @@
-/-
-`convex-ISP-05.tex`, Theorem 5.2 (`thm:tower`): the steps "Fibers" and "Splitting" of the proof of the tower
-theorem ([CL, §5], [Exp, §7]), for a tower in the sense of Definition 5.1.
-
-This file is an adaptation of `lean/Minimal/Tower.lean` (Copyright (c) 2026 Anthropic, PBC, Apache 2.0), lines
-171–508, from the record `IspMinimal.Tower` to `ConvexISP.Tower`: `γ_m = 24 L_{m-1} τ_m` is replaced by the
-number `Γ_m` of (T3), and nothing else changes.
--/
 import Convex.Tower
+
+/-!
+# The tower theorem: fibers and splitting
+
+`convex-ISP-05.tex`, Theorem 5.2 (`thm:tower`): the steps "Fibers" and "Splitting" of the proof of
+the tower theorem (\[CL, §5\], \[Exp, §7\]), for a tower in the sense of Definition 5.1.
+
+This file is an adaptation of `lean/Minimal/Tower.lean` (Copyright (c) 2026 Anthropic, PBC, Apache
+2.0), lines 171–508, from the record {name}`IspMinimal.Tower` to {name}`ConvexISP.Tower`:
+$`\gamma_m = 24 L_{m-1} \tau_m` is replaced by the number $`\Gamma_m` of (T3), and nothing else
+changes.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -33,9 +37,9 @@ theorem pyth (n : ℕ) (v : P.K (n + 1)) : (‖P.Vm n v‖ ^ 2 + ‖P.Vp n v‖ 
   have := pyth_V (P.one_le_Dpred n) (P.slots n v)
   rwa [LinearIsometryEquiv.norm_map] at this
 
-/-! ### The composite embeddings and the maps `V^s` -/
+/-! ## The composite embeddings and the maps $`V^s` -/
 
-/-- `K_b ⊂ K_{b+k}`: the composite of the embeddings. -/
+/-- $`K_b \subset K_{b+k}`: the composite of the embeddings. -/
 def up (b : ℕ) : ∀ k : ℕ, P.K b → P.K (b + k)
   | 0 => id
   | k + 1 => fun a => P.ι (b + k) (up b k a)
@@ -52,7 +56,7 @@ theorem up_sub (b k : ℕ) (a a' : P.K b) : P.up b k (a - a') = P.up b k a - P.u
   | zero => rfl
   | succ k ih => rw [up_succ, up_succ, up_succ, ih, map_sub]
 
-/-- `V^{±}_{n+1}` according to a sign: `true ↦ V⁺`, `false ↦ V⁻`. -/
+/-- $`V^{\pm}_{n+1}` according to a sign: `true ↦ V⁺`, `false ↦ V⁻`. -/
 def W (n : ℕ) : Bool → (P.K (n + 1) →L[ℂ] P.K n)
   | true => P.Vp n
   | false => P.Vm n
@@ -62,8 +66,8 @@ theorem W_V (n : ℕ) (c : Bool) (b : P.K n) : P.W n c (P.ι n b) = b := by
   · exact P.Vm_ι n b
   · exact P.Vp_ι n b
 
-/-- Paper: `V^s = V^{s_{n+1}}_{n+1} ⋯ V^{s_N}_N : K_N → K_n`, for `s : Fin k → Bool` (index `0` = top level
-`N = b + k`). -/
+/-- Paper: $`V^s = V^{s_{n+1}}_{n+1} \cdots V^{s_N}_N : K_N \to K_n`, for `s : Fin k → Bool` (index
+$`0` = top level $`N = b + k`). -/
 def Vs (b : ℕ) : ∀ k : ℕ, (Fin k → Bool) → (P.K (b + k) →L[ℂ] P.K b)
   | 0, _ => ContinuousLinearMap.id ℂ _
   | k + 1, s => Vs b k (Fin.tail s) ∘L P.W (b + k) (s 0)
@@ -75,13 +79,14 @@ theorem Vs_cons_apply (b k : ℕ) (c : Bool) (s : Fin k → Bool) (v : P.K (b + 
     P.Vs b (k + 1) (Fin.cons c s) v = P.Vs b k s (P.W (b + k) c v) := by
   rw [Vs_succ_apply, Fin.tail_cons, Fin.cons_zero]
 
-/-- Paper: `V^s a = a` for `a ∈ K_n` (from `V±_m b = b`). -/
+/-- Paper: $`V^s a = a` for $`a \in K_n` (from $`V^\pm_m b = b`). -/
 theorem Vs_up (b k : ℕ) (s : Fin k → Bool) (a : P.K b) : P.Vs b k s (P.up b k a) = a := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Vs_succ_apply, up_succ, W_V, ih]
 
-/-- Paper, Fibers: "Applying (3) level by level, `E_s ‖V^s u‖² ≤ ‖u‖²`" (as a sum: `Σ_s ‖V^s u‖² ≤ 2^k ‖u‖²`). -/
+/-- Paper, Fibers: "Applying (3) level by level, $`E_s \|V^s u\|^2 \le \|u\|^2`" (as a sum:
+$`\sum_s \|V^s u\|^2 \le 2^k \|u\|^2`). -/
 theorem sum_norm_sq_Vs_le (b k : ℕ) (u : P.K (b + k)) :
     ∑ s : Fin k → Bool, ‖P.Vs b k s u‖ ^ 2 ≤ 2 ^ k * ‖u‖ ^ 2 := by
   induction k with
@@ -96,24 +101,25 @@ theorem sum_norm_sq_Vs_le (b k : ℕ) (u : P.K (b + k)) :
     rw [pow_succ]
     linarith
 
-/-- `‖V⁻ u‖ ≤ √2 ‖u‖`, from (3). -/
+/-- $`\|V^- u\| \le \sqrt 2 \|u\|`, from (3). -/
 theorem norm_Vm_le (n : ℕ) (u : P.K (n + 1)) : ‖P.Vm n u‖ ≤ Real.sqrt 2 * ‖u‖ := by
   have h := P.pyth n u
   have h2 : ‖P.Vm n u‖ ^ 2 ≤ (Real.sqrt 2 * ‖u‖) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith [sq_nonneg ‖P.Vp n u‖]
   exact (abs_le_of_sq_le_sq' h2 (by positivity)).2
 
-/-- `‖V⁺ u‖ ≤ √2 ‖u‖`, from (3). -/
+/-- $`\|V^+ u\| \le \sqrt 2 \|u\|`, from (3). -/
 theorem norm_Vp_le (n : ℕ) (u : P.K (n + 1)) : ‖P.Vp n u‖ ≤ Real.sqrt 2 * ‖u‖ := by
   have h := P.pyth n u
   have h2 : ‖P.Vp n u‖ ^ 2 ≤ (Real.sqrt 2 * ‖u‖) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith [sq_nonneg ‖P.Vm n u‖]
   exact (abs_le_of_sq_le_sq' h2 (by positivity)).2
 
-/-! ### The operator `B₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ B₊` in coordinate-free form, and `C = E_s (V^s)* A_s V^s` -/
+/-! ## The operator $`B_- \oplus 0 \oplus \cdots \oplus 0 \oplus B_+` in coordinate-free form, and
+$`C = E_s (V^s)^* A_s V^s` -/
 
-/-- `sep n B₊ B₋ = ½((V⁺_{n+1})* B₊ V⁺_{n+1} + (V⁻_{n+1})* B₋ V⁻_{n+1})`: the paper's `B₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ B₊`
-on `K_{n+1} = K_n^D`. -/
+/-- `sep n B₊ B₋ = ½((V⁺_{n+1})* B₊ V⁺_{n+1} + (V⁻_{n+1})* B₋ V⁻_{n+1})`: the paper's
+$`B_- \oplus 0 \oplus \cdots \oplus 0 \oplus B_+` on $`K_{n+1} = K_n^D`. -/
 def sep (n : ℕ) (Bp Bm : P.K n →L[ℂ] P.K n) : P.K (n + 1) →L[ℂ] P.K (n + 1) :=
   (1 / 2 : ℂ) • (ContinuousLinearMap.adjoint (P.Vp n) ∘L Bp ∘L P.Vp n +
     ContinuousLinearMap.adjoint (P.Vm n) ∘L Bm ∘L P.Vm n)
@@ -141,7 +147,8 @@ theorem cs2 {a1 a2 b1 b2 A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
   have h5 : (a1 * b1 + a2 * b2) ^ 2 ≤ (A * B) ^ 2 := by rw [mul_pow]; exact h3.trans h4
   exact le_trans (le_abs_self _) (abs_le_of_sq_le_sq h5 (mul_nonneg hA hB))
 
-/-- `|⟪w, (B₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ B₊) v⟫| ≤ M‖v‖‖w‖` when `‖B±‖ ≤ M` (Cauchy–Schwarz and (3)). -/
+/-- $`|\langle w, (B_- \oplus 0 \oplus \cdots \oplus 0 \oplus B_+) v\rangle| \le M\|v\|\|w\|` when
+$`\|B_\pm\| \le M` (Cauchy–Schwarz and (3)). -/
 theorem inner_sep_le (n : ℕ) (Bp Bm : P.K n →L[ℂ] P.K n) {M : ℝ} (hp : ‖Bp‖ ≤ M) (hm : ‖Bm‖ ≤ M)
     (v w : P.K (n + 1)) : ‖⟪w, P.sep n Bp Bm v⟫_ℂ‖ ≤ M * ‖v‖ * ‖w‖ := by
   have hM : 0 ≤ M := (norm_nonneg _).trans hp
@@ -168,12 +175,14 @@ theorem inner_sep_le (n : ℕ) (Bp Bm : P.K n →L[ℂ] P.K n) {M : ℝ} (hp : �
   rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2)]
   linarith
 
-/-- Paper, §2 ("its norm is max ‖A±‖") and Splitting ("costs max± ‖A± − C±‖"), as: `‖B±‖ ≤ M ⇒ ‖sep B₊ B₋‖ ≤ M`. -/
+/-- Paper, §2 ("its norm is $`\max \|A_\pm\|`") and Splitting ("costs
+$`\max_\pm \|A_\pm - C_\pm\|`"), as: `‖B±‖ ≤ M ⇒ ‖sep B₊ B₋‖ ≤ M`. -/
 theorem norm_sep_le (n : ℕ) (Bp Bm : P.K n →L[ℂ] P.K n) {M : ℝ} (hp : ‖Bp‖ ≤ M) (hm : ‖Bm‖ ≤ M) :
     ‖P.sep n Bp Bm‖ ≤ M :=
   IspMinimal.Tower.opNorm_le_of_inner_le _ ((norm_nonneg _).trans hp) (P.inner_sep_le n Bp Bm hp hm)
 
-/-- (T3) Split with the coordinate-free form of `A₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ A₊`. -/
+/-- (T3) Split with the coordinate-free form of
+$`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+`. -/
 theorem slotSep_eq_sep (n : ℕ) (Ap Am : P.K n →L[ℂ] P.K n) :
     slotSep (P.slots n) Am Ap = P.sep n Ap Am := by
   ext v
@@ -188,15 +197,16 @@ theorem split_op (n : ℕ) (Ap Am : P.K n →L[ℂ] P.K n) (hAp : Ap ∈ I1 (P.t
   obtain ⟨G, hG, h⟩ := P.split n Am hAm Ap hAp
   exact ⟨G, hG, by rwa [← slotSep_eq_sep]⟩
 
-/-- Paper: `C = E_s (V^s)* A_s V^s`, defined by "sort by `s_N`": `C = C₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ C₊` with
-`C±` the same construction at height `k` for the sub-families `s ↦ A_{(±, s)}`.  The averaging formula
-is `inner_Cop`. -/
+/-- Paper: $`C = E_s (V^s)^* A_s V^s`, defined by "sort by $`s_N`":
+$`C = C_- \oplus 0 \oplus \cdots \oplus 0 \oplus C_+` with $`C_\pm` the same construction at height
+$`k` for the sub-families $`s \mapsto A_{(\pm, s)}`. The averaging formula is `inner_Cop`. -/
 def Cop (b : ℕ) : ∀ k : ℕ, ((Fin k → Bool) → (P.K b →L[ℂ] P.K b)) → (P.K (b + k) →L[ℂ] P.K (b + k))
   | 0, A => A Fin.elim0
   | k + 1, A => P.sep (b + k) (Cop b k fun s => A (Fin.cons true s))
       (Cop b k fun s => A (Fin.cons false s))
 
-/-- Paper: `⟨Cv, w⟩ = E_s ⟨A_s V^s v, V^s w⟩`, i.e. `⟪w, C v⟫ = 2^{−k} Σ_s ⟪V^s w, A_s V^s v⟫`. -/
+/-- Paper: $`\langle Cv, w\rangle = E_s \langle A_s V^s v, V^s w\rangle`, i.e.
+$`\langle w, C v\rangle = 2^{-k} \sum_s \langle V^s w, A_s V^s v\rangle`. -/
 theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (P.K b →L[ℂ] P.K b)) (v w : P.K (b + k)) :
     ⟪w, P.Cop b k A v⟫_ℂ = (∑ s, ⟪P.Vs b k s w, A s (P.Vs b k s v)⟫_ℂ) / 2 ^ k := by
   induction k with
@@ -212,7 +222,8 @@ theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (P.K b →L[ℂ] P.K b))
     rw [pow_succ]
     field_simp
 
-/-- Paper: `ρ_N := Σ_{n<m≤N} γ_m` with `n = b`, `N = b + k`: `rho b k = Σ_{j<k} γ_{b+1+j}`. -/
+/-- Paper: $`\rho_N := \sum_{n<m\le N} \gamma_m` with $`n = b`, $`N = b + k`:
+`rho b k = Σ_{j<k} γ_{b+1+j}`. -/
 def rho (b k : ℕ) : ℝ := ∑ j ∈ Finset.range k, P.Γ (b + 1 + j)
 
 theorem rho_zero (b : ℕ) : P.rho b 0 = 0 := by simp [rho]
@@ -220,8 +231,8 @@ theorem rho_zero (b : ℕ) : P.rho b 0 = 0 := by simp [rho]
 theorem rho_succ (b k : ℕ) : P.rho b (k + 1) = P.rho b k + P.Γ (b + k + 1) := by
   rw [rho, Finset.sum_range_succ, show b + 1 + k = b + k + 1 by ring]; rfl
 
-/-- **Splitting** (paper): for any family `A_s ∈ I₁(T_n)` there is `A ∈ I₁(T_N)` with
-`‖A − C‖ ≤ ρ_N`. -/
+/-- **Splitting** (paper): for any family $`A_s \in I_1(T_n)` there is $`A \in I_1(T_N)` with
+$`\|A - C\| \le \rho_N`. -/
 theorem splitting (b k : ℕ) (A : (Fin k → Bool) → (P.K b →L[ℂ] P.K b))
     (hA : ∀ s, A s ∈ I1 (P.t b)) :
     ∃ A' ∈ I1 (P.t (b + k)), ‖A' - P.Cop b k A‖ ≤ P.rho b k := by
@@ -249,17 +260,18 @@ theorem splitting (b k : ℕ) (A : (Fin k → Bool) → (P.K b →L[ℂ] P.K b))
       _ ≤ P.Γ (b + k + 1) + P.rho b k := add_le_add hG' h1
       _ = P.rho b k + P.Γ (b + k + 1) := add_comm _ _
 
-/-! ### Fibers -/
+/-! ## Fibers -/
 
 theorem sqrt2_lt : Real.sqrt 2 < 3 / 2 := by
   rw [show (3 / 2 : ℝ) = Real.sqrt ((3 / 2) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
   exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
 
-/-- **Fibers** (paper).  Base level `b` (the paper's `n − 1`), so Reach is used for the block
-`K_{b+1} = K_b^D` with constant `µ_{b+1}`; height `k`, so `N = b + 1 + k`; `a0, b0 ∈ K_b` are the paper's
-`a = P_{n−1}ξ`, `b = P_{n−1}ζ` seen in `K_{n−1}`, with `7/8 ≤ ‖a0‖ ≤ 1` (from `‖ξ‖ = 1`,
-`‖ξ − a‖ ≤ 1/8`); `v, w ∈ K_N` with `‖v − a‖, ‖w − b‖ ≤ 1/8`.  Conclusion: a family `A_s ∈ I₁(T_{b+1})`
-whose averaged operator `C` has `Re⟨Cv, w⟩ ≥ µ_{b+1}/2`. -/
+/-- **Fibers** (paper).  Base level $`b` (the paper's $`n - 1`), so Reach is used for the block
+$`K_{b+1} = K_b^D` with constant $`\mu_{b+1}`; height $`k`, so $`N = b + 1 + k`; $`a_0, b_0 \in K_b`
+are the paper's $`a = P_{n-1}\xi`, $`b = P_{n-1}\zeta` seen in $`K_{n-1}`, with
+$`7/8 \le \|a_0\| \le 1` (from $`\|\xi\| = 1`, $`\|\xi - a\| \le 1/8`); $`v, w \in K_N` with
+$`\|v - a\|, \|w - b\| \le 1/8`. Conclusion: a family $`A_s \in I_1(T_{b+1})` whose averaged
+operator $`C` has $`\operatorname{Re}\langle Cv, w\rangle \ge \mu_{b+1}/2`. -/
 theorem fibers (b k : ℕ) (a0 b0 : P.K b) (ha1 : ‖a0‖ ≤ 1) (ha2 : 7 / 8 ≤ ‖a0‖)
     (hb1 : ‖b0‖ ≤ 1) (hb2 : 7 / 8 ≤ ‖b0‖) (v w : P.K (b + 1 + k))
     (hv : ‖v - P.up (b + 1) k (P.ι b a0)‖ ≤ 1 / 8) (hw : ‖w - P.up (b + 1) k (P.ι b b0)‖ ≤ 1 / 8) :

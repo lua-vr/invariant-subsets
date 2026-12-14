@@ -1,8 +1,11 @@
-/-
+import Convex.Basic
+
+/-!
+# The half-plane lemma and Pringsheim's theorem
+
 §3.a–3.b of `convex-ISP-05.tex`: the half-plane lemma (Lemma 3.2), Pringsheim's theorem (Lemma 3.3),
 the form in which it is used (Lemma 3.4), and the topological Lemma 3.5.
 -/
-import Convex.Basic
 
 open Set Filter Topology Metric
 open scoped ComplexConjugate NNReal ENNReal
@@ -29,7 +32,7 @@ lemma isCompact_tilde {E : Set ℂ} (h : IsCompact E) : IsCompact (tilde E) := b
     · rintro ⟨z, hz, rfl⟩; exact ⟨z, hz, rfl⟩
   rw [this]; exact h.image Complex.continuous_conj
 
-/-- Sets of the form `{z : |z| ∈ I}` (annuli, exteriors of discs) are connected. -/
+/-- Sets of the form $`\{z : |z| \in I\}` (annuli, exteriors of discs) are connected. -/
 lemma isPreconnected_norm_preimage {I : Set ℝ} (hI : IsPreconnected I) (h0 : I ⊆ Ici 0) :
     IsPreconnected {z : ℂ | ‖z‖ ∈ I} := by
   have : {z : ℂ | ‖z‖ ∈ I} =
@@ -47,7 +50,8 @@ lemma isPreconnected_norm_preimage {I : Set ℝ} (hI : IsPreconnected I) (h0 : I
 
 /-- Condition $`(\mathrm{P}_\mathbb{C})` for a set $`\sigma \subset \mathbb{C}` (the spectrum):
 $`\sigma^{-1} \subset K` for a compact set $`K \subset \mathbb{C}` such that
-$`K \cap \widetilde K = \emptyset` and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected. -/
+$`K \cap \widetilde K = \emptyset` and $`\mathbb{C} \setminus (K \cup \widetilde K)` is
+connected. -/
 structure PC (σ : Set ℂ) (K : Set ℂ) : Prop where
   /-- $`K` is compact. -/
   compact : IsCompact K
@@ -80,7 +84,8 @@ lemma tilde_closedConvexHull (E : Set ℂ) :
   · exact closedConvexHull_min (tilde_mono subset_closedConvexHull)
       (convex_tilde convex_closedConvexHull) (isClosed_tilde isClosed_closedConvexHull)
 
-/-- A compact set in `ℂ` lies in a closed disc; if it lies in `𝔻`, the radius can be taken `< 1`. -/
+/-- A compact set in $`\mathbb C` lies in a closed disc; if it lies in $`\mathbb D`, the radius can
+be taken $`< 1`. -/
 lemma exists_radius {L : Set ℂ} (hL : IsCompact L) :
     ∃ ρ : ℝ, 0 ≤ ρ ∧ (∀ z ∈ L, ‖z‖ ≤ ρ) ∧ (L ⊆ 𝔻 → ρ < 1) := by
   rcases L.eq_empty_or_nonempty with rfl | hne
@@ -88,9 +93,10 @@ lemma exists_radius {L : Set ℂ} (hL : IsCompact L) :
   · obtain ⟨x₀, hx₀, hmax⟩ := hL.exists_isMaxOn hne continuous_norm.continuousOn
     exact ⟨‖x₀‖, norm_nonneg _, fun z hz => hmax hz, fun h => by simpa using h hx₀⟩
 
-/-- The path of the proof of Lemma 3.2: a point `z` below the real axis and outside the compact
-convex set `K` (in the lower half-plane) is joined to the real axis inside `ℂ ∖ (K ∪ K̃)`, by a
-horizontal segment (found by Hahn--Banach separation) followed by a vertical one. -/
+/-- The path of the proof of Lemma 3.2: a point $`z` below the real axis and outside the compact
+convex set $`K` (in the lower half-plane) is joined to the real axis inside
+$`\mathbb C \setminus (K \cup \tilde{K})`, by a horizontal segment (found by Hahn--Banach
+separation) followed by a vertical one. -/
 lemma half_plane_path {K : Set ℂ} (hKc : IsCompact K) (hKconv : Convex ℝ K)
     (hKlow : K ⊆ {z | z.im < 0}) {z : ℂ} (hz : z.im < 0) (hzK : z ∉ K) :
     ∃ t : Set ℂ, IsPreconnected t ∧ z ∈ t ∧ (∃ r : ℝ, (r : ℂ) ∈ t) ∧ t ⊆ (K ∪ tilde K)ᶜ := by
@@ -310,8 +316,8 @@ theorem half_plane_lemma :
   ⟨half_plane, half_plane_upper, half_plane_lower⟩
 
 open FormalMultilinearSeries in
-/-- The Taylor coefficients of `∑ cₙ zⁿ` at a point `x₀` of the disc of convergence:
-`h^{(k)}(x₀)/k! = ∑_l binom(k+l, l) c_{k+l} x₀^l` (proof of Lemma 3.3). -/
+/-- The Taylor coefficients of $`\sum c_n z^n` at a point $`x_0` of the disc of convergence:
+$`h^{(k)}(x_0)/k! = \sum_l \binom{k+l}{l} c_{k+l} x_0^l` (proof of Lemma 3.3). -/
 lemma changeOrigin_coeff_hasSum (c : ℕ → ℂ) (x0 : ℂ)
     (hx0 : (‖x0‖₊ : ℝ≥0∞) < (ofScalars ℂ c).radius) (k : ℕ) :
     HasSum (fun l : ℕ => ((k + l).choose l : ℂ) * c (k + l) * x0 ^ l)

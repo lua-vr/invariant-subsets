@@ -1,15 +1,18 @@
-/-
-§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows": the bound
-`‖L^k‖ ≤ C_b b^k` for `L = q(F) Π_d` and every `b > |q(0)|`, from the spectral radius formula.
-
-* `exists_norm_pow_le_of_spectralRadius_lt`: in a complex Banach algebra, `r(a) < b` gives
-  `‖a^k‖ ≤ C b^k` for all `k` with a constant `C ≥ 1`;
-* `spectrum_convL_subset`: the spectrum of `L` is contained in `{0, q(0)}` (`L` is lower triangular with
-  `q(0)` on the first `d` diagonal entries and `0` on the others);
-* `exists_norm_convL_pow_le`: the bound for `L`.
--/
-
 import Subset.ConvRows
+
+/-!
+# The conversion step: the spectral radius bound
+
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows":
+the bound $`\|L^k\| \le C_b b^k` for $`L = q(F) \Pi_d` and every $`b > |q(0)|`, from the spectral
+radius formula.
+
+* `exists_norm_pow_le_of_spectralRadius_lt`: in a complex Banach algebra, $`r(a) < b` gives
+  $`\|a^k\| \le C b^k` for all $`k` with a constant $`C \ge 1`;
+* `spectrum_convL_subset`: the spectrum of $`L` is contained in $`\{0, q(0)\}` ($`L` is lower
+  triangular with $`q(0)` on the first $`d` diagonal entries and $`0` on the others);
+* `exists_norm_convL_pow_le`: the bound for $`L`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped ENNReal NNReal
@@ -18,8 +21,8 @@ noncomputable section
 
 namespace Subset
 
-/-- In a complex Banach algebra, if the spectral radius of `a` is less than `b`, then
-`‖a^k‖ ≤ C b^k` for all `k`, with a constant `C ≥ 1`. -/
+/-- In a complex Banach algebra, if the spectral radius of $`a` is less than $`b`, then
+$`\|a^k\| \le C b^k` for all $`k`, with a constant $`C \ge 1`. -/
 theorem exists_norm_pow_le_of_spectralRadius_lt {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     [CompleteSpace A] (a : A) {b : ℝ} (hb : spectralRadius ℂ a < ENNReal.ofReal b) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ k : ℕ, ‖a ^ k‖ ≤ C * b ^ k := by
@@ -61,7 +64,7 @@ theorem exists_norm_pow_le_of_spectralRadius_lt {A : Type*} [NormedRing A] [Norm
 
 open Hyp (tab tab_single ext_single)
 
-/-- The coordinates of `Π_n x`: `(Π_n x)_k = x_k` for `k < n` and `0` otherwise. -/
+/-- The coordinates of $`\Pi_n x`: $`(\Pi_n x)_k = x_k` for $`k < n` and $`0` otherwise. -/
 theorem headProj_apply (h n : ℕ) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) :
     headProj h n x k = if (k : ℕ) < n then x k else 0 := by
   have hx : x = ∑ i : Fin h, x i • stdv h i := by
@@ -81,14 +84,14 @@ theorem headProj_apply (h n : ℕ) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) 
   · intro h'
     exact absurd (Finset.mem_univ k) h'
 
-/-- The coordinates of `L x`: `(L x)_k = Σ_{i ≤ k, i < n} q_{k-i} x_i`, the coefficient of `z^k` in
-`q(z) Σ_{i<n} x_i z^i`. -/
+/-- The coordinates of $`L x`: $`(L x)_k = \sum_{i \le k, i < n} q_{k-i} x_i`, the coefficient of
+$`z^k` in $`q(z) \sum_{i<n} x_i z^i`. -/
 theorem convLop_apply (h n : ℕ) (q : ℂ[X]) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) :
     convLop h n q x k = (q * toPoly (headProj h n x)).coeff k :=
   aeval_truncShift_apply q _ k
 
-/-- `L` has no eigenvalue other than `0` and `q(0)`: `L` is lower triangular with `q(0)` on the first
-`n` diagonal entries and `0` on the others. -/
+/-- $`L` has no eigenvalue other than $`0` and $`q(0)`: $`L` is lower triangular with $`q(0)` on the
+first $`n` diagonal entries and $`0` on the others. -/
 theorem eq_zero_of_convLop_apply_eq (h n : ℕ) (q : ℂ[X]) {z : ℂ} (hz0 : z ≠ 0) (hzq : z ≠ q.coeff 0)
     {x : EuclideanSpace ℂ (Fin h)} (hx : convLop h n q x = z • x) : x = 0 := by
   have key : ∀ k : ℕ, ∀ hk : k < h, x ⟨k, hk⟩ = 0 := by
@@ -122,7 +125,7 @@ theorem eq_zero_of_convLop_apply_eq (h n : ℕ) (q : ℂ[X]) {z : ℂ} (hz0 : z 
   ext k
   rw [key k k.2, PiLp.zero_apply]
 
-/-- The spectrum of `L = q(F) Π_n` is contained in `{0, q(0)}`. -/
+/-- The spectrum of $`L = q(F) \Pi_n` is contained in $`\{0, q(0)\}`. -/
 theorem spectrum_convLop_subset (h n : ℕ) (q : ℂ[X]) :
     spectrum ℂ (convLop h n q) ⊆ {0, q.coeff 0} := by
   intro z hz
@@ -132,7 +135,7 @@ theorem spectrum_convLop_subset (h n : ℕ) (q : ℂ[X]) :
   obtain ⟨x, hx⟩ := hz.exists_hasEigenvector
   exact hx.2 (eq_zero_of_convLop_apply_eq h n q hne.1 hne.2 (Module.End.mem_eigenspace_iff.1 hx.1))
 
-/-- The spectral radius of `L = q(F) Π_n` is at most `|q(0)|`. -/
+/-- The spectral radius of $`L = q(F) \Pi_n` is at most $`|q(0)|`. -/
 theorem spectralRadius_convLop_le (h n : ℕ) (q : ℂ[X]) :
     spectralRadius ℂ (convLop h n q) ≤ ‖q.coeff 0‖₊ := by
   refine iSup₂_le fun z hz => ?_
@@ -144,8 +147,8 @@ theorem spectralRadius_convLop_le (h n : ℕ) (q : ℂ[X]) :
   · simp
   · exact le_rfl
 
-/-- For every `b > |q(0)|` there is `C_b ≥ 1` with `‖L^k‖ ≤ C_b b^k` for all `k`, where
-`L = q(F) Π_n` on `ℂ^h`. -/
+/-- For every $`b > |q(0)|` there is $`C_b \ge 1` with $`\|L^k\| \le C_b b^k` for all $`k`, where
+$`L = q(F) \Pi_n` on $`\mathbb C^h`. -/
 theorem exists_norm_convLop_pow_le (h n : ℕ) (q : ℂ[X]) {b : ℝ} (hb : ‖q.eval 0‖ < b) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ k : ℕ, ‖convLop h n q ^ k‖ ≤ C * b ^ k := by
   have : CompleteSpace (EuclideanSpace ℂ (Fin h) →L[ℂ] EuclideanSpace ℂ (Fin h)) :=

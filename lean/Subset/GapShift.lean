@@ -1,12 +1,14 @@
-/-
+import Subset.Defs
+
+/-!
+# Truncated shifts orthogonal to an isometry
+
 A single truncated shift as an orthogonal summand of an operator, orthogonal to the range of an
 isometry (`GapShift`). By (T1) of Lemma 5.2 (`overleaf/subset.tex`, `lem:steps`), at a conversion
-level `n` the operator `D_{n+1}` has such a summand of weight `1` and length `d_n` in
-`K_{n+1} ⊖ V_n K_n`; it gives the approximate eigenvectors in the proof of Proposition 5.7
+level $`n` the operator $`D_{n+1}` has such a summand of weight $`1` and length $`d_n` in
+$`K_{n+1} \ominus V_n K_n`; it gives the approximate eigenvectors in the proof of Proposition 5.7
 (`SharpTower.gapShift_one`, `GapShift.approx_eigen_one`).
 -/
-
-import Subset.Defs
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -18,9 +20,10 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-- A truncated shift of weight `ρ` and length `l` which is an orthogonal summand of `D` (a reducing
-subspace), orthogonal to the range of `V`: orthonormal vectors `f_0, …, f_{l-1}` with
-`D f_i = ρ f_{i+1}` (`i < l − 1`), `D f_{l-1} = 0`, `D† f_i = ρ f_{i-1}` (`i > 0`), `D† f_0 = 0`. -/
+/-- A truncated shift of weight $`\rho` and length $`l` which is an orthogonal summand of $`D` (a
+reducing subspace), orthogonal to the range of $`V`: orthonormal vectors $`f_0, \dots, f_{l-1}` with
+$`D f_i = \rho f_{i+1}` ($`i < l - 1`), $`D f_{l-1} = 0`, $`D^\dagger f_i = \rho f_{i-1}`
+($`i > 0`), $`D^\dagger f_0 = 0`. -/
 def GapShift {K E : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     (V : K →ₗᵢ[ℂ] E) (D : E →L[ℂ] E) (ρ : ℝ) (l : ℕ) : Prop :=
@@ -29,8 +32,8 @@ def GapShift {K E : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     (∀ i : Fin l, adjoint D (f i) =
       if h : 0 < (i : ℕ) then (ρ : ℂ) • f ⟨i - 1, by omega⟩ else 0)
 
-/-- A summand of an orthogonal sum of truncated shifts on `Mᗮ`, where `M` is invariant under `A` and
-contains the range of `V`, is a `GapShift`. -/
+/-- A summand of an orthogonal sum of truncated shifts on $`M^\perp`, where $`M` is invariant under
+$`A` and contains the range of $`V`, is a {name}`GapShift`. -/
 theorem IsTruncShifts.gapShift {K E : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
     {A : E →L[ℂ] E} {M : Submodule ℂ E} {ι : Type} {len : ι → ℕ} {w : ι → ℝ}

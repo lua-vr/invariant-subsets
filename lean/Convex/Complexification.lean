@@ -1,15 +1,18 @@
-/-
+import Mathlib
+import VersoBlueprint
+
+/-!
+# Complexification
+
 Complexification of a real Banach space and of its operators (`convex-ISP-05.tex`, §1.b,
 "Complexification and restriction of scalars").
 
-Mathlib has no complexification of real normed spaces. We realize `X_ℂ` as a one-field structure
-around the space `ℂ →L[ℝ] X` of real-linear maps `ℂ → X` with the operator norm; `ℂ` acts by
-`(z • L) w = L (z * w)`.
-The vector `x + i y` of the paper is `ι x + I • ι y`, i.e. the map `w ↦ re w • x - im w • y`, and its
-operator norm is `sup_θ ‖x cos θ + y sin θ‖`, the norm chosen in the paper.
+Mathlib has no complexification of real normed spaces. We realize $`X_{\mathbb C}` as a one-field
+structure around the space `ℂ →L[ℝ] X` of real-linear maps $`\mathbb C \to X` with the operator
+norm; $`\mathbb C` acts by `(z • L) w = L (z * w)`. The vector $`x + i y` of the paper is
+`ι x + I • ι y`, i.e. the map `w ↦ re w • x - im w • y`, and its operator norm is
+$`\sup_{\theta} \|x \cos \theta + y \sin \theta\|`, the norm chosen in the paper.
 -/
-import Mathlib
-import VersoBlueprint
 
 open Set Filter Topology
 
@@ -22,9 +25,9 @@ norm $`\|x+iy\| = \sup_\theta \|x\cos\theta + y\sin\theta\|`. It is realized as 
 continuous real-linear maps $`\mathbb{C} \to Y`, the vector $`x + iy` being
 $`w \mapsto (\operatorname{Re} w) x - (\operatorname{Im} w) y`. -/
 structure Cx (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] where
-  /-- Constructor from a real-linear map `ℂ → X`. -/
+  /-- Constructor from a real-linear map $`\mathbb C \to X`. -/
   ofCLM ::
-  /-- The underlying real-linear map `ℂ → X`. -/
+  /-- The underlying real-linear map $`\mathbb C \to X`. -/
   toCLM : ℂ →L[ℝ] X
 
 namespace Cx
@@ -34,14 +37,14 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 @[simp] lemma toCLM_ofCLM (L : ℂ →L[ℝ] X) : toCLM (ofCLM L) = L := rfl
 @[simp] lemma ofCLM_toCLM (L : Cx X) : ofCLM (toCLM L) = L := rfl
 
-/-- `toCLM` as an equivalence. -/
+/-- {name}`toCLM` as an equivalence. -/
 def equivCLM : Cx X ≃ (ℂ →L[ℝ] X) where
   toFun := toCLM
   invFun := ofCLM
 
 instance : AddCommGroup (Cx X) := equivCLM.addCommGroup
 
-/-- `toCLM` as an additive equivalence. -/
+/-- {name}`toCLM` as an additive equivalence. -/
 def toCLMAddEquiv : Cx X ≃+ (ℂ →L[ℝ] X) := { equivCLM with map_add' _ _ := rfl }
 
 instance : NormedAddCommGroup (Cx X) :=
@@ -108,7 +111,7 @@ instance : NormedSpace ℂ (Cx X) where
       _ ≤ ‖toCLM L‖ * ‖z‖ := h1.trans (mul_le_mul_of_nonneg_left h2 (norm_nonneg _))
       _ = ‖z‖ * ‖L‖ := by rw [mul_comm]; rfl
 
-/-- The embedding `X → X_ℂ`, `x ↦ x + i0`. -/
+/-- The embedding $`X \to X_{\mathbb C}`, $`x \mapsto x + i0`. -/
 def ι (x : X) : Cx X := ofCLM (Complex.reCLM.smulRight x)
 
 @[simp] lemma toCLM_ι (x : X) (w : ℂ) : toCLM (ι x) w = w.re • x := rfl
@@ -122,7 +125,7 @@ lemma ι_injective : Function.Injective (ι : X → Cx X) := by
   have := congrArg (fun L => toCLM L 1) h
   simpa using this
 
-/-- Every element of `X_ℂ` is `x + i y` with `x = L 1`, `y = -L i`. -/
+/-- Every element of $`X_{\mathbb C}` is $`x + i y` with $`x = L 1`, $`y = -L i`. -/
 lemma eq_ι_add (L : Cx X) : L = ι (toCLM L 1) + Complex.I • ι (-(toCLM L Complex.I)) := by
   ext w
   rw [toCLM_apply L w]
@@ -141,8 +144,8 @@ lemma norm_ι (x : X) : ‖ι x‖ = ‖x‖ := by
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
 /-- For a continuous real-linear map $`T : Y \to Z` between real Banach spaces, the
-complexification $`T_\mathbb{C} : Y_\mathbb{C} \to Z_\mathbb{C}` is $`T_\mathbb{C}(x+iy) = Tx + iTy`,
-realized as $`L \mapsto T \circ L`. -/
+complexification $`T_\mathbb{C} : Y_\mathbb{C} \to Z_\mathbb{C}` is
+$`T_\mathbb{C}(x+iy) = Tx + iTy`, realized as $`L \mapsto T \circ L`. -/
 def map (T : X →L[ℝ] Y) : Cx X →L[ℂ] Cx Y where
   toFun L := ofCLM (T.comp (toCLM L))
   map_add' L M := by ext w; simp

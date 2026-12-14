@@ -1,19 +1,22 @@
-/-
-The towers of `overleaf/subset.tex`, §5.b (`sec:schedule`), and Lemma 5.2 (`lem:steps`).
-
-A tower of the paper is a `Tower` (the record of (T1)–(T6), `Subset/Tower.lean`) whose conversion
-steps are sharp conversions (Proposition 4.2): `SharpTower` records that the adjoint tolerance in
-(T6) is `η_{n+1}`, that `‖T_{n+1}^{c_n}‖ ≤ max{1, ‖q_n(T_n)‖} + η_{n+1}`, and the last sentence of
-(T1). The construction (`SharpConstruction`) follows §5.b: separation steps by Proposition 3.1 with
-`λ_n` and then `η_{n+1}` chosen for the budget (5.1), the row length `P = P₀` if `n ≡ 0` and
-`2 d_n P > deg q_{n+1}` if `n ≡ 1 (mod 3)`; conversion steps by Proposition 4.2.
--/
-
 import Subset.Separation
 import Subset.Conversion
 import Subset.SepLemmas
 import Subset.TowerLemmas
 import VersoBlueprint
+
+/-!
+# The towers of the construction
+
+The towers of `overleaf/subset.tex`, §5.b (`sec:schedule`), and Lemma 5.2 (`lem:steps`).
+
+A tower of the paper is a `Tower` (the record of (T1)–(T6), `Subset/Tower.lean`) whose conversion
+steps are sharp conversions (Proposition 4.2): `SharpTower` records that the adjoint tolerance in
+(T6) is $`\eta_{n+1}`, that $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}`, and the
+last sentence of (T1). The construction (`SharpConstruction`) follows §5.b: separation steps by
+Proposition 3.1 with $`\lambda_n` and then $`\eta_{n+1}` chosen for the budget (5.1), the row length
+$`P = P_0` if $`n \equiv 0` and $`2 d_n P > \deg q_{n+1}` if $`n \equiv 1 \pmod 3`; conversion steps
+by Proposition 4.2.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -25,25 +28,23 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-set_option doc.verso true in
-set_option doc.verso.suggestions false in
-/-- A _tower_ is the sequence of blocks $`(K_n, T_n, e_n)` with $`(K_0, T_0, e_0) = (\mathbb C, 0, 1)`
-built by the separation steps ($`n \equiv 0, 1 \pmod 3`, Proposition 3.1) and the conversion steps
-($`n \equiv 2 \pmod 3`, Proposition 4.2 with the target $`q_n`) of §5.b, together with the
-accompanying data: the isometries $`V_n : K_n \to K_{n+1}`, the comparison operators $`D_{n+1}`, the
-maps $`W_n^\pm : K_{n+1} \to K_n`, the numbers $`\tau_n`, $`\eta_{n+1}`, $`\theta_n`, $`\nu_{n+1}`,
-$`\mu_{n+1}` and the row lengths $`c_n`. In Lean a tower is recorded by the properties (T1)–(T6)
-of Lemma 5.2 which the construction provides. -/
+/-- A _tower_ is the sequence of blocks $`(K_n, T_n, e_n)` with
+$`(K_0, T_0, e_0) = (\mathbb C, 0, 1)` built by the separation steps ($`n \equiv 0, 1 \pmod 3`,
+Proposition 3.1) and the conversion steps ($`n \equiv 2 \pmod 3`, Proposition 4.2 with the target
+$`q_n`) of §5.b, together with the accompanying data: the isometries $`V_n : K_n \to K_{n+1}`, the
+comparison operators $`D_{n+1}`, the maps $`W_n^\pm : K_{n+1} \to K_n`, the numbers $`\tau_n`,
+$`\eta_{n+1}`, $`\theta_n`, $`\nu_{n+1}`, $`\mu_{n+1}` and the row lengths $`c_n`. In Lean a tower
+is recorded by the properties (T1)–(T6) of Lemma 5.2 which the construction provides. -/
 @[blueprint "def:sharp-tower"]
 structure SharpTower extends Tower where
-  /-- (T6): the adjoint estimate holds with `η_{n+1}` -/
+  /-- (T6): the adjoint estimate holds with $`\eta_{n+1}` -/
   η'_eq : ∀ n, n % 3 = 2 → η' (n + 1) = η (n + 1)
-  /-- (T6): `‖T_{n+1}^{c_n}‖ ≤ max{1, ‖q_n(T_n)‖} + η_{n+1}` -/
+  /-- (T6): $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}` -/
   Pi_eq : ∀ n, n % 3 = 2 → Pi (n + 1) = max 1 ‖aeval (T n) (q n)‖ + η (n + 1)
-  /-- `d_n < c_n` at a conversion level -/
+  /-- $`d_n < c_n` at a conversion level -/
   d_lt_c : ∀ n, n % 3 = 2 → finrank ℂ (K n) < c n
-  /-- (T1) at a conversion step: the summands include `m ≥ 2` truncated shifts of weight `1` and
-  length `d_n` -/
+  /-- (T1) at a conversion step: the summands include $`m \ge 2` truncated shifts of weight $`1` and
+  length $`d_n` -/
   unit_shifts : ∀ n, n % 3 = 2 → ∃ (ι : Type) (len : ι → ℕ) (w : ι → ℝ),
     (∀ i, w i = 1 ∨ w i = rho (τ n) (finrank ℂ (K n))) ∧
     IsTruncShifts (D n) (LinearMap.range (V n).toLinearMap) len w ∧
@@ -53,9 +54,9 @@ namespace SharpConstruction
 
 variable (q : ℕ → ℂ[X])
 
-/-- Level `n` of the recursion: the block `(K_n, T_n, e_n)`, `θ_n ∈ (0, 1]` and the running minimum
-`μ̄_n > 0`, with the second condition of the budget (5.1) and `deg q_n < d_n` before a conversion
-step. -/
+/-- Level $`n` of the recursion: the block $`(K_n, T_n, e_n)`, $`\theta_n \in (0, 1]` and the
+running minimum $`\bar{\mu}_n > 0`, with the second condition of the budget (5.1) and
+$`\deg q_n < d_n` before a conversion step. -/
 structure Level (n : ℕ) where
   K : Type
   [nacg : NormedAddCommGroup K]
@@ -74,7 +75,7 @@ structure Level (n : ℕ) where
 
 attribute [instance] Level.nacg Level.ips Level.fd
 
-/-- Level `0`: `(K₀, T₀, e₀) = (ℂ, 0, 1)`, `θ₀ = 1`, `μ̄₀ = 1`. -/
+/-- Level $`0`: $`(K_0, T_0, e_0) = (\mathbb C, 0, 1)`, $`\theta_0 = 1`, $`\bar{\mu}_0 = 1`. -/
 def baseLevel : Level q 0 where
   K := ℂ
   t := 0
@@ -95,7 +96,7 @@ def baseLevel : Level q 0 where
 
 variable (τ ηb : ℕ → ℝ)
 
-/-- The data of the step from level `n` to level `n + 1`, with (T1)–(T6) for this step, the first
+/-- The data of the step from level $`n` to level $`n + 1`, with (T1)–(T6) for this step, the first
 condition of the budget (5.1), and `η_{n+1} ≤ min{2^{-n-1}, ηb n}`. -/
 structure Link (n : ℕ) (a : Level q n) (b : Level q (n + 1)) where
   V : a.K →ₗᵢ[ℂ] b.K
@@ -151,9 +152,9 @@ structure Link (n : ℕ) (a : Level q n) (b : Level q (n + 1)) where
 
 variable {q τ ηb}
 
-/-- A separation step (`n ≡ 0, 1 mod 3`): Proposition 3.1 with `λ_n` and then `η_{n+1}` chosen so
-that the budget (5.1) holds (item (i)), the row length `P` of item (ii), and the reach constant
-`μ_{n+1}` of item (iii). -/
+/-- A separation step ($`n \equiv 0, 1 \bmod 3`): Proposition 3.1 with $`\lambda_n` and then
+$`\eta_{n+1}` chosen so that the budget (5.1) holds (item (i)), the row length $`P` of item (ii),
+and the reach constant $`\mu_{n+1}` of item (iii). -/
 theorem exists_next_sep {n : ℕ} (a : Level q n) (hn : n % 3 ≠ 2) (hτ0 : 0 < τ n)
     (hτ1 : τ n ≤ 1) (hηb : 0 < ηb n) : Nonempty (Σ b : Level q (n + 1), Link q τ ηb n a b) := by
   classical
@@ -286,8 +287,8 @@ theorem exists_next_sep {n : ℕ} (a : Level q n) (hn : n % 3 ≠ 2) (hτ0 : 0 <
     rw [O.finrank_E]
     exact Nat.le_mul_of_pos_right _ hPpos
 
-/-- A conversion step (`n ≡ 2 mod 3`): Proposition 4.2 with the target `q_n`, `τ = τ_n` and the
-tolerance `η_{n+1} = min{2^{-n-1}, ηb n}`. -/
+/-- A conversion step ($`n \equiv 2 \bmod 3`): Proposition 4.2 with the target $`q_n`,
+$`\tau = \tau_n` and the tolerance `η_{n+1} = min{2^{-n-1}, ηb n}`. -/
 theorem exists_next_conv {n : ℕ} (a : Level q n) (hn : n % 3 = 2) (hτ0 : 0 < τ n)
     (hτ1 : τ n ≤ 1) (hηb : 0 < ηb n) : Nonempty (Σ b : Level q (n + 1), Link q τ ηb n a b) := by
   classical
@@ -361,7 +362,7 @@ theorem exists_next_conv {n : ℕ} (a : Level q n) (hn : n % 3 = 2) (hτ0 : 0 < 
     omega
 
 variable (τ ηb) in
-/-- The hypotheses on `τ` and on the prescribed bounds for the tolerances. -/
+/-- The hypotheses on $`\tau` and on the prescribed bounds for the tolerances. -/
 structure Hyps : Prop where
   τ_pos : ∀ n, 0 < τ n
   τ_le : ∀ n, τ n ≤ 1
@@ -406,14 +407,15 @@ def Piseq (H : Hyps τ ηb) : ℕ → ℝ
   | 0 => 0
   | n + 1 => max 1 ‖aeval (levelSeq q H n).t (q n)‖ + (linkSeq q H n).η
 
-/-- `μ̄_{j} ≤ μ_{n₀+1}` for `j ≥ n₀ + 1`, `n₀ ≡ 0 mod 3`. -/
+/-- $`\bar{\mu}_{j} \le \mu_{n_0+1}` for $`j \ge n_0 + 1`, $`n_0 \equiv 0 \bmod 3`. -/
 theorem μbar_le_μ (H : Hyps τ ηb) (k n : ℕ) (h : k ≤ n) (hk : k % 3 = 0) :
     (levelSeq q H (n + 1)).μbar ≤ (linkSeq q H k).μ := by
   induction n, h using Nat.le_induction with
   | base => exact (linkSeq q H k).μbar_le_μ hk
   | succ n _ ih => exact ((linkSeq q H (n + 1)).μbar_le).trans ih
 
-/-- (T4), the summation bound: `ν_j ≤ 2^{-j-2} μ̄_{j-1} ≤ 2^{-j-2} μ_{n₀+1}` for `j ≥ n₀ + 2`. -/
+/-- (T4), the summation bound: $`\nu_j \le 2^{-j-2} \bar{\mu}_{j-1} \le 2^{-j-2} \mu_{n_0+1}` for
+$`j \ge n_0 + 2`. -/
 theorem sum_ν_le (H : Hyps τ ηb) (n₀ : ℕ) (h0 : n₀ % 3 = 0) (N : ℕ) :
     ∑ j ∈ Finset.Ico (n₀ + 2) N, νseq q H j ≤ μseq q H (n₀ + 1) / 4 := by
   have hμ : 0 < μseq q H (n₀ + 1) := (linkSeq q H n₀).μ_pos
@@ -511,7 +513,6 @@ def tower (H : Hyps τ ηb) : SharpTower where
 
 end SharpConstruction
 
-set_option doc.verso true in
 /-- The construction of §5.b gives, for every non-increasing sequence $`\tau_n \in (0, 1]`, all
 targets $`q_n` and all prescribed upper bounds for the tolerances $`\eta_{n+1}`, a tower; in a
 tower the following holds for every $`n \ge 0`, with $`\rho_n = (1 + \tau_n)^{1/d_n}`.
@@ -533,8 +534,8 @@ $`\|W_n^-v\|, \|W_n^+w\| \ge \frac12`, then there is $`g \in \mathcal T_{n+1}` w
 $`\operatorname{Re}\langle g(T_{n+1})v, w\rangle \ge \mu_{n+1}`.
 (T6) If $`n \equiv 2 \pmod 3`, then $`c_n < d_{n+1}`,
 $`\max\{\|T_{n+1}^{c_n}V_n - V_nq_n(T_n)\|, \|(T_{n+1}^*)^{c_n}V_n - V_nq_n(T_n)^*\|\} \le \eta_{n+1}`
-and $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}`.
-Moreover $`\|T_n\| \le 1 + \tau_0 + \sum_{j=1}^n \eta_j` and $`d_{n+1} \ge 2d_n`. -/
+and $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}`. Moreover
+$`\|T_n\| \le 1 + \tau_0 + \sum_{j=1}^n \eta_j` and $`d_{n+1} \ge 2d_n`. -/
 @[blueprint "lem:steps"]
 theorem exists_sharpTower (τ : ℕ → ℝ) (hτ0 : ∀ n, 0 < τ n) (hτ1 : ∀ n, τ n ≤ 1)
     (hτ : ∀ n, τ (n + 1) ≤ τ n) (q : ℕ → ℂ[X]) (ηb : ℕ → ℝ) (hηb : ∀ n, 0 < ηb n) :

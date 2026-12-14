@@ -1,14 +1,21 @@
-/-
-`convex-ISP-05.tex`, §6.a, the paragraph after Proposition 6.4: for real towers (Definition 5.1)
-and real `w`, the operators `λ(I + wT)` of Theorem C(a), `λ ∉ ℝ`, `|λ| ≥ 1`, satisfy `(R_1)` but
-not `(R_3)`, and they have a non-trivial weakly closed invariant set.
-
-This file also identifies the predicate `IsRealStr` of `Convex/RealForms.lean` with `IsRealForm` of
-`Convex/TowerReal.lean`. The result depends on `Tower.RealStr.isRealForm_HR` (`H = H_ℝ ⊕ iH_ℝ` for
-the limit space of a real tower), which belongs to §5.
--/
 import Convex.TheoremC
 import Convex.RealForms
+
+/-!
+# Weakly closed invariant sets for towers
+
+`convex-ISP-05.tex`, §6.a, the paragraph after Proposition 6.4: for real towers (Definition 5.1)
+and real $`w`, the operators $`\lambda(I + wT)` of Theorem C(a), $`\lambda \notin \mathbb R`,
+$`|\lambda| \ge 1`, satisfy $`(R_1)` but not $`(R_3)`, and they have a non-trivial weakly closed
+invariant set.
+
+This file also identifies the predicate {name (full := ConvexISP.IsRealStr)}`IsRealStr` of
+`Convex/RealForms.lean` with {name (full := ConvexISP.IsRealForm)}`IsRealForm` of
+`Convex/TowerReal.lean`. The result depends on
+{name (full := ConvexISP.Tower.RealStr.isRealForm_HR)}`Tower.RealStr.isRealForm_HR`
+($`H = H_{\mathbb R} \oplus iH_{\mathbb R}` for the limit space of a real tower), which belongs to
+§5.
+-/
 
 open Set Filter Topology
 open scoped InnerProductSpace
@@ -17,7 +24,8 @@ noncomputable section
 
 namespace ConvexISP
 
-/-- `IsRealForm` (§5) and `IsRealStr` (§6) are the same predicate. -/
+/-- {name (full := ConvexISP.IsRealForm)}`IsRealForm` (§5) and
+{name (full := ConvexISP.IsRealStr)}`IsRealStr` (§6) are the same predicate. -/
 theorem isRealStr_iff_isRealForm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (ER : Submodule ℝ E) : IsRealStr ER ↔ IsRealForm ER :=
   ⟨fun h => ⟨h.inner_im, h.exists_decomp⟩, fun h => ⟨h.inner_im, h.exists_decomp⟩⟩
@@ -29,8 +37,8 @@ namespace Tower
 variable {P : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   (R : P.RealStr) (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
-/-- For a real tower with (T6), real $`w \ne 0` and $`\lambda \notin \mathbb{R}`, $`|\lambda| \ge 1`,
-the operator $`\lambda(I + wT)` satisfies $`(R_1)` but not $`(R_3)`, and
+/-- For a real tower with (T6), real $`w \ne 0` and $`\lambda \notin \mathbb{R}`,
+$`|\lambda| \ge 1`, the operator $`\lambda(I + wT)` satisfies $`(R_1)` but not $`(R_3)`, and
 $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` is a non-trivial weakly closed invariant set
 for it. -/
 theorem RealStr.weak (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) (hlam : lam.im ≠ 0)

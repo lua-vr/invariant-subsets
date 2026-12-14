@@ -1,11 +1,15 @@
-/-
+import Convex.Basic
+
+/-!
+# Poisson averages of orbits
+
 §4.a of `convex-ISP-05.tex`: Poisson averages of orbits (eq. (4.1) `eq:growth`,
 eq. (4.2) `eq:poisson`, Lemma 4.1 `lem:poisson`).
 
-Notation of the paper: `π_n(t) = e^{-t} t^n / n!`, `b_n = ⟨(I+Q)^n x, x*⟩`,
-`F(z) = ⟨e^{zQ} x, x*⟩`.  Here the factor `e^{-t}` is kept on the other side of the identities.
+Notation of the paper: $`\pi_n(t) = e^{-t} t^n / n!`, $`b_n = \langle (I+Q)^n x, x^*\rangle`,
+$`F(z) = \langle e^{zQ} x, x^*\rangle`. Here the factor $`e^{-t}` is kept on the other side of the
+identities.
 -/
-import Convex.Basic
 
 open NormedSpace Filter Topology
 open scoped Nat
@@ -313,8 +317,9 @@ theorem poisson_ineq_complex (Q : X →L[ℂ] X) (x : X) (xs : StrongDual ℂ X)
   have := le_of_mul_le_mul_left hmain het
   simpa only [hFdef, hω2] using this
 
-/-- Lemma 4.1(a), $`X` complex: if $`Q` is quasinilpotent, $`\theta \in \mathbb{R} \setminus \pi\mathbb{Z}`
-and $`\sup_n \operatorname{Re}(e^{in\theta} b_n) < \infty`, where
+/-- Lemma 4.1(a), $`X` complex: if $`Q` is quasinilpotent,
+$`\theta \in \mathbb{R} \setminus \pi\mathbb{Z}` and
+$`\sup_n \operatorname{Re}(e^{in\theta} b_n) < \infty`, where
 $`b_n = \langle (I+Q)^n x, x^*\rangle`, then $`\sup_{t \ge 0} |F(t)| < \infty`, where
 $`F(z) = \langle e^{zQ}x, x^*\rangle`. -/
 theorem poisson_a {Q : X →L[ℂ] X} (hQ : Quasinilpotent Q) (x : X) (xs : StrongDual ℂ X)
@@ -488,7 +493,8 @@ end Real
 
 universe u in
 /-- Poisson averaging. Let $`Q` be a quasinilpotent operator on $`X`, let $`x \in X`,
-$`x^* \in X^*`, and put $`b_n = \langle (I+Q)^n x, x^*\rangle`, $`F(z) = \langle e^{zQ}x, x^*\rangle`.
+$`x^* \in X^*`, and put $`b_n = \langle (I+Q)^n x, x^*\rangle`,
+$`F(z) = \langle e^{zQ}x, x^*\rangle`.
 (a) If $`X` is complex, $`\theta \in \mathbb{R} \setminus \pi\mathbb{Z}` and
 $`\sup_n \operatorname{Re}(e^{in\theta} b_n) < \infty`, then $`\sup_{t \ge 0}|F(t)| < \infty`.
 (b) If $`X` is real and $`\sup_n (-1)^n b_n < \infty`, then $`\sup_{t \ge 0}|F(t)| < \infty`. -/

@@ -1,25 +1,30 @@
-/-
-§2 "Row grids" of `overleaf/subset.tex`, part 1: the grid, the chain basis, the operator `S`, and Lemma 2.1.
+import Subset.GridAux
 
-Given a block `(K, t, e)` of dimension `d`, a grid `G : Grid t e` consists of `r_*` rows of length `c`
-(coordinates `φ r i`, `r < r_*`, `i < c`, the standard basis of `G.E = ℂ^(r_* × c)`), a growth factor
-`ρ`, gap scales `γ r`, and for each row a head (`G.head r`), which is
+/-!
+# Row grids
 
-* a copy head `Head.copy s`: length `d`, isometry `G.J r : K → E` onto the span of the head
-  coordinates (given by an orthonormal basis `G.u r` of `K`: `J_r (u_r i) = φ r i`), scale `s`;
-* a recursion head `Head.recur n a Γ`: length `n`, polynomial `a`, head scale `Γ`.
+§2 "Row grids" of `overleaf/subset.tex`, part 1: the grid, the chain basis, the operator $`S`, and
+Lemma 2.1.
 
-`G.g r i = γ_r ρ^i φ_{r,i}`, `G.h r i` is the chain basis `h_{r,i}` (with `h_{r,i} = 0` for `r ≥ r_*`),
-`G.S` is the operator advancing the chain basis, and `G.D` is the comparison operator (its properties
-are in `Subset/GridLow.lean`). `G.Valid` collects the conditions of §2.b on the parameters.
+Given a block $`(K, t, e)` of dimension $`d`, a grid `G : Grid t e` consists of $`r_*` rows of
+length $`c` (coordinates `φ r i`, $`r < r_*`, $`i < c`, the standard basis of `G.E = ℂ^(r_* × c)`),
+a growth factor $`\rho`, gap scales `γ r`, and for each row a head (`G.head r`), which is
+
+* a copy head `Head.copy s`: length $`d`, isometry `G.J r : K → E` onto the span of the head
+  coordinates (given by an orthonormal basis `G.u r` of $`K`: `J_r (u_r i) = φ r i`), scale $`s`;
+* a recursion head `Head.recur n a Γ`: length $`n`, polynomial $`a`, head scale $`\Gamma`.
+
+`G.g r i = γ_r ρ^i φ_{r,i}`, `G.h r i` is the chain basis $`h_{r,i}` (with $`h_{r,i} = 0` for
+$`r \ge r_*`), `G.S` is the operator advancing the chain basis, and `G.D` is the comparison operator
+(its properties are in `Subset/GridLow.lean`). `G.Valid` collects the conditions of §2.b on the
+parameters.
 
 Main statements: `Grid.S_h`, `Grid.S_h_last`, `Grid.S_pow_c_h` (eq. (2.2)), `Grid.isBlock_S`,
 `Grid.coordinates_a`, `Grid.coordinates_b` (Lemma 2.1).
 
-Conventions: `φ r i = 0` and `g r i = 0` if `r ≥ r_*` or `i ≥ c`; all data are indexed by `ℕ`.
+Conventions: `φ r i = 0` and `g r i = 0` if $`r \ge r_*` or $`i \ge c`; all data are indexed by
+$`\mathbb N`.
 -/
-
-import Subset.GridAux
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -31,12 +36,12 @@ namespace Subset
 open IspMinimal (l1 l1_nonneg)
 open Hyp (tab tab_apply tab_single eq_tab ext_single)
 
-/-- The head of a row of a grid (§2.b): a *copy head* with scale `s`, or a *recursion head* with
-length `n`, polynomial `a` and head scale `Γ`. -/
+/-- The head of a row of a grid (§2.b): a _copy head_ with scale $`s`, or a _recursion head_ with
+length $`n`, polynomial $`a` and head scale $`\Gamma`. -/
 inductive Head
-  /-- a copy head with scale `s` -/
+  /-- a copy head with scale $`s` -/
   | copy (s : ℝ)
-  /-- a recursion head of length `n` with polynomial `a` and head scale `Γ` -/
+  /-- a recursion head of length $`n` with polynomial $`a` and head scale $`\Gamma` -/
   | recur (n : ℕ) (a : ℂ[X]) (Γ : ℝ)
 
 /-- Is the head a copy head? -/
@@ -56,7 +61,6 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-set_option doc.verso true in
 /-- Fix a block $`(K, t, e)` of dimension $`d`, integers $`r_* \ge 1` (the number of rows),
 $`\ell \ge 1` and $`c \ge d + \ell + 1` (the length of the rows), and a number $`\rho > 1`. Let $`E`
 be a Hilbert space with orthonormal basis $`\phi_{r,i}` ($`0 \le r < r_*`, $`0 \le i < c`), the
@@ -91,7 +95,7 @@ namespace Grid
 
 variable {t : K →L[ℂ] K} {e : K} (G : Grid t e)
 
-/-- The head length `n_r` of row `r`. -/
+/-- The head length $`n_r` of row $`r`. -/
 def n (r : ℕ) : ℕ :=
   match G.head r with
   | .copy _ => d
@@ -103,27 +107,29 @@ def copies : Finset ℕ := (Finset.range G.rstar).filter fun r => (G.head r).isC
 theorem mem_copies {r : ℕ} : r ∈ G.copies ↔ r < G.rstar ∧ ∃ s, G.head r = .copy s := by
   simp [copies, Head.isCopy_iff]
 
-/-- The conditions of §2.b on a grid over a block `(K, t, e)` of dimension `d`: `r_* ≥ 1`, `l ≥ 1`,
-`c ≥ d + l + 1`, `ρ > 1`; row `0` has a copy head; copy heads have a scale `s > 0`; a recursion
-head has length `1 ≤ n ≤ d`, a polynomial of degree at most `l` and a head scale `Γ > 0` (it belongs
-to a row `r ≥ 1` since row `0` has a copy head); the gap scales are positive.
-(The conditions on the rows are imposed for all `r : ℕ`; only the rows `r < r_*` matter.) -/
+/-- The conditions of §2.b on a grid over a block $`(K, t, e)` of dimension $`d`: $`r_* \ge 1`,
+$`l \ge 1`, $`c \ge d + l + 1`, $`\rho > 1`; row $`0` has a copy head; copy heads have a scale
+$`s > 0`; a recursion head has length $`1 \le n \le d`, a polynomial of degree at most $`l` and a
+head scale $`\Gamma > 0` (it belongs to a row $`r \ge 1` since row $`0` has a copy head); the gap
+scales are positive. (The conditions on the rows are imposed for all `r : ℕ`; only the rows
+$`r < r_*` matter.) -/
 structure Valid : Prop where
-  /-- `(K, t, e)` is a block -/
+  /-- $`(K, t, e)` is a block -/
   block : IsBlock t e
-  /-- `r_* ≥ 1` -/
+  /-- $`r_* \ge 1` -/
   rstar_pos : 1 ≤ G.rstar
-  /-- `l ≥ 1` -/
+  /-- $`l \ge 1` -/
   l_pos : 1 ≤ G.l
-  /-- `c ≥ d + l + 1` -/
+  /-- $`c \ge d + l + 1` -/
   c_ge : d + G.l + 1 ≤ G.c
-  /-- `ρ > 1` -/
+  /-- $`\rho > 1` -/
   one_lt_ρ : 1 < G.ρ
-  /-- row `0` has a copy head -/
+  /-- row $`0` has a copy head -/
   row0 : ∃ s, G.head 0 = .copy s
   /-- the scales of the copy heads are positive -/
   copy_pos : ∀ r s, G.head r = .copy s → 0 < s
-  /-- recursion heads have length `1 ≤ n ≤ d`, a polynomial of degree `≤ l`, and positive scale -/
+  /-- recursion heads have length $`1 \le n \le d`, a polynomial of degree $`\le l`, and positive
+scale -/
   recur_ok : ∀ r n a Γ, G.head r = .recur n a Γ → 1 ≤ n ∧ n ≤ d ∧ a.natDegree ≤ G.l ∧ 0 < Γ
   /-- the gap scales are positive -/
   γ_pos : ∀ r, 0 < G.γ r
@@ -131,11 +137,11 @@ structure Valid : Prop where
 /-- The space of the row system. -/
 abbrev E : Type := EuclideanSpace ℂ (Fin G.rstar × Fin G.c)
 
-/-- The standard basis vector at row `r`, position `i` (zero if out of range). -/
+/-- The standard basis vector at row $`r`, position $`i` (zero if out of range). -/
 def φ (r i : ℕ) : G.E :=
   if h : r < G.rstar ∧ i < G.c then EuclideanSpace.single (⟨r, h.1⟩, ⟨i, h.2⟩) (1 : ℂ) else 0
 
-/-- The gap vector at `(r, i)`: `ε_r ρ^i • φ r i`. -/
+/-- The gap vector at $`(r, i)`: `ε_r ρ^i • φ r i`. -/
 def g (r i : ℕ) : G.E := ((G.γ r * G.ρ ^ i : ℝ) : ℂ) • G.φ r i
 
 theorem φ_of_lt {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) :
@@ -217,7 +223,7 @@ theorem Valid.n_le (hG : G.Valid) (r : ℕ) : G.n r ≤ d := by
   · rw [G.n_recur hk]
     exact (hG.recur_ok _ _ _ _ hk).2.1
 
-/-- A recursion head belongs to a row `r ≥ 1`. -/
+/-- A recursion head belongs to a row $`r \ge 1`. -/
 theorem Valid.recur_pos (hG : G.Valid) {r n : ℕ} {a : ℂ[X]} {Γ : ℝ}
     (hk : G.head r = .recur n a Γ) : 0 < r := by
   rcases Nat.eq_zero_or_pos r with rfl | h
@@ -247,11 +253,11 @@ theorem Valid.recur_ne (hG : G.Valid) {r n : ℕ} {a : ℂ[X]} {Γ : ℝ}
 
 variable (G)
 
-/-- The value of the truncated shift of weight `ρ` at a gap coordinate. -/
+/-- The value of the truncated shift of weight $`\rho` at a gap coordinate. -/
 def gapD (r i : ℕ) : G.E := if i + 1 < G.c then (G.ρ : ℂ) • G.φ r (i + 1) else 0
 
-/-- The table of the part `Df` of `D` off the copy heads: truncated shifts of weight `1` on the
-recursion heads and of weight `ρ` on the gaps; zero on the copy heads. -/
+/-- The table of the part $`Df` of $`D` off the copy heads: truncated shifts of weight $`1` on the
+recursion heads and of weight $`\rho` on the gaps; zero on the copy heads. -/
 def tabDf (p : Fin G.rstar × Fin G.c) : G.E :=
   match G.head p.1 with
   | .copy _ => if (p.2 : ℕ) < d then 0 else G.gapD p.1 p.2
@@ -259,7 +265,7 @@ def tabDf (p : Fin G.rstar × Fin G.c) : G.E :=
       if (p.2 : ℕ) + 1 < n then G.φ p.1 (p.2 + 1)
       else if (p.2 : ℕ) + 1 = n then 0 else G.gapD p.1 p.2
 
-/-- The part of `D` off the copy heads: the orthogonal sum of the truncated shifts. -/
+/-- The part of $`D` off the copy heads: the orthogonal sum of the truncated shifts. -/
 def Df : G.E →L[ℂ] G.E := tab (G.tabDf)
 
 /-- The copy of $`K` in row $`r`: the linear isometry $`\iota_r \colon K \to E` with
@@ -387,9 +393,9 @@ theorem Ja_φ_eq_zero {r r' i : ℕ} (h : r ≠ r' ∨ d ≤ i) : G.Ja r (G.φ r
 def Jₗᵢ {r : ℕ} (hr : r < G.rstar) (hd : d ≤ G.c) : K →ₗᵢ[ℂ] G.E :=
   { (G.J r : K →ₗ[ℂ] G.E) with norm_map' := fun v => G.norm_J hr hd v }
 
-/-! ### The chain -/
+/-! ## The chain -/
 
-/-- Row `r` of the chain, given the previous row. -/
+/-- Row $`r` of the chain, given the previous row. -/
 def rowv (prev : ℕ → G.E) (r i : ℕ) : G.E :=
   if G.rstar ≤ r then 0 else
     match G.head r with
@@ -397,7 +403,6 @@ def rowv (prev : ℕ → G.E) (r i : ℕ) : G.E :=
     | .recur n a Γ =>
         if i < n then psum G.l a (fun k => prev (i + k)) + (Γ : ℂ) • G.φ r i else G.g r i
 
-set_option doc.verso true in
 /-- In a grid, put $`g_{r,i} = \gamma_r\rho^i\phi_{r,i}` ($`0 \le i < c`). The vectors $`h_{r,i}`
 are defined row by row: in the gaps, $`h_{r,i} = g_{r,i}` for $`n_r \le i < c`; on a copy head,
 $`h_{r,i} = s_rJ_rt^ie` ($`0 \le i < d`); on a recursion head,
@@ -501,14 +506,14 @@ theorem ch_mul_add (r : ℕ) {i : ℕ} (hi : i < G.c) : G.ch (r * G.c + i) = G.h
 $`N`: $`\varepsilon_r\rho^n\varphi_{r,n} - \sum_k N_k\,h_{r-1,n+k}`. -/
 def recEnd (r n : ℕ) (a : ℂ[X]) : G.E := G.g r n - psum G.l a (fun k => G.h (r - 1) (n + k))
 
-/-! ### The operator `S` (by its table) -/
+/-! ## The operator $`S` (by its table) -/
 
-/-- The value of `S` at a gap position `(r, i)`. -/
+/-- The value of $`S` at a gap position $`(r, i)`. -/
 def gapS (r i : ℕ) : G.E :=
   if i + 1 < G.c then (G.ρ : ℂ) • G.φ r (i + 1)
   else ((G.γ r * G.ρ ^ i : ℝ) : ℂ)⁻¹ • G.h (r + 1) 0
 
-/-- The table of `S`. -/
+/-- The table of $`S`. -/
 def tabS (p : Fin G.rstar × Fin G.c) : G.E :=
   match G.head p.1 with
   | .copy s =>
@@ -520,7 +525,6 @@ def tabS (p : Fin G.rstar × Fin G.c) : G.E :=
       else if (p.2 : ℕ) + 1 = n then (Γ : ℂ)⁻¹ • G.recEnd p.1 n a
       else G.gapS p.1 p.2
 
-set_option doc.verso true in
 /-- The operator $`S` on the space $`E` of a grid advances the chain basis in lexicographic
 order: $`Sh_{r,i} = h_{r,i+1}` for $`i < c - 1` and $`Sh_{r,c-1} = h_{r+1,0}`. Thus $`S` is
 nilpotent with a single Jordan block of size $`r_*c`, $`h_{0,0}` is a cyclic vector, and
@@ -531,13 +535,12 @@ relations above are then proved. -/
 @[blueprint "def:grid-operator"]
 def S : G.E →L[ℂ] G.E := tab (G.tabS)
 
-/-- The table of the main part `D`: `t` on the copies, the weighted shift elsewhere. -/
+/-- The table of the main part $`D`: $`t` on the copies, the weighted shift elsewhere. -/
 def tabD (p : Fin G.rstar × Fin G.c) : G.E :=
   match G.head p.1 with
   | .copy _ => if h : (p.2 : ℕ) < d then G.J p.1 (t (G.u p.1 ⟨p.2, h⟩)) else G.gapD p.1 p.2
   | .recur _ _ _ => G.tabDf p
 
-set_option doc.verso true in
 /-- The _comparison operator_ $`D` of a grid leaves invariant the span of each head and of each
 gap, and acts there as $`J_rtJ_r^*` on a copy head, as the truncated shift of weight $`1` on a
 recursion head, and as the truncated shift of weight $`\rho` on a gap (with respect to the
@@ -545,14 +548,14 @@ coordinates $`\phi_{r,i}`). -/
 @[blueprint "def:comparison"]
 def D : G.E →L[ℂ] G.E := tab (G.tabD)
 
-/-! ### The table of `S` in terms of `φ` and `J` -/
+/-! ## The table of $`S` in terms of $`\varphi` and $`J` -/
 
-/-- `S` at a standard basis vector is the table entry. -/
+/-- $`S` at a standard basis vector is the table entry. -/
 theorem S_φ {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) :
     G.S (G.φ r i) = G.tabS (⟨r, hr⟩, ⟨i, hi⟩) := by
   rw [S, G.φ_of_lt hr hi, tab_single]
 
-/-- The table of `S` on a copy row. -/
+/-- The table of $`S` on a copy row. -/
 theorem tabS_copy {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) {s : ℝ} (hk : G.head r = .copy s) :
     G.tabS (⟨r, hr⟩, ⟨i, hi⟩) =
       if h : i < d then
@@ -560,7 +563,7 @@ theorem tabS_copy {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) {s : ℝ} (hk : 
       else G.gapS r i := by
   simp only [tabS, hk]
 
-/-- The table of `S` on a recur row. -/
+/-- The table of $`S` on a recur row. -/
 theorem tabS_recur {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) {n : ℕ} {a : ℂ[X]} {Γ : ℝ}
     (hk : G.head r = .recur n a Γ) :
     G.tabS (⟨r, hr⟩, ⟨i, hi⟩) =
@@ -569,7 +572,7 @@ theorem tabS_recur {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) {n : ℕ} {a : 
       else G.gapS r i := by
   simp only [tabS, hk]
 
-/-- At a gap position the table entry is `gapS`. -/
+/-- At a gap position the table entry is {name}`gapS`. -/
 theorem tabS_gap {r i : ℕ} (hr : r < G.rstar) (hi : i < G.c) (hl : G.n r ≤ i) :
     G.tabS (⟨r, hr⟩, ⟨i, hi⟩) = G.gapS r i := by
   rcases hk : G.head r with s | ⟨n, a, Γ⟩
@@ -604,7 +607,7 @@ theorem S_φ_recEnd (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {n : ℕ} {a : �
   rw [G.S_φ hr (by omega), G.tabS_recur hr _ hk, ite_eq_right (by omega),
     ite_eq_left (by omega)]
 
-/-- `S` at a copy-head position (the table entry). -/
+/-- $`S` at a copy-head position (the table entry). -/
 theorem S_φ_copy (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r = .copy s)
     (i : Fin d) :
     G.S (G.φ r i) = G.J r (t (G.u r i)) + (coord t e (d - 1) (G.u r i) / (s : ℂ)) • G.g r d := by
@@ -630,9 +633,9 @@ theorem S_J (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, smul_eq_mul, mul_div_assoc]
 
-/-! ### The chain relations -/
+/-! ## The chain relations -/
 
-/-- `S` maps the gap vector at `(r, i)` to the next one. -/
+/-- $`S` maps the gap vector at $`(r, i)` to the next one. -/
 theorem S_g (hG : G.Valid) {r i : ℕ} (hr : r < G.rstar) (hi : G.n r ≤ i)
     (hi' : i + 1 < G.c) : G.S (G.g r i) = G.g r (i + 1) := by
   rw [Grid.g, map_smul, G.S_φ_gap hG hr hi hi', smul_smul, Grid.g]
@@ -722,15 +725,15 @@ theorem S_pow_ch (hG : G.Valid) (k j : ℕ) : (G.S ^ k) (G.ch j) = G.ch (j + k) 
   | succ k ih =>
     rw [pow_succ, mul_apply_eq_comp, G.S_ch hG, ih, add_assoc, add_comm 1 k]
 
-/-- $`S^\pi h_{r,i} = h_{r+1,i}` for $`i < \pi`: the power $`S^\pi` maps each row of the chain to the
-next one (with $`h_{R,i} = 0`). -/
+/-- $`S^\pi h_{r,i} = h_{r+1,i}` for $`i < \pi`: the power $`S^\pi` maps each row of the chain to
+the next one (with $`h_{R,i} = 0`). -/
 theorem S_pow_c_h (hG : G.Valid) (r : ℕ) {i : ℕ} (hi : i < G.c) :
     (G.S ^ G.c) (G.h r i) = G.h (r + 1) i := by
   rw [← G.ch_mul_add r hi, G.S_pow_ch hG, ← G.ch_mul_add (r + 1) hi]
   congr 1
   ring
 
-/-! ### The standard basis and the copies in terms of the chain -/
+/-! ## The standard basis and the copies in terms of the chain -/
 
 /-- A gap basis vector is a multiple of the chain vector. -/
 theorem φ_eq_gap (hG : G.Valid) {r i : ℕ} (hr : r < G.rstar) (hi : G.n r ≤ i) :
@@ -819,8 +822,8 @@ theorem S_pow_card (hG : G.Valid) : G.S ^ (G.rstar * G.c) = 0 := by
 theorem finrank_E : finrank ℂ G.E = G.rstar * G.c := by
   rw [finrank_euclideanSpace, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
-/-- §2.b: `S` is nilpotent (with `S^(r_* c) = 0`, `Grid.S_pow_card`), and `h_{0,0}` is a cyclic vector:
-`(E, S, h_{0,0})` is a block, of dimension `r_* c` (`Grid.finrank_E`). -/
+/-- §2.b: $`S` is nilpotent (with $`S^{r_* c} = 0`, {name}`Grid.S_pow_card`), and $`h_{0,0}` is a
+cyclic vector: $`(E, S, h_{0,0})` is a block, of dimension $`r_* c` ({name}`Grid.finrank_E`). -/
 theorem isBlock_S (hG : G.Valid) : IsBlock G.S (G.h 0 0) where
   finrank_pos := by
     rw [G.finrank_E]
@@ -853,7 +856,7 @@ theorem S_pow_mem_span (hG : G.Valid) (k : ℕ) (x : G.E) :
     rw [map_smul]
     exact Submodule.smul_mem _ _ hx
 
-/-! ### `S ^ per` on the standard basis and on the copies -/
+/-! ## `S ^ per` on the standard basis and on the copies -/
 
 theorem Sc_φ_gap (hG : G.Valid) {r i : ℕ} (hr : r < G.rstar) (hi : G.n r ≤ i) (hi' : i < G.c) :
     (G.S ^ G.c) (G.φ r i) = ((G.γ r * G.ρ ^ i : ℝ) : ℂ)⁻¹ • G.h (r + 1) i := by
@@ -871,21 +874,21 @@ theorem Sc_φ_recur (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {n : ℕ} {a : �
   congr 2
   exact psum_congr G.l a fun k hk' => G.S_pow_c_h hG _ (by omega)
 
-/-- Lemma 2.1(b), copy head: `S^c J_r t^i e = s_r⁻¹ h_{r+1,i}`. -/
+/-- Lemma 2.1(b), copy head: $`S^c J_r t^i e = s_r^{-1} h_{r+1,i}`. -/
 theorem Sc_J_pow (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) {s : ℝ} (hk : G.head r = .copy s)
     {i : ℕ} (hi : i < d) : (G.S ^ G.c) (G.J r ((t ^ i) e)) = (s : ℂ)⁻¹ • G.h (r + 1) i := by
   have h1 : G.J r ((t ^ i) e) = (s : ℂ)⁻¹ • G.h r i := by
     rw [G.h_copy hr hk hi, smul_smul, inv_mul_cancel₀ (hG.copy_ne hk), one_smul]
   rw [h1, map_smul, G.S_pow_c_h hG r (lt_trans hi hG.d_lt_c)]
 
-/-! ### Lemma 2.1 -/
+/-! ## Lemma 2.1 -/
 
-/-- **Lemma 2.1(a)** (`lem:coordinates`, one step), for a row `r < r_*`:
-* (2.3) in the gap, `S φ_{r,i} = ρ φ_{r,i+1}` for `n_r ≤ i < c - 1`, and
-  `S φ_{r,c-1} = h_{r+1,0} / (γ_r ρ^{c-1})`;
-* (2.4) on a copy head, `S J_r v = J_r t v + (ℓ_{d-1}(v) / s_r) g_{r,d}`;
-* on a recursion head, `S φ_{r,i} = φ_{r,i+1}` for `i < n_r - 1`, and
-  (2.5) `S φ_{r,n_r-1} = Γ_r⁻¹ (g_{r,n_r} - Σ_j a_{r,j} h_{r-1,n_r+j})`. -/
+/-- *Lemma 2.1(a)* (`lem:coordinates`, one step), for a row $`r < r_*`:
+* (2.3) in the gap, $`S \varphi_{r,i} = \rho \varphi_{r,i+1}` for $`n_r \le i < c - 1`, and
+  $`S \varphi_{r,c-1} = h_{r+1,0} / (\gamma_r \rho^{c-1})`;
+* (2.4) on a copy head, $`S J_r v = J_r t v + (\ell_{d-1}(v) / s_r) g_{r,d}`;
+* on a recursion head, $`S \varphi_{r,i} = \varphi_{r,i+1}` for $`i < n_r - 1`, and
+  (2.5) $`S \varphi_{r,n_r-1} = \Gamma_r^{-1} (g_{r,n_r} - \sum_j a_{r,j} h_{r-1,n_r+j})`. -/
 theorem coordinates_a (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
     (∀ i, G.n r ≤ i → i < G.c - 1 → G.S (G.φ r i) = (G.ρ : ℂ) • G.φ r (i + 1)) ∧
     G.S (G.φ r (G.c - 1)) = ((G.γ r * G.ρ ^ (G.c - 1) : ℝ) : ℂ)⁻¹ • G.h (r + 1) 0 ∧
@@ -899,10 +902,11 @@ theorem coordinates_a (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
     fun s hk v => G.S_J hG hr hk v, fun n a Γ hk => ⟨fun i hi => G.S_φ_recur hG hr hk (by omega),
       G.S_φ_recEnd hG hr hk (hG.recur_ok _ _ _ _ hk).1⟩⟩
 
-/-- **Lemma 2.1(b)** (`lem:coordinates`, one row), for a row `r < r_*`:
-* in the gap, `S^c φ_{r,i} = (γ_r ρ^i)⁻¹ h_{r+1,i}` for `n_r ≤ i < c`;
-* on a copy head, `S^c J_r t^i e = s_r⁻¹ h_{r+1,i}` for `i < d`;
-* (2.6) on a recursion head, `S^c φ_{r,i} = Γ_r⁻¹ (h_{r+1,i} - Σ_j a_{r,j} h_{r,i+j})` for `i < n_r`. -/
+/-- *Lemma 2.1(b)* (`lem:coordinates`, one row), for a row $`r < r_*`:
+* in the gap, $`S^c \varphi_{r,i} = (\gamma_r \rho^i)^{-1} h_{r+1,i}` for $`n_r \le i < c`;
+* on a copy head, $`S^c J_r t^i e = s_r^{-1} h_{r+1,i}` for $`i < d`;
+* (2.6) on a recursion head,
+  $`S^c \varphi_{r,i} = \Gamma_r^{-1} (h_{r+1,i} - \sum_j a_{r,j} h_{r,i+j})` for $`i < n_r`. -/
 theorem coordinates_b (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
     (∀ i, G.n r ≤ i → i < G.c →
       (G.S ^ G.c) (G.φ r i) = ((G.γ r * G.ρ ^ i : ℝ) : ℂ)⁻¹ • G.h (r + 1) i) ∧
@@ -914,7 +918,6 @@ theorem coordinates_b (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
   ⟨fun _ hi hi' => G.Sc_φ_gap hG hr hi hi', fun _ hk _ hi => G.Sc_J_pow hG hr hk hi,
     fun _ _ _ hk _ hi => G.Sc_φ_recur hG hr hk hi⟩
 
-set_option doc.verso true in
 /-- Let $`r < r_*` be a row of a grid.
 (a) One step. In the gap of row $`r`, $`S\phi_{r,i} = \rho\,\phi_{r,i+1}` ($`n_r \le i < c - 1`)
 and $`S\phi_{r,c-1} = h_{r+1,0}/(\gamma_r\rho^{c-1})`. On a copy head,
@@ -944,10 +947,10 @@ theorem coordinates (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
           (Γ : ℂ)⁻¹ • (G.h (r + 1) i - psum G.l a (fun j => G.h r (i + j))))) :=
   ⟨G.coordinates_a hG hr, G.coordinates_b hG hr⟩
 
-/-! ### The isometries `J_r` -/
+/-! ## The isometries $`J_r` -/
 
-/-- `J_r` maps `K` onto the span of the head coordinates `φ_{r,i}`, `i < d` (§2.b, the proof that
-the chain basis is a basis). -/
+/-- $`J_r` maps $`K` onto the span of the head coordinates $`\varphi_{r,i}`, $`i < d` (§2.b, the
+proof that the chain basis is a basis). -/
 theorem range_J (r : ℕ) :
     LinearMap.range (G.J r : K →ₗ[ℂ] G.E) = Submodule.span ℂ (Set.range fun i : Fin d => G.φ r i) := by
   apply le_antisymm
@@ -958,7 +961,7 @@ theorem range_J (r : ℕ) :
     rintro _ ⟨i, rfl⟩
     exact ⟨G.u r i, G.J_u r i⟩
 
-/-- The adjoint of `J_r` is `Ja r : x ↦ Σ_i ⟪φ_{r,i}, x⟫ u_i`. -/
+/-- The adjoint of $`J_r` is `Ja r : x ↦ Σ_i ⟪φ_{r,i}, x⟫ u_i`. -/
 theorem adjoint_J [CompleteSpace K] (r : ℕ) : ContinuousLinearMap.adjoint (G.J r) = G.Ja r := by
   symm
   rw [ContinuousLinearMap.eq_adjoint_iff]

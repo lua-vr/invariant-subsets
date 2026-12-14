@@ -1,9 +1,11 @@
-/-
-§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift", second part:
-the Cauchy–Schwarz step on the intermediate heads and (4.6) `eq:taper-error`.
--/
-
 import Subset.ConvShift
+
+/-!
+# The conversion step: the intermediate heads
+
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The row shift", second
+part: the Cauchy–Schwarz step on the intermediate heads and (4.6) `eq:taper-error`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -28,7 +30,7 @@ namespace Grid
 
 variable (G : Grid t e)
 
-/-- The expansion of a vector in the coordinates, indexed by `ℕ × ℕ`. -/
+/-- The expansion of a vector in the coordinates, indexed by $`\mathbb N \times \mathbb N`. -/
 theorem sum_range_inner_smul_φ (x : G.E) :
     ∑ r ∈ Finset.range G.rstar, ∑ i ∈ Finset.range G.c, ⟪G.φ r i, x⟫_ℂ • G.φ r i = x := by
   conv_rhs => rw [← G.sum_smul_φ x, Fintype.sum_prod_type]
@@ -38,7 +40,7 @@ theorem sum_range_inner_smul_φ (x : G.E) :
   rw [← Fin.sum_univ_eq_sum_range (fun i => ⟪G.φ r i, x⟫_ℂ • G.φ r i) G.c]
   exact Finset.sum_congr rfl fun i _ => by rw [G.inner_φ_left r.2 i.2]
 
-/-- The norm of a vector in the coordinates, indexed by `ℕ × ℕ`. -/
+/-- The norm of a vector in the coordinates, indexed by $`\mathbb N \times \mathbb N`. -/
 theorem sum_range_norm_inner_sq (x : G.E) :
     ∑ r ∈ Finset.range G.rstar, ∑ i ∈ Finset.range G.c, ‖⟪G.φ r i, x⟫_ℂ‖ ^ 2 = ‖x‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]
@@ -56,9 +58,10 @@ local notation "𝔊" => convGrid t e q ϑ τ Γ m γ c
 local notation "hh" => d + convL q
 local notation "𝔄" => convA t e q ϑ τ Γ m γ c
 
-/-- The restriction of `S^c - A` to the head of a row `1 ≤ s < m` has norm at most `M K₁/(m - 1)`:
-for `y` in the span of `e'_0, …, e'_{d-1}`, the vector `-(1/((m-1) G_s)) Υ_s q(F) y` has norm at most
-`(M K₁/(m - 1)) ‖y‖` (by (4.2) and (4.4)). -/
+/-- The restriction of $`S^c - A` to the head of a row $`1 \le s < m` has norm at most
+$`M K_1/(m - 1)`: for $`y` in the span of $`e'_0, \dots, e'_{d-1}`, the vector
+$`-(1/((m-1) G_s)) \Upsilon_s q(F) y` has norm at most $`(M K_1/(m - 1)) \|y\|` (by (4.2) and
+(4.4)). -/
 theorem norm_head_error_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     (hK : RowBound t e q ϑ τ Γ m γ c K₁) {s : ℕ} (hs1 : 1 ≤ s) (hs : s < m)
     (y : EuclideanSpace ℂ (Fin hh)) :
@@ -80,9 +83,9 @@ theorem norm_head_error_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     _ = dnorm q * K₁ / ((m : ℝ) - 1) * ‖y‖ := by
         field_simp
 
-/-- The Cauchy–Schwarz step: on the orthogonal complement of the old head, `S^c - A` has norm at most
-`M K₁/√(m - 1)` (it vanishes on the gaps and on the last head, and the `m - 1` intermediate heads are
-mutually orthogonal). -/
+/-- The Cauchy–Schwarz step: on the orthogonal complement of the old head, $`S^c - A` has norm at
+most $`M K_1/\sqrt{m - 1}` (it vanishes on the gaps and on the last head, and the $`m - 1`
+intermediate heads are mutually orthogonal). -/
 theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     (hK : RowBound t e q ϑ τ Γ m γ c K₁) {x : (𝔊).E} (hx : (𝔊).Ja 0 x = 0) :
     ‖((𝔊).S ^ c - 𝔄) x‖ ≤ dnorm q * K₁ / Real.sqrt ((m : ℝ) - 1) * ‖x‖ := by
@@ -211,8 +214,8 @@ theorem norm_Sc_sub_convA_apply_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : �
   congr 1
   rw [div_mul_eq_mul_div, div_eq_div_iff hm1.ne' hs0, mul_assoc, hs]
 
-/-- **Eq. (4.6)** (`eq:taper-error`): if the rows satisfy (4.4) `eq:K1` with the constant `K₁`,
-`‖S^c - A‖ ≤ κ (Γ + γ ρ^h |q|₁) + M K₁/√(m - 1)`. -/
+/-- *Eq. (4.6)* (`eq:taper-error`): if the rows satisfy (4.4) `eq:K1` with the constant $`K_1`,
+$`\|S^c - A\| \le \kappa (\Gamma + \gamma \rho^h |q|_1) + M K_1/\sqrt{m - 1}`. -/
 theorem norm_Sc_sub_convA_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     (hK : RowBound t e q ϑ τ Γ m γ c K₁) :
     ‖(𝔊).S ^ c - 𝔄‖ ≤ κ t e * (Γ + γ * rho τ d ^ hh * l1 q)

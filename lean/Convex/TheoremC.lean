@@ -1,9 +1,12 @@
-/-
-`convex-ISP-05.tex`: Theorem C (`thm:C`, stated in §1.d, proved in §5.5): towers with super-decay.
--/
 import Convex.TheoremB
 import Convex.TowerReal
 import Convex.RealScalars
+
+/-!
+# Theorem C
+
+`convex-ISP-05.tex`: Theorem C (`thm:C`, stated in §1.d, proved in §5.5): towers with super-decay.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -107,7 +110,7 @@ include R in
 /-- Theorem C(b), last assertion: for a real tower, $`w \in \mathbb{R} \setminus \{0\}` and
 $`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
 convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. The real structure
-`R` is a hypothesis. -/
+$`R` is a hypothesis. -/
 theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
     Ctriv (lam • (1 + (w : ℂ) • P.limitOp J hJ)) ↔ lam.im ≠ 0 ∧ 1 ≤ ‖lam‖ := by
   have : Nontrivial H :=

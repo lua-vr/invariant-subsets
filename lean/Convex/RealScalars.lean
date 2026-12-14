@@ -1,15 +1,18 @@
-/-
-`convex-ISP-05.tex`, §6.b "Real scalars and positivity": the remarks at the beginning of the
-subsection and Proposition 6.5 (`prop:negative`).
-
-Restriction of scalars. For a complex space `X` the paper's `X_rl` is `X` itself with the real
-normed space structure `[NormedSpace ℝ X] [IsScalarTower ℝ ℂ X]` that all files of this library carry
-(it is needed for real convexity), and `S_rl` is `S.restrictScalars ℝ : X →L[ℝ] X`. No type synonym
-is used.
--/
 import Convex.TheoremB
 import Convex.Translates
 import Convex.RealForms
+
+/-!
+# Real scalars and positivity
+
+`convex-ISP-05.tex`, §6.b "Real scalars and positivity": the remarks at the beginning of the
+subsection and Proposition 6.5 (`prop:negative`).
+
+Restriction of scalars. For a complex space $`X` the paper's $`X_{\mathrm{rl}}` is $`X` itself with
+the real normed space structure `[NormedSpace ℝ X] [IsScalarTower ℝ ℂ X]` that all files of this
+library carry (it is needed for real convexity), and $`S_{\mathrm{rl}}` is
+`S.restrictScalars ℝ : X →L[ℝ] X`. No type synonym is used.
+-/
 
 open Set Filter Topology
 open scoped InnerProductSpace ComplexConjugate ENNReal
@@ -18,7 +21,7 @@ noncomputable section
 
 namespace ConvexISP
 
-/-! ### One-sided bounds do not control Taylor coefficients -/
+/-! ## One-sided bounds do not control Taylor coefficients -/
 
 /-- One-sided bounds do not control Taylor coefficients: for $`A > 0` the polynomial
 $`p(t) = C - (1 - At)^2` satisfies $`p \le C` on $`[0, \infty)`, $`p(0) = C - 1` and
@@ -37,7 +40,7 @@ theorem one_sided_example (A C : ℝ) (_hA : 0 < A) :
       simp
     exact h2.deriv
 
-/-! ### Invariant cones -/
+/-! ## Invariant cones -/
 
 section Cone
 
@@ -63,7 +66,7 @@ theorem cone_invariant (T : X →L[𝕜] X) (K : Set X) (hne : K.Nonempty) (hcl 
 
 end Cone
 
-/-! ### General facts on lattices -/
+/-! ## General facts on lattices -/
 
 section LatFacts
 
@@ -95,7 +98,7 @@ lemma Lat_subset_Lat_translate (T : X →L[𝕜] X) (lam w : 𝕜) : Lat T ⊆ L
 
 end LatFacts
 
-/-! ### Restriction of scalars (Remark 2.3) -/
+/-! ## Restriction of scalars (Remark 2.3) -/
 
 section Realification
 
@@ -173,7 +176,7 @@ theorem SA.restrictScalars {T : X →L[ℂ] X} (hT : SA T) : SA (T.restrictScala
     rw [this, ContinuousLinearMap.norm_restrictScalars]
     exact h.approx j
 
-/-- `dim_ℂ X ≥ 2` implies `dim_ℝ X_rl ≥ 2`. -/
+/-- $`\dim_{\mathbb C} X \ge 2` implies $`\dim_{\mathbb R} X_{\mathrm{rl}} \ge 2`. -/
 lemma two_le_rank_real (hdim : 2 ≤ Module.rank ℂ X) : 2 ≤ Module.rank ℝ X := by
   have hnot : ¬Module.rank ℝ X ≤ 1 := by
     intro h1
@@ -215,7 +218,7 @@ theorem not_ctriv_of_norm_lt_one [Nontrivial X] {Q : X →L[ℂ] X} (hQ : Quasin
 
 end Realification
 
-/-! ### Complexifications leave `H_ℝ` invariant (Remark 2.3) -/
+/-! ## Complexifications leave $`H_{\mathbb R}` invariant (Remark 2.3) -/
 
 section RealStr
 
@@ -223,7 +226,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpa
   [IsScalarTower ℝ ℂ H] {HR : Submodule ℝ H}
 
 omit [IsScalarTower ℝ ℂ H] in
-/-- `H_ℝ` is closed. -/
+/-- $`H_{\mathbb R}` is closed. -/
 theorem IsRealStr.isClosed (h : IsRealStr HR) : IsClosed (HR : Set H) := by
   have e : (HR : Set H) = ⋂ y ∈ HR, {z | (⟪y, z⟫_ℂ).im = 0} := by
     ext z
@@ -319,7 +322,7 @@ theorem realification :
   ⟨fun S => ⟨ctriv_restrictScalars S, fun h => necessary_a _ ((ctriv_restrictScalars S).2 h)⟩,
     fun h S hS => h.nontrivialClosedInvariant S hS⟩
 
-/-! ### Proposition 6.5 -/
+/-! ## Proposition 6.5 -/
 
 section Negative
 
@@ -370,7 +373,7 @@ theorem prop_negative (hdim : 2 ≤ Module.rank ℂ H) {T : H →L[ℂ] H} (hSA 
 
 end Negative
 
-/-! ### Existence -/
+/-! ## Existence -/
 
 section Existence
 
@@ -378,7 +381,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ
   [IsScalarTower ℝ ℂ X]
 
 omit [IsScalarTower ℝ ℂ X] in
-/-- A closed real subspace invariant under `T` is invariant under `p(T)` for every polynomial `p`
+/-- A closed real subspace invariant under $`T` is invariant under $`p(T)` for every polynomial $`p`
 with real coefficients. -/
 lemma aeval_real_mem [IsScalarTower ℝ ℂ X] (T : X →L[ℂ] X) (M : Submodule ℝ X)
     (hinv : IsInvariant T (M : Set X)) (p : Polynomial ℝ) (x : X) (hx : x ∈ M) :
@@ -466,8 +469,8 @@ theorem ltriv_rl_of_real_polys (hdim : 2 ≤ Module.rank ℂ X) (T : X →L[ℂ]
 
 /-- Operators as in Proposition 6.5 exist, on $`\ell^2`. Cited, not formalized: the paper refers to
 the tower of \[Badea, Theorem B\] with phase $`e^{i\pi/4}`, and to its proof for the triviality of
-$`\operatorname{Lat}(T_{\mathrm{rl}})` (via `ltriv_rl_of_real_polys`), with the additional bounds
-(T6). -/
+$`\operatorname{Lat}(T_{\mathrm{rl}})` (via {name}`ltriv_rl_of_real_polys`), with the additional
+bounds (T6). -/
 theorem exists_SA_ltriv_rl :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2,
       SA T ∧ Ltriv (T.restrictScalars ℝ) := by

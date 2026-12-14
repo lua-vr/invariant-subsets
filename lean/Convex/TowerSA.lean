@@ -1,10 +1,14 @@
-/-
-`convex-ISP-05.tex`, §5.4: Proposition 5.5 (`prop:tower-SA`): the limit operator of a tower with (T6) is
-super-fast approximable by nilpotents, with `N_n = \widehat t_n`, `M = 1`, `ℓ_n = n d_n²`.
--/
 import Convex.SA
 import Convex.TowerConstruction
 import Convex.TowerThm
+
+/-!
+# Towers are super-fast approximable
+
+`convex-ISP-05.tex`, §5.4: Proposition 5.5 (`prop:tower-SA`): the limit operator of a tower with
+(T6) is super-fast approximable by nilpotents, with $`N_n = \widehat t_n`, $`M = 1`,
+$`\ell_n = n d_n^2`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace

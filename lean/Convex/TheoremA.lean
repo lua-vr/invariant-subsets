@@ -1,8 +1,11 @@
-/-
+import Convex.HalfBounded
+
+/-!
+# Theorem A
+
 §3.c of `convex-ISP-05.tex`: Corollary 3.6 (`cor:hull`) and the proof of Theorem A (`thm:A`).
 Corollaries 3.9–3.10 are in `Convex/Translates.lean`, Theorem 3.11 in `Convex/Additive.lean`.
 -/
-import Convex.HalfBounded
 
 open Set Filter Topology Metric
 open scoped ComplexConjugate NNReal ENNReal Pointwise
@@ -21,7 +24,7 @@ section Generic
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]
 
-/-- The closed linear span `E` of the orbit of `x`. -/
+/-- The closed linear span $`E` of the orbit of $`x`. -/
 abbrev orbitSpan (A : X →L[𝕜] X) (x : X) : Submodule 𝕜 X :=
   (Submodule.span 𝕜 (orbit A x)).topologicalClosure
 
@@ -286,7 +289,8 @@ universe u in
 /-- Let $`A` be an operator on a Banach space $`X` over $`\mathbb{F} = \mathbb{R}` or $`\mathbb{C}`
 such that $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset`. Assume that
 
-* $`(\mathrm{A}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then $`\sigma(A) \cap [1,\infty) = \emptyset`;
+* $`(\mathrm{A}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then
+  $`\sigma(A) \cap [1,\infty) = \emptyset`;
 * $`(\mathrm{A}_\mathbb{C})`: if $`\mathbb{F} = \mathbb{C}`, then $`\sigma(A)^{-1} \subset K` for a
   compact set $`K \subset \mathbb{D}` such that $`K \cap \widetilde K = \emptyset` and
   $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
@@ -312,7 +316,7 @@ theorem theoremA :
     fun A hD hA => ⟨theoremA_real_a A hD hA, theoremA_real_a_cyclic A hD hA,
       theoremA_real_b A hD hA⟩⟩
 
-/-! ### Corollary 3.8: the operator-norm version -/
+/-! ## Corollary 3.8: the operator-norm version -/
 
 section LeftMul
 
@@ -355,7 +359,7 @@ namespace Cx
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- `toCLM` as a continuous real-linear map. -/
+/-- {name}`toCLM` as a continuous real-linear map. -/
 def toCLMₗ : Cx X →L[ℝ] (ℂ →L[ℝ] X) :=
   LinearMap.mkContinuous
     { toFun := toCLM
@@ -363,7 +367,7 @@ def toCLMₗ : Cx X →L[ℝ] (ℂ →L[ℝ] X) :=
       map_smul' := fun t L => by ext w; simp }
     1 (fun L => by rw [one_mul]; exact le_rfl)
 
-/-- `ofCLM` as a continuous real-linear map. -/
+/-- {name}`ofCLM` as a continuous real-linear map. -/
 def ofCLMₗ : (ℂ →L[ℝ] X) →L[ℝ] Cx X :=
   LinearMap.mkContinuous
     { toFun := ofCLM
@@ -521,7 +525,7 @@ theorem norm_hull :
             closure (range (Polynomial.aeval (R := ℝ) A))) :=
   ⟨fun A h0 K hK => norm_hull_complex A h0 K hK, fun A h0 hP => norm_hull_real A h0 hP⟩
 
-/-! ### A convex Stone–Weierstrass theorem -/
+/-! ## A convex Stone–Weierstrass theorem -/
 
 /-- A real point $`\mu = a + ib` lies outside $`\sigma(A)` as soon as
 $`(A - a)^2 + b^2` is invertible, since
@@ -603,7 +607,7 @@ theorem convex_stone_weierstrass (K₀ : Set ℝ) [CompactSpace K₀] (hK : K₀
     using hcl
 
 
-/-! ### Remark 3.7: the connectedness condition -/
+/-! ## Remark 3.7: the connectedness condition -/
 
 section Connectedness
 

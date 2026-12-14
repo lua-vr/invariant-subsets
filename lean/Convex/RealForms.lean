@@ -1,17 +1,21 @@
-/-
+import Convex.Weak
+
+/-!
+# Real structures
+
 `convex-ISP-05.tex`, §6.a: Proposition 6.2 (`prop:real-forms`, "Real structures").
 
-Encoding of real structures. A complex Hilbert space of the form `H = H_ℝ ⊕ iH_ℝ` (§1.b) is given by
-a real subspace `HR : Submodule ℝ H` with `IsRealStr HR`: the inner product is real on `HR`, and
-every vector is `x + i y` with `x, y ∈ HR`. (Then `‖x + iy‖² = ‖x‖² + ‖y‖²`, the decomposition is
-unique, `HR` is closed, and `H` is the Hilbert space complexification of `HR`. This is the same
-predicate as `IsRealForm` of `Convex/TowerReal.lean`; see `Convex/WeakTower.lean`.) No conjugation
-is used. "`B` maps `H_ℝ` into itself" is `∀ x ∈ HR, B x ∈ HR`, and `dim H_ℝ ≥ 2` is
+Encoding of real structures. A complex Hilbert space of the form
+$`H = H_{\mathbb R} \oplus iH_{\mathbb R}` (§1.b) is given by a real subspace `HR : Submodule ℝ H`
+with `IsRealStr HR`: the inner product is real on `HR`, and every vector is $`x + i y` with
+`x, y ∈ HR`. (Then $`\|x + iy\|^2 = \|x\|^2 + \|y\|^2`, the decomposition is unique, `HR` is closed,
+and $`H` is the Hilbert space complexification of `HR`. This is the same predicate as `IsRealForm`
+of `Convex/TowerReal.lean`; see `Convex/WeakTower.lean`.) No conjugation is used. "$`B` maps
+$`H_{\mathbb R}` into itself" is `∀ x ∈ HR, B x ∈ HR`, and $`\dim H_{\mathbb R} \ge 2` is
 `2 ≤ Module.rank ℝ HR`.
 
-The paper's `⟨u, y⟩` (linear in `u`) is Mathlib's `⟪y, u⟫_ℂ`.
+The paper's $`\langle u, y\rangle` (linear in $`u`) is Mathlib's $`\langle y, u\rangle_{\mathbb C}`.
 -/
-import Convex.Weak
 
 open Set Filter Topology
 open scoped InnerProductSpace ComplexConjugate
@@ -25,8 +29,8 @@ section RealIP
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpace ℝ H]
   [IsScalarTower ℝ ℂ H]
 
-/-- The real inner product `Re ⟨x, y⟩` on `H_rl`, built on the given real normed space structure
-of `H` (so that no instance diamond arises). -/
+/-- The real inner product $`\operatorname{Re} \langle x, y\rangle` on $`H_{\mathrm{rl}}`, built on
+the given real normed space structure of $`H` (so that no instance diamond arises). -/
 @[reducible] def realIP : InnerProductSpace ℝ H where
   inner x y := (⟪x, y⟫_ℂ).re
   norm_sq_eq_re_inner x := by
@@ -46,7 +50,7 @@ section Abstract
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- Equality in the Cauchy–Schwarz inequality: `p`, `q` are linearly dependent. -/
+/-- Equality in the Cauchy–Schwarz inequality: $`p`, $`q` are linearly dependent. -/
 lemma exists_smul_of_gram_eq_zero (p q : V) (h : ‖p‖ ^ 2 * ‖q‖ ^ 2 = ⟪p, q⟫_ℝ ^ 2) :
     p = 0 ∨ ∃ t : ℝ, q = t • p := by
   by_cases hp : p = 0
@@ -76,9 +80,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpa
 product is real on the real subspace $`H_\mathbb{R}`, and every vector is $`x + iy` with
 $`x, y \in H_\mathbb{R}`. -/
 structure IsRealStr (HR : Submodule ℝ H) : Prop where
-  /-- the inner product is real on `H_ℝ` -/
+  /-- the inner product is real on $`H_{\mathbb R}` -/
   inner_im : ∀ x ∈ HR, ∀ y ∈ HR, (⟪x, y⟫_ℂ).im = 0
-  /-- every vector is `x + iy` with `x, y ∈ H_ℝ` -/
+  /-- every vector is $`x + iy` with $`x, y \in H_{\mathbb R}` -/
   exists_decomp : ∀ z : H, ∃ x ∈ HR, ∃ y ∈ HR, z = x + Complex.I • y
 
 /-- The set $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` of Proposition 6.2. -/
@@ -96,9 +100,12 @@ of Proposition 6.2. -/
 def threeHalfSpaces (a b : H) : Set H := ⋂ j, halfSpace (threeVecs a b j) 0
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- For `v = p + iq` and `a, b ∈ H_ℝ`, write `X = ⟨p,a⟩ = Re ⟨v,a⟩`, `Y = ⟨q,b⟩ = Im ⟨v,b⟩`,
-`U = ⟨p,b⟩ = Re ⟨v,b⟩`, `V = ⟨q,a⟩ = Im ⟨v,a⟩` and `Z = (U + V)/2`. The three half-spaces are
-`X - Z > 0`, `Y - Z > 0` and `Z > 0`. -/
+/-- For $`v = p + iq` and $`a, b \in H_{\mathbb R}`, write
+$`X = \langle p,a\rangle = \operatorname{Re} \langle v,a\rangle`,
+$`Y = \langle q,b\rangle = \operatorname{Im} \langle v,b\rangle`,
+$`U = \langle p,b\rangle = \operatorname{Re} \langle v,b\rangle`,
+$`V = \langle q,a\rangle = \operatorname{Im} \langle v,a\rangle` and $`Z = (U + V)/2`. The three
+half-spaces are $`X - Z > 0`, $`Y - Z > 0` and $`Z > 0`. -/
 lemma mem_threeHalfSpaces {a b v : H} : v ∈ threeHalfSpaces a b ↔
     ((⟪b, v⟫_ℂ).re + (⟪a, v⟫_ℂ).im) / 2 < (⟪a, v⟫_ℂ).re ∧
       ((⟪b, v⟫_ℂ).re + (⟪a, v⟫_ℂ).im) / 2 < (⟪b, v⟫_ℂ).im ∧
@@ -108,7 +115,8 @@ lemma mem_threeHalfSpaces {a b v : H} : v ∈ threeHalfSpaces a b ↔
   constructor <;> rintro ⟨h1, h2, h3⟩ <;> refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- A half-space `{Re ⟨u, y⟩ > c}` with `c ≥ 0` which contains a point has `y ≠ 0`. -/
+/-- A half-space $`\{\operatorname{Re} \langle u, y\rangle > c\}` with $`c \ge 0` which contains a
+point has $`y \ne 0`. -/
 lemma ne_zero_of_mem_halfSpace {y u : H} {c : ℝ} (hu : u ∈ halfSpace y c) (hc : 0 ≤ c) :
     y ≠ 0 := by
   rintro rfl
@@ -134,8 +142,11 @@ theorem realCone_invariant (B : H →L[ℂ] H) (hB : ∀ x ∈ HR, B x ∈ HR) (
   simp [smul_smul, mul_comm]
 
 omit [NormedSpace ℝ H] [IsScalarTower ℝ ℂ H] in
-/-- The weakly continuous function `v ↦ ⟨q,b⟩⟨p,b'⟩ - ⟨p,b⟩⟨q,b'⟩` (with `v = p + i q`) of the proof
-of Proposition 6.2, written with `⟨p,b⟩ = Re ⟨v,b⟩` and `⟨q,b⟩ = Im ⟨v,b⟩`. -/
+/-- The weakly continuous function
+$`v \mapsto \langle q,b\rangle\langle p,b'\rangle - \langle p,b\rangle\langle q,b'\rangle` (with
+$`v = p + i q`) of the proof of Proposition 6.2, written with
+$`\langle p,b\rangle = \operatorname{Re} \langle v,b\rangle` and
+$`\langle q,b\rangle = \operatorname{Im} \langle v,b\rangle`. -/
 def minor (b b' v : H) : ℝ :=
   (⟪b, v⟫_ℂ).im * (⟪b', v⟫_ℂ).re - (⟪b, v⟫_ℂ).re * (⟪b', v⟫_ℂ).im
 
@@ -237,7 +248,7 @@ theorem realCone_disjoint_threeHalfSpaces (h : IsRealStr HR) {a b : H} (ha : a �
   nlinarith [mul_pos (sub_pos.2 h1) (sub_pos.2 h2), mul_pos h3 (sub_pos.2 h1),
     mul_pos h3 (sub_pos.2 h2), sq_nonneg (c.re * s - c.im * r)]
 
-/-- If `dim H_ℝ ≥ 2`, there are orthonormal `a, a' ∈ H_ℝ`. -/
+/-- If $`\dim H_{\mathbb R} \ge 2`, there are orthonormal $`a, a' \in H_{\mathbb R}`. -/
 lemma IsRealStr.exists_orthonormal (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) :
     ∃ a ∈ HR, ∃ a' ∈ HR, ‖a‖ = 1 ∧ ‖a'‖ = 1 ∧ ⟪a, a'⟫_ℂ = 0 := by
   have hnot : ¬Module.rank ℝ HR ≤ 1 := fun h1 => by
@@ -268,7 +279,7 @@ lemma IsRealStr.exists_orthonormal (h : IsRealStr HR) (hdim : 2 ≤ Module.rank 
       inner_smul_left, inner_smul_right, hxz]
     simp
 
-/-- If `dim_ℂ H ≥ 2` then `dim_ℝ H_ℝ ≥ 2`. -/
+/-- If $`\dim_{\mathbb C} H \ge 2` then $`\dim_{\mathbb R} H_{\mathbb R} \ge 2`. -/
 lemma IsRealStr.two_le_rank (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℂ H) :
     2 ≤ Module.rank ℝ HR := by
   have hnot : ¬Module.rank ℝ HR ≤ 1 := by

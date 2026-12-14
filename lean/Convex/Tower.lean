@@ -1,29 +1,38 @@
-/-
-`convex-ISP-05.tex`, §5 "Towers with super-decay", first part: blocks and slots (§5.1), Definition 5.1
-(`def:tower`, axioms (T1)–(T4), (T5)), the limit space, amplifications, the limit operator and the
-estimates (5.1) (`eq:T-tail`).
-
-Dictionary with `lean/Minimal/` (the Lean development of the coupled-block construction):
-
-* block `(K, t)` of size `d`          : `IspMinimal.IsBlock t d` (cyclic vector with annihilator `X ^ d`);
-* `I(t)`, `I₁(t)`                     : `IspMinimal.Alg2 t`, `IspMinimal.I1 t`;
-* `K^D`                               : `IspMinimal.Pw (D - 1) K` (`Pw m K` has `m + 1` slots);
-* `A ⊗ I_D`, `V_±`, `ι`               : `IspMinimal.lift`, `Vminus`, `Vplus`, `Vmap`;
-* `A₋ ⊕ 0 ⊕ ⋯ ⊕ 0 ⊕ A₊`               : `IspMinimal.sepOp m A₊ A₋` (note the order of the arguments);
-* `L(t)`                              : `ConvexISP.L t` below, the paper's supremum of `Σ j|a_j|`.  `Minimal/` uses
-  instead *some* bound `Lconst t` (a choice) of `Σ (i+1)|c_i|`, `q_A = z² Σ c_i z^i`; `L_le_two_Lconst` and
-  `coeffBound_L` compare the two;
-* tower                               : `ConvexISP.Tower` below is Definition 5.1 literally, with `K_n = K_{n-1}^{D_n}`
-  expressed by an isometric isomorphism `slots`.  `IspMinimal.Tower` is a different record: it keeps only
-  consequences of (T1)–(T3) and has the bookkeeping of the construction as fields (`τ_0 = µ_0 = 1`,
-  `γ_{n+1} = 24 L_n τ_{n+1} ≤ 2^{-n-3} min(µ_0..µ_n)`, `‖T_n‖ + τ_{n+1} ≤ 1`), which do not follow from (T1)–(T4).
-
-The limit space is any complete `H` with isometries `J n : K_n → H` compatible with `ι` and of dense union
-(`IspMinimal.IsEmbed P.ι J`); `IspMinimal.exists_embed` provides one on `ℓ²(ℕ, ℂ)`.
--/
 import Minimal.Main
 import Mathlib
 import VersoBlueprint
+
+/-!
+# Towers with super-decay
+
+`convex-ISP-05.tex`, §5 "Towers with super-decay", first part: blocks and slots (§5.1), Definition
+5.1 (`def:tower`, axioms (T1)–(T4), (T5)), the limit space, amplifications, the limit operator and
+the estimates (5.1) (`eq:T-tail`).
+
+Dictionary with `lean/Minimal/` (the Lean development of the coupled-block construction):
+
+* block $`(K, t)` of size $`d`: `IspMinimal.IsBlock t d` (cyclic vector with annihilator `X ^ d`);
+* $`I(t)`, $`I_1(t)`: `IspMinimal.Alg2 t`, `IspMinimal.I1 t`;
+* $`K^D`: `IspMinimal.Pw (D - 1) K` (`Pw m K` has $`m + 1` slots);
+* $`A \otimes I_D`, $`V_\pm`, $`\iota`: {name}`IspMinimal.lift`,
+  {name (full := IspMinimal.Vminus)}`Vminus`, {name (full := IspMinimal.Vplus)}`Vplus`,
+  {name (full := IspMinimal.Vmap)}`Vmap`;
+* $`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+`: `IspMinimal.sepOp m A₊ A₋` (note the order of
+  the arguments);
+* $`L(t)`: `ConvexISP.L t` below, the paper's supremum of $`\sum j|a_j|`.  `Minimal/` uses
+  instead _some_ bound `Lconst t` (a choice) of $`\sum (i+1)|c_i|`, $`q_A = z^2 \sum c_i z^i`;
+  `L_le_two_Lconst` and `coeffBound_L` compare the two;
+* tower: `ConvexISP.Tower` below is Definition 5.1 literally, with $`K_n = K_{n-1}^{D_n}`
+  expressed by an isometric isomorphism `slots`. {name}`IspMinimal.Tower` is a different record: it
+  keeps only consequences of (T1)–(T3) and has the bookkeeping of the construction as fields
+  ($`\tau_0 = \mu_0 = 1`,
+  $`\gamma_{n+1} = 24 L_n \tau_{n+1} \le 2^{-n-3} \min(\mu_0, \dots, \mu_n)`,
+  $`\|T_n\| + \tau_{n+1} \le 1`), which do not follow from (T1)–(T4).
+
+The limit space is any complete $`H` with isometries `J n : K_n → H` compatible with $`\iota` and of
+dense union (`IspMinimal.IsEmbed P.ι J`); {name}`IspMinimal.exists_embed` provides one on
+$`\ell^2(\mathbb N, \mathbb C)`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -34,7 +43,7 @@ namespace ConvexISP
 
 open IspMinimal
 
-/-! ### Blocks and slots (§5.1) -/
+/-! ## Blocks and slots (§5.1) -/
 
 section Block
 
@@ -119,60 +128,60 @@ theorem slotLift_slotι (e : K' ≃ₗᵢ[ℂ] Pw m K) (A : K →L[ℂ] K) (v : 
 
 end Slots
 
-/-! ### Towers (Definition 5.1) -/
+/-! ## Towers (Definition 5.1) -/
 
 /-- A tower consists of blocks $`(K_n, t_n)`, $`n \ge 0`, with $`\|t_n\| \le 1`, of integers
 $`D_n \ge 3` with $`K_n = K_{n-1}^{D_n}` for $`n \ge 1`, and of positive numbers
 $`\tau_n, \mu_n, \Gamma_n`, $`n \ge 1`, such that for every $`n \ge 1`:
 (T1) Near: $`\|t_n - t_{n-1} \otimes I_{D_n}\| \le \tau_n`, and $`\tau_{n+1} \le \tau_n/2`;
 (T2) Reach: if $`v, w \in K_n` satisfy $`\|v\|, \|w\| \le 2` and
-$`\|V_n^- v\|, \|V_n^+ w\| \ge 1/2`, then $`\operatorname{Re}\langle Av, w\rangle \ge \mu_n` for some
-$`A \in \mathcal{I}_1(t_n)`;
-(T3) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t_{n-1})` there is $`A \in \mathcal{I}_1(t_n)` with
-$`\|A - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le \Gamma_n`;
-(T4) Schedule: $`2L(t_n)\tau_{n+1} \le \Gamma_{n+1}` and $`\sum_{m>n}\Gamma_m \le \mu_n/4`.
+$`\|V_n^- v\|, \|V_n^+ w\| \ge 1/2`, then $`\operatorname{Re}\langle Av, w\rangle \ge \mu_n` for
+some $`A \in \mathcal{I}_1(t_n)`; (T3) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t_{n-1})` there
+is $`A \in \mathcal{I}_1(t_n)` with
+$`\|A - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le \Gamma_n`; (T4) Schedule:
+$`2L(t_n)\tau_{n+1} \le \Gamma_{n+1}` and $`\sum_{m>n}\Gamma_m \le \mu_n/4`.
 
 The identification $`K_n = K_{n-1}^{D_n}` is the field `slots (n - 1)`; the values `D 0`, `τ 0`,
-`μ 0`, `Γ 0` are not used, and the conditions for $`n \ge 1` are written with `n + 1`. -/
+`μ 0`, `Γ 0` are not used, and the conditions for $`n \ge 1` are written with $`n + 1`. -/
 @[blueprint "def:tower"]
 structure Tower where
-  /-- the spaces `K_n` -/
+  /-- the spaces $`K_n` -/
   K : ℕ → Type
-  /-- the norm of `K_n` -/
+  /-- the norm of $`K_n` -/
   [nacg : ∀ n, NormedAddCommGroup (K n)]
-  /-- the inner product of `K_n` -/
+  /-- the inner product of $`K_n` -/
   [ips : ∀ n, InnerProductSpace ℂ (K n)]
-  /-- `K_n` is finite-dimensional -/
+  /-- $`K_n` is finite-dimensional -/
   [fd : ∀ n, FiniteDimensional ℂ (K n)]
-  /-- the operators `t_n` -/
+  /-- the operators $`t_n` -/
   t : ∀ n, K n →L[ℂ] K n
-  /-- `(K_n, t_n)` is a block (of size `d_n = dim K_n`) -/
+  /-- $`(K_n, t_n)` is a block (of size $`d_n = \dim K_n`) -/
   block : ∀ n, IsBlock (t n) (finrank ℂ (K n))
-  /-- `dim K_0 ≥ 1` -/
+  /-- $`\dim K_0 \ge 1` -/
   dim_pos : 1 ≤ finrank ℂ (K 0)
-  /-- `‖t_n‖ ≤ 1` -/
+  /-- $`\|t_n\| \le 1` -/
   norm_t : ∀ n, ‖t n‖ ≤ 1
-  /-- the integers `D_n`, `n ≥ 1` -/
+  /-- the integers $`D_n`, $`n \ge 1` -/
   D : ℕ → ℕ
-  /-- `D_n ≥ 3` -/
+  /-- $`D_n \ge 3` -/
   three_le_D : ∀ n, 3 ≤ D (n + 1)
-  /-- `K_{n+1} = K_n^{D_{n+1}}` -/
+  /-- $`K_{n+1} = K_n^{D_{n+1}}` -/
   slots : ∀ n, K (n + 1) ≃ₗᵢ[ℂ] Pw (D (n + 1) - 1) (K n)
-  /-- the perturbation bounds `τ_n` -/
+  /-- the perturbation bounds $`\tau_n` -/
   τ : ℕ → ℝ
-  /-- the Reach constants `μ_n` -/
+  /-- the Reach constants $`\mu_n` -/
   μ : ℕ → ℝ
-  /-- the Split errors `Γ_n` -/
+  /-- the Split errors $`\Gamma_n` -/
   Γ : ℕ → ℝ
-  /-- `τ_n > 0` -/
+  /-- $`\tau_n > 0` -/
   τ_pos : ∀ n, 0 < τ (n + 1)
-  /-- `μ_n > 0` -/
+  /-- $`\mu_n > 0` -/
   μ_pos : ∀ n, 0 < μ (n + 1)
-  /-- `Γ_n > 0` -/
+  /-- $`\Gamma_n > 0` -/
   Γ_pos : ∀ n, 0 < Γ (n + 1)
-  /-- (T1) Near, first half: `‖t_n − t_{n-1} ⊗ I_{D_n}‖ ≤ τ_n` -/
+  /-- (T1) Near, first half: $`\|t_n - t_{n-1} \otimes I_{D_n}\| \le \tau_n` -/
   near : ∀ n, ‖t (n + 1) - slotLift (slots n) (t n)‖ ≤ τ (n + 1)
-  /-- (T1) Near, second half: `τ_{n+1} ≤ τ_n/2` (`n ≥ 1`) -/
+  /-- (T1) Near, second half: $`\tau_{n+1} \le \tau_n/2` ($`n \ge 1`) -/
   τ_half : ∀ n, τ (n + 2) ≤ τ (n + 1) / 2
   /-- (T2) Reach -/
   reach : ∀ n (v w : K (n + 1)), ‖v‖ ≤ 2 → ‖w‖ ≤ 2 → 1 / 2 ≤ ‖slotVm (slots n) v‖ →
@@ -180,10 +189,10 @@ structure Tower where
   /-- (T3) Split -/
   split : ∀ n, ∀ Am ∈ I1 (t n), ∀ Ap ∈ I1 (t n),
     ∃ A ∈ I1 (t (n + 1)), ‖A - slotSep (slots n) Am Ap‖ ≤ Γ (n + 1)
-  /-- (T4) Schedule, first half: `2 L(t_n) τ_{n+1} ≤ Γ_{n+1}` (`n ≥ 1`) -/
+  /-- (T4) Schedule, first half: $`2 L(t_n) \tau_{n+1} \le \Gamma_{n+1}` ($`n \ge 1`) -/
   schedule : ∀ n, 2 * L (t (n + 1)) * τ (n + 2) ≤ Γ (n + 2)
-  /-- (T4) Schedule, second half: `Σ_{m>n} Γ_m ≤ µ_n/4` (`n ≥ 1`), as a bound for all partial sums of the
-  series of positive terms -/
+  /-- (T4) Schedule, second half: $`\sum_{m>n} \Gamma_m \le \mu_n/4` ($`n \ge 1`), as a bound for all
+  partial sums of the series of positive terms -/
   sum_Γ : ∀ n k, ∑ j ∈ Finset.range k, Γ (n + 2 + j) ≤ μ (n + 1) / 4
 
 attribute [instance] Tower.nacg Tower.ips Tower.fd
@@ -194,7 +203,7 @@ variable (P : Tower)
 
 instance (n : ℕ) : CompleteSpace (P.K n) := FiniteDimensional.completeSpace ℂ _
 
-/-- `d_n = dim K_n`. -/
+/-- $`d_n = \dim K_n`. -/
 def d (n : ℕ) : ℕ := finrank ℂ (P.K n)
 
 /-- (T5) Decay: the tower is fast if $`2d_n\tau_{n+1} \le 2^{-nd_n}` for every $`n \ge 0`, where
@@ -204,12 +213,12 @@ def T5 : Prop := ∀ n, 2 * (P.d n : ℝ) * P.τ (n + 1) ≤ (2 : ℝ)⁻¹ ^ (n
 /-- (T6) Super-decay: $`\tau_{n+1} \le \exp(-2n\,d_n^2)` for every $`n \ge 1`. -/
 def T6 : Prop := ∀ n, 1 ≤ n → P.τ (n + 1) ≤ Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))
 
-/-- `A ↦ A ⊗ I_{D_{n+1}}`, from `B(K_n)` to `B(K_{n+1})`. -/
+/-- $`A \mapsto A \otimes I_{D_{n+1}}`, from $`B(K_n)` to $`B(K_{n+1})`. -/
 def amp1 (n : ℕ) (A : P.K n →L[ℂ] P.K n) : P.K (n + 1) →L[ℂ] P.K (n + 1) := slotLift (P.slots n) A
 
 theorem one_le_Dpred (n : ℕ) : 1 ≤ P.D (n + 1) - 1 := by have := P.three_le_D n; omega
 
-/-- The isometry `ι : K_n → K_{n+1}` of the slots of `K_{n+1}`. -/
+/-- The isometry $`\iota : K_n \to K_{n+1}` of the slots of $`K_{n+1}`. -/
 def ι (n : ℕ) : P.K n →ₗᵢ[ℂ] P.K (n + 1) :=
   ⟨(slotι (P.slots n)).toLinearMap, fun v => by
     change ‖(P.slots n).symm (Vmap _ _ v)‖ = ‖v‖
@@ -217,10 +226,10 @@ def ι (n : ℕ) : P.K n →ₗᵢ[ℂ] P.K (n + 1) :=
 
 theorem ι_apply (n : ℕ) (v : P.K n) : P.ι n v = (P.slots n).symm (Vmap _ _ v) := rfl
 
-/-- `V_{n+1}^- : K_{n+1} → K_n`. -/
+/-- $`V_{n+1}^- : K_{n+1} \to K_n`. -/
 def Vm (n : ℕ) : P.K (n + 1) →L[ℂ] P.K n := slotVm (P.slots n)
 
-/-- `V_{n+1}^+ : K_{n+1} → K_n`. -/
+/-- $`V_{n+1}^+ : K_{n+1} \to K_n`. -/
 def Vp (n : ℕ) : P.K (n + 1) →L[ℂ] P.K n := slotVp (P.slots n)
 
 theorem amp1_ι (n : ℕ) (A : P.K n →L[ℂ] P.K n) (v : P.K n) :
@@ -254,7 +263,7 @@ theorem three_pow_le_d (n : ℕ) : 3 ^ n ≤ P.d n := by
     rw [d_succ, pow_succ]
     exact Nat.mul_le_mul ih (P.three_le_D n)
 
-/-- `τ_{n+1+k} ≤ τ_{n+1} / 2^k`. -/
+/-- $`\tau_{n+1+k} \le \tau_{n+1} / 2^k`. -/
 theorem τ_le (n k : ℕ) : P.τ (n + 1 + k) ≤ P.τ (n + 1) * (1 / 2) ^ k := by
   induction k with
   | zero => simp
@@ -264,10 +273,10 @@ theorem τ_le (n k : ℕ) : P.τ (n + 1 + k) ≤ P.τ (n + 1) * (1 / 2) ^ k := b
     rw [show n + 1 + k = n + k + 1 by ring] at ih
     linarith
 
-/-! ### Amplification to the higher levels -/
+/-! ## Amplification to the higher levels -/
 
-/-- For `A ∈ B(K_n)`, the operator `A ⊗ I_{D_{n+1}} ⊗ ⋯ ⊗ I_{D_m}` on `K_m`, `m ≥ n` (and `0` for
-`m < n`). -/
+/-- For $`A \in B(K_n)`, the operator $`A \otimes I_{D_{n+1}} \otimes \cdots \otimes I_{D_m}` on
+$`K_m`, $`m \ge n` (and $`0` for $`m < n`). -/
 def ampSeq (n : ℕ) (A : P.K n →L[ℂ] P.K n) : ∀ m, P.K m →L[ℂ] P.K m
   | 0 => if h : n = 0 then h ▸ A else 0
   | m + 1 => if h : n = m + 1 then h ▸ A else if n ≤ m then P.amp1 m (ampSeq n A m) else 0
@@ -311,39 +320,39 @@ theorem norm_ampSeq_le (n : ℕ) (A : P.K n →L[ℂ] P.K n) {m : ℕ} (h : n �
   | base => simp [ampSeq_self]
   | succ m hm ih => rw [ampSeq_succ _ _ _ hm]; exact (norm_slotLift_le _ _).trans ih
 
-/-- `\widehat{A ⊗ I_{D_{n+1}}} = \widehat A` at the finite levels. -/
+/-- $`\widehat{A \otimes I_{D_{n+1}}} = \widehat A` at the finite levels. -/
 theorem ampSeq_amp1 (n : ℕ) (A : P.K n →L[ℂ] P.K n) {m : ℕ} (h : n + 1 ≤ m) :
     P.ampSeq (n + 1) (P.amp1 n A) m = P.ampSeq n A m := by
   induction m, h using Nat.le_induction with
   | base => rw [ampSeq_self, ampSeq_succ _ _ _ le_rfl, ampSeq_self]
   | succ m hm ih => rw [ampSeq_succ _ _ _ hm, ampSeq_succ _ _ _ (by omega), ih]
 
-/-- The amplifications are compatible with the inclusions `K_m ⊂ K_{m+1}`. -/
+/-- The amplifications are compatible with the inclusions $`K_m \subset K_{m+1}`. -/
 theorem ampSeq_ι (n : ℕ) (A : P.K n →L[ℂ] P.K n) {m : ℕ} (h : n ≤ m) (v : P.K m) :
     P.ampSeq n A (m + 1) (P.ι m v) = P.ι m (P.ampSeq n A m v) := by
   rw [ampSeq_succ _ _ _ h, amp1_ι]
 
-/-! ### The limit space, amplifications and the limit operator -/
+/-! ## The limit space, amplifications and the limit operator -/
 
 section Limit
 
 variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
-/-- A limit space exists: compatible isometries `J n : K_n → ℓ²(ℕ, ℂ)` with dense union
-(`IspMinimal.exists_embed`). -/
+/-- A limit space exists: compatible isometries $`J n : K_n \to \ell^2(\mathbb N, \mathbb C)` with
+dense union ({name}`IspMinimal.exists_embed`). -/
 theorem exists_limitSpace : ∃ J : ∀ n, P.K n →ₗᵢ[ℂ] ℓ2, IsEmbed P.ι J :=
   exists_embed P.K P.ι P.d_lt
 
 include hJ
 
-/-- The union of the levels `K_m`, `m ≥ n`, is dense in the limit space. -/
+/-- The union of the levels $`K_m`, $`m \ge n`, is dense in the limit space. -/
 theorem dense_levels (n : ℕ) (x : H) {δ : ℝ} (hδ : 0 < δ) :
     ∃ m, n ≤ m ∧ ∃ v : P.K m, ‖x - J m v‖ ≤ δ := by
   obtain ⟨N, hN⟩ := hJ.dense x δ hδ
   exact ⟨max N n, le_max_right _ _, hN _ (le_max_left _ _)⟩
 
-/-- Two operators on the limit space which agree on the levels `K_m`, `m ≥ n`, are equal. -/
+/-- Two operators on the limit space which agree on the levels $`K_m`, $`m \ge n`, are equal. -/
 theorem ext_levels (n : ℕ) (A B : H →L[ℂ] H)
     (h : ∀ m, n ≤ m → ∀ v : P.K m, A (J m v) = B (J m v)) : A = B := by
   ext x
@@ -429,7 +438,7 @@ theorem exists_hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
 /-- The amplification $`\widehat A \in \mathcal{B}(H)` of $`A \in \mathcal{B}(K_n)`. -/
 def hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) : H →L[ℂ] H := Classical.choose (P.exists_hat J hJ n A)
 
-/-- `‖\widehat A‖ ≤ ‖A‖` (the paper states equality; only `≤` is used). -/
+/-- $`\|\widehat A\| \le \|A\|` (the paper states equality; only $`\le` is used). -/
 theorem norm_hat_le (n : ℕ) (A : P.K n →L[ℂ] P.K n) : ‖P.hat J hJ n A‖ ≤ ‖A‖ :=
   (Classical.choose_spec (P.exists_hat J hJ n A)).1
 
@@ -471,7 +480,8 @@ theorem hat_amp1 (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
   refine P.ext_levels J hJ (n + 1) _ _ fun m hm v => ?_
   rw [hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ (by omega), P.ampSeq_amp1 n A hm]
 
-/-- $`\|\widehat t_{n+1} - \widehat t_n\| = \|t_{n+1} - t_n \otimes I_{D_{n+1}}\| \le \tau_{n+1}`, by (T1). -/
+/-- $`\|\widehat t_{n+1} - \widehat t_n\| = \|t_{n+1} - t_n \otimes I_{D_{n+1}}\| \le \tau_{n+1}`,
+by (T1). -/
 theorem norm_hat_succ_sub_le (n : ℕ) :
     ‖P.hat J hJ (n + 1) (P.t (n + 1)) - P.hat J hJ n (P.t n)‖ ≤ P.τ (n + 1) := by
   rw [← P.hat_amp1 J hJ n (P.t n), ← hat_sub]
@@ -499,19 +509,19 @@ theorem tendsto_limitOp :
     Tendsto (fun n => P.hat J hJ n (P.t n)) atTop (𝓝 (P.limitOp J hJ)) :=
   (P.cauchySeq_hat J hJ).tendsto_limUnder
 
-/-- (5.1) (`eq:T-tail`), second part: `‖\widehat t_n‖ ≤ 1`. -/
+/-- (5.1) (`eq:T-tail`), second part: $`\|\widehat t_n\| \le 1`. -/
 theorem norm_hat_t_le (n : ℕ) : ‖P.hat J hJ n (P.t n)‖ ≤ 1 :=
   (P.norm_hat_le J hJ _ _).trans (P.norm_t n)
 
-/-- (5.1) (`eq:T-tail`), first part: `‖T‖ ≤ 1`. -/
+/-- (5.1) (`eq:T-tail`), first part: $`\|T\| \le 1`. -/
 theorem norm_limitOp_le : ‖P.limitOp J hJ‖ ≤ 1 :=
   le_of_tendsto' (P.tendsto_limitOp J hJ).norm fun n => P.norm_hat_t_le J hJ n
 
-/-- (5.1) (`eq:T-tail`), third part: `\widehat t_n^{d_n} = 0`. -/
+/-- (5.1) (`eq:T-tail`), third part: $`\widehat t_n^{d_n} = 0`. -/
 theorem hat_t_pow (n : ℕ) : P.hat J hJ n (P.t n) ^ P.d n = 0 := by
   rw [← hat_pow, d, (P.block n).pow_eq_zero, hat_zero]
 
-/-- (5.1) (`eq:T-tail`), fourth part: `‖T − \widehat t_n‖ ≤ 2 τ_{n+1}` (`n ≥ 0`). -/
+/-- (5.1) (`eq:T-tail`), fourth part: $`\|T - \widehat t_n\| \le 2 \tau_{n+1}` ($`n \ge 0`). -/
 theorem norm_limitOp_sub_hat_le (n : ℕ) :
     ‖P.limitOp J hJ - P.hat J hJ n (P.t n)‖ ≤ 2 * P.τ (n + 1) := by
   have ht : Tendsto ((fun m => P.hat J hJ m (P.t m)) ∘ fun k => n + k) atTop

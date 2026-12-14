@@ -1,17 +1,21 @@
-/-
-§4 "The conversion step" of `overleaf/subset.tex`: the tapered grid of Proposition 4.1 (`prop:conversion`).
-
-`convGrid t e q ϑ τ Γ m γ c` is the grid of §2.b with `m + 1` rows of length `c`; row `0` has a copy
-head with scale `1` (the isometry `J = J_0` is given by the standard orthonormal basis of `K`); the rows
-`s = 1, …, m` have recursion heads of length `d` with polynomial `a_s = w_s q`, `w_s = (m - s)/(m - 1)`,
-and head scale `G_s = Γ ϑ^{s-1}`; all gap scales are `γ`; `ρ = (1 + τ)^{1/d}`, `l = max{1, deg q}`.
-
-`ConvPar` collects the standing assumptions on the parameters; the chain formulas (4.1) `eq:taper-row`
-are `convGrid_h_zero`, `convGrid_h_succ`, `convGrid_h_gap`.
--/
-
 import Subset.GridShifts
 import Subset.StepSpec
+
+/-!
+# The tapered grid
+
+§4 "The conversion step" of `overleaf/subset.tex`: the tapered grid of Proposition 4.1
+(`prop:conversion`).
+
+`convGrid t e q ϑ τ Γ m γ c` is the grid of §2.b with $`m + 1` rows of length $`c`; row $`0` has a
+copy head with scale $`1` (the isometry $`J = J_0` is given by the standard orthonormal basis of
+$`K`); the rows $`s = 1, \dots, m` have recursion heads of length $`d` with polynomial
+$`a_s = w_s q`, $`w_s = (m - s)/(m - 1)`, and head scale $`G_s = \Gamma \vartheta^{s-1}`; all gap
+scales are $`\gamma`; $`\rho = (1 + \tau)^{1/d}`, $`l = \max\{1, \deg q\}`.
+
+`ConvPar` collects the standing assumptions on the parameters; the chain formulas (4.1)
+`eq:taper-row` are `convGrid_h_zero`, `convGrid_h_succ`, `convGrid_h_gap`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -28,13 +32,13 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- The weight `w_s = (m - s)/(m - 1)` of row `s` of the tapered grid. -/
+/-- The weight $`w_s = (m - s)/(m - 1)` of row $`s` of the tapered grid. -/
 def convW (m s : ℕ) : ℝ := ((m : ℝ) - s) / ((m : ℝ) - 1)
 
-/-- The head scale `G_s = Γ ϑ^{s-1}` of row `s ≥ 1` of the tapered grid. -/
+/-- The head scale $`G_s = \Gamma \vartheta^{s-1}` of row $`s \ge 1` of the tapered grid. -/
 def convG (Γ ϑ : ℝ) (s : ℕ) : ℝ := Γ * ϑ ^ (s - 1)
 
-/-- `l = max{1, deg q}`. -/
+/-- $`l = \max\{1, \deg q\}`. -/
 def convL (q : ℂ[X]) : ℕ := max 1 q.natDegree
 
 /-- The tapered grid of Proposition 4.1 (`prop:conversion`). -/
@@ -67,7 +71,7 @@ theorem convW_le_one {m s : ℕ} (hm : 2 ≤ m) (hs : 1 ≤ s) : convW m s ≤ 1
   rw [convW, div_le_one (by linarith)]
   linarith
 
-/-- `w_{s+1} - w_s = -1/(m - 1)`. -/
+/-- $`w_{s+1} - w_s = -1/(m - 1)`. -/
 theorem convW_succ_sub {m : ℕ} (s : ℕ) : convW m (s + 1) - convW m s = -(1 / ((m : ℝ) - 1)) := by
   rw [convW, convW, Nat.cast_add, Nat.cast_one]
   ring
@@ -83,11 +87,11 @@ theorem convG_succ (Γ ϑ : ℝ) {s : ℕ} (hs : 1 ≤ s) : convG Γ ϑ (s + 1) 
 theorem convG_one (Γ ϑ : ℝ) : convG Γ ϑ 1 = Γ := by
   simp [convG]
 
-/-- `G_s ≥ Γ` for `ϑ ≥ 1`. -/
+/-- $`G_s \ge \Gamma` for $`\vartheta \ge 1`. -/
 theorem le_convG {Γ ϑ : ℝ} (hΓ : 0 ≤ Γ) (hϑ : 1 ≤ ϑ) (s : ℕ) : Γ ≤ convG Γ ϑ s :=
   le_mul_of_one_le_right hΓ (one_le_pow₀ hϑ)
 
-/-- `G_s ≤ G_m` for `s ≤ m`, `ϑ ≥ 1`. -/
+/-- $`G_s \le G_m` for $`s \le m`, $`\vartheta \ge 1`. -/
 theorem convG_mono {Γ ϑ : ℝ} (hΓ : 0 ≤ Γ) (hϑ : 1 ≤ ϑ) {s m : ℕ} (hs : s ≤ m) :
     convG Γ ϑ s ≤ convG Γ ϑ m :=
   mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hϑ (by omega)) hΓ
@@ -103,8 +107,8 @@ theorem psum_C_mul {E : Type*} [AddCommGroup E] [Module ℂ E] (l : ℕ) (w : �
     (f : ℕ → E) : psum l (C w * q) f = w • psum l q f := by
   simp only [psum, coeff_C_mul, Finset.smul_sum, smul_smul]
 
-/-- The standing assumptions on the parameters of the tapered grid: `(K, t, e)` is a block, `ϑ ≥ 1`,
-`0 < τ`, `0 < Γ`, `m ≥ 2`, `γ > 0`, `c > d + l`. -/
+/-- The standing assumptions on the parameters of the tapered grid: $`(K, t, e)` is a block,
+$`\vartheta \ge 1`, $`0 < \tau`, $`0 < \Gamma`, $`m \ge 2`, $`\gamma > 0`, $`c > d + l`. -/
 structure ConvPar (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (ϑ τ Γ : ℝ) (m : ℕ) (γ : ℝ) (c : ℕ) : Prop where
   block : IsBlock t e
   one_le_ϑ : 1 ≤ ϑ
@@ -176,12 +180,12 @@ theorem ConvPar.ρ_pos (P : ConvPar t e q ϑ τ Γ m γ c) : 0 < rho τ d :=
 theorem ConvPar.one_le_ρ (P : ConvPar t e q ϑ τ Γ m γ c) : 1 ≤ rho τ d :=
   (one_lt_rho P.τ_pos P.d_pos).le
 
-/-- (4.1) `eq:taper-row`, row `0`: `h_{0,i} = J t^i e` for `i < d`. -/
+/-- (4.1) `eq:taper-row`, row $`0`: $`h_{0,i} = J t^i e` for $`i < d`. -/
 theorem convGrid_h_zero {i : ℕ} (hi : i < d) : (𝔊).h 0 i = (𝔊).J 0 ((t ^ i) e) := by
   rw [(𝔊).h_copy (Nat.succ_pos m) convGrid_head_zero hi, Complex.ofReal_one, one_smul]
 
-/-- (4.1) `eq:taper-row`, rows `1 ≤ s ≤ m`:
-`h_{s,i} = w_s Σ_{j ≤ l} q_j h_{s-1,i+j} + G_s φ_{s,i}` for `i < d`. -/
+/-- (4.1) `eq:taper-row`, rows $`1 \le s \le m`:
+$`h_{s,i} = w_s \sum_{j \le l} q_j h_{s-1,i+j} + G_s \varphi_{s,i}` for $`i < d`. -/
 theorem convGrid_h_succ {s : ℕ} (hs : s + 1 ≤ m) {i : ℕ} (hi : i < d) :
     (𝔊).h (s + 1) i = (convW m (s + 1) : ℂ) • psum (convL q) q (fun j => (𝔊).h s (i + j))
       + (convG Γ ϑ (s + 1) : ℂ) • (𝔊).φ (s + 1) i := by
@@ -189,13 +193,14 @@ theorem convGrid_h_succ {s : ℕ} (hs : s + 1 ≤ m) {i : ℕ} (hi : i < d) :
     psum_C_mul]
   rfl
 
-/-- (4.1) `eq:taper-row`, gaps: `h_{s,i} = γ ρ^i φ_{s,i}` for `d ≤ i` (and `s ≤ m`). -/
+/-- (4.1) `eq:taper-row`, gaps: $`h_{s,i} = \gamma \rho^i \varphi_{s,i}` for $`d \le i` (and
+$`s \le m`). -/
 theorem convGrid_h_gap {s : ℕ} (hs : s ≤ m) {i : ℕ} (hi : d ≤ i) :
     (𝔊).h s i = ((γ * rho τ d ^ i : ℝ) : ℂ) • (𝔊).φ s i := by
   rw [(𝔊).h_gap (show s < (𝔊).rstar from Nat.lt_succ_of_le hs) (by rw [convGrid_n]; exact hi)]
   rfl
 
-/-- The rows beyond the grid vanish: `h_{m+1,i} = 0`. -/
+/-- The rows beyond the grid vanish: $`h_{m+1,i} = 0`. -/
 theorem convGrid_h_last (i : ℕ) : (𝔊).h (m + 1) i = 0 := (𝔊).h_of_le le_rfl i
 
 end

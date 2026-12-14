@@ -1,15 +1,18 @@
-/-
+import Subset.Fibers
+
+/-!
+# Universal cyclicity
+
 Universal cyclicity (Proposition 5.5, `prop:universal-cyclicity`, `overleaf/subset.tex` §5.d).
 
-* `Tower.IsLimitOp.limit_step`          : the estimate of "Passage to `T`":
-  `Re⟨q_N(T) x, y⟩ ≥ μ/4 − η̃_N − 3(‖(I − P_N)x‖ + ‖(I − P_N)y‖)`;
-* `Tower.IsLimitOp.exists_re_pos`       : the first assertion of the proposition;
+* `Tower.IsLimitOp.limit_step`: the estimate of "Passage to $`T`":
+  $`\operatorname{Re}\langle q_N(T) x, y\rangle \ge \mu/4 - \tilde{\eta}_N - 3(\|(I - P_N)x\| + \|(I - P_N)y\|)`;
+* `Tower.IsLimitOp.exists_re_pos`: the first assertion of the proposition;
 * `Tower.IsLimitOp.universal_cyclicity` : the proposition, with its consequences.
 
-`Re⟨q(T)x, y⟩` (linear in the first variable) is `(⟪y, q(T) x⟫_ℂ).re`.
+$`\operatorname{Re}\langle q(T)x, y\rangle` (linear in the first variable) is
+$`\operatorname{Re}\langle y, q(T) x\rangle`.
 -/
-
-import Subset.Fibers
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -21,7 +24,7 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg IsEmbed adj adj_J inner_adj norm_adj_le proj norm_proj_eq)
 
-/-! ### Consequences of the matrix-coefficient statement, for a general operator -/
+/-! ## Consequences of the matrix-coefficient statement, for a general operator -/
 
 section Consequences
 
@@ -42,8 +45,9 @@ theorem exists_inner_ne_zero_of_pos (A : H →L[ℂ] H)
   rw [map_smul, inner_smul_left, inner_smul_right, h, mul_zero, mul_zero, Complex.zero_re] at hq
   exact lt_irrefl _ hq
 
-/-- If for all unit vectors `x, y` some `Re⟨q(A)x, y⟩` is positive, then every non-zero vector is
-cyclic for `A`: a unit vector `y` orthogonal to all `p(A)x` would contradict the hypothesis. -/
+/-- If for all unit vectors $`x, y` some $`\operatorname{Re}\langle q(A)x, y\rangle` is positive,
+then every non-zero vector is cyclic for $`A`: a unit vector $`y` orthogonal to all $`p(A)x` would
+contradict the hypothesis. -/
 theorem dense_of_pos (A : H →L[ℂ] H)
     (hpos : ∀ x y : H, ‖x‖ = 1 → ‖y‖ = 1 → ∃ q : ℂ[X], 0 < (⟪y, aeval A q x⟫_ℂ).re)
     (x : H) (hx : x ≠ 0) : Dense (Set.range fun p : ℂ[X] => aeval A p x) := by
@@ -75,8 +79,8 @@ theorem aeval_apply_of_eigen (A : H →L[ℂ] H) (μ : ℂ) (x : H) (h : A x = �
       smul_apply, hk, smul_smul]
 
 omit [CompleteSpace H] in
-/-- Under the same hypothesis `A` has no eigenvalue, if every vector of `H` has a non-zero orthogonal
-vector (`dim H ≥ 2`): an eigenvector would span an invariant line. -/
+/-- Under the same hypothesis $`A` has no eigenvalue, if every vector of $`H` has a non-zero
+orthogonal vector ($`\dim H \ge 2`): an eigenvector would span an invariant line. -/
 theorem no_eigen_of_pos (A : H →L[ℂ] H)
     (hpos : ∀ x y : H, ‖x‖ = 1 → ‖y‖ = 1 → ∃ q : ℂ[X], 0 < (⟪y, aeval A q x⟫_ℂ).re)
     (hH : ∀ x : H, ∃ y : H, y ≠ 0 ∧ ⟪y, x⟫_ℂ = 0) (μ : ℂ) (x : H) (h : A x = μ • x) : x = 0 := by
@@ -93,7 +97,8 @@ namespace Tower
 variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- For a test `q ∈ 𝒯_N`: `‖q(T)‖ ≤ 3`, by (5.6), since `deg q < d_N` and `|q|₁ ≤ 1`. -/
+/-- For a test $`q \in \mathcal T_N`: $`\|q(T)\| \le 3`, by (5.6), since $`\deg q < d_N` and
+$`|q|_1 \le 1`. -/
 theorem IsLimitOp.norm_test_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (N : ℕ) (q : ℂ[X])
     (hq : q ∈ 𝔗.tests N) : ‖aeval T q‖ ≤ 3 := by
   obtain ⟨-, hqd, hql, hqn⟩ := hq
@@ -108,10 +113,10 @@ theorem IsLimitOp.norm_test_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι
   have h4 : max ‖aeval (𝔗.T N) q‖ ((1 + 𝔗.τ N) * l1 q) ≤ 2 := max_le (by linarith) h2
   linarith
 
-/-- The proof of `prop:universal-cyclicity` up to the last display: for unit vectors `x, y`, a coarse
-level `n₀ ≡ 0 mod 3` with `‖(I − P_{n₀})x‖, ‖(I − P_{n₀})y‖ ≤ 1/8`, and `N = n₀ + 1 + k`, there is a
-test `q_N ∈ 𝒯_N` with
-`Re⟨q_N(T)x, y⟩ ≥ μ_{n₀+1}/4 − η̃_N − 3(‖(I − P_N)x‖ + ‖(I − P_N)y‖)`. -/
+/-- The proof of `prop:universal-cyclicity` up to the last display: for unit vectors $`x, y`, a
+coarse level $`n_0 \equiv 0 \bmod 3` with $`\|(I - P_{n_0})x\|, \|(I - P_{n_0})y\| \le 1/8`, and
+$`N = n_0 + 1 + k`, there is a test $`q_N \in \mathcal T_N` with
+$`\operatorname{Re}\langle q_N(T)x, y\rangle \ge \mu_{n_0+1}/4 - \tilde{\eta}_N - 3(\|(I - P_N)x\| + \|(I - P_N)y\|)`. -/
 theorem IsLimitOp.limit_step (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (x y : H)
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (b : ℕ) (hb3 : b % 3 = 0)
     (hb1 : ‖x - proj (ι b) x‖ ≤ 1 / 8) (hb2 : ‖y - proj (ι b) y‖ ≤ 1 / 8) (k : ℕ) :
@@ -190,8 +195,8 @@ theorem IsLimitOp.limit_step (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T
   rw [abs_le] at r1 r2 r3 r4
   linarith [r1.1, r2.1, r3.1, r4.1]
 
-/-- **Universal cyclicity** (`prop:universal-cyclicity`), first assertion: for all unit vectors
-`x, y ∈ H` there is a polynomial `q` with `Re⟨q(T)x, y⟩ > 0`. -/
+/-- *Universal cyclicity* (`prop:universal-cyclicity`), first assertion: for all unit vectors
+$`x, y \in H` there is a polynomial $`q` with $`\operatorname{Re}\langle q(T)x, y\rangle > 0`. -/
 theorem IsLimitOp.exists_re_pos (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (x y : H)
     (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) : ∃ q : ℂ[X], 0 < (⟪y, aeval T q x⟫_ℂ).re := by
   have h1 := Hyp.proj_tendsto hι x
@@ -212,7 +217,7 @@ theorem IsLimitOp.exists_re_pos (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp �
   obtain ⟨q, -, hq⟩ := hT.limit_step hι x y hx hy (3 * N0) (by omega) hb.1.le hb.2.le k
   exact ⟨q, by linarith⟩
 
-/-- Every vector of `H` has a non-zero orthogonal vector (as `dim K_1 ≥ 2`). -/
+/-- Every vector of $`H` has a non-zero orthogonal vector (as $`\dim K_1 \ge 2`). -/
 theorem exists_orthogonal (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (x : H) : ∃ y : H, y ≠ 0 ∧ ⟪y, x⟫_ℂ = 0 := by
   let f : 𝔗.K 1 →ₗ[ℂ] ℂ := (innerₛₗ ℂ x).comp (ι 1).toLinearMap
   have hlt : finrank ℂ ℂ < finrank ℂ (𝔗.K 1) := by
@@ -226,9 +231,10 @@ theorem exists_orthogonal (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (x : H) : ∃ 
   have : ⟪x, ι 1 v⟫_ℂ = 0 := hv
   rw [← inner_conj_symm, this, map_zero]
 
-/-- **Universal cyclicity** (`prop:universal-cyclicity`). For all unit vectors `x, y ∈ H` there is a
-polynomial `q` with `Re⟨q(T)x, y⟩ > 0`. Consequently every non-zero vector of `H` is cyclic for `T` and
-for `T†`, and neither `T` nor `T†` has an eigenvalue. -/
+/-- *Universal cyclicity* (`prop:universal-cyclicity`). For all unit vectors $`x, y \in H` there is
+a polynomial $`q` with $`\operatorname{Re}\langle q(T)x, y\rangle > 0`. Consequently every non-zero
+vector of $`H` is cyclic for $`T` and for $`T^\dagger`, and neither $`T` nor $`T^\dagger` has an
+eigenvalue. -/
 theorem IsLimitOp.universal_cyclicity (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     (∀ x y : H, ‖x‖ = 1 → ‖y‖ = 1 → ∃ q : ℂ[X], 0 < (⟪y, aeval T q x⟫_ℂ).re) ∧
     (∀ x : H, x ≠ 0 → Dense (Set.range fun p : ℂ[X] => aeval T p x)) ∧

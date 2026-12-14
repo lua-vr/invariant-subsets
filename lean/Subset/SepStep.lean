@@ -1,20 +1,22 @@
-/-
+import Subset.SepSplit
+import Subset.SepReach
+import Subset.GridShifts
+
+/-!
+# Proof of the separation step
+
 The proof of Proposition 3.1 (`prop:sep-step`, two-ended separation) of `overleaf/subset.tex`, with
-its output bundled as `Subset.SepOut` (see `Subset/StepSpec.lean`; the proposition in the form of the
-paper is `Subset.separation`, `Subset/Separation.lean`).
+its output bundled as {name}`Subset.SepOut` (see `Subset/StepSpec.lean`; the proposition in the form
+of the paper is `Subset.separation`, `Subset/Separation.lean`).
 
 The proof follows the five steps of the paper:
 * Step 1 (the grid) and Step 2 (the boundary sum): `Subset/SepGrid.lean`;
 * Step 3 (one whole row, part (c)): `Subset/SepPow.lean`;
 * Step 4 (splitting, part (d)): `Subset/SepSplit.lean`;
 * Step 5 (reach, part (e)): `Subset/SepReach.lean`.
-Here the parts are assembled (`SepParams.sepOut`) and the numbers `u` and `P` are chosen
+Here the parts are assembled (`SepParams.sepOut`) and the numbers $`u` and $`P` are chosen
 (`exists_sepParams`).
 -/
-
-import Subset.SepSplit
-import Subset.SepReach
-import Subset.GridShifts
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -49,8 +51,8 @@ theorem zero_mem_copies (h : SepParams t e τ lam u P) : 0 ∈ (sepGrid t e τ l
 theorem d_mem_copies (h : SepParams t e τ lam u P) : d ∈ (sepGrid t e τ lam u P).copies := by
   rw [h.copies_eq]; simp
 
-/-- Step 2: the hypotheses of Lemma 2.2 hold with `δ = (4d - 1) C₁ u`, if `M₀ ≤ u⁶ ρ^{P-1}` and
-`2 (d + 1) B² δ ≤ η ≤ 1`. -/
+/-- Step 2: the hypotheses of Lemma 2.2 hold with $`\delta = (4d - 1) C_1 u`, if
+$`M_0 \le u^6 \rho^{P-1}` and $`2 (d + 1) B^2 \delta \le \eta \le 1`. -/
 theorem low (h : SepParams t e τ lam u P) {η : ℝ}
     (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1))
     (hη : 2 * ((d : ℝ) + 1) * lowB t τ ^ 2 * ((4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u) ≤ η)
@@ -64,7 +66,7 @@ theorem low (h : SepParams t e τ lam u P) {η : ℝ}
   δ_le := hη
   η_le := hη1
 
-/-- The copy heads span `J₋K ⊕ J₊K`. -/
+/-- The copy heads span $`J_-K \oplus J_+K`. -/
 theorem copySpace_eq (h : SepParams t e τ lam u P) :
     (sepGrid t e τ lam u P).copySpace =
       LinearMap.range ((sepGrid t e τ lam u P).Jₗᵢ h.zero_lt_rstar h.d_le_c).toLinearMap ⊔
@@ -72,8 +74,8 @@ theorem copySpace_eq (h : SepParams t e τ lam u P) :
   rw [Grid.copySpace, h.copies_eq, Finset.iSup_insert, Finset.iSup_singleton]
   rfl
 
-/-- The hypotheses of Step 4 (`Sep.SplitHyp`) for the separation grid, with any constant `B ≥ 1 + τ`
-such that `‖t^k‖ ≤ B` for all `k`. -/
+/-- The hypotheses of Step 4 ({name}`Sep.SplitHyp`) for the separation grid, with any constant
+$`B \ge 1 + \tau` such that $`\|t^k\| \le B` for all $`k`. -/
 theorem splitHyp (h : SepParams t e τ lam u P) {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
     (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1))
     (hη : 2 * ((d : ℝ) + 1) * lowB t τ ^ 2 * ((4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u) ≤ η)
@@ -119,8 +121,9 @@ theorem splitHyp (h : SepParams t e τ lam u P) {η : ℝ} (hη0 : 0 < η) (hη1
       rw [Grid.conjIso_Jₗᵢ, Grid.conjIso_Jₗᵢ]
       exact h.long_power hC₂ }
 
-/-- Proposition 3.1: the output of the separation step, for `u` and `P` such that
-`M₀ ≤ u⁶ ρ^{P-1}`, `(4d - 1) C₁ u ≤ min{ξ, η / (2 (d + 1) B²)}` and `C₂ u ≤ 1`. -/
+/-- Proposition 3.1: the output of the separation step, for $`u` and $`P` such that
+$`M_0 \le u^6 \rho^{P-1}`, $`(4d - 1) C_1 u \le \min\{\xi, \eta / (2 (d + 1) B^2)\}` and
+$`C_2 u \le 1`. -/
 def sepOut (h : SepParams t e τ lam u P) {η ξ : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
     (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1))
     (hξ : (4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u ≤ ξ)
@@ -210,9 +213,9 @@ def sepOut (h : SepParams t e τ lam u P) {η ξ : ℝ} (hη0 : 0 < η) (hη1 : 
 
 end SepParams
 
-/-- The choice of `u` and `P` in Steps 2 and 3: first `u ∈ (0, 1)` with
-`(4d - 1) C₁ u ≤ min{ξ, η / (2 (d + 1) B²)}` and `C₂ u ≤ 1`, then `P ≥ d + 2` with
-`M₀ ≤ u⁶ ρ^{P-1}`. -/
+/-- The choice of $`u` and $`P` in Steps 2 and 3: first $`u \in (0, 1)` with
+$`(4d - 1) C_1 u \le \min\{\xi, \eta / (2 (d + 1) B^2)\}` and $`C_2 u \le 1`, then $`P \ge d + 2`
+with $`M_0 \le u^6 \rho^{P-1}`. -/
 theorem exists_sepParams (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (τ η lam ξ : ℝ)
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hlam : 2 ≤ lam) (hξ : 0 < ξ) :
     ∃ (u : ℝ) (P : ℕ), SepParams t e τ lam u P ∧

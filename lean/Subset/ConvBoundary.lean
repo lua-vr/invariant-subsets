@@ -1,9 +1,11 @@
-/-
-§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`): "The boundary sum", (4.7)
-`eq:taper-boundary`, and part (a) (the description of `D` on the tapered grid).
--/
-
 import Subset.ConvTaper
+
+/-!
+# The conversion step: the boundary sum
+
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`): "The boundary sum", (4.7)
+`eq:taper-boundary`, and part (a) (the description of $`D` on the tapered grid).
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -27,7 +29,7 @@ variable {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {ϑ τ Γ : ℝ} {m : ℕ} {γ
 local notation "𝔊" => convGrid t e q ϑ τ Γ m γ c
 local notation "hh" => d + convL q
 
-/-- The copy head contributes at most `κ γ ρ^d` to the boundary sum. -/
+/-- The copy head contributes at most $`\kappa \gamma \rho^d` to the boundary sum. -/
 theorem convGrid_βhead_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) :
     (𝔊).βhead 0 ≤ κ t e * (γ * rho τ d ^ d) := by
   have h : (𝔊).βhead 0 = ‖coord t e (d - 1)‖ * (γ * rho τ d ^ d) / 1 :=
@@ -36,7 +38,8 @@ theorem convGrid_βhead_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) :
   exact mul_le_mul_of_nonneg_right (norm_coord_le_κ _)
     (mul_nonneg P.γ_pos.le (pow_nonneg P.ρ_pos.le _))
 
-/-- The head of row `s ≥ 1` contributes at most `γ ρ^h (1 + |q|₁)/G_s` to the boundary sum. -/
+/-- The head of row $`s \ge 1` contributes at most $`\gamma \rho^h (1 + |q|_1)/G_s` to the boundary
+sum. -/
 theorem convGrid_βhead_succ_le (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (hs : s + 1 ≤ m) :
     (𝔊).βhead (s + 1) ≤ γ * rho τ d ^ hh * (1 + l1 q) / convG Γ ϑ (s + 1) := by
   have h : (𝔊).βhead (s + 1) = 1 / convG Γ ϑ (s + 1) * ‖(𝔊).g (s + 1) d -
@@ -65,8 +68,9 @@ theorem convGrid_βhead_succ_le (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (h
   refine (norm_sub_le _ _).trans ?_
   linarith
 
-/-- The geometric sum in the proof of (4.7): `Σ_{s=1}^m 1/G_s ≤ 1/(Γ (1 - ϑ⁻¹))`. (The formalized
-bound for the recursion heads does not use it; see `REVIEW.md`.) -/
+/-- The geometric sum in the proof of (4.7):
+$`\sum_{s=1}^m 1/G_s \le 1/(\Gamma (1 - \vartheta^{-1}))`. (The formalized bound for the recursion
+heads does not use it; see `REVIEW.md`.) -/
 theorem sum_inv_convG_le {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 < ϑ) (m : ℕ) :
     ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ 1 / (Γ * (1 - ϑ⁻¹)) := by
   have hϑ0 : 0 < ϑ := lt_trans zero_lt_one hϑ
@@ -88,14 +92,14 @@ theorem sum_inv_convG_le {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 < ϑ) (m : ℕ) :
         mul_le_mul_of_nonneg_right h5 (by positivity)
     _ = 1 * Γ := by field_simp
 
-/-- `Σ_{s=1}^m 1/G_s ≤ m/Γ`, as `G_s ≥ Γ` for `ϑ ≥ 1`. -/
+/-- $`\sum_{s=1}^m 1/G_s \le m/\Gamma`, as $`G_s \ge \Gamma` for $`\vartheta \ge 1`. -/
 theorem sum_inv_convG_le_div {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 ≤ ϑ) (m : ℕ) :
     ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ m / Γ := by
   calc ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ ∑ s ∈ Finset.range m, 1 / Γ :=
         Finset.sum_le_sum fun s _ => one_div_le_one_div_of_le hΓ (le_convG hΓ.le hϑ _)
     _ = m / Γ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one_div]
 
-/-- The row ends: `‖h_{s+1,0}‖ ≤ ‖Υ_{s+1}‖ ≤ K₁ G_m` for `s < m`. -/
+/-- The row ends: $`\|h_{s+1,0}\| \le \|\Upsilon_{s+1}\| \le K_1 G_m` for $`s < m`. -/
 theorem norm_convGrid_h_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     (hK : RowBound t e q ϑ τ Γ m γ c K₁) {s : ℕ} (hs : s + 1 ≤ m) :
     ‖(𝔊).h (s + 1) 0‖ ≤ K₁ * convG Γ ϑ m :=
@@ -103,11 +107,12 @@ theorem norm_convGrid_h_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     ((hK.2 (s + 1) (Nat.succ_pos s) hs).trans
       (mul_le_mul_of_nonneg_left (convG_mono P.Γ_pos.le P.one_le_ϑ hs) hK.1))
 
-/-- **Eq. (4.7)** (`eq:taper-boundary`), in the form of Remark 4.3 (`rem:theta-one`), valid for
-`ϑ ≥ 1`: if the rows satisfy (4.4) with the constant `K₁`, then
-`β ≤ κ γ ρ^d + m γ ρ^h (1 + |q|₁)/Γ + m K₁ Γ ϑ^{m-1}/(γ ρ^{c-1})`. (For `ϑ > 1` the paper bounds the
-middle term by `γ ρ^h (1 + |q|₁)/(Γ (1 - ϑ⁻¹))`; either bound is small once `m` is fixed and `γ` is
-small.) -/
+/-- *Eq. (4.7)* (`eq:taper-boundary`), in the form of Remark 4.3 (`rem:theta-one`), valid for
+$`\vartheta \ge 1`: if the rows satisfy (4.4) with the constant $`K_1`, then
+$`\beta \le \kappa \gamma \rho^d + m \gamma \rho^h (1 + |q|_1)/\Gamma + m K_1 \Gamma \vartheta^{m-1}/(\gamma \rho^{c-1})`.
+(For $`\vartheta > 1` the paper bounds the middle term by
+$`\gamma \rho^h (1 + |q|_1)/(\Gamma (1 - \vartheta^{-1}))`; either bound is small once $`m` is fixed
+and $`\gamma` is small.) -/
 theorem convGrid_β_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
     (hK : RowBound t e q ϑ τ Γ m γ c K₁) :
     (𝔊).β ≤ κ t e * (γ * rho τ d ^ d)
@@ -138,10 +143,10 @@ theorem convGrid_β_le (P : ConvPar t e q ϑ τ Γ m γ c) {K₁ : ℝ}
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, convG]
           ring
 
-/-! ### Part (a): the comparison operator on the tapered grid -/
+/-! ## Part (a): the comparison operator on the tapered grid -/
 
-/-- The position of the coordinate with index `z` in part (a): the head of row `s + 1` for `Sum.inl s`,
-the gap of row `s` for `Sum.inr s`. -/
+/-- The position of the coordinate with index $`z` in part (a): the head of row $`s + 1` for
+`Sum.inl s`, the gap of row $`s` for `Sum.inr s`. -/
 def convPos (m c : ℕ) (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] :
     (Σ x : Fin m ⊕ Fin (m + 1), Fin (Sum.elim (fun _ => finrank ℂ K) (fun _ => c - finrank ℂ K) x)) →
       ℕ × ℕ
@@ -184,9 +189,9 @@ theorem convPos_lt (hdc : d ≤ c)
     simp only [Sum.elim_inr] at h2
     exact ⟨h1, by show d + (j : ℕ) < c; omega, Or.inr (Nat.le_add_right _ _)⟩
 
-/-- Proposition 4.1(a), second assertion: on `(JK)ᗮ`, `D` is an orthogonal sum of `m` truncated shifts
-of weight `1` and length `d` (the heads of the rows `1, …, m`) and of `m + 1` truncated shifts of weight
-`ρ` and length `c - d` (the gaps). -/
+/-- Proposition 4.1(a), second assertion: on $`(JK)^\perp`, $`D` is an orthogonal sum of $`m`
+truncated shifts of weight $`1` and length $`d` (the heads of the rows $`1, \dots, m`) and of
+$`m + 1` truncated shifts of weight $`\rho` and length $`c - d` (the gaps). -/
 theorem convGrid_shifts (P : ConvPar t e q ϑ τ Γ m γ c) :
     IsTruncShifts (𝔊).D (LinearMap.range ((𝔊).J 0 : K →ₗ[ℂ] (𝔊).E)) (ι := Fin m ⊕ Fin (m + 1))
       (Sum.elim (fun _ => d) (fun _ => c - d)) (Sum.elim (fun _ => 1) (fun _ => rho τ d)) := by

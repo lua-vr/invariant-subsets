@@ -1,17 +1,20 @@
-/-
+import Subset.SepGrid
+
+/-!
+# The separation step: one whole row
+
 Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Step 3 of the proof: one whole row.
 
-`S^P` is computed on the coordinates by Lemma 2.1(b):
-* copy heads: `Group.norm_Sc_J_sub_le`, and (3.2) (`eq:sep-copy`) `SepParams.sep_copy_M`, `sep_copy_P`:
-  `‖S^P J_± - c_± J_± t‖ ≤ κ (3 + κ') u`;
+$`S^P` is computed on the coordinates by Lemma 2.1(b):
+* copy heads: `Group.norm_Sc_J_sub_le`, and (3.2) (`eq:sep-copy`) `SepParams.sep_copy_M`,
+  `sep_copy_P`: $`\|S^P J_\pm - c_\pm J_\pm t\| \le \kappa (3 + \kappa') u`;
 * recursion heads: `Group.Sc_interior`, `Group.Sc_recEnd`, `Group.norm_Sc_recEnd_le`;
 * gaps: `Group.Sc_gap`, `Group.Sc_last`;
-* the operators `Z = J₊ t J₊^* - J₋ t J₋^*` (`sepZ`), `Y` (`sepY`, `norm_sepY_le`: `‖Y‖ ≤ 1`) and
-  `X = S^P - λ Z - Y` (`sepX`); `SepParams.norm_sepX_le`: `‖X‖ ≤ C₂ u`;
-* `SepParams.long_power`: `‖S^P - λ Z‖ ≤ 2` if `C₂ u ≤ 1`, which is part (c).
+* the operators $`Z = J_+ t J_+^* - J_- t J_-^*` (`sepZ`), $`Y` (`sepY`, `norm_sepY_le`:
+  $`\|Y\| \le 1`) and $`X = S^P - \lambda Z - Y` (`sepX`); `SepParams.norm_sepX_le`:
+  $`\|X\| \le C_2 u`;
+* `SepParams.long_power`: $`\|S^P - \lambda Z\| \le 2` if $`C_2 u \le 1`, which is part (c).
 -/
-
-import Subset.SepGrid
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -29,10 +32,10 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- The coefficients of `Y` on the rows of a group: the coordinate `φ_{r0+j,i}` is mapped by `S^P`
-exactly to `φ_{r0+j+1,i}` (interior of a recursion head, or a gap followed by a row of the same
-group), or to `ζ φ_{r0+d,i}` (gap of the last row of the group, `i ≥ d`); otherwise the coefficient
-is `0`. -/
+/-- The coefficients of $`Y` on the rows of a group: the coordinate $`\varphi_{r_0+j,i}` is mapped
+by $`S^P` exactly to $`\varphi_{r_0+j+1,i}` (interior of a recursion head, or a gap followed by a
+row of the same group), or to $`\zeta \varphi_{r_0+d,i}` (gap of the last row of the group,
+$`i \ge d`); otherwise the coefficient is $`0`. -/
 def sepYc (n : ℕ) (ζ : ℝ) (j i : ℕ) : ℝ :=
   if n ≤ j + i then (if j + 1 < n then 1 else if n ≤ i then ζ else 0)
   else if 0 < j ∧ j + i + 1 < n then 1 else 0
@@ -45,9 +48,10 @@ namespace Grid.Group
 
 variable {t : K →L[ℂ] K} {e : K} {G : Grid t e} {r0 : ℕ} {s : ℝ} {c : ℂ} {Γ γ : ℝ}
 
-/-! ### `S^c` on the recursion heads and the gaps of a group -/
+/-! ## $`S^c` on the recursion heads and the gaps of a group -/
 
-/-- Step 3, recursion heads: `S^P φ_{r0+j,i} = φ_{r0+j+1,i}` if `j ≥ 1` and `i + j + 1 < d`. -/
+/-- Step 3, recursion heads: $`S^P \varphi_{r_0+j,i} = \varphi_{r_0+j+1,i}` if $`j \ge 1` and
+$`i + j + 1 < d`. -/
 theorem Sc_interior (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : 0 < j)
     (hjl : j + l + 1 < d) : (G.S ^ G.c) (G.φ (r0 + j) l) = G.φ (r0 + j + 1) l := by
   have hΓ : (Γ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (F.Γ_pos hG hj (by omega)).ne'
@@ -55,8 +59,9 @@ theorem Sc_interior (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : 
     F.l_eq, psum_one_C_mul_X, F.h_step (by omega), add_sub_cancel_left, smul_smul,
     inv_mul_cancel₀ hΓ, one_smul]
 
-/-- Step 3, recursion heads: if `j ≥ 1` and `i + j + 1 = d`, then
-`S^P φ_{r0+j,i} = Γ⁻¹ (h_{r0+j+1,i} - c h_{r0+j,i+1})`, and `h_{r0+j,i+1}` is a gap vector. -/
+/-- Step 3, recursion heads: if $`j \ge 1` and $`i + j + 1 = d`, then
+$`S^P \varphi_{r_0+j,i} = \Gamma^{-1} (h_{r_0+j+1,i} - c h_{r_0+j,i+1})`, and $`h_{r_0+j,i+1}` is a
+gap vector. -/
 theorem Sc_recEnd (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : 0 < j)
     (hjl : j + l + 1 = d) :
     (G.S ^ G.c) (G.φ (r0 + j) l) =
@@ -65,9 +70,9 @@ theorem Sc_recEnd (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : 0 
   rw [G.Sc_φ_recur hG (by have := F.le; omega) (F.recr j hj (by omega)) (by omega : l < d - j),
     F.l_eq, psum_one_C_mul_X, F.h_gap (by omega) (by omega)]
 
-/-- Step 3, recursion heads: if `j ≥ 1` and `i + j + 1 = d`, then
-`‖S^P φ_{r0+j,i}‖ ≤ (2 (1 + λ) γ + ν) / Γ`, where `ν` bounds `h_{r0+d,0}`
-(the two gap vectors have norm at most `2γ`). -/
+/-- Step 3, recursion heads: if $`j \ge 1` and $`i + j + 1 = d`, then
+$`\|S^P \varphi_{r_0+j,i}\| \le (2 (1 + \lambda) \gamma + \nu) / \Gamma`, where $`\nu` bounds
+$`h_{r_0+d,0}` (the two gap vectors have norm at most $`2\gamma`). -/
 theorem norm_Sc_recEnd_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam ν : ℝ}
     (hρ : G.ρ ^ d ≤ 1 + τ) (hτ : τ ≤ 1) (hc : ‖c‖ ≤ lam) (hν : ‖G.h (r0 + d) 0‖ ≤ ν)
     {j l : ℕ} (hj : 0 < j) (hjl : j + l + 1 = d) :
@@ -103,8 +108,8 @@ theorem norm_Sc_recEnd_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam ν :
     _ ≤ (2 * γ + ν) + lam * (2 * γ) := add_le_add h3 h4
     _ = 2 * (1 + lam) * γ + ν := by ring
 
-/-- Step 3, gaps: `S^P φ_{r0+j,i} = φ_{r0+j+1,i}` if the rows `r0 + j` and `r0 + j + 1` belong to the
-same group and `i + j ≥ d`. -/
+/-- Step 3, gaps: $`S^P \varphi_{r_0+j,i} = \varphi_{r_0+j+1,i}` if the rows $`r_0 + j` and
+$`r_0 + j + 1` belong to the same group and $`i + j \ge d`. -/
 theorem Sc_gap (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : j + 1 < d)
     (hjl : d ≤ j + l) (hl : l < G.c) :
     (G.S ^ G.c) (G.φ (r0 + j) l) = G.φ (r0 + j + 1) l := by
@@ -117,7 +122,7 @@ theorem Sc_gap (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j l : ℕ} (hj : j + 1
   rfl
 
 /-- Step 3, gaps: on the gap of the last row of a group,
-`S^P φ_{r0+d-1,i} = (γ ρ^i)⁻¹ h_{r0+d,i}` (`1 ≤ i < P`). -/
+$`S^P \varphi_{r_0+d-1,i} = (\gamma \rho^i)^{-1} h_{r_0+d,i}` ($`1 \le i < P`). -/
 theorem Sc_last (F : G.Group r0 s c Γ γ) (hG : G.Valid) {i : ℕ} (hi1 : 1 ≤ i) (hi : i < G.c) :
     (G.S ^ G.c) (G.φ (r0 + (d - 1)) i) = ((γ * G.ρ ^ i : ℝ) : ℂ)⁻¹ • G.h (r0 + d) i := by
   have hd := hG.d_pos
@@ -125,10 +130,10 @@ theorem Sc_last (F : G.Group r0 s c Γ γ) (hG : G.Valid) {i : ℕ} (hi1 : 1 ≤
   rw [G.Sc_φ_gap hG (by have := F.le; omega) (by rw [F.n_eq (by omega)]; omega) hi,
     F.gam (d - 1) (by omega), e1]
 
-/-- Step 3: on the coordinates of a group which do not belong to its copy head, `S^P` agrees with
-the coefficients `sepYc` of `Y` up to `θ` in the columns `i < d`, and exactly in the columns `i ≥ d`;
-here `θ ≥ (2 (1 + λ) γ + ν) / Γ` and the junction with the row after the group (hypothesis `hJ`) is
-treated separately. -/
+/-- Step 3: on the coordinates of a group which do not belong to its copy head, $`S^P` agrees with
+the coefficients {name}`sepYc` of $`Y` up to $`\theta` in the columns $`i < d`, and exactly in the
+columns $`i \ge d`; here $`\theta \ge (2 (1 + \lambda) \gamma + \nu) / \Gamma` and the junction with
+the row after the group (hypothesis `hJ`) is treated separately. -/
 theorem dev_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam θ ν ζ : ℝ}
     (hρ : G.ρ ^ d ≤ 1 + τ) (hτ : τ ≤ 1) (hθ : 0 ≤ θ) (hc : ‖c‖ ≤ lam)
     (hν : ‖G.h (r0 + d) 0‖ ≤ ν) (h2 : 2 * (1 + lam) * γ + ν ≤ θ * Γ)
@@ -166,11 +171,12 @@ theorem dev_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam θ ν ζ : ℝ}
       rw [hg, e1]
       exact hJ i (by omega) hi
 
-/-! ### `S^c` on the copy head of a group -/
+/-! ## $`S^c` on the copy head of a group -/
 
-/-- Step 3, copy heads: `S^P J t^i e = s⁻¹ h_{r0+1,i}` differs from `c J t^{i+1} e` by
-`(Γ/s) φ_{r0+1,i}` if `i < d - 1`; for `i = d - 1` the target vanishes and `h_{r0+1,d-1}` is a gap
-vector of norm at most `(1 + τ) γ` if `d ≥ 2`, and the vector `h_{r0+d,0}` if `d = 1`. -/
+/-- Step 3, copy heads: $`S^P J t^i e = s^{-1} h_{r_0+1,i}` differs from $`c J t^{i+1} e` by
+$`(\Gamma/s) \varphi_{r_0+1,i}` if $`i < d - 1`; for $`i = d - 1` the target vanishes and
+$`h_{r_0+1,d-1}` is a gap vector of norm at most $`(1 + \tau) \gamma` if $`d \ge 2`, and the vector
+$`h_{r_0+d,0}` if $`d = 1`. -/
 theorem norm_Sc_J_sub_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ)
     (hΓ : 0 ≤ Γ) {l : ℕ} (hl : l < d) :
     ‖(G.S ^ G.c) (G.J r0 ((t ^ l) e)) - c • G.J r0 ((t ^ (l + 1)) e)‖ ≤
@@ -207,7 +213,8 @@ theorem norm_Sc_J_sub_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : ℝ} (h
       rw [e']
       nlinarith
 
-/-- Step 3, copy heads: `‖S^P J - c J t‖ ≤ κ (Γ + (1 + τ) γ + ‖h_{r0+d,0}‖) / s`. -/
+/-- Step 3, copy heads:
+$`\|S^P J - c J t\| \le \kappa (\Gamma + (1 + \tau) \gamma + \|h_{r_0+d,0}\|) / s`. -/
 theorem norm_Sc_comp_J_sub_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : ℝ}
     (hρ : G.ρ ^ d ≤ 1 + τ) (hΓ : 0 ≤ Γ) :
     ‖(G.S ^ G.c) ∘L G.J r0 - c • (G.J r0 ∘L t)‖ ≤
@@ -219,34 +226,36 @@ theorem norm_Sc_comp_J_sub_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : �
 
 end Grid.Group
 
-/-! ### The operators `Z`, `Y`, `X` of Step 3 -/
+/-! ## The operators $`Z`, $`Y`, $`X` of Step 3 -/
 
 variable {t : K →L[ℂ] K} {e : K} {τ lam u : ℝ} {P : ℕ}
 
-/-- `Z = J₊ t J₊^* - J₋ t J₋^*` (Step 3). -/
+/-- $`Z = J_+ t J_+^* - J_- t J_-^*` (Step 3). -/
 def sepZ (t : K →L[ℂ] K) (e : K) (τ lam u : ℝ) (P : ℕ) :
     (sepGrid t e τ lam u P).E →L[ℂ] (sepGrid t e τ lam u P).E :=
   (sepGrid t e τ lam u P).J d ∘L t ∘L (sepGrid t e τ lam u P).Ja d -
     (sepGrid t e τ lam u P).J 0 ∘L t ∘L (sepGrid t e τ lam u P).Ja 0
 
-/-- The coefficient of `Y` at the coordinate `(r, i)`: `1` where `S^P φ_{r,i} = φ_{r+1,i}`, `u³` where
-`S^P φ_{d-1,i} = u³ φ_{d,i}`, and `0` otherwise. -/
+/-- The coefficient of $`Y` at the coordinate $`(r, i)`: $`1` where
+$`S^P \varphi_{r,i} = \varphi_{r+1,i}`, $`u^3` where $`S^P \varphi_{d-1,i} = u^3 \varphi_{d,i}`, and
+$`0` otherwise. -/
 def sepYcoef (n : ℕ) (u : ℝ) (r i : ℕ) : ℝ :=
   if r < n then sepYc n (u ^ 3) r i else sepYc n 0 (r - n) i
 
-/-- The operator `Y` of Step 3: it maps `φ_{r,i}` to `φ_{r+1,i}`, or to `u³ φ_{d,i}`, in the cases
-where `S^P φ_{r,i}` is such a vector, and all other coordinates to `0`. -/
+/-- The operator $`Y` of Step 3: it maps $`\varphi_{r,i}` to $`\varphi_{r+1,i}`, or to
+$`u^3 \varphi_{d,i}`, in the cases where $`S^P \varphi_{r,i}` is such a vector, and all other
+coordinates to $`0`. -/
 def sepY (t : K →L[ℂ] K) (e : K) (τ lam u : ℝ) (P : ℕ) :
     (sepGrid t e τ lam u P).E →L[ℂ] (sepGrid t e τ lam u P).E :=
   tab fun p : Fin (sepGrid t e τ lam u P).rstar × Fin (sepGrid t e τ lam u P).c =>
     ((sepYcoef d u p.1 p.2 : ℝ) : ℂ) • (sepGrid t e τ lam u P).φ ((p.1 : ℕ) + 1) p.2
 
-/-- The operator `X = S^P - λ Z - Y` of Step 3. -/
+/-- The operator $`X = S^P - \lambda Z - Y` of Step 3. -/
 def sepX (t : K →L[ℂ] K) (e : K) (τ lam u : ℝ) (P : ℕ) :
     (sepGrid t e τ lam u P).E →L[ℂ] (sepGrid t e τ lam u P).E :=
   (sepGrid t e τ lam u P).S ^ P - (lam : ℂ) • sepZ t e τ lam u P - sepY t e τ lam u P
 
-/-- `C₂ = 2 κ (3 + κ') + 2 d² [2 (1 + λ) + κ']` (Step 3). -/
+/-- $`C_2 = 2 \kappa (3 + \kappa') + 2 d^2 [2 (1 + \lambda) + \kappa']` (Step 3). -/
 def sepC₂ (t : K →L[ℂ] K) (e : K) (lam : ℝ) : ℝ :=
   2 * (κ t e * (3 + κ' t e)) + 2 * (d : ℝ) ^ 2 * (2 * (1 + lam) + κ' t e)
 
@@ -262,8 +271,8 @@ theorem sepY_φ {r i : ℕ} (hr : r < 2 * d) (hi : i < P) :
       ((sepYcoef d u r i : ℝ) : ℂ) • (sepGrid t e τ lam u P).φ (r + 1) i := by
   rw [(sepGrid t e τ lam u P).φ_of_lt hr hi, sepY, tab_single]
 
-/-- Step 3: the non-zero columns of `Y` are multiples, of modulus at most one, of distinct coordinate
-vectors, so `‖Y‖ ≤ 1`. -/
+/-- Step 3: the non-zero columns of $`Y` are multiples, of modulus at most one, of distinct
+coordinate vectors, so $`\|Y\| \le 1`. -/
 theorem norm_sepY_le (h0 : 0 ≤ u) (h1 : u ≤ 1) : ‖sepY t e τ lam u P‖ ≤ 1 := by
   refine norm_tab_le_of_orth _ 1 zero_le_one (fun p => ?_) (fun p p' hpp => ?_)
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
@@ -275,7 +284,8 @@ theorem norm_sepY_le (h0 : 0 ≤ u) (h1 : u ≤ 1) : ‖sepY t e τ lam u P‖ �
 
 namespace SepParams
 
-/-- (3.2) `eq:sep-copy` for the first group: `‖S^P J₋ - c₋ J₋ t‖ ≤ κ (3 + κ') u`, `c₋ = -λ`. -/
+/-- (3.2) `eq:sep-copy` for the first group: $`\|S^P J_- - c_- J_- t\| \le \kappa (3 + \kappa') u`,
+$`c_- = -\lambda`. -/
 theorem sep_copy_M (h : SepParams t e τ lam u P) :
     ‖((sepGrid t e τ lam u P).S ^ P) ∘L (sepGrid t e τ lam u P).J 0 -
       (-(lam : ℂ)) • ((sepGrid t e τ lam u P).J 0 ∘L t)‖ ≤ κ t e * (3 + κ' t e) * u := by
@@ -295,7 +305,8 @@ theorem sep_copy_M (h : SepParams t e τ lam u P) :
   have h5 : u ^ 3 * κ' t e ≤ u * κ' t e := mul_le_mul_of_nonneg_right h4 hκ'
   nlinarith
 
-/-- (3.2) `eq:sep-copy` for the second group: `‖S^P J₊ - c₊ J₊ t‖ ≤ κ (3 + κ') u`, `c₊ = λ`. -/
+/-- (3.2) `eq:sep-copy` for the second group: $`\|S^P J_+ - c_+ J_+ t\| \le \kappa (3 + \kappa') u`,
+$`c_+ = \lambda`. -/
 theorem sep_copy_P (h : SepParams t e τ lam u P) :
     ‖((sepGrid t e τ lam u P).S ^ P) ∘L (sepGrid t e τ lam u P).J d -
       (lam : ℂ) • ((sepGrid t e τ lam u P).J d ∘L t)‖ ≤ κ t e * (3 + κ' t e) * u := by
@@ -314,8 +325,9 @@ theorem sep_copy_P (h : SepParams t e τ lam u P) :
   have h3 : u ^ 2 ≤ u := by nlinarith
   nlinarith
 
-/-- Step 3, the junction of the two groups: on the gap of row `d - 1`, `S^P φ_{d-1,i}` is
-`u³ φ_{d,i}` if `i ≥ d`, and `u ρ^{-i} J₊ t^i e`, of norm at most `κ' u`, if `1 ≤ i < d`. -/
+/-- Step 3, the junction of the two groups: on the gap of row $`d - 1`, $`S^P \varphi_{d-1,i}` is
+$`u^3 \varphi_{d,i}` if $`i \ge d`, and $`u \rho^{-i} J_+ t^i e`, of norm at most $`\kappa' u`, if
+$`1 \le i < d`. -/
 theorem junction_M (h : SepParams t e τ lam u P) {i : ℕ} (hi1 : 1 ≤ i) (hi : i < P) :
     ‖((sepGrid t e τ lam u P).S ^ P) ((sepGrid t e τ lam u P).φ (0 + (d - 1)) i) -
       (((if d ≤ i then u ^ 3 else 0 : ℝ) : ℂ)) • (sepGrid t e τ lam u P).φ (0 + d) i‖ ≤
@@ -352,7 +364,7 @@ theorem junction_M (h : SepParams t e τ lam u P) {i : ℕ} (hi1 : 1 ≤ i) (hi 
     show ‖(((u ^ 2 * rho τ d ^ i : ℝ) : ℂ)⁻¹ * ((u ^ 5 * rho τ d ^ i : ℝ) : ℂ)) • _ - _‖ ≤ 0
     rw [← Complex.ofReal_inv, ← Complex.ofReal_mul, hc', sub_self, norm_zero]
 
-/-- Step 3, the last row: on the gap of row `2d - 1`, `S^P φ_{2d-1,i} = 0`. -/
+/-- Step 3, the last row: on the gap of row $`2d - 1`, $`S^P \varphi_{2d-1,i} = 0`. -/
 theorem junction_P (h : SepParams t e τ lam u P) {i : ℕ} (hi1 : 1 ≤ i) (hi : i < P) :
     ‖((sepGrid t e τ lam u P).S ^ P) ((sepGrid t e τ lam u P).φ (d + (d - 1)) i) -
       (((if d ≤ i then 0 else 0 : ℝ) : ℂ)) • (sepGrid t e τ lam u P).φ (d + d) i‖ ≤
@@ -368,8 +380,9 @@ theorem junction_P (h : SepParams t e τ lam u P) {i : ℕ} (hi1 : 1 ≤ i) (hi 
   · positivity
   · exact le_rfl
 
-/-- Step 3: on every coordinate `φ_{r,i}` which is not a coordinate of a copy head, `S^P - Y` (and
-hence `X`) has norm at most `[2 (1 + λ) + κ'] u` if `i < d`, and vanishes if `i ≥ d`. -/
+/-- Step 3: on every coordinate $`\varphi_{r,i}` which is not a coordinate of a copy head,
+$`S^P - Y` (and hence $`X`) has norm at most $`[2 (1 + \lambda) + \kappa'] u` if $`i < d`, and
+vanishes if $`i \ge d`. -/
 theorem dev_le (h : SepParams t e τ lam u P) {r i : ℕ} (hr : r < 2 * d) (hi : i < P)
     (hri : (r ≠ 0 ∧ r ≠ d) ∨ d ≤ i) :
     ‖((sepGrid t e τ lam u P).S ^ P) ((sepGrid t e τ lam u P).φ r i) -
@@ -446,7 +459,7 @@ theorem sepX_apply (x : (sepGrid t e τ lam u P).E) :
         (sepGrid t e τ lam u P).J 0 (t ((sepGrid t e τ lam u P).Ja 0 x))) -
       sepY t e τ lam u P x := rfl
 
-/-- `Y` vanishes on the copy heads. -/
+/-- $`Y` vanishes on the copy heads. -/
 theorem sepY_J (h : SepParams t e τ lam u P) {r : ℕ} (hr : r = 0 ∨ r = d) (v : K) :
     sepY t e τ lam u P ((sepGrid t e τ lam u P).J r v) = 0 := by
   have hd := h.d_pos
@@ -461,7 +474,7 @@ theorem sepY_J (h : SepParams t e τ lam u P) {r : ℕ} (hr : r = 0 ∨ r = d) (
   rw [map_smul, sepY_φ (by rcases hr with rfl | rfl <;> omega) (by have := h.P_ge; omega), hc,
     Complex.ofReal_zero, zero_smul, smul_zero]
 
-/-- Step 3: the restriction of `X` to `J₋K` is `S^P J₋ - c₋ J₋ t`. -/
+/-- Step 3: the restriction of $`X` to $`J_-K` is $`S^P J_- - c_- J_- t`. -/
 theorem sepX_comp_J_M (h : SepParams t e τ lam u P) :
     sepX t e τ lam u P ∘L (sepGrid t e τ lam u P).J 0 =
       ((sepGrid t e τ lam u P).S ^ P) ∘L (sepGrid t e τ lam u P).J 0 -
@@ -475,7 +488,7 @@ theorem sepX_comp_J_M (h : SepParams t e τ lam u P) :
     Grid.Ja_J_of_ne _ (by omega : d ≠ 0), map_zero, map_zero, zero_sub, sub_zero, smul_neg,
     neg_smul]
 
-/-- Step 3: the restriction of `X` to `J₊K` is `S^P J₊ - c₊ J₊ t`. -/
+/-- Step 3: the restriction of $`X` to $`J_+K` is $`S^P J_+ - c_+ J_+ t`. -/
 theorem sepX_comp_J_P (h : SepParams t e τ lam u P) :
     sepX t e τ lam u P ∘L (sepGrid t e τ lam u P).J d =
       ((sepGrid t e τ lam u P).S ^ P) ∘L (sepGrid t e τ lam u P).J d -
@@ -488,8 +501,9 @@ theorem sepX_comp_J_P (h : SepParams t e τ lam u P) :
   rw [sepX_apply, h.sepY_J (Or.inr rfl), Grid.Ja_J _ h.d_lt_rstar h.d_le_c,
     Grid.Ja_J_of_ne _ (by omega : 0 ≠ d), map_zero, map_zero, sub_zero, sub_zero]
 
-/-- Step 3: `X` vanishes on the coordinates `φ_{r,i}` with `i ≥ d`, and maps each coordinate with
-`i < d` outside the copy heads to a vector of norm at most `[2 (1 + λ) + κ'] u`. -/
+/-- Step 3: $`X` vanishes on the coordinates $`\varphi_{r,i}` with $`i \ge d`, and maps each
+coordinate with $`i < d` outside the copy heads to a vector of norm at most
+$`[2 (1 + \lambda) + \kappa'] u`. -/
 theorem norm_sepX_φ_le (h : SepParams t e τ lam u P) {r i : ℕ} (hr : r < 2 * d) (hi : i < P)
     (hri : (r ≠ 0 ∧ r ≠ d) ∨ d ≤ i) :
     ‖sepX t e τ lam u P ((sepGrid t e τ lam u P).φ r i)‖ ≤
@@ -499,7 +513,8 @@ theorem norm_sepX_φ_le (h : SepParams t e τ lam u P) {r i : ℕ} (hr : r < 2 *
     smul_zero, sub_zero, sepY_φ hr hi]
   exact h.dev_le hr hi hri
 
-/-- Step 3: `‖X‖ ≤ C₂ u`, `C₂ = 2 κ (3 + κ') + 2 d² [2 (1 + λ) + κ']`. -/
+/-- Step 3: $`\|X\| \le C_2 u`,
+$`C_2 = 2 \kappa (3 + \kappa') + 2 d^2 [2 (1 + \lambda) + \kappa']`. -/
 theorem norm_sepX_le (h : SepParams t e τ lam u P) :
     ‖sepX t e τ lam u P‖ ≤ sepC₂ t e lam * u := by
   have hu := h.u_pos
@@ -609,7 +624,8 @@ theorem norm_sepX_le (h : SepParams t e τ lam u P) :
   unfold sepC₂
   ring
 
-/-- Proposition 3.1(c) (Step 3): if `C₂ u ≤ 1`, then `‖S^P - λ Z‖ ≤ ‖Y‖ + ‖X‖ ≤ 2`. -/
+/-- Proposition 3.1(c) (Step 3): if $`C_2 u \le 1`, then
+$`\|S^P - \lambda Z\| \le \|Y\| + \|X\| \le 2`. -/
 theorem long_power (h : SepParams t e τ lam u P) (hu : sepC₂ t e lam * u ≤ 1) :
     ‖(sepGrid t e τ lam u P).S ^ P - (lam : ℂ) • sepZ t e τ lam u P‖ ≤ 2 := by
   have e1 : (sepGrid t e τ lam u P).S ^ P - (lam : ℂ) • sepZ t e τ lam u P =

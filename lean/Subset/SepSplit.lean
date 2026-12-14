@@ -1,26 +1,32 @@
-/-
+import Subset.StepSpec
+import Hyp.StepAux
+
+/-!
+# The separation step: splitting
+
 Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Step 4 of the proof: splitting.
 
 The step uses only parts (b) and (c) of the proposition, so it is formalized for abstract data
-`Sep.SplitHyp`: isometries `J₋, J₊ : K → E` with orthogonal ranges, operators `S`, `D` on `E` and an
-integer `P ≥ 1` such that `D J_± = J_± t`, `‖S - D‖ ≤ η`, (2.10) `eq:low-norm`, (2.11) `eq:low-inter` and
-`‖S^P - λ Z‖ ≤ 2` hold, where `Z = J₊ t J₊^* - J₋ t J₋^*`, and a number `B ≥ 1 + τ` with `‖t^k‖ ≤ B`
-for all `k`. The paper takes `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB`); since `t^d = 0`, the bound
-`‖t^k‖ ≤ B` then holds for every `k`, so the case distinction `d ≤ 2` / `d ≥ 3` of the paper is not
-needed.
+`Sep.SplitHyp`: isometries $`J_-, J_+ : K \to E` with orthogonal ranges, operators $`S`, $`D` on
+$`E` and an integer $`P \ge 1` such that $`D J_\pm = J_\pm t`, $`\|S - D\| \le \eta`, (2.10)
+`eq:low-norm`, (2.11) `eq:low-inter` and $`\|S^P - \lambda Z\| \le 2` hold, where
+$`Z = J_+ t J_+^* - J_- t J_-^*`, and a number $`B \ge 1 + \tau` with $`\|t^k\| \le B` for all $`k`.
+The paper takes $`B = \max\{1 + \tau, \max_{k<d} \|t^k\|\}` (`lowB`); since $`t^d = 0`, the bound
+$`\|t^k\| \le B` then holds for every $`k`, so the case distinction $`d \le 2` / $`d \ge 3` of the
+paper is not needed.
 
-With `ϖ = (3 B + 2)/λ + η B/2` (`ω`), `W = S^P/λ`, `D_± = J_± t² J_±^*`:
-* `Sep.Z_mul_Z`, `Sep.D_mul_Z`: `Z² = D₊ + D₋`, `D Z = D₊ - D₋`;
+With $`\varpi = (3 B + 2)/\lambda + \eta B/2` ($`\omega`), $`W = S^P/\lambda`,
+$`D_\pm = J_\pm t^2 J_\pm^*`:
+* `Sep.Z_mul_Z`, `Sep.D_mul_Z`: $`Z^2 = D_+ + D_-`, $`D Z = D_+ - D_-`;
 * `Sep.norm_Z_le`, `Sep.SplitHyp.norm_SD_Z_le`, `norm_W_sub_Z_le`, `norm_S_le`;
 * `Sep.SplitHyp.norm_W_sq_sub_le`, `norm_S_W_sub_le`: the two displayed estimates;
-* `Sep.SplitHyp.norm_Wp_sub_le`, `norm_Wm_sub_le`: `‖W_± - D_±‖ ≤ ω`; `Sep.aeval_wpoly`,
-  `Sep.l1_wpoly_le`: `W_±` are the values at `S` of polynomials divisible by `z²` with `|·|₁ ≤ 1/λ`;
-* `Sep.SplitHyp.norm_side_le`: `‖p̃(S) W_± - J_± p(t) J_±^*‖ ≤ θ [(B + 1) ϖ + η B]`;
+* `Sep.SplitHyp.norm_Wp_sub_le`, `norm_Wm_sub_le`: $`\|W_\pm - D_\pm\| \le \omega`;
+  `Sep.aeval_wpoly`, `Sep.l1_wpoly_le`: $`W_\pm` are the values at $`S` of polynomials divisible by
+  $`z^2` with $`|\cdot|_1 \le 1/\lambda`;
+* `Sep.SplitHyp.norm_side_le`:
+  $`\|\tilde{p}(S) W_\pm - J_\pm p(t) J_\pm^*\| \le \theta [(B + 1) \varpi + \eta B]`;
 * `Sep.SplitHyp.split`: part (d).
 -/
-
-import Subset.StepSpec
-import Hyp.StepAux
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -39,17 +45,18 @@ namespace Sep
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-- `B₀ = max{2, max_{0 ≤ k < d} ‖t^k‖}`. Step 4 holds for every `B ≥ 1 + τ` with `‖t^k‖ ≤ B` for all
-`k`; the record `SepOut` uses `B₀`, and Proposition 3.1 in the form of the paper (`separation`) uses
-the paper's `B = max{1 + τ, max_{k<d} ‖t^k‖}` (`lowB`). -/
+/-- $`B_0 = \max\{2, \max_{0 \le k < d} \|t^k\|\}`. Step 4 holds for every $`B \ge 1 + \tau` with
+$`\|t^k\| \le B` for all $`k`; the record {name}`SepOut` uses $`B_0`, and Proposition 3.1 in the
+form of the paper (`separation`) uses the paper's $`B = \max\{1 + \tau, \max_{k<d} \|t^k\|\}`
+(`lowB`). -/
 def B₀ (t : K →L[ℂ] K) : ℝ := max 2 (maxPowNorm t (finrank ℂ K))
 
-/-- `ϖ = (3 B + 2)/λ + η B/2` (Proposition 3.1(d)). -/
+/-- $`\varpi = (3 B + 2)/\lambda + \eta B/2` (Proposition 3.1(d)). -/
 def ω (B η lam : ℝ) : ℝ := (3 * B + 2) / lam + η * B / 2
 
 theorem two_le_B₀ (t : K →L[ℂ] K) : 2 ≤ B₀ t := le_max_left _ _
 
-/-- `‖t^k‖ ≤ max{a, max_{k<d} ‖t^k‖}` for all `k`, if `t^d = 0` and `a ≥ 0`. -/
+/-- $`\|t^k\| \le \max\{a, \max_{k<d} \|t^k\|\}` for all $`k`, if $`t^d = 0` and $`a \ge 0`. -/
 theorem norm_pow_le_max {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) {a : ℝ} (ha : 0 ≤ a)
     (k : ℕ) : ‖t ^ k‖ ≤ max a (maxPowNorm t (finrank ℂ K)) := by
   rcases Nat.lt_or_ge k (finrank ℂ K) with h | h
@@ -59,11 +66,11 @@ theorem norm_pow_le_max {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) {a : �
   · rw [pow_eq_zero_of_le h ht, norm_zero]
     exact ha.trans (le_max_left _ _)
 
-/-- `‖t^k‖ ≤ B₀` for all `k`, if `t^d = 0`. -/
+/-- $`\|t^k\| \le B_0` for all $`k`, if $`t^d = 0`. -/
 theorem norm_pow_le_B₀ {t : K →L[ℂ] K} (ht : t ^ finrank ℂ K = 0) (k : ℕ) : ‖t ^ k‖ ≤ B₀ t :=
   norm_pow_le_max ht (by norm_num) k
 
-/-! ### Two isometries with orthogonal ranges -/
+/-! ## Two isometries with orthogonal ranges -/
 
 theorem adj_J (J : K →ₗᵢ[ℂ] E) (v : K) : adjoint J.toContinuousLinearMap (J v) = v :=
   IspMinimal.adj_J J v
@@ -109,7 +116,7 @@ theorem norm_sq_add (a b : K) : ‖Jp a + Jm b‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 
   rw [sq, sq, sq]
   exact h
 
-/-- Bessel's inequality for the two copies: `‖J₊^* x‖² + ‖J₋^* x‖² ≤ ‖x‖²`. -/
+/-- Bessel's inequality for the two copies: $`\|J_+^* x\|^2 + \|J_-^* x\|^2 \le \|x\|^2`. -/
 theorem bessel (x : E) :
     ‖adjoint Jp.toContinuousLinearMap x‖ ^ 2 + ‖adjoint Jm.toContinuousLinearMap x‖ ^ 2 ≤
       ‖x‖ ^ 2 := by
@@ -128,7 +135,8 @@ theorem bessel (x : E) :
   have h4 : ‖Jp a + Jm b‖ ^ 2 ≤ ‖x‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h3 2
   rwa [norm_sq_add orth] at h4
 
-/-- An orthogonal sum `J₊ A₊ J₊^* + J₋ A₋ J₋^*` has norm at most `max{‖A₊‖, ‖A₋‖}`. -/
+/-- An orthogonal sum $`J_+ A_+ J_+^* + J_- A_- J_-^*` has norm at most
+$`\max\{\|A_+\|, \|A_-\|\}`. -/
 theorem norm_orthSum_le (Ap Am : K →L[ℂ] K) {c : ℝ} (hc : 0 ≤ c) (hp : ‖Ap‖ ≤ c)
     (hm : ‖Am‖ ≤ c) : ‖conjIso Jp Ap + conjIso Jm Am‖ ≤ c := by
   refine ContinuousLinearMap.opNorm_le_bound _ hc fun x => ?_
@@ -147,7 +155,8 @@ theorem norm_orthSum_le (Ap Am : K →L[ℂ] K) {c : ℝ} (hc : 0 ≤ c) (hp : �
     nlinarith
   exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hc (norm_nonneg _))).1 h3
 
-/-- Step 4: `Z² = D₊ + D₋`, where `Z = J₊ t J₊^* - J₋ t J₋^*` and `D_± = J_± t² J_±^*`. -/
+/-- Step 4: $`Z^2 = D_+ + D_-`, where $`Z = J_+ t J_+^* - J_- t J_-^*` and
+$`D_\pm = J_\pm t^2 J_\pm^*`. -/
 theorem Z_mul_Z (t : K →L[ℂ] K) :
     (conjIso Jp t - conjIso Jm t) * (conjIso Jp t - conjIso Jm t) =
       conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2) := by
@@ -155,14 +164,14 @@ theorem Z_mul_Z (t : K →L[ℂ] K) :
     conjIso_mul_of_orth (orth' orth), sq]
   abel
 
-/-- Step 4: `‖Z‖ ≤ ‖t‖` (the paper has equality). -/
+/-- Step 4: $`\|Z\| \le \|t\|` (the paper has equality). -/
 theorem norm_Z_le (t : K →L[ℂ] K) : ‖conjIso Jp t - conjIso Jm t‖ ≤ ‖t‖ := by
   have h := norm_orthSum_le orth t (-t) (norm_nonneg t) le_rfl (by rw [norm_neg])
   rwa [conjIso_neg, ← sub_eq_add_neg] at h
 
 end Orth
 
-/-- Step 4: `D Z = D₊ - D₋`, if `D J_± = J_± t`. -/
+/-- Step 4: $`D Z = D_+ - D_-`, if $`D J_\pm = J_\pm t`. -/
 theorem D_mul_Z {Jm Jp : K →ₗᵢ[ℂ] E} {t : K →L[ℂ] K} {D : E →L[ℂ] E}
     (hm : D ∘L Jm.toContinuousLinearMap = Jm.toContinuousLinearMap ∘L t)
     (hp : D ∘L Jp.toContinuousLinearMap = Jp.toContinuousLinearMap ∘L t) :
@@ -174,9 +183,10 @@ theorem D_mul_Z {Jm Jp : K →ₗᵢ[ℂ] E} {t : K →L[ℂ] K} {D : E →L[ℂ
   simp only [mul_apply_eq_comp, sub_apply, conjIso_apply, map_sub,
     h1, h2, sq]
 
-/-! ### The polynomials of `W_±` -/
+/-! ## The polynomials of $`W_\pm` -/
 
-/-- The polynomial `(λ⁻² z^{2P} + σ λ⁻¹ z^{P+1})/2` (`σ = ±1`), whose value at `S` is `W_±`. -/
+/-- The polynomial $`(\lambda^{-2} z^{2P} + \sigma \lambda^{-1} z^{P+1})/2` ($`\sigma = \pm1`),
+whose value at $`S` is $`W_\pm`. -/
 def wpoly (lam : ℝ) (P : ℕ) (σ : ℂ) : ℂ[X] :=
   (1 / 2 : ℂ) • ((((lam : ℂ)⁻¹ * (lam : ℂ)⁻¹)) • X ^ (P + P) + (σ * (lam : ℂ)⁻¹) • X ^ (P + 1))
 
@@ -192,7 +202,7 @@ theorem X_sq_dvd_wpoly (lam : ℝ) {P : ℕ} (hP : 1 ≤ P) (σ : ℂ) : X ^ 2 �
   · exact pow_dvd_pow X (by omega)
   · exact pow_dvd_pow X (by omega)
 
-/-- Step 4: the coefficient norm of the polynomial of `W_±` is at most `1/λ`. -/
+/-- Step 4: the coefficient norm of the polynomial of $`W_\pm` is at most $`1/\lambda`. -/
 theorem l1_wpoly_le {lam : ℝ} (hlam : 2 ≤ lam) (P : ℕ) {σ : ℂ} (hσ : ‖σ‖ = 1) :
     l1 (wpoly lam P σ) ≤ 1 / lam := by
   have h0 : (0 : ℝ) < lam := by linarith
@@ -208,16 +218,17 @@ theorem l1_wpoly_le {lam : ℝ} (hlam : 2 ≤ lam) (P : ℕ) {σ : ℂ} (hσ : �
   rw [h4, one_div lam]
   nlinarith
 
-/-! ### The hypotheses of Step 4 -/
+/-! ## The hypotheses of Step 4 -/
 
 /-- The data and hypotheses of Step 4 of the proof of Proposition 3.1: parts (b) and (c) (and
-`D J_± = J_± t` from (a)), for isometries `J₋, J₊` with orthogonal ranges, and the constant `B`. -/
+$`D J_\pm = J_\pm t` from (a)), for isometries $`J_-, J_+` with orthogonal ranges, and the constant
+$`B`. -/
 structure SplitHyp (t : K →L[ℂ] K) (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →L[ℂ] E) (P : ℕ)
     (τ η lam B : ℝ) : Prop where
   pow_d : t ^ finrank ℂ K = 0
-  /-- `‖t^k‖ ≤ B` for all `k` -/
+  /-- $`\|t^k\| \le B` for all $`k` -/
   pow_le_B : ∀ k : ℕ, ‖t ^ k‖ ≤ B
-  /-- `1 + τ ≤ B` -/
+  /-- $`1 + \tau \le B` -/
   one_add_le_B : 1 + τ ≤ B
   one_le_B : 1 ≤ B
   τ_le : τ ≤ 1
@@ -230,15 +241,15 @@ structure SplitHyp (t : K →L[ℂ] K) (Jm Jp : K →ₗᵢ[ℂ] E) (S D : E →
   orth : ∀ v w : K, ⟪Jm v, Jp w⟫_ℂ = 0
   D_Jm : D ∘L Jm.toContinuousLinearMap = Jm.toContinuousLinearMap ∘L t
   D_Jp : D ∘L Jp.toContinuousLinearMap = Jp.toContinuousLinearMap ∘L t
-  /-- (2.9) for `p = z` -/
+  /-- (2.9) for $`p = z` -/
   S_sub_D : ‖S - D‖ ≤ η
   /-- (2.10) -/
   low_norm : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p‖ ≤ max ‖aeval t p‖ ((1 + τ) * l1 p) + η * l1 p
-  /-- (2.11) for `J₋` -/
+  /-- (2.11) for $`J_-` -/
   low_inter_m : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jm.toContinuousLinearMap - Jm.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
-  /-- (2.11) for `J₊` -/
+  /-- (2.11) for $`J_+` -/
   low_inter_p : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
     ‖aeval S p ∘L Jp.toContinuousLinearMap - Jp.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p
   /-- (c) -/
@@ -248,19 +259,19 @@ namespace SplitHyp
 
 variable {t : K →L[ℂ] K} {Jm Jp : K →ₗᵢ[ℂ] E} {S D : E →L[ℂ] E} {P : ℕ} {τ η lam B : ℝ}
 
-/-- Step 4: `‖Z‖ ≤ B`. -/
+/-- Step 4: $`\|Z\| \le B`. -/
 theorem norm_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖conjIso Jp t - conjIso Jm t‖ ≤ B := by
   have h := H.pow_le_B 1
   rw [pow_one] at h
   exact (Sep.norm_Z_le H.orth t).trans h
 
-/-- Step 4: `‖(S - D) Z‖ ≤ η B`. -/
+/-- Step 4: $`\|(S - D) Z\| \le \eta B`. -/
 theorem norm_SD_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖(S - D) * (conjIso Jp t - conjIso Jm t)‖ ≤ η * B :=
   (norm_mul_le _ _).trans (mul_le_mul H.S_sub_D H.norm_Z_le (norm_nonneg _) H.η_pos.le)
 
-/-- Step 4: `‖W - Z‖ ≤ 2/λ`, `W = S^P/λ`, by (c). -/
+/-- Step 4: $`\|W - Z\| \le 2/\lambda`, $`W = S^P/\lambda`, by (c). -/
 theorem norm_W_sub_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖(lam : ℂ)⁻¹ • S ^ P - (conjIso Jp t - conjIso Jm t)‖ ≤ 2 / lam := by
   have h0 : (0 : ℝ) < lam := by linarith [H.lam_ge]
@@ -271,7 +282,7 @@ theorem norm_W_sub_Z_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
   rw [e1, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg h0.le, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left H.long_power (inv_nonneg.2 h0.le)
 
-/-- Step 4: `‖S‖ ≤ B + 1`, by (b). -/
+/-- Step 4: $`\|S\| \le B + 1`, by (b). -/
 theorem norm_S_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
     ‖S‖ ≤ B + 1 := by
   have h := H.low_norm X (natDegree_X_le.trans hd)
@@ -284,7 +295,7 @@ theorem norm_S_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank �
   have h3 : max ‖t‖ (1 + τ) ≤ B := max_le h2 H.one_add_le_B
   linarith [H.η_le]
 
-/-- Step 4, first displayed estimate: `‖W² - (D₊ + D₋)‖ ≤ (4 B₀ + 2)/λ`. -/
+/-- Step 4, first displayed estimate: $`\|W^2 - (D_+ + D_-)\| \le (4 B_0 + 2)/\lambda`. -/
 theorem norm_W_sq_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
     ‖((lam : ℂ)⁻¹ • S ^ P) * ((lam : ℂ)⁻¹ • S ^ P) -
       (conjIso Jp (t ^ 2) + conjIso Jm (t ^ 2))‖ ≤ (4 * B + 2) / lam := by
@@ -318,7 +329,7 @@ theorem norm_W_sq_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) :
         linarith
     _ = (4 * B + 2) / lam := by ring
 
-/-- Step 4, second displayed estimate: `‖S W - (D₊ - D₋)‖ ≤ (2 B + 2)/λ + η B`. -/
+/-- Step 4, second displayed estimate: $`\|S W - (D_+ - D_-)\| \le (2 B + 2)/\lambda + \eta B`. -/
 theorem norm_S_W_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
     ‖S * ((lam : ℂ)⁻¹ • S ^ P) - (conjIso Jp (t ^ 2) - conjIso Jm (t ^ 2))‖ ≤
       (2 * B + 2) / lam + η * B := by
@@ -342,7 +353,7 @@ theorem norm_S_W_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ fin
         add_le_add (mul_le_mul hS hWZ (norm_nonneg _) (by linarith)) H.norm_SD_Z_le
     _ = (2 * B + 2) / lam + η * B := by ring
 
-/-- Step 4: `‖W₊ - D₊‖ ≤ ϖ`, `W₊ = (W² + S W)/2`. -/
+/-- Step 4: $`\|W_+ - D_+\| \le \varpi`, $`W_+ = (W^2 + S W)/2`. -/
 theorem norm_Wp_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
     ‖aeval S (wpoly lam P 1) - conjIso Jp (t ^ 2)‖ ≤ ω B η lam := by
   rw [aeval_wpoly, one_smul]
@@ -362,7 +373,7 @@ theorem norm_Wp_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finr
   rw [e2]
   exact mul_le_mul_of_nonneg_left (h3.trans (add_le_add h1 h2)) (by norm_num)
 
-/-- Step 4: `‖W₋ - D₋‖ ≤ ϖ`, `W₋ = (W² - S W)/2`. -/
+/-- Step 4: $`\|W_- - D_-\| \le \varpi`, $`W_- = (W^2 - S W)/2`. -/
 theorem norm_Wm_sub_le (H : SplitHyp t Jm Jp S D P τ η lam B) (hd : 1 ≤ finrank ℂ K) :
     ‖aeval S (wpoly lam P (-1)) - conjIso Jm (t ^ 2)‖ ≤ ω B η lam := by
   rw [aeval_wpoly]
@@ -389,9 +400,9 @@ theorem ω_nonneg (H : SplitHyp t Jm Jp S D P τ η lam B) : 0 ≤ ω B η lam :
   unfold ω
   positivity
 
-/-- Step 4: for `p = z² p̃` of degree less than `d` with `|p̃|₁ ≤ θ`, and `W'` with `‖W' - J t² J^*‖ ≤ ϖ`
-(`J = J₊` or `J₋`),
-`‖p̃(S) W' - J p(t) J^*‖ ≤ (B + 1) θ ϖ + ‖(p̃(S) J - J p̃(t)) t² J^*‖ ≤ θ [(B + 1) ϖ + η B]`. -/
+/-- Step 4: for $`p = z^2 \tilde{p}` of degree less than $`d` with $`|\tilde{p}|_1 \le \theta`, and
+$`W'` with $`\|W' - J t^2 J^*\| \le \varpi` ($`J = J_+` or $`J_-`),
+$`\|\tilde{p}(S) W' - J p(t) J^*\| \le (B + 1) \theta \varpi + \|(\tilde{p}(S) J - J \tilde{p}(t)) t^2 J^*\| \le \theta [(B + 1) \varpi + \eta B]`. -/
 theorem norm_side_le (H : SplitHyp t Jm Jp S D P τ η lam B) (J : K →ₗᵢ[ℂ] E)
     (hJ : ∀ p : ℂ[X], p.natDegree ≤ finrank ℂ K →
       ‖aeval S p ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t p‖ ≤ η * l1 p)

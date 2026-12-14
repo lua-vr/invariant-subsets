@@ -1,19 +1,24 @@
-/-
+import Subset.LimitOp
+
+/-!
+# Random paths and the tree replacement
+
 The finite-dimensional part of the proof of the universal cyclicity proposition
 (Proposition 5.5, `prop:universal-cyclicity`, `overleaf/subset.tex` §5.d): random paths and the tree
 replacement.
 
-Adaptation of `Hyp/GFibers.lean` to `Subset.Tower`. The expectation over the paths
-`ω = (ω_{n₀+1}, …, ω_{N-1})` is the normalized sum over `Fin k → Bool` (`true ↦ +`, `false ↦ -`).
+Adaptation of `Hyp/GFibers.lean` to {name}`Subset.Tower`. The expectation over the paths
+$`\omega = (\omega_{n_0+1}, \dots, \omega_{N-1})` is the normalized sum over `Fin k → Bool`
+(`true ↦ +`, `false ↦ -`).
 
-* `Tower.Ws b k s`      : `W_ω : K_{b+k} → K_b`;
-* `Tower.sep n A₊ A₋`   : `𝒞_n(A₊, A₋) = ½ Σ_s (W_n^s)† A_s W_n^s`;
-* `Tower.Cop b k A`     : the operator `C = 𝔼[W_ω† A_ω W_ω]` obtained by applying `𝒞` along the tree;
-* `Tower.splitting`     : "one polynomial for all paths", by (T4);
-* `Tower.fibers`        : "random paths": `Re⟨C v, w⟩ ≥ μ/2`, by (T3) and (T5).
+* `Tower.Ws b k s`: $`W_{\omega} : K_{b+k} \to K_b`;
+* `Tower.sep n A₊ A₋`: $`\mathcal C_n(A_+, A_-) = \tfrac12 \sum_s (W_n^s)^\dagger A_s W_n^s`;
+* `Tower.Cop b k A`: the operator $`C = \mathbb E[W_{\omega}^\dagger A_{\omega} W_{\omega}]`
+  obtained by applying $`\mathcal C` along the tree;
+* `Tower.splitting`: "one polynomial for all paths", by (T4);
+* `Tower.fibers`: "random paths": $`\operatorname{Re}\langle C v, w\rangle \ge \mu/2`, by (T3) and
+  (T5).
 -/
-
-import Subset.LimitOp
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -35,16 +40,16 @@ theorem zero_mem_tests (n : ℕ) : (0 : ℂ[X]) ∈ 𝔗.tests n := by
   · rw [Hyp.l1_zero]; exact (𝔗.θ_pos n).le
   · simp
 
-/-- The operators `g(T_n)`, `g ∈ 𝒯_n`. -/
+/-- The operators $`g(T_n)`, $`g \in \mathcal T_n`. -/
 def cls (n : ℕ) : Set (𝔗.K n →L[ℂ] 𝔗.K n) := (fun g => aeval (𝔗.T n) g) '' 𝔗.tests n
 
 theorem zero_mem_cls (n : ℕ) : (0 : 𝔗.K n →L[ℂ] 𝔗.K n) ∈ 𝔗.cls n :=
   ⟨0, 𝔗.zero_mem_tests n, by simp⟩
 
-/-- `V_{b+k,b}`. -/
+/-- $`V_{b+k,b}`. -/
 abbrev up (b k : ℕ) : 𝔗.K b →ₗᵢ[ℂ] 𝔗.K (b + k) := upV 𝔗.V b k
 
-/-- `W_n^±` according to a sign: `true ↦ W⁺`, `false ↦ W⁻`. -/
+/-- $`W_n^\pm` according to a sign: `true ↦ W⁺`, `false ↦ W⁻`. -/
 def W (n : ℕ) : Bool → (𝔗.K (n + 1) →L[ℂ] 𝔗.K n)
   | true => 𝔗.Wp n
   | false => 𝔗.Wm n
@@ -60,7 +65,8 @@ theorem W_V (n : ℕ) (c : Bool) (b : 𝔗.K n) : 𝔗.W n c (𝔗.V n b) = b :=
   · exact 𝔗.Wm_V_apply n b
   · exact 𝔗.Wp_V_apply n b
 
-/-- `W_ω = W_b^{ω_b} ⋯ W_{b+k-1}^{ω_{b+k-1}} : K_{b+k} → K_b` for a string of signs. -/
+/-- $`W_{\omega} = W_b^{\omega_b} \cdots W_{b+k-1}^{\omega_{b+k-1}} : K_{b+k} \to K_b` for a string
+of signs. -/
 def Ws (b : ℕ) : ∀ k : ℕ, (Fin k → Bool) → (𝔗.K (b + k) →L[ℂ] 𝔗.K b)
   | 0, _ => ContinuousLinearMap.id ℂ _
   | k + 1, s => Ws b k (Fin.tail s) ∘L 𝔗.W (b + k) (s 0)
@@ -72,7 +78,7 @@ theorem Ws_cons_apply (b k : ℕ) (c : Bool) (s : Fin k → Bool) (v : 𝔗.K (b
     𝔗.Ws b (k + 1) (Fin.cons c s) v = 𝔗.Ws b k s (𝔗.W (b + k) c v) := by
   rw [Ws_succ_apply, Fin.tail_cons, Fin.cons_zero]
 
-/-- `W_ω V_{b+k,b} = I`, by (T3). -/
+/-- $`W_{\omega} V_{b+k,b} = I`, by (T3). -/
 theorem Ws_up (b k : ℕ) (s : Fin k → Bool) (a : 𝔗.K b) : 𝔗.Ws b k s (𝔗.up b k a) = a := by
   induction k with
   | zero => rfl
@@ -81,7 +87,7 @@ theorem Ws_up (b k : ℕ) (s : Fin k → Bool) (a : 𝔗.K b) : 𝔗.Ws b k s (�
     change 𝔗.Ws b k (Fin.tail s) (𝔗.W (b + k) (s 0) (𝔗.V (b + k) (𝔗.up b k a))) = a
     rw [W_V, ih]
 
-/-- `𝔼 ‖W_ω z‖² ≤ ‖z‖²`: (T3), conditioning successively on the signs. -/
+/-- $`\mathbb E \|W_{\omega} z\|^2 \le \|z\|^2`: (T3), conditioning successively on the signs. -/
 theorem sum_norm_sq_Ws_le (b k : ℕ) (u : 𝔗.K (b + k)) :
     ∑ s : Fin k → Bool, ‖𝔗.Ws b k s u‖ ^ 2 ≤ 2 ^ k * ‖u‖ ^ 2 := by
   induction k with
@@ -96,23 +102,23 @@ theorem sum_norm_sq_Ws_le (b k : ℕ) (u : 𝔗.K (b + k)) :
     rw [pow_succ]
     linarith
 
-/-- `‖W_n^-‖ ≤ √2`, by (T3). -/
+/-- $`\|W_n^-\| \le \sqrt 2`, by (T3). -/
 theorem norm_Wm_le (n : ℕ) (u : 𝔗.K (n + 1)) : ‖𝔗.Wm n u‖ ≤ Real.sqrt 2 * ‖u‖ := by
   have h := 𝔗.pyth n u
   have h2 : ‖𝔗.Wm n u‖ ^ 2 ≤ (Real.sqrt 2 * ‖u‖) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith [sq_nonneg ‖𝔗.Wp n u‖]
   exact (abs_le_of_sq_le_sq' h2 (by positivity)).2
 
-/-- `‖W_n^+‖ ≤ √2`, by (T3). -/
+/-- $`\|W_n^+\| \le \sqrt 2`, by (T3). -/
 theorem norm_Wp_le (n : ℕ) (u : 𝔗.K (n + 1)) : ‖𝔗.Wp n u‖ ≤ Real.sqrt 2 * ‖u‖ := by
   have h := 𝔗.pyth n u
   have h2 : ‖𝔗.Wp n u‖ ^ 2 ≤ (Real.sqrt 2 * ‖u‖) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith [sq_nonneg ‖𝔗.Wm n u‖]
   exact (abs_le_of_sq_le_sq' h2 (by positivity)).2
 
-/-! ### The operation `𝒞_n` -/
+/-! ## The operation $`\mathcal C_n` -/
 
-/-- `𝒞_n(A₊, A₋) = ½ Σ_{s=±} (W_n^s)† A_s W_n^s`. -/
+/-- $`\mathcal C_n(A_+, A_-) = \tfrac12 \sum_{s=\pm} (W_n^s)^\dagger A_s W_n^s`. -/
 def sep (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) : 𝔗.K (n + 1) →L[ℂ] 𝔗.K (n + 1) :=
   (1 / 2 : ℂ) • (adjoint (𝔗.Wp n) ∘L Bp ∘L 𝔗.Wp n + adjoint (𝔗.Wm n) ∘L Bm ∘L 𝔗.Wm n)
 
@@ -165,7 +171,8 @@ theorem inner_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (
   rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2)]
   linarith
 
-/-- `𝒞_n` is contractive: if each `A_s` has norm at most `σ`, so has `𝒞_n(A₊, A₋)`. -/
+/-- $`\mathcal C_n` is contractive: if each $`A_s` has norm at most $`\sigma`, so has
+$`\mathcal C_n(A_+, A_-)`. -/
 theorem norm_sep_le (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) {M : ℝ} (hp : ‖Bp‖ ≤ M) (hm : ‖Bm‖ ≤ M) :
     ‖𝔗.sep n Bp Bm‖ ≤ M :=
   Hyp.GTower.opNorm_le_of_inner_le _ ((norm_nonneg _).trans hp) (𝔗.inner_sep_le n Bp Bm hp hm)
@@ -178,8 +185,9 @@ theorem split_op (n : ℕ) (Ap Am : 𝔗.K n →L[ℂ] 𝔗.K n) (hAp : Ap ∈ �
   obtain ⟨g, hg, h⟩ := 𝔗.split n pp hpp pm hpm
   exact ⟨_, ⟨g, hg, rfl⟩, h⟩
 
-/-- The operator `C = 𝔼[W_ω† A_ω W_ω]` on `K_{b+k}`, for a family `(A_ω)` of operators on `K_b`: apply
-`𝒞_b` to the pairs of paths which differ only in the first sign, then `𝒞_{b+1}`, and so on. -/
+/-- The operator $`C = \mathbb E[W_{\omega}^\dagger A_{\omega} W_{\omega}]` on $`K_{b+k}`, for a
+family $`(A_{\omega})` of operators on $`K_b`: apply $`\mathcal C_b` to the pairs of paths which
+differ only in the first sign, then $`\mathcal C_{b+1}`, and so on. -/
 def Cop (b : ℕ) : ∀ k : ℕ, ((Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b)) → (𝔗.K (b + k) →L[ℂ] 𝔗.K (b + k))
   | 0, A => A Fin.elim0
   | k + 1, A => 𝔗.sep (b + k) (Cop b k fun s => A (Fin.cons true s))
@@ -200,20 +208,20 @@ theorem inner_Cop (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗
     rw [pow_succ]
     field_simp
 
-/-- The accumulated error `Σ_{j<k} ν_{b+1+j}` of (T4) from level `b` to level `b + k`. -/
+/-- The accumulated error $`\sum_{j<k} \nu_{b+1+j}` of (T4) from level $`b` to level $`b + k`. -/
 def νSum (b k : ℕ) : ℝ := ∑ j ∈ Finset.range k, 𝔗.ν (b + 1 + j)
 
 theorem νSum_succ (b k : ℕ) : 𝔗.νSum b (k + 1) = 𝔗.νSum b k + 𝔗.ν (b + k + 1) := by
   rw [νSum, Finset.sum_range_succ, show b + 1 + k = b + k + 1 by ring]; rfl
 
-/-- `Σ_{j = n₀+2}^{N} ν_j ≤ μ_{n₀+1}/4` for `n₀ ≡ 0 mod 3`. -/
+/-- $`\sum_{j = n_0+2}^{N} \nu_j \le \mu_{n_0+1}/4` for $`n_0 \equiv 0 \bmod 3`. -/
 theorem νSum_le (n₀ k : ℕ) (h : n₀ % 3 = 0) : 𝔗.νSum (n₀ + 1) k ≤ 𝔗.μ (n₀ + 1) / 4 := by
   have := 𝔗.sum_ν_le n₀ h (n₀ + 2 + k)
   rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left] at this
   exact this
 
-/-- *One polynomial for all paths.* For tests `p_ω ∈ 𝒯_b` at the leaves there is a test
-`q ∈ 𝒯_{b+k}` with `‖q(T_{b+k}) − C‖ ≤ Σ_{j<k} ν_{b+1+j}`. -/
+/-- _One polynomial for all paths._ For tests $`p_{\omega} \in \mathcal T_b` at the leaves there is
+a test $`q \in \mathcal T_{b+k}` with $`\|q(T_{b+k}) - C\| \le \sum_{j<k} \nu_{b+1+j}`. -/
 theorem splitting (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b))
     (hA : ∀ s, A s ∈ 𝔗.cls b) :
     ∃ A' ∈ 𝔗.cls (b + k), ‖A' - 𝔗.Cop b k A‖ ≤ 𝔗.νSum b k := by
@@ -237,19 +245,24 @@ theorem splitting (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗
       _ ≤ 𝔗.ν (b + k + 1) + 𝔗.νSum b k := add_le_add hG' h1
       _ = 𝔗.νSum b k + 𝔗.ν (b + k + 1) := add_comm _ _
 
-/-! ### Random paths -/
+/-! ## Random paths -/
 
 private theorem sqrt2_lt : Real.sqrt 2 < 3 / 2 := by
   rw [show (3 / 2 : ℝ) = Real.sqrt ((3 / 2) ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
   exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
 
-/-- *Random paths.* Let `b = n₀ ≡ 0 mod 3`, `N = n₀ + 1 + k`, `a, a' ∈ K_{n₀}` with
-`7/8 ≤ ‖a‖, ‖a'‖ ≤ 1`, and `v, w ∈ K_N` with `‖v − V_{N,n₀} a‖, ‖w − V_{N,n₀} a'‖ ≤ 1/8`. Then there are
-tests `p_ω ∈ 𝒯_{n₀+1}` such that `C = 𝔼[W_ω† p_ω(T_{n₀+1}) W_ω]` satisfies `Re⟨C v, w⟩ ≥ μ_{n₀+1}/2`.
+/-- _Random paths._ Let $`b = n_0 \equiv 0 \bmod 3`, $`N = n_0 + 1 + k`, $`a, a' \in K_{n_0}` with
+$`7/8 \le \|a\|, \|a'\| \le 1`, and $`v, w \in K_N` with
+$`\|v - V_{N,n_0} a\|, \|w - V_{N,n_0} a'\| \le 1/8`. Then there are tests
+$`p_{\omega} \in \mathcal T_{n_0+1}` such that
+$`C = \mathbb E[W_{\omega}^\dagger p_{\omega}(T_{n_0+1}) W_{\omega}]` satisfies
+$`\operatorname{Re}\langle C v, w\rangle \ge \mu_{n_0+1}/2`.
 
-With probability at least `1/2` the path is good (`‖W_ω v − V a‖, ‖W_ω w − V a'‖ < 1/4`); the two
-Chebyshev estimates `ℙ{‖W_ω v − V a‖ ≥ 1/4} ≤ 16 · 𝔼‖W_ω (v − V_{N,n₀} a)‖² ≤ 1/4` are used here in the
-integrated form `Re⟨p_ω W_ω v, W_ω w⟩ ≥ μ (1 − 16‖W_ω v − V a‖² − 16‖W_ω w − V a'‖²)`. -/
+With probability at least $`1/2` the path is good
+($`\|W_{\omega} v - V a\|, \|W_{\omega} w - V a'\| < 1/4`); the two Chebyshev estimates
+$`\mathbb P\{\|W_{\omega} v - V a\| \ge 1/4\} \le 16 \cdot \mathbb E\|W_{\omega} (v - V_{N,n_0} a)\|^2 \le 1/4`
+are used here in the integrated form
+$`\operatorname{Re}\langle p_{\omega} W_{\omega} v, W_{\omega} w\rangle \ge \mu (1 - 16\|W_{\omega} v - V a\|^2 - 16\|W_{\omega} w - V a'\|^2)`. -/
 theorem fibers (b k : ℕ) (hb : b % 3 = 0) (a0 b0 : 𝔗.K b) (ha1 : ‖a0‖ ≤ 1) (ha2 : 7 / 8 ≤ ‖a0‖)
     (hb1 : ‖b0‖ ≤ 1) (hb2 : 7 / 8 ≤ ‖b0‖) (v w : 𝔗.K (b + 1 + k))
     (hv : ‖v - 𝔗.up (b + 1) k (𝔗.V b a0)‖ ≤ 1 / 8) (hw : ‖w - 𝔗.up (b + 1) k (𝔗.V b b0)‖ ≤ 1 / 8) :

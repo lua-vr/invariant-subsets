@@ -1,4 +1,10 @@
-/-
+import Subset.SharpTower
+import Subset.Spectrum
+import Subset.Hypercyclic
+
+/-!
+# Properties of the limit operator
+
 The limit operator of a tower (`overleaf/subset.tex`, §5.c–§5.f): Proposition 5.3 (`prop:limit`),
 Lemma 5.4 (`lem:paths`), Proposition 5.5 (`prop:universal-cyclicity`), Proposition 5.6
 (`prop:conv-level`) and Proposition 5.7 (`prop:tower-spectrum`).
@@ -6,10 +12,6 @@ Lemma 5.4 (`lem:paths`), Proposition 5.5 (`prop:universal-cyclicity`), Propositi
 The proofs of Propositions 5.3 and 5.5 and of Lemma 5.4 are those of `Subset/LimitOp.lean`,
 `Subset/Fibers.lean` and `Subset/Cyclic.lean`; here they are stated in the form of the paper.
 -/
-
-import Subset.SharpTower
-import Subset.Spectrum
-import Subset.Hypercyclic
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -25,15 +27,14 @@ section ApSpectrum
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-set_option doc.verso true in
-/-- The _approximate point spectrum_ $`\sigma_{\mathrm{ap}}(A)` is the set of $`\lambda \in \mathbb C`
-for which $`A - \lambda I` is not bounded below. -/
+/-- The _approximate point spectrum_ $`\sigma_{\mathrm{ap}}(A)` is the set of
+$`\lambda \in \mathbb C` for which $`A - \lambda I` is not bounded below. -/
 @[blueprint "def:ap-spectrum"]
 def apSpectrum (A : H →L[ℂ] H) : Set ℂ :=
   {z | ∀ ε > 0, ∃ x : H, ‖x‖ = 1 ∧ ‖A x - z • x‖ < ε}
 
 omit [CompleteSpace H] in
-/-- `σ_ap(A) ⊆ σ(A)`: an invertible operator is bounded below. -/
+/-- $`\sigma_{\mathrm{ap}}(A) \subseteq \sigma(A)`: an invertible operator is bounded below. -/
 theorem apSpectrum_subset_spectrum (A : H →L[ℂ] H) : apSpectrum A ⊆ spectrum ℂ A := by
   intro z hz
   by_contra hcon
@@ -67,10 +68,11 @@ section Gap
 variable {K E : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-/-- The approximate eigenvector of a truncated shift `f_0 ↦ ⋯ ↦ f_{l-1} ↦ 0` of weight `1` (proof of
-Proposition 5.7): for `|z| ≤ 1` the vector `u₀ = Σ_{i<l} z^{l-1-i} f_i` satisfies
-`(D − z)u₀ = −z^l f_0`, and `‖u₀‖² = Σ_{j<l} |z|^{2j} ≥ max(1, l|z|^{2l})`, so the normalised
-vector `u = u₀/‖u₀‖` satisfies `‖(D − z)u‖² ≤ 1/l` uniformly in `|z| ≤ 1`. -/
+/-- The approximate eigenvector of a truncated shift $`f_0 \mapsto \cdots \mapsto f_{l-1} \mapsto 0`
+of weight $`1` (proof of Proposition 5.7): for $`|z| \le 1` the vector
+$`u_0 = \sum_{i<l} z^{l-1-i} f_i` satisfies $`(D - z)u_0 = -z^l f_0`, and
+$`\|u_0\|^2 = \sum_{j<l} |z|^{2j} \ge \max(1, l|z|^{2l})`, so the normalised vector
+$`u = u_0/\|u_0\|` satisfies $`\|(D - z)u\|^2 \le 1/l` uniformly in $`|z| \le 1`. -/
 theorem GapShift.approx_eigen_one {V : K →ₗᵢ[ℂ] E} {D : E →L[ℂ] E} {l : ℕ}
     (h : GapShift V D 1 l) (hl : 0 < l) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     ∃ u : E, ‖u‖ = 1 ∧ (∀ w, ⟪V w, u⟫_ℂ = 0) ∧ ‖D u - z • u‖ ^ 2 ≤ 1 / l := by
@@ -134,7 +136,6 @@ namespace Tower
 
 variable (𝔗 : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-set_option doc.verso true in
 /-- In every tower, with compatible isometries $`\iota_n : K_n \to H` whose ranges have dense
 union, the following hold.
 (a) The operators $`\iota_n T_n \iota_n^*` converge in the strong-$`*` topology to an operator $`T`
@@ -157,15 +158,15 @@ theorem limit_transfer (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hι : IsEmbed �
   exact ⟨T, hT, h1, h2, fun n p hp =>
     ⟨hT.transfer hι n p hp, hT.transfer_adj hι n p hp, hT.transfer_norm hι n p hp⟩⟩
 
-/-- The average `𝔼[W_ω* A_ω W_ω]` over the `2^k` sequences of signs is the operator `Cop`, obtained by
-applying the averaging maps `𝒞_b, …, 𝒞_{b+k-1}`. -/
+/-- The average $`\mathbb E[W_{\omega}^* A_{\omega} W_{\omega}]` over the $`2^k` sequences of signs
+is the operator {name}`Cop`, obtained by applying the averaging maps
+$`\mathcal C_b, \dots, \mathcal C_{b+k-1}`. -/
 theorem Cop_eq (b k : ℕ) (A : (Fin k → Bool) → (𝔗.K b →L[ℂ] 𝔗.K b)) :
     𝔗.Cop b k A = ((2 : ℂ) ^ k)⁻¹ • ∑ s, adjoint (𝔗.Ws b k s) ∘L A s ∘L 𝔗.Ws b k s := by
   refine ContinuousLinearMap.ext fun v => ext_inner_left ℂ fun w => ?_
   rw [inner_Cop, smul_apply, inner_smul_right, sum_apply, inner_sum, div_eq_inv_mul]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
 
-set_option doc.verso true in
 /-- Let $`n_1 \le N` be levels of a tower. For a sequence of signs
 $`\omega = (\omega_{n_1}, \ldots, \omega_{N-1})` put
 $`W_\omega = W_{n_1}^{\omega_{n_1}} \cdots W_{N-1}^{\omega_{N-1}} : K_N \to K_{n_1}`, and write
@@ -196,7 +197,6 @@ theorem paths (b k : ℕ) :
 
 variable {𝔗} {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-set_option doc.verso true in
 /-- For all unit vectors $`x, y \in \ell^2` there is a polynomial $`p` with
 $`\operatorname{Re}\langle p(T)x, y\rangle > 0`. Consequently every non-zero vector of $`\ell^2` is
 cyclic for $`T`. -/
@@ -207,7 +207,8 @@ theorem IsLimitOp.universally_cyclic (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimi
   ⟨(hT.universal_cyclicity hι).1, fun x hx =>
     (isCyclicVector_iff T x).2 ((hT.universal_cyclicity hι).2.1 x hx)⟩
 
-/-- `‖T^{d_n}‖ ≤ 1 + τ_n + η̃_n`: (5.6) `eq:transfer-norm` for `p = z^{d_n}`, as `T_n^{d_n} = 0`. -/
+/-- $`\|T^{d_n}\| \le 1 + \tau_n + \tilde{\eta}_n`: (5.6) `eq:transfer-norm` for $`p = z^{d_n}`, as
+$`T_n^{d_n} = 0`. -/
 theorem IsLimitOp.norm_pow_d_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) :
     ‖T ^ 𝔗.d n‖ ≤ 1 + 𝔗.τ n + 𝔗.ηTail n := by
   have h := hT.transfer_norm hι n (X ^ 𝔗.d n) (by rw [natDegree_X_pow])
@@ -216,8 +217,8 @@ theorem IsLimitOp.norm_pow_d_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp �
   rw [h0, norm_zero, max_eq_right (by linarith [𝔗.τ_pos n])] at h
   exact h
 
-/-- `r(T) ≤ 1` (proof of Proposition 5.7): `|z|^{d_n} ≤ ‖T^{d_n}‖ ≤ 3` for `z ∈ σ(T)`, and
-`d_n → ∞`. -/
+/-- $`r(T) \le 1` (proof of Proposition 5.7): $`|z|^{d_n} \le \|T^{d_n}\| \le 3` for
+$`z \in \sigma(T)`, and $`d_n \to \infty`. -/
 theorem IsLimitOp.spectrum_subset_closedBall (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     spectrum ℂ T ⊆ Metric.closedBall 0 1 := by
   intro z hz
@@ -240,9 +241,9 @@ theorem IsLimitOp.spectrum_subset_closedBall (hι : IsEmbed 𝔗.V ι) (hT : �
   have h3 : ‖z‖ ^ k ≤ ‖z‖ ^ 𝔗.d k := pow_le_pow_right₀ hcon.le (hdn k).le
   linarith
 
-/-- Approximate eigenvectors pass from `D_n` to `T`: for a unit vector `u ∈ K_{n+1}`,
-`‖(T − z)ι_{n+1}u‖ ≤ ‖(D_n − z)u‖ + η̃_n`, by (b) with `p(z) = z` at level `n + 1` and by (T2)
-(proof of Proposition 5.7). -/
+/-- Approximate eigenvectors pass from $`D_n` to $`T`: for a unit vector $`u \in K_{n+1}`,
+$`\|(T - z)\iota_{n+1}u\| \le \|(D_n - z)u\| + \tilde{\eta}_n`, by (b) with $`p(z) = z` at level
+$`n + 1` and by (T2) (proof of Proposition 5.7). -/
 theorem IsLimitOp.norm_sub_smul_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (u : 𝔗.K (n + 1)) (hu : ‖u‖ = 1) (z : ℂ) :
     ‖T (ι (n + 1) u) - z • ι (n + 1) u‖ ≤ ‖𝔗.D n u - z • u‖ + 𝔗.ηTail n := by
@@ -270,7 +271,6 @@ namespace SharpTower
 variable {𝔗 : SharpTower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-set_option doc.verso true in
 /-- Let $`n \equiv 2 \pmod 3` be a conversion level of a tower and put
 $`E_n = T^{c_n} - q_n(T)`. Then
 $`\max\{\|E_n\iota_n\|, \|E_n^*\iota_n\|\} \le (1 + |q_n|_1)\tilde\eta_n` and
@@ -322,8 +322,8 @@ theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ
       max_le (by linarith) ((le_max_right _ _).trans (le_add_of_nonneg_right (𝔗.η_pos n).le))
     linarith
 
-/-- The weight-`1` truncated shift of length `d_n` in `K_{n+1} ⊖ V_n K_n` at a conversion level
-(the last sentence of (T1)), as a reducing summand of `D_{n+1}`. -/
+/-- The weight-$`1` truncated shift of length $`d_n` in $`K_{n+1} \ominus V_n K_n` at a conversion
+level (the last sentence of (T1)), as a reducing summand of $`D_{n+1}`. -/
 theorem gapShift_one (n : ℕ) (hn : n % 3 = 2) : GapShift (𝔗.V n) (𝔗.D n) 1 (𝔗.d n) := by
   obtain ⟨ι', len, w, -, hsh, i, -, -, hwi, hli, -⟩ := 𝔗.unit_shifts n hn
   have h := hsh.gapShift (fun x hx => by
@@ -332,10 +332,10 @@ theorem gapShift_one (n : ℕ) (hn : n % 3 = 2) : GapShift (𝔗.V n) (𝔗.D n)
     (fun v => LinearMap.mem_range_self _ v) i
   rwa [hwi, hli] at h
 
-/-- Approximate eigenvectors of `T` (proof of Proposition 5.7): for `|z| ≤ 1` the unit vectors
-`x_j = ι_{n+1} v_n` at the conversion levels `n = 3j + 2`, with `v_n` the approximate eigenvector of
-the weight-`1` truncated shift of length `d_n` (`GapShift.approx_eigen_one`), tend weakly to `0` and
-satisfy `‖(T − z)x_j‖ ≤ d_n^{-1/2} + η̃_n → 0`. -/
+/-- Approximate eigenvectors of $`T` (proof of Proposition 5.7): for $`|z| \le 1` the unit vectors
+$`x_j = \iota_{n+1} v_n` at the conversion levels $`n = 3j + 2`, with $`v_n` the approximate
+eigenvector of the weight-$`1` truncated shift of length $`d_n` ({name}`GapShift.approx_eigen_one`),
+tend weakly to $`0` and satisfy $`\|(T - z)x_j\| \le d_n^{-1/2} + \tilde{\eta}_n \to 0`. -/
 theorem approx_eigen (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     ∃ x : ℕ → H, (∀ j, ‖x j‖ = 1) ∧ WeaklyNull x ∧
       Tendsto (fun j => T (x j) - z • x j) atTop (𝓝 0) := by
@@ -358,7 +358,6 @@ theorem approx_eigen (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (z : �
   exact ⟨x, hx, Tower.weaklyNull_of_orth hι (fun j => 3 * j + 2) (fun j => by omega) x hx ox,
     squeeze_zero_norm bx hlim⟩
 
-set_option doc.verso true in
 /-- For the limit operator $`T` of every tower,
 $`\sigma_{\mathrm{ess}}(T) = \sigma_{\mathrm{ap}}(T) = \sigma(T) = \overline{\mathbb D}`. -/
 @[blueprint "prop:tower-spectrum"]

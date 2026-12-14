@@ -1,17 +1,22 @@
-/-
-`convex-ISP-05.tex`, §5.2: Theorem 5.2 (`thm:tower`), the tower theorem, which the paper cites from
-[Exp, Theorems 7.3 and 8.3] and [Badea, Lemma 2.3].
-
-`lean/Minimal/` proves the first assertion (`IspMinimal.Tower.no_invariant_subspace`) for its own record
-`IspMinimal.Tower`, whose fields are not consequences of (T1)–(T4) (see the header of `Convex/Tower.lean`); so
-the theorem for a tower in the sense of Definition 5.1 is not a corollary of `Minimal/`.  The proof is run
-again here: Fibers and Splitting in `Convex/TowerFibers.lean`, and the Limit step below, which follows
-`IspMinimal.Tower.limit_step` but uses the amplification `\widehat A` as in the paper ([CL, §5]):
-`‖q(T) − \widehat A‖ ≤ 2 L(t_N) τ_{N+1} ≤ Γ_{N+1}` and `‖\widehat A‖ ≤ 1`.
--/
 import Convex.SA
 import Convex.TowerStep
 import Convex.TowerFibers
+
+/-!
+# The tower theorem
+
+`convex-ISP-05.tex`, §5.2: Theorem 5.2 (`thm:tower`), the tower theorem, which the paper cites from
+\[Exp, Theorems 7.3 and 8.3\] and \[Badea, Lemma 2.3\].
+
+`lean/Minimal/` proves the first assertion ({name}`IspMinimal.Tower.no_invariant_subspace`) for its
+own record {name}`IspMinimal.Tower`, whose fields are not consequences of (T1)–(T4) (see the header
+of `Convex/Tower.lean`); so the theorem for a tower in the sense of Definition 5.1 is not a
+corollary of `Minimal/`. The proof is run again here: Fibers and Splitting in
+`Convex/TowerFibers.lean`, and the Limit step below, which follows
+{name}`IspMinimal.Tower.limit_step` but uses the amplification $`\widehat A` as in the paper (\[CL,
+§5\]): $`\|q(T) - \widehat A\| \le 2 L(t_N) \tau_{N+1} \le \Gamma_{N+1}` and
+$`\|\widehat A\| \le 1`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -59,7 +64,7 @@ theorem adj_J_up (n k : ℕ) (v : P.K n) : IspMinimal.adj (J (n + k)) (J n v) = 
   rw [← P.J_up J hJ n k v, adj_J]
 
 include hJ in
-/-- `‖x − P_N x‖ → 0`. -/
+/-- $`\|x - P_N x\| \to 0`. -/
 theorem proj_tendsto (x : H) : Tendsto (fun N => ‖x - proj (J N) x‖) atTop (𝓝 0) := by
   rw [Metric.tendsto_atTop]
   intro ε hε
@@ -80,7 +85,7 @@ theorem hat_add (n : ℕ) (A B : P.K n →L[ℂ] P.K n) :
   have : A + B = A - (0 - B) := by abel
   rw [this, hat_sub, hat_sub, hat_zero]; abel
 
-/-- The amplification is an algebra homomorphism: `\widehat{q(A)} = q(\widehat A)`. -/
+/-- The amplification is an algebra homomorphism: $`\widehat{q(A)} = q(\widehat A)`. -/
 theorem hat_aeval (n : ℕ) (A : P.K n →L[ℂ] P.K n) (q : ℂ[X]) :
     P.hat J hJ n (aeval A q) = aeval (P.hat J hJ n A) q := by
   induction q using Polynomial.induction_on' with
@@ -90,9 +95,10 @@ theorem hat_aeval (n : ℕ) (A : P.K n →L[ℂ] P.K n) (q : ℂ[X]) :
       Algebra.algebraMap_eq_smul_one, smul_mul_assoc, smul_mul_assoc, one_mul, one_mul, hat_smul,
       hat_pow]
 
-/-- **Limit step** of the proof of the tower theorem, at base level `b` and height `k` (`N = b + 1 + k`):
-if `⟨q(T)ξ, ζ⟩ = 0` for all `q`, `‖ξ‖ = ‖ζ‖ = 1`, and `P_b ξ`, `P_b ζ` are within `1/8` of `ξ, ζ`, then
-`µ_{b+1}/4 ≤ δ_N = ‖ξ − P_N ξ‖ + ‖ζ − P_N ζ‖`. -/
+/-- **Limit step** of the proof of the tower theorem, at base level $`b` and height $`k`
+($`N = b + 1 + k`): if $`\langle q(T)\xi, \zeta\rangle = 0` for all $`q`,
+$`\|\xi\| = \|\zeta\| = 1`, and $`P_b \xi`, $`P_b \zeta` are within $`1/8` of $`\xi, \zeta`, then
+$`\mu_{b+1}/4 \le \delta_N = \|\xi - P_N \xi\| + \|\zeta - P_N \zeta\|`. -/
 theorem limit_step (ξ ζ : H) (hξ : ‖ξ‖ = 1) (hζ : ‖ζ‖ = 1)
     (horth : ∀ q : ℂ[X], ⟪ζ, aeval (P.limitOp J hJ) q ξ⟫_ℂ = 0) (b : ℕ)
     (hb1 : ‖ξ - proj (J b) ξ‖ ≤ 1 / 8) (hb2 : ‖ζ - proj (J b) ζ‖ ≤ 1 / 8) (k : ℕ) :

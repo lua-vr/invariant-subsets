@@ -1,21 +1,24 @@
-/-
+import Subset.Tower
+import Hyp.Poly
+
+/-!
+# Consequences of the tower axioms
+
 Consequences of (T1) and (T2) in a tower (`overleaf/subset.tex`, Lemma 5.2 `lem:steps`):
 
 * `Tower.rl_spill`, `Tower.rl_spill_adj` : (5.2) `eq:rl-spill`;
-* `Tower.rl_norm`                        : (5.3) `eq:rl-norm`;
-* `Tower.norm_T_le`                      : `‖T_n‖ ≤ 1 + τ₀ + Σ_{j ≤ n} η_j`.
+* `Tower.rl_norm`: (5.3) `eq:rl-norm`;
+* `Tower.norm_T_le`: $`\|T_n\| \le 1 + \tau_0 + \sum_{j \le n} \eta_j`.
 
-They are derived from the fields of `Subset.Tower` as in the paper's proof: `p(D_n) V_n = V_n p(T_n)`,
-`p(D_n)† V_n = V_n p(T_n)†`, and `‖p(D_n)‖` is the maximum of `‖p(T_n)‖` and of the norms of `p` at the
-truncated shifts, which are at most `Σ_k |p_k| ρ_n^k ≤ (1 + τ_n) |p|₁`.
+They are derived from the fields of {name}`Subset.Tower` as in the paper's proof:
+$`p(D_n) V_n = V_n p(T_n)`, $`p(D_n)^\dagger V_n = V_n p(T_n)^\dagger`, and $`\|p(D_n)\|` is the
+maximum of $`\|p(T_n)\|` and of the norms of $`p` at the truncated shifts, which are at most
+$`\sum_k |p_k| \rho_n^k \le (1 + \tau_n) |p|_1`.
 
 Generic tools: `aeval_comp_of_comp` (intertwining passes to polynomials), `aeval_adjoint`
-(`p(A)† = p̄(A†)`), `IsTruncShifts.norm_aeval_le` (polynomials of an orthogonal sum of truncated shifts),
-`bound_peel` (splitting off a reducing copy).
+($`p(A)^\dagger = \bar{p}(A^\dagger)`), `IsTruncShifts.norm_aeval_le` (polynomials of an orthogonal
+sum of truncated shifts), `bound_peel` (splitting off a reducing copy).
 -/
-
-import Subset.Tower
-import Hyp.Poly
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -27,7 +30,7 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-! ### Generic tools -/
+/-! ## Generic tools -/
 
 section Algebra
 
@@ -43,7 +46,7 @@ theorem pow_comp_of_comp (A : F →L[ℂ] F) (B : E →L[ℂ] E) (Y : E →L[ℂ
       ContinuousLinearMap.comp_assoc, h, ← ContinuousLinearMap.comp_assoc, ih,
       ContinuousLinearMap.comp_assoc]
 
-/-- If `A Y = Y B`, then `p(A) Y = Y p(B)` for every polynomial `p`. -/
+/-- If $`A Y = Y B`, then $`p(A) Y = Y p(B)` for every polynomial $`p`. -/
 theorem aeval_comp_of_comp (A : F →L[ℂ] F) (B : E →L[ℂ] E) (Y : E →L[ℂ] F)
     (h : A ∘L Y = Y ∘L B) (p : ℂ[X]) : aeval A p ∘L Y = Y ∘L aeval B p := by
   induction p using Polynomial.induction_on' with
@@ -61,7 +64,7 @@ section Hilbert
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
   {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-/-- `p(A)† = p̄(A†)`, where `p̄` has the conjugate coefficients. -/
+/-- $`p(A)^\dagger = \bar{p}(A^\dagger)`, where $`\bar{p}` has the conjugate coefficients. -/
 theorem aeval_adjoint (A : E →L[ℂ] E) (p : ℂ[X]) :
     aeval (adjoint A) (p.map (starRingEnd ℂ)) = adjoint (aeval A p) := by
   induction p using Polynomial.induction_on' with
@@ -73,7 +76,7 @@ theorem aeval_adjoint (A : E →L[ℂ] E) (p : ℂ[X]) :
       star_pow]
     rfl
 
-/-- If `A† Y = Y B†`, then `p(A)† Y = Y p(B)†`. -/
+/-- If $`A^\dagger Y = Y B^\dagger`, then $`p(A)^\dagger Y = Y p(B)^\dagger`. -/
 theorem adjoint_aeval_comp_of_comp (A : E →L[ℂ] E) (B : K →L[ℂ] K) (Y : K →L[ℂ] E)
     (h : adjoint A ∘L Y = Y ∘L adjoint B) (p : ℂ[X]) :
     adjoint (aeval A p) ∘L Y = Y ∘L adjoint (aeval B p) := by
@@ -101,7 +104,7 @@ theorem norm_sq_sum_of_orthogonal {α : Type*} (s : Finset α) (u : α → E)
 
 end Hilbert
 
-/-! ### `ρ = (1 + τ)^{1/d}` -/
+/-! ## $`\rho = (1 + \tau)^{1/d}` -/
 
 theorem one_le_rho {τ : ℝ} (hτ : 0 ≤ τ) (d : ℕ) : 1 ≤ rho τ d :=
   Real.one_le_rpow (by linarith) (by positivity)
@@ -117,14 +120,14 @@ theorem rho_pow_le {τ : ℝ} (hτ : 0 ≤ τ) {d k : ℕ} (hd : 0 < d) (hk : k 
         Real.rpow_le_rpow_of_exponent_le (by linarith) h1
     _ = 1 + τ := Real.rpow_one _
 
-/-! ### Orthogonal sums of truncated shifts -/
+/-! ## Orthogonal sums of truncated shifts -/
 
 section Shifts
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
-/-- One application of an orthogonal sum of truncated shifts of weights at most `ρ` multiplies norms
-by at most `ρ`, and preserves the subspace on which the shifts act. -/
+/-- One application of an orthogonal sum of truncated shifts of weights at most $`\rho` multiplies
+norms by at most $`\rho`, and preserves the subspace on which the shifts act. -/
 theorem IsTruncShifts.apply_mem_and_norm_le {A : E →L[ℂ] E} {M : Submodule ℂ E} {ι : Type}
     {len : ι → ℕ} {w : ι → ℝ} (h : IsTruncShifts A M len w) {ρ : ℝ} (hρ : ∀ i, |w i| ≤ ρ)
     (z : E) (hz : z ∈ Mᗮ) : A z ∈ Mᗮ ∧ ‖A z‖ ≤ ρ * ‖z‖ := by
@@ -202,8 +205,9 @@ theorem IsTruncShifts.pow_apply_mem_and_norm_le {A : E →L[ℂ] E} {M : Submodu
     rw [pow_succ', mul_assoc]
     exact mul_le_mul_of_nonneg_left ih.2 hρ0
 
-/-- On the orthogonal sum of truncated shifts of weights `1` or `ρ = (1 + τ)^{1/d}`, a polynomial `p`
-of degree at most `d` has norm at most `Σ_k |p_k| ρ^k ≤ (1 + τ) |p|₁`. -/
+/-- On the orthogonal sum of truncated shifts of weights $`1` or $`\rho = (1 + \tau)^{1/d}`, a
+polynomial $`p` of degree at most $`d` has norm at most
+$`\sum_k |p_k| \rho^k \le (1 + \tau) |p|_1`. -/
 theorem IsTruncShifts.norm_aeval_apply_le {A : E →L[ℂ] E} {M : Submodule ℂ E} {ι : Type}
     {len : ι → ℕ} {w : ι → ℝ} (h : IsTruncShifts A M len w) {τ : ℝ} (hτ : 0 ≤ τ) {d : ℕ}
     (hd : 0 < d) (hw : ∀ i, w i = 1 ∨ w i = rho τ d) (p : ℂ[X]) (hp : p.natDegree ≤ d)
@@ -227,15 +231,16 @@ theorem IsTruncShifts.norm_aeval_apply_le {A : E →L[ℂ] E} {M : Submodule ℂ
 
 end Shifts
 
-/-! ### Splitting off a reducing copy -/
+/-! ## Splitting off a reducing copy -/
 
 section Peel
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
   {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-/-- Let `V : K → E` be an isometry whose range reduces `D`, with `D V = V T`, and orthogonal to the
-subspace `M'`. If `‖p(D) z‖ ≤ C ‖z‖` on `(M' ⊕ V K)ᗮ`, then `‖p(D) z‖ ≤ max{C, ‖p(T)‖} ‖z‖` on `M'ᗮ`. -/
+/-- Let $`V : K \to E` be an isometry whose range reduces $`D`, with $`D V = V T`, and orthogonal to
+the subspace $`M'`. If $`\|p(D) z\| \le C \|z\|` on $`(M' \oplus V K)^\perp`, then
+$`\|p(D) z\| \le \max\{C, \|p(T)\|\} \|z\|` on $`M'^\perp`. -/
 theorem bound_peel (D : E →L[ℂ] E) (T : K →L[ℂ] K) (V : K →ₗᵢ[ℂ] E)
     (hDV : D ∘L V.toContinuousLinearMap = V.toContinuousLinearMap ∘L T)
     (hDadjV : adjoint D ∘L V.toContinuousLinearMap = V.toContinuousLinearMap ∘L adjoint T)
@@ -291,26 +296,26 @@ theorem bound_peel (D : E →L[ℂ] E) (T : K →L[ℂ] K) (V : K →ₗᵢ[ℂ]
 
 end Peel
 
-/-! ### The consequences of (T1) and (T2) -/
+/-! ## The consequences of (T1) and (T2) -/
 
 namespace Tower
 
 variable (𝔗 : Tower)
 
-/-- `p(D_n) V_n = V_n p(T_n)`. -/
+/-- $`p(D_n) V_n = V_n p(T_n)`. -/
 theorem aeval_D_V (n : ℕ) (p : ℂ[X]) :
     aeval (𝔗.D n) p ∘L (𝔗.V n).toContinuousLinearMap =
       (𝔗.V n).toContinuousLinearMap ∘L aeval (𝔗.T n) p :=
   aeval_comp_of_comp _ _ _ (𝔗.D_V n) p
 
-/-- `p(D_n)† V_n = V_n p(T_n)†`. -/
+/-- $`p(D_n)^\dagger V_n = V_n p(T_n)^\dagger`. -/
 theorem adjoint_aeval_D_V (n : ℕ) (p : ℂ[X]) :
     adjoint (aeval (𝔗.D n) p) ∘L (𝔗.V n).toContinuousLinearMap =
       (𝔗.V n).toContinuousLinearMap ∘L adjoint (aeval (𝔗.T n) p) :=
   adjoint_aeval_comp_of_comp _ _ _ (𝔗.Dadj_V n) p
 
-/-- `‖p(D_n)‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁}` for `deg p ≤ d_n`: by (T1), `‖p(D_n)‖` is the maximum of
-`‖p(T_n)‖` and of the norms of `p` at the truncated shifts. -/
+/-- $`\|p(D_n)\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\}` for $`\deg p \le d_n`: by (T1),
+$`\|p(D_n)\|` is the maximum of $`\|p(T_n)\|` and of the norms of $`p` at the truncated shifts. -/
 theorem norm_aeval_D_le (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.D n) p‖ ≤ max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) := by
   have hτ := (𝔗.τ_pos n).le
@@ -344,7 +349,8 @@ theorem norm_aeval_D_le (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   rw [Submodule.bot_orthogonal_eq_top]
   exact Submodule.mem_top
 
-/-- (5.2) `eq:rl-spill`, first part: `‖p(T_{n+1}) V_n − V_n p(T_n)‖ ≤ η_{n+1} |p|₁` for `deg p ≤ d_n`. -/
+/-- (5.2) `eq:rl-spill`, first part: $`\|p(T_{n+1}) V_n - V_n p(T_n)\| \le \eta_{n+1} |p|_1` for
+$`\deg p \le d_n`. -/
 theorem rl_spill (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T (n + 1)) p ∘L (𝔗.V n).toContinuousLinearMap
       - (𝔗.V n).toContinuousLinearMap ∘L aeval (𝔗.T n) p‖ ≤ 𝔗.η (n + 1) * l1 p := by
@@ -355,7 +361,8 @@ theorem rl_spill (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   calc _ ≤ 𝔗.η (n + 1) * l1 p * 1 := mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
     _ = _ := mul_one _
 
-/-- (5.2) `eq:rl-spill`, second part: `‖p(T_{n+1})† V_n − V_n p(T_n)†‖ ≤ η_{n+1} |p|₁`. -/
+/-- (5.2) `eq:rl-spill`, second part:
+$`\|p(T_{n+1})^\dagger V_n - V_n p(T_n)^\dagger\| \le \eta_{n+1} |p|_1`. -/
 theorem rl_spill_adj (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖adjoint (aeval (𝔗.T (n + 1)) p) ∘L (𝔗.V n).toContinuousLinearMap
       - (𝔗.V n).toContinuousLinearMap ∘L adjoint (aeval (𝔗.T n) p)‖ ≤ 𝔗.η (n + 1) * l1 p := by
@@ -367,7 +374,9 @@ theorem rl_spill_adj (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
   calc _ ≤ 𝔗.η (n + 1) * l1 p * 1 := mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
     _ = _ := mul_one _
 
-/-- (5.3) `eq:rl-norm`: `‖p(T_{n+1})‖ ≤ max{‖p(T_n)‖, (1 + τ_n)|p|₁} + η_{n+1}|p|₁` for `deg p ≤ d_n`. -/
+/-- (5.3) `eq:rl-norm`:
+$`\|p(T_{n+1})\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + \eta_{n+1}|p|_1` for
+$`\deg p \le d_n`. -/
 theorem rl_norm (n : ℕ) (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T (n + 1)) p‖ ≤
       max ‖aeval (𝔗.T n) p‖ ((1 + 𝔗.τ n) * l1 p) + 𝔗.η (n + 1) * l1 p := by
@@ -387,7 +396,8 @@ theorem τ_le_τ_zero (n : ℕ) : 𝔗.τ n ≤ 𝔗.τ 0 := by
 theorem τ_antitone {n m : ℕ} (h : n ≤ m) : 𝔗.τ m ≤ 𝔗.τ n :=
   antitone_nat_of_succ_le 𝔗.τ_anti h
 
-/-- `‖T_n‖ ≤ 1 + τ₀ + Σ_{j ≤ n} η_j` (the sum over `1 ≤ j ≤ n`): (5.3) for `p(z) = z`, by induction. -/
+/-- $`\|T_n\| \le 1 + \tau_0 + \sum_{j \le n} \eta_j` (the sum over $`1 \le j \le n`): (5.3) for
+$`p(z) = z`, by induction. -/
 theorem norm_T_le (n : ℕ) : ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηSum n := by
   induction n with
   | zero =>

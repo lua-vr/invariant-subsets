@@ -1,13 +1,16 @@
-/-
-§4 of `overleaf/subset.tex`, eq. (4.2) `eq:qF`: for the truncated shift `F` of weight `1` on `ℂ^h` and every
-polynomial `q`, `‖q(F)‖ ≤ ‖q‖_𝔻`.
-
-The paper identifies `ℂ^h` with the span of `1, z, …, z^{h-1}` in `L²(𝕋)`, so that `q(F)` is a compression
-of the multiplication by `q`. Here `L²(𝕋)` is replaced by the `N`-th roots of unity, `N > h + deg q`
-(the discrete Parseval identity `sum_norm_eval_rootsOfUnity`), which is the same argument.
--/
-
 import Subset.GridAux
+
+/-!
+# Polynomials in a truncated shift
+
+§4 of `overleaf/subset.tex`, eq. (4.2) `eq:qF`: for the truncated shift $`F` of weight $`1` on
+$`\mathbb C^h` and every polynomial $`q`, $`\|q(F)\| \le \|q\|_{\mathbb D}`.
+
+The paper identifies $`\mathbb C^h` with the span of $`1, z, \dots, z^{h-1}` in $`L^2(\mathbb T)`,
+so that $`q(F)` is a compression of the multiplication by $`q`. Here $`L^2(\mathbb T)` is replaced
+by the $`N`-th roots of unity, $`N > h + \deg q` (the discrete Parseval identity
+`sum_norm_eval_rootsOfUnity`), which is the same argument.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace ComplexConjugate
@@ -21,7 +24,7 @@ namespace Subset
 open IspMinimal (l1 l1_nonneg)
 open Hyp (tab tab_apply tab_single eq_tab ext_single)
 
-/-! ### `‖q‖_𝔻` -/
+/-! ## $`\|q\|_{\mathbb D}` -/
 
 theorem dnorm_bddAbove (q : ℂ[X]) :
     BddAbove ((fun z : ℂ => ‖q.eval z‖) '' Metric.closedBall (0 : ℂ) 1) :=
@@ -34,7 +37,7 @@ theorem norm_eval_le_dnorm (q : ℂ[X]) {z : ℂ} (hz : ‖z‖ ≤ 1) : ‖q.ev
 theorem dnorm_nonneg (q : ℂ[X]) : 0 ≤ dnorm q :=
   (norm_nonneg _).trans (norm_eval_le_dnorm q (z := 0) (by simp))
 
-/-! ### The discrete Parseval identity -/
+/-! ## The discrete Parseval identity -/
 
 theorem sum_rootsOfUnity_pow {N : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ N) (hN : 0 < N) {i j : ℕ}
     (hi : i < N) (hj : j < N) :
@@ -66,8 +69,8 @@ theorem sum_rootsOfUnity_pow {N : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ N) (
         mul_comm j N, pow_mul, h6, one_pow, one_mul]
     rw [geom_sum_eq h4, h5, sub_self, zero_div]
 
-/-- The discrete Parseval identity: for a polynomial `P` of degree `< N` and a primitive `N`-th root of
-unity `ζ`, `Σ_{k<N} |P(ζ^k)|² = N Σ_{j<N} |P_j|²`. -/
+/-- The discrete Parseval identity: for a polynomial $`P` of degree $`< N` and a primitive $`N`-th
+root of unity $`\zeta`, $`\sum_{k<N} |P(\zeta^k)|^2 = N \sum_{j<N} |P_j|^2`. -/
 theorem sum_norm_eval_rootsOfUnity {N : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ N) (hN : 0 < N)
     (P : ℂ[X]) (hP : P.natDegree < N) :
     ∑ k ∈ Finset.range N, ‖P.eval (ζ ^ k)‖ ^ 2 = N * ∑ j ∈ Finset.range N, ‖P.coeff j‖ ^ 2 := by
@@ -99,9 +102,9 @@ theorem sum_norm_eval_rootsOfUnity {N : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot �
     ring
   exact_mod_cast hc
 
-/-! ### The truncated shift on `ℂ^h` -/
+/-! ## The truncated shift on $`\mathbb C^h` -/
 
-/-- The basis vector `e'_i` of `ℂ^h` (zero if `i ≥ h`). -/
+/-- The basis vector $`e'_i` of $`\mathbb C^h` (zero if $`i \ge h`). -/
 def stdv (h i : ℕ) : EuclideanSpace ℂ (Fin h) :=
   if hi : i < h then EuclideanSpace.single ⟨i, hi⟩ (1 : ℂ) else 0
 
@@ -117,7 +120,8 @@ theorem stdv_apply (h i : ℕ) (k : Fin h) : stdv h i k = if i = k then 1 else 0
   · rw [stdv, dite_eq_right hi, ite_eq_right (fun h' => hi (by have := k.2; omega))]
     rfl
 
-/-- The truncated shift `F` of weight `1` on `ℂ^h`: `F e'_i = e'_{i+1}`, `F e'_{h-1} = 0`. -/
+/-- The truncated shift $`F` of weight $`1` on $`\mathbb C^h`: $`F e'_i = e'_{i+1}`,
+$`F e'_{h-1} = 0`. -/
 def truncShift (h : ℕ) : EuclideanSpace ℂ (Fin h) →L[ℂ] EuclideanSpace ℂ (Fin h) :=
   tab fun i : Fin h => stdv h (i + 1)
 
@@ -134,14 +138,14 @@ theorem truncShift_pow_stdv (h i j : ℕ) : (truncShift h ^ j) (stdv h i) = stdv
     congr 1
     omega
 
-/-- `q(F) e'_i = Σ_{j ≤ l} q_j e'_{i+j}` if `deg q ≤ l`. -/
+/-- $`q(F) e'_i = \sum_{j \le l} q_j e'_{i+j}` if $`\deg q \le l`. -/
 theorem aeval_truncShift_stdv (h : ℕ) (q : ℂ[X]) {l : ℕ} (hq : q.natDegree ≤ l) (i : ℕ) :
     aeval (truncShift h) q (stdv h i) = psum l q (fun j => stdv h (i + j)) := by
   rw [psum_eq_of_natDegree_le le_rfl hq, aeval_eq_sum_range, _root_.sum_apply, psum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [_root_.smul_apply, truncShift_pow_stdv]
 
-/-- The polynomial `Σ_{i<h} x_i z^i` of a vector `x ∈ ℂ^h`. -/
+/-- The polynomial $`\sum_{i<h} x_i z^i` of a vector $`x \in \mathbb C^h`. -/
 def toPoly {h : ℕ} (x : EuclideanSpace ℂ (Fin h)) : ℂ[X] := ∑ i : Fin h, C (x i) * X ^ (i : ℕ)
 
 theorem toPoly_coeff {h : ℕ} (x : EuclideanSpace ℂ (Fin h)) (j : ℕ) :
@@ -164,7 +168,7 @@ theorem toPoly_natDegree_lt {h : ℕ} (hh : 0 < h) (x : EuclideanSpace ℂ (Fin 
     rw [toPoly_coeff, dite_eq_right (by omega)]
   omega
 
-/-- The coordinates of `q(F) x` are the first `h` coefficients of the product `q · x`. -/
+/-- The coordinates of $`q(F) x` are the first $`h` coefficients of the product $`q \cdot x`. -/
 theorem aeval_truncShift_apply {h : ℕ} (q : ℂ[X]) (x : EuclideanSpace ℂ (Fin h)) (k : Fin h) :
     aeval (truncShift h) q x k = (q * toPoly x).coeff k := by
   have hx : x = ∑ i : Fin h, x i • stdv h i := by
@@ -191,7 +195,8 @@ theorem aeval_truncShift_apply {h : ℕ} (q : ℂ[X]) (x : EuclideanSpace ℂ (F
   · rw [ite_eq_right hik]
     exact Finset.sum_eq_zero fun b _ => ite_eq_right (by omega)
 
-/-- **Eq. (4.2)** (`eq:qF`): `‖q(F)‖ ≤ ‖q‖_𝔻` for the truncated shift `F` of weight `1` on `ℂ^h`. -/
+/-- *Eq. (4.2)* (`eq:qF`): $`\|q(F)\| \le \|q\|_{\mathbb D}` for the truncated shift $`F` of weight
+$`1` on $`\mathbb C^h`. -/
 theorem norm_aeval_truncShift_le (h : ℕ) (q : ℂ[X]) : ‖aeval (truncShift h) q‖ ≤ dnorm q := by
   refine ContinuousLinearMap.opNorm_le_bound _ (dnorm_nonneg q) fun x => ?_
   rcases Nat.eq_zero_or_pos h with rfl | hh

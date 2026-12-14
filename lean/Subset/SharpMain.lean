@@ -1,10 +1,12 @@
-/-
+import Subset.SharpLimit
+import Subset.RatPoly
+
+/-!
+# Theorem A and Corollary B
+
 Theorem A and Corollary B of `overleaf/subset.tex` (§1.a), with the proof of Theorem A from §5.g
 (Completion of the construction).
 -/
-
-import Subset.SharpLimit
-import Subset.RatPoly
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -22,7 +24,8 @@ variable {K : ℕ → Type} [∀ n, NormedAddCommGroup (K n)] [∀ n, InnerProdu
   {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   {V : ∀ n, K n →ₗᵢ[ℂ] K (n + 1)} {ι : ∀ n, K n →ₗᵢ[ℂ] H}
 
-/-- A uniformly bounded sequence of operators which converges on `⋃_p ι_p K_p` converges strongly. -/
+/-- A uniformly bounded sequence of operators which converges on $`\bigcup_p \iota_p K_p` converges
+strongly. -/
 theorem tendsto_apply_of_isEmbed (hι : IsEmbed V ι) (B : ℕ → H →L[ℂ] H) (A : H →L[ℂ] H) {R : ℝ}
     (hB : ∀ j, ‖B j‖ ≤ R)
     (h : ∀ p (v : K p), Tendsto (fun j => B j (ι p v)) atTop (𝓝 (A (ι p v)))) (x : H) :
@@ -48,7 +51,7 @@ theorem tendsto_apply_of_isEmbed (hι : IsEmbed V ι) (B : ℕ → H →L[ℂ] H
   rw [e]
   exact lt_of_le_of_lt (norm_add_le _ _) (by linarith)
 
-/-- `ι_p K_p ⊆ ι_m K_m` for `p ≤ m`. -/
+/-- $`\iota_p K_p \subseteq \iota_m K_m` for $`p \le m`. -/
 theorem exists_apply_eq_of_isEmbed (hι : IsEmbed V ι) (p : ℕ) (v : K p) (m : ℕ) (hm : p ≤ m) :
     ∃ w : K m, ι m w = ι p v ∧ ‖w‖ = ‖v‖ := by
   induction m, hm using Nat.le_induction with
@@ -59,8 +62,8 @@ theorem exists_apply_eq_of_isEmbed (hι : IsEmbed V ι) (p : ℕ) (v : K p) (m :
 
 end Embed
 
-/-- If every `p(B)x` is a limit of vectors `B^{k_j} x` and these `p(B)x` are dense, then `x` is
-hypercyclic for `B`. -/
+/-- If every $`p(B)x` is a limit of vectors $`B^{k_j} x` and these $`p(B)x` are dense, then $`x` is
+hypercyclic for $`B`. -/
 theorem isHypercyclicVector_of_tendsto {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     (B : H →L[ℂ] H) (x : H) (hd : Dense (Set.range fun p : ℂ[X] => aeval B p x))
     (hp : ∀ p : ℂ[X], ∃ k : ℕ → ℕ, Tendsto (fun j => (B ^ k j) x) atTop (𝓝 (aeval B p x))) :
@@ -75,9 +78,9 @@ theorem isHypercyclicVector_of_tendsto {H : Type*} [NormedAddCommGroup H] [Norme
   simp only at hz
   linarith [dist_triangle ((B ^ k j) x) (aeval B p x) y]
 
-/-- The lower bound for the norms in Theorem A: if `T^{m_j} → A` strongly and `‖T^k‖ ≥ 1` for all
-`k`, then for every `r < max{1, ‖A‖}`, eventually `r < ‖T^{m_j}‖`, since the norm is lower
-semicontinuous for the strong operator topology. -/
+/-- The lower bound for the norms in Theorem A: if $`T^{m_j} \to A` strongly and $`\|T^k\| \ge 1`
+for all $`k`, then for every $`r < \max\{1, \|A\|\}`, eventually $`r < \|T^{m_j}\|`, since the norm
+is lower semicontinuous for the strong operator topology. -/
 theorem eventually_lt_norm_pow {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     (T : H →L[ℂ] H) (h1 : ∀ k : ℕ, 1 ≤ ‖T ^ k‖) {α : Type*} (m : α → ℕ) (l : Filter α)
     (A : H →L[ℂ] H) (hA : ∀ x, Tendsto (fun j => (T ^ m j) x) l (𝓝 (A x))) (r : ℝ)
@@ -98,10 +101,10 @@ theorem eventually_lt_norm_pow {H : Type*} [NormedAddCommGroup H] [NormedSpace �
       nlinarith
     · exact Eventually.of_forall fun j => (lt_of_not_ge hr0).trans_le (norm_nonneg _)
 
-/-- The remark after Theorem A: for an operator with `‖T^k‖ ≥ 1` for all `k` (every hypercyclic
-operator, since then `r(T) ≥ 1`), if `T^{m_j} → A` strongly, then
-`liminf_j ‖T^{m_j}‖ ≥ max{1, ‖A‖}`. (The `liminf` is taken in `[-∞, ∞]`, so that it is meaningful for
-unbounded sequences.) -/
+/-- The remark after Theorem A: for an operator with $`\|T^k\| \ge 1` for all $`k` (every
+hypercyclic operator, since then $`r(T) \ge 1`), if $`T^{m_j} \to A` strongly, then
+$`\liminf_j \|T^{m_j}\| \ge \max\{1, \|A\|\}`. (The $`\liminf` is taken in $`[-\infty, \infty]`, so
+that it is meaningful for unbounded sequences.) -/
 theorem norm_lower {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] (T : H →L[ℂ] H)
     (h1 : ∀ k : ℕ, 1 ≤ ‖T ^ k‖) (m : ℕ → ℕ) (A : H →L[ℂ] H)
     (hA : ∀ x, Tendsto (fun j => (T ^ m j) x) atTop (𝓝 (A x))) :
@@ -122,10 +125,10 @@ variable {𝔗 : SharpTower} {H : Type} [NormedAddCommGroup H] [InnerProductSpac
   [CompleteSpace H] {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
 /-- The powers of the limit operator (proof of Theorem A): if every polynomial with coefficients in
-`ℚ + iℚ` is the target at infinitely many conversion levels and `τ_n ≤ 1/(n+1)`, then for every
-`A ∈ 𝒜(T)` there are positive integers `k_1 < k_2 < ⋯` with `T^{k_j} → A` strongly-* and
-`‖T^{k_j}‖ → max{1, ‖A‖}`; here `k_j = c_{n_j}` for conversion levels `n_j` with targets `r_j`,
-`‖r_j(T) − A‖ < 1/j`. -/
+$`\mathbb Q + i\mathbb Q` is the target at infinitely many conversion levels and
+$`\tau_n \le 1/(n+1)`, then for every $`A \in \mathcal A(T)` there are positive integers
+$`k_1 < k_2 < \cdots` with $`T^{k_j} \to A` strongly-\* and $`\|T^{k_j}\| \to \max\{1, \|A\|\}`;
+here $`k_j = c_{n_j}` for conversion levels $`n_j` with targets $`r_j`, $`\|r_j(T) - A\| < 1/j`. -/
 theorem exists_pow_tendsto (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) {qt : ℕ → ℂ[X]}
     (hqt : IsRichSeq qt) (hq : ∀ n, n % 3 = 2 → 𝔗.q n = qt n)
     (hτ : ∀ n, 𝔗.τ n ≤ 1 / ((n : ℝ) + 1)) (A : H →L[ℂ] H) (hA : A ∈ Algebra.elemental ℂ T) :
@@ -272,7 +275,6 @@ theorem exists_pow_tendsto (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
 
 end SharpTower
 
-set_option doc.verso true in
 /-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
 $`\|T\| < 1 + \varepsilon` such that every non-zero vector is hypercyclic for both $`T` and $`T^*`.
 Its spectrum and its Fredholm essential spectrum are the closed unit disc. For every
@@ -335,7 +337,6 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     rw [← aeval_adjoint, Polynomial.map_map, hcc, Polynomial.map_id] at h
     exact h x
 
-set_option doc.verso true in
 /-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
 $`\|T\| < 1 + \varepsilon` whose only closed non-empty invariant subsets are $`\{0\}` and
 $`\ell^2`. The same holds for $`T^*`. -/

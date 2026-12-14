@@ -1,9 +1,13 @@
-/-
-`convex-ISP-05.tex`, §5: real blocks, real towers (end of Definition 5.1), the real subspace `H_ℝ` of the
-limit space and the restriction `T_ℝ` of the limit operator (§5.2), and the real half of
-Proposition 5.5.  The paper cites [Badea, Sections 2 and 3] for the real theory; it is not in `lean/Minimal/`.
--/
 import Convex.TowerSA
+
+/-!
+# Real towers
+
+`convex-ISP-05.tex`, §5: real blocks, real towers (end of Definition 5.1), the real subspace
+$`H_{\mathbb R}` of the limit space and the restriction $`T_{\mathbb R}` of the limit operator
+(§5.2), and the real half of Proposition 5.5. The paper cites \[Badea, Sections 2 and 3\] for the
+real theory; it is not in `lean/Minimal/`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -20,16 +24,16 @@ $`x, y \in E_\mathbb{R}`. Then $`\|x + iy\|^2 = \|x\|^2 + \|y\|^2`, the decompos
 $`E_\mathbb{R}` is closed. -/
 structure IsRealForm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (ER : Submodule ℝ E) : Prop where
-  /-- the inner product is real on `E_ℝ` -/
+  /-- the inner product is real on $`E_{\mathbb R}` -/
   inner_im : ∀ x ∈ ER, ∀ y ∈ ER, (⟪x, y⟫_ℂ).im = 0
-  /-- every vector is `x + iy` with `x, y ∈ E_ℝ` -/
+  /-- every vector is $`x + iy` with $`x, y \in E_{\mathbb R}` -/
   exists_decomp : ∀ z : E, ∃ x ∈ ER, ∃ y ∈ ER, z = x + Complex.I • y
 
 section RealForm
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- `‖x + iy‖² = ‖x‖² + ‖y‖²` if `Im⟨x, y⟩ = 0`. -/
+/-- $`\|x + iy\|^2 = \|x\|^2 + \|y\|^2` if $`\operatorname{Im}\langle x, y\rangle = 0`. -/
 theorem norm_add_I_smul_sq {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) :
     ‖x + Complex.I • y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
   rw [@norm_add_sq ℂ, inner_smul_right, norm_smul, Complex.norm_I, one_mul]
@@ -62,7 +66,8 @@ def QtrivR {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : Y →L[�
 
 section LtrivCx
 
-/-- `Lat(S)` is trivial as soon as every member of it is `{0}` or the whole space. -/
+/-- $`\operatorname{Lat}(S)` is trivial as soon as every member of it is $`\{0\}` or the whole
+space. -/
 theorem ltriv_of_forall_Lat {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] (S : X →L[𝕜] X) (h : ∀ M ∈ Lat S, M = ⊥ ∨ M = ⊤) : Ltriv S := by
   ext M
@@ -173,7 +178,8 @@ pair $`(K^D, S_\varepsilon)`, where $`S_\varepsilon = t \otimes I_D + \varepsilo
 size $`dD`, and there is a number $`\mu = \mu(\varepsilon) > 0` such that
 (a) Near: $`\|S_\varepsilon - t \otimes I_D\| \le \tau`, and $`\|S_\varepsilon\| \le 1`;
 (b) Reach: if $`v, w \in K^D` satisfy $`\|v\|, \|w\| \le 2` and $`\|V_- v\|, \|V_+ w\| \ge 1/2`,
-then $`\operatorname{Re}\langle Av, w\rangle \ge \mu` for some $`A \in \mathcal{I}_1(S_\varepsilon)`;
+then $`\operatorname{Re}\langle Av, w\rangle \ge \mu` for some
+$`A \in \mathcal{I}_1(S_\varepsilon)`;
 (c) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t)` there is $`G \in \mathcal{I}_1(S_\varepsilon)`
 with $`\|G - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le c_{\mathrm{step}} L\tau`,
 where $`c_{\mathrm{step}} = 18` for the step of \[Exp\] and $`c_{\mathrm{step}} = 7` for the real
@@ -197,13 +203,13 @@ variable (P : Tower)
 /-- End of Definition 5.1: the tower is real if all its blocks $`(K_n, t_n)` are real, with real
 subspaces $`K_{n,\mathbb{R}}`, and $`K_{n,\mathbb{R}} = K_{n-1,\mathbb{R}}^{D_n}` for $`n \ge 1`. -/
 structure RealStr where
-  /-- the real subspaces `K_{n,ℝ}` -/
+  /-- the real subspaces $`K_{n,\mathbb R}` -/
   KR : ∀ n, Submodule ℝ (P.K n)
-  /-- `K_n = K_{n,ℝ} ⊕ iK_{n,ℝ}` -/
+  /-- $`K_n = K_{n,\mathbb R} \oplus iK_{n,\mathbb R}` -/
   isRealForm : ∀ n, IsRealForm (KR n)
-  /-- `t_n` maps `K_{n,ℝ}` into itself -/
+  /-- $`t_n` maps $`K_{n,\mathbb R}` into itself -/
   t_mem : ∀ n, ∀ x ∈ KR n, P.t n x ∈ KR n
-  /-- `K_{n+1,ℝ} = K_{n,ℝ}^{D_{n+1}}` -/
+  /-- $`K_{n+1,\mathbb R} = K_{n,\mathbb R}^{D_{n+1}}` -/
   slots_mem : ∀ n (v : P.K (n + 1)), v ∈ KR (n + 1) ↔ ∀ s, P.slots n v s ∈ KR n
 
 variable {P}
@@ -226,7 +232,7 @@ theorem RealStr.J_mem (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) : J n v ∈ R.HR
   Submodule.le_topologicalClosure _
     (Submodule.mem_iSup_of_mem n (Submodule.mem_map_of_mem (f := (J n).toLinearMap.restrictScalars ℝ) hv))
 
-/-- `ι` maps `K_{n,ℝ}` into `K_{n+1,ℝ}`. -/
+/-- $`\iota` maps $`K_{n,\mathbb R}` into $`K_{n+1,\mathbb R}`. -/
 theorem RealStr.ι_mem (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) : P.ι n v ∈ R.KR (n + 1) := by
   rw [R.slots_mem]
   intro s
@@ -237,7 +243,8 @@ theorem RealStr.ι_mem (n : ℕ) {v : P.K n} (hv : v ∈ R.KR n) : P.ι n v ∈ 
     · split_ifs
       exacts [hv, (R.KR n).zero_mem]
 
-/-- `A ⊗ I` maps `K_{n+1,ℝ}` into itself if `A` maps `K_{n,ℝ}` into itself. -/
+/-- $`A \otimes I` maps $`K_{n+1,\mathbb R}` into itself if $`A` maps $`K_{n,\mathbb R}` into
+itself. -/
 theorem RealStr.amp1_mem (n : ℕ) (A : P.K n →L[ℂ] P.K n) (hA : ∀ x ∈ R.KR n, A x ∈ R.KR n) :
     ∀ x ∈ R.KR (n + 1), P.amp1 n A x ∈ R.KR (n + 1) := by
   intro x hx
@@ -272,7 +279,8 @@ theorem RealStr.exists_up_le {n N : ℕ} (h : n ≤ N) {v : P.K n} (hv : v ∈ R
 
 omit [CompleteSpace H] in
 include hJ in
-/-- `⟨J_m v, J_n u⟩` is real for `v ∈ K_{m,ℝ}`, `u ∈ K_{n,ℝ}`. -/
+/-- $`\langle J_m v, J_n u\rangle` is real for $`v \in K_{m,\mathbb R}`,
+$`u \in K_{n,\mathbb R}`. -/
 theorem RealStr.inner_im_J {m n : ℕ} {v : P.K m} (hv : v ∈ R.KR m) {u : P.K n} (hu : u ∈ R.KR n) :
     (⟪J m v, J n u⟫_ℂ).im = 0 := by
   obtain ⟨w, hw, e⟩ := R.exists_up_le J hJ (le_max_left m n) hv
@@ -308,7 +316,7 @@ theorem RealStr.inner_im_HR {x y : H} (hx : x ∈ R.HR J) (hy : y ∈ R.HR J) :
     rw [← Submodule.topologicalClosure_coe]; exact hy
   exact hsub (Set.mk_mem_prod hx' hy')
 
-/-- The real-linear map `H_ℝ × H_ℝ → H`, `(x, y) ↦ x + iy`. -/
+/-- The real-linear map $`H_{\mathbb R} \times H_{\mathbb R} \to H`, $`(x, y) \mapsto x + iy`. -/
 def RealStr.decompMap : (R.HR J × R.HR J) →ₗ[ℝ] H where
   toFun p := (p.1 : H) + Complex.I • (p.2 : H)
   map_add' p q := by
@@ -319,10 +327,11 @@ def RealStr.decompMap : (R.HR J × R.HR J) →ₗ[ℝ] H where
     rw [smul_comm]
 
 include hJ in
-/-- §5.2 (limit space): in a real tower, `H = H_ℝ ⊕ iH_ℝ` (\[Badea, Section 2\]).  Proof: `(x, y) ↦ x + iy`
-is bounded below on the complete space `H_ℝ × H_ℝ` (`‖x + iy‖² = ‖x‖² + ‖y‖²`), so its range is closed;
-the range contains every `K_n = K_{n,ℝ} ⊕ iK_{n,ℝ}`, whose union is dense.  (`H` complete is needed: the
-limit space is the completion.) -/
+/-- §5.2 (limit space): in a real tower, $`H = H_{\mathbb R} \oplus iH_{\mathbb R}` (\[Badea,
+Section 2\]). Proof: $`(x, y) \mapsto x + iy` is bounded below on the complete space
+$`H_{\mathbb R} \times H_{\mathbb R}` ($`\|x + iy\|^2 = \|x\|^2 + \|y\|^2`), so its range is closed;
+the range contains every $`K_n = K_{n,\mathbb R} \oplus iK_{n,\mathbb R}`, whose union is dense.
+($`H` complete is needed: the limit space is the completion.) -/
 theorem RealStr.isRealForm_HR : IsRealForm (R.HR J) := by
   refine ⟨fun x hx y hy => R.inner_im_HR J hJ hx hy, fun z => ?_⟩
   set f := R.decompMap J
@@ -403,7 +412,8 @@ theorem restrictR_pow_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
     rw [pow_succ, pow_succ]
     exact ih (restrictR T S h x)
 
-/-- `‖T_ℝ − N_ℝ‖ ≤ ‖T − N‖` for restrictions to an invariant real subspace. -/
+/-- $`\|T_{\mathbb R} - N_{\mathbb R}\| \le \|T - N\|` for restrictions to an invariant real
+subspace. -/
 theorem norm_restrictR_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (T N : E →L[ℂ] E) (S : Submodule ℝ E) (hT : ∀ x ∈ S, T x ∈ S) (hN : ∀ x ∈ S, N x ∈ S) :
     ‖restrictR T S hT - restrictR N S hN‖ ≤ ‖T - N‖ :=
@@ -436,8 +446,9 @@ theorem RealStr.isSAData (h6 : P.T6) :
 theorem RealStr.prop_tower_SA (h6 : P.T6) : SA (R.limitOpR J hJ) :=
   ⟨_, _, _, _, R.isSAData J hJ h6⟩
 
-/-- Proposition 5.5, real half, second part: $`T_\mathbb{R} \in \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`,
-since $`(T_\mathbb{R})_\mathbb{C} = T`. -/
+/-- Proposition 5.5, real half, second part:
+$`T_\mathbb{R} \in \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, since
+$`(T_\mathbb{R})_\mathbb{C} = T`. -/
 theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
   refine ⟨(R.prop_tower_SA J hJ h6).quasinilpotent, ?_⟩
   -- `(T_ℝ)_ℂ = T` under `cxToE : (H_ℝ)_ℂ → H`, and `Lat(T)` is trivial (Theorem 5.2)

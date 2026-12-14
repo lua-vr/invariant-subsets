@@ -1,11 +1,14 @@
-/-
+import Convex.Basic
+
+/-!
+# Super-fast nilpotent approximation
+
 §4.b of `convex-ISP-05.tex`: super-fast nilpotent approximation
 (Definition 4.4 `def:SA`, Lemma 4.5 `lem:SA-qn`), condition (∗) (`eq:star`) and Lemma 4.6(a), (b)
 (`lem:star`).
 
-The sequences of the paper are indexed by `j ≥ 1`; here by `j : ℕ`.
+The sequences of the paper are indexed by $`j \ge 1`; here by `j : ℕ`.
 -/
-import Convex.Basic
 
 open Filter Topology NormedSpace
 open scoped Nat
@@ -16,7 +19,7 @@ section Aux
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- `‖A^m‖ ≤ ‖A‖^m` for operators (also for `m = 0`, on any space). -/
+/-- $`\|A^m\| \le \|A\|^m` for operators (also for $`m = 0`, on any space). -/
 theorem opNorm_pow_le' (A : X →L[𝕜] X) (m : ℕ) : ‖A ^ m‖ ≤ ‖A‖ ^ m := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rw [pow_zero, pow_zero]; exact ContinuousLinearMap.norm_id_le
@@ -103,7 +106,7 @@ theorem Quasinilpotent.of_forall_exists_pow_le {T : X →L[𝕜] X}
         rw [one_div]; exact Real.pow_rpow_inv_natCast (by positivity) (by omega)
     _ < a := hεa
 
-/-- `(c V A V⁻¹)^n = c^n V A^n V⁻¹`. -/
+/-- $`(c V A V^{-1})^n = c^n V A^n V^{-1}`. -/
 theorem smul_conj_pow {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] (V : X ≃L[𝕜] Y)
     (c : 𝕜) (A : X →L[𝕜] X) (n : ℕ) :
     (c • ((V : X →L[𝕜] Y) ∘L A ∘L (V.symm : Y →L[𝕜] X))) ^ n
@@ -117,7 +120,7 @@ theorem smul_conj_pow {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] (V
     ext y
     simp [pow_succ, smul_smul, mul_comm]
 
-/-- `‖c V A V⁻¹‖ ≤ |c| ‖V‖ ‖V⁻¹‖ ‖A‖`. -/
+/-- $`\|c V A V^{-1}\| \le |c| \|V\| \|V^{-1}\| \|A\|`. -/
 theorem norm_smul_conj_le {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] (V : X ≃L[𝕜] Y)
     (c : 𝕜) (A : X →L[𝕜] X) :
     ‖c • ((V : X →L[𝕜] Y) ∘L A ∘L (V.symm : Y →L[𝕜] X))‖
@@ -439,7 +442,7 @@ theorem SA.powStar {T : X →L[𝕜] X} (hT : SA T) : PowStar T := by
 
 end Star
 
-/-! ### The weighted shift of Lemma 4.6(c)
+/-! ## The weighted shift of Lemma 4.6(c)
 
 The paper's basis vectors $`e_k`, $`k \ge 1`, are here $`e_{k-1}`, so that
 $`We_k = (k+1)^{-3}e_{k+1}` for $`k \ge 0`. -/

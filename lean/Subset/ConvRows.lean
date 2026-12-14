@@ -1,11 +1,14 @@
-/-
-§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows":
-the maps `Υ_s, Δ_s : ℂ^h → E` (`h = d + l`), the recursion `Υ_s = w_s Υ_{s-1} q(F) Π_d + Δ_s`,
-the bounds `‖Δ_s‖ ≤ G_s`, `‖Υ_0‖ ≤ κ' + 1` under (4.3) `eq:eps-small`, and (4.4) `eq:K1`.
--/
-
 import Subset.ConvGrid
 import Subset.ConvQF
+
+/-!
+# The conversion step: the size of the rows
+
+§4 of `overleaf/subset.tex`, proof of Proposition 4.1 (`prop:conversion`), "The size of the rows":
+the maps $`\Upsilon_s, \Delta_s : \mathbb C^h \to E` ($`h = d + l`), the recursion
+$`\Upsilon_s = w_s \Upsilon_{s-1} q(F) \Pi_d + \Delta_s`, the bounds $`\|\Delta_s\| \le G_s`,
+$`\|\Upsilon_0\| \le \kappa' + 1` under (4.3) `eq:eps-small`, and (4.4) `eq:K1`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -42,7 +45,7 @@ theorem norm_stdv_le (h i : ℕ) : ‖stdv h i‖ ≤ 1 := by
 theorem norm_stdv {h i : ℕ} (hi : i < h) : ‖stdv h i‖ = 1 := by
   rw [stdv_of_lt hi, PiLp.norm_single, norm_one]
 
-/-- The projection `Π_n` of `ℂ^h` onto the span of `e'_0, …, e'_{n-1}`. -/
+/-- The projection $`\Pi_n` of $`\mathbb C^h` onto the span of $`e'_0, \dots, e'_{n-1}`. -/
 def headProj (h n : ℕ) : EuclideanSpace ℂ (Fin h) →L[ℂ] EuclideanSpace ℂ (Fin h) :=
   tab fun i : Fin h => if (i : ℕ) < n then stdv h i else 0
 
@@ -58,7 +61,8 @@ namespace Grid
 
 variable (G : Grid t e)
 
-/-- A diagonal map `e'_i ↦ c_i φ_{s,i}` from `ℂ^h` into row `s` has norm at most `max |c_i|`. -/
+/-- A diagonal map $`e'_i \mapsto c_i \varphi_{s,i}` from $`\mathbb C^h` into row $`s` has norm at
+most $`\max |c_i|`. -/
 theorem norm_tab_smul_φ_le {h : ℕ} (s : ℕ) (cf : Fin h → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hcf : ∀ i, |cf i| ≤ C) :
     ‖tab (fun i : Fin h => ((cf i : ℝ) : ℂ) • G.φ s i)‖ ≤ C := by
@@ -68,13 +72,13 @@ theorem norm_tab_smul_φ_le {h : ℕ} (s : ℕ) (cf : Fin h → ℝ) (C : ℝ) (
   · rw [inner_smul_left, inner_smul_right, G.inner_φ_φ,
       ite_eq_right (fun h' => hp (Fin.ext h'.2.1)), mul_zero, mul_zero]
 
-/-- The map `Υ_s : ℂ^h → E`, `Υ_s e'_i = h_{s,i}`. -/
+/-- The map $`\Upsilon_s : \mathbb C^h \to E`, $`\Upsilon_s e'_i = h_{s,i}`. -/
 def Υ (h s : ℕ) : EuclideanSpace ℂ (Fin h) →L[ℂ] G.E := tab fun i : Fin h => G.h s i
 
 theorem Υ_stdv {h : ℕ} (s : ℕ) {i : ℕ} (hi : i < h) : G.Υ h s (stdv h i) = G.h s i := by
   rw [stdv_of_lt hi, Υ, tab_single]
 
-/-- `‖h_{s,i}‖ ≤ ‖Υ_s‖` for `i < h`. -/
+/-- $`\|h_{s,i}\| \le \|\Upsilon_s\|` for $`i < h`. -/
 theorem norm_h_le_norm_Υ {h : ℕ} (s : ℕ) {i : ℕ} (hi : i < h) : ‖G.h s i‖ ≤ ‖G.Υ h s‖ := by
   rw [← G.Υ_stdv s hi]
   exact ((G.Υ h s).le_opNorm _).trans (by rw [norm_stdv hi, mul_one])
@@ -87,12 +91,14 @@ local notation "𝔊" => convGrid t e q ϑ τ Γ m γ c
 local notation "hh" => d + convL q
 
 variable (t e q ϑ τ Γ m γ c) in
-/-- The map `Δ_s : ℂ^h → E`: `Δ_s e'_i = G_s φ_{s,i}` for `i < d` and `γ ρ^i φ_{s,i}` for `d ≤ i < h`. -/
+/-- The map $`\Delta_s : \mathbb C^h \to E`: $`\Delta_s e'_i = G_s \varphi_{s,i}` for $`i < d` and
+$`\gamma \rho^i \varphi_{s,i}` for $`d \le i < h`. -/
 def convΔ (s : ℕ) : EuclideanSpace ℂ (Fin hh) →L[ℂ] (𝔊).E :=
   tab fun i : Fin hh =>
     ((if (i : ℕ) < d then convG Γ ϑ s else γ * rho τ d ^ (i : ℕ) : ℝ) : ℂ) • (𝔊).φ s i
 
-/-- The recursion of the rows: `Υ_s = w_s Υ_{s-1} q(F) Π_d + Δ_s` for `1 ≤ s ≤ m`. -/
+/-- The recursion of the rows: $`\Upsilon_s = w_s \Upsilon_{s-1} q(F) \Pi_d + \Delta_s` for
+$`1 \le s \le m`. -/
 theorem convΥ_succ {s : ℕ} (hs : s + 1 ≤ m) :
     (𝔊).Υ hh (s + 1) = (convW m (s + 1) : ℂ) •
         ((𝔊).Υ hh s ∘L aeval (truncShift hh) q ∘L headProj hh d)
@@ -115,7 +121,7 @@ theorem convΥ_succ {s : ℕ} (hs : s + 1 ≤ m) :
   · rw [ite_eq_right hi, ite_eq_right hi, map_zero, map_zero, smul_zero, zero_add,
       convGrid_h_gap hs (not_lt.1 hi)]
 
-/-- Under (4.3) `eq:eps-small` (`γ ρ^h ≤ Γ`): `‖Δ_s‖ ≤ G_s`. -/
+/-- Under (4.3) `eq:eps-small` ($`\gamma \rho^h \le \Gamma`): $`\|\Delta_s\| \le G_s`. -/
 theorem norm_convΔ_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ) (s : ℕ) :
     ‖convΔ t e q ϑ τ Γ m γ c s‖ ≤ convG Γ ϑ s := by
   have hG := convG_pos P.Γ_pos P.ϑ_pos s
@@ -126,7 +132,8 @@ theorem norm_convΔ_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d 
     refine le_trans ?_ (h43.trans (le_convG P.Γ_pos.le P.one_le_ϑ s))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ P.one_le_ρ i.2.le) P.γ_pos.le
 
-/-- Under (4.3) `eq:eps-small` (`γ ρ^h ≤ Γ ≤ 1`): `‖Υ_0‖ ≤ κ' + 1`. -/
+/-- Under (4.3) `eq:eps-small` ($`\gamma \rho^h \le \Gamma \le 1`):
+$`\|\Upsilon_0\| \le \kappa' + 1`. -/
 theorem norm_convΥ_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
     (hΓ1 : Γ ≤ 1) : ‖(𝔊).Υ hh 0‖ ≤ κ' t e + 1 := by
   have hsplit : (𝔊).Υ hh 0 =
@@ -160,20 +167,22 @@ theorem norm_convΥ_zero_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho 
       refine le_trans ?_ (h43.trans hΓ1)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ P.one_le_ρ i.2.le) P.γ_pos.le
 
-/-- The operator `L = q(F) Π_n` on `ℂ^h`. -/
+/-- The operator $`L = q(F) \Pi_n` on $`\mathbb C^h`. -/
 def convLop (h n : ℕ) (q : ℂ[X]) : EuclideanSpace ℂ (Fin h) →L[ℂ] EuclideanSpace ℂ (Fin h) :=
   aeval (truncShift h) q ∘L headProj h n
 
 variable (t e) in
-/-- The constant `K₁ = C_b ϑ (κ' + 1)/Γ + C_b/(1 - b/ϑ)` of (4.4) `eq:K1`. -/
+/-- The constant $`K_1 = C_b \vartheta (\kappa' + 1)/\Gamma + C_b/(1 - b/\vartheta)` of (4.4)
+`eq:K1`. -/
 def convK₁ (ϑ Γ C b : ℝ) : ℝ := C * ϑ * (κ' t e + 1) / Γ + C / (1 - b / ϑ)
 
 variable (t e q ϑ τ Γ m γ c) in
-/-- The rows satisfy (4.4) `eq:K1` with the constant `K₁ ≥ 0`: `‖Υ_s‖ ≤ K₁ G_s` for `1 ≤ s ≤ m`. -/
+/-- The rows satisfy (4.4) `eq:K1` with the constant $`K_1 \ge 0`: $`\|\Upsilon_s\| \le K_1 G_s` for
+$`1 \le s \le m`. -/
 def RowBound (K₁ : ℝ) : Prop :=
   0 ≤ K₁ ∧ ∀ s, 1 ≤ s → s ≤ m → ‖(𝔊).Υ hh s‖ ≤ K₁ * convG Γ ϑ s
 
-/-- `Υ_{s+1} L^k = w_{s+1} Υ_s L^{k+1} + Δ_{s+1} L^k`. -/
+/-- $`\Upsilon_{s+1} L^k = w_{s+1} \Upsilon_s L^{k+1} + \Delta_{s+1} L^k`. -/
 theorem convΥ_succ_comp_pow {s : ℕ} (hs : s + 1 ≤ m) (k : ℕ) :
     (𝔊).Υ hh (s + 1) ∘L convLop hh d q ^ k = (convW m (s + 1) : ℂ) •
         ((𝔊).Υ hh s ∘L convLop hh d q ^ (k + 1))
@@ -182,8 +191,9 @@ theorem convΥ_succ_comp_pow {s : ℕ} (hs : s + 1 ≤ m) (k : ℕ) :
     ContinuousLinearMap.mul_def, ← ContinuousLinearMap.comp_assoc]
   rfl
 
-/-- **Eq. (4.4)** (`eq:K1`), in the form used for the induction: if `0 ≤ b < ϑ` and
-`‖L^k‖ ≤ C_b b^k` for all `k`, then under (4.3) `‖Υ_s L^k‖ ≤ K₁ G_s b^k` for `1 ≤ s ≤ m`. -/
+/-- *Eq. (4.4)* (`eq:K1`), in the form used for the induction: if $`0 \le b < \vartheta` and
+$`\|L^k\| \le C_b b^k` for all $`k`, then under (4.3) $`\|\Upsilon_s L^k\| \le K_1 G_s b^k` for
+$`1 \le s \le m`. -/
 theorem norm_convΥ_comp_pow_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
     (hΓ1 : Γ ≤ 1) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) (hbϑ : b < ϑ)
     (hL : ∀ k, ‖convLop hh d q ^ k‖ ≤ C * b ^ k) {s : ℕ} (hs1 : 1 ≤ s) (hs : s ≤ m) (k : ℕ) :
@@ -254,8 +264,9 @@ theorem norm_convΥ_comp_pow_le (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * 
           mul_le_mul_of_nonneg_right hK1 (by positivity)
       _ = K₁ * (ϑ * convG Γ ϑ s) * b ^ k := by ring
 
-/-- **Eq. (4.4)** (`eq:K1`): if `0 ≤ b < ϑ` and `‖L^k‖ ≤ C_b b^k` for all `k`, then under (4.3)
-the rows satisfy `‖Υ_s‖ ≤ K₁ G_s` for `1 ≤ s ≤ m`, with `K₁ = C_b ϑ (κ' + 1)/Γ + C_b/(1 - b/ϑ)`. -/
+/-- *Eq. (4.4)* (`eq:K1`): if $`0 \le b < \vartheta` and $`\|L^k\| \le C_b b^k` for all $`k`, then
+under (4.3) the rows satisfy $`\|\Upsilon_s\| \le K_1 G_s` for $`1 \le s \le m`, with
+$`K_1 = C_b \vartheta (\kappa' + 1)/\Gamma + C_b/(1 - b/\vartheta)`. -/
 theorem rowBound_convK₁ (P : ConvPar t e q ϑ τ Γ m γ c) (h43 : γ * rho τ d ^ hh ≤ Γ)
     (hΓ1 : Γ ≤ 1) {C b : ℝ} (hC : 0 ≤ C) (hb : 0 ≤ b) (hbϑ : b < ϑ)
     (hL : ∀ k, ‖convLop hh d q ^ k‖ ≤ C * b ^ k) :

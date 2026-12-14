@@ -1,4 +1,10 @@
-/-
+import Subset.ConvProp
+import Subset.ConvSplit
+import VersoBlueprint
+
+/-!
+# The conversion step
+
 The conversion step of `overleaf/subset.tex` (§4) in the form of the paper:
 
 * `IsConversion` : parts (a)–(c) of Proposition 4.1;
@@ -7,13 +13,10 @@ The conversion step of `overleaf/subset.tex` (§4) in the form of the paper:
 * `conversion_theta_one` : Remark 4.3 (`rem:theta-one`);
 * `IsConversion.conv_split` : Lemma 5.1 (`lem:conv-split`).
 
-The proofs are those of the conversion grid `convGrid` (`Subset/ConvProp.lean`); the constant `K₁`
-of (4.4) comes from the spectral radius of `L = q(F) Π_d` (`Subset/ConvSpectral.lean`).
+The proofs are those of the conversion grid {name (full := Subset.convGrid)}`convGrid`
+(`Subset/ConvProp.lean`); the constant $`K_1` of (4.4) comes from the spectral radius of
+$`L = q(F) \Pi_d` (`Subset/ConvSpectral.lean`).
 -/
-
-import Subset.ConvProp
-import Subset.ConvSplit
-import VersoBlueprint
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -29,29 +32,30 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- Parts (a)–(c) of Proposition 4.1 (`prop:conversion`) for a block `(K, t, e)`, a polynomial `q`,
-numbers `τ, η`, integers `m, c`, an isometry `J : K → E`, a block `(E, S, Je)` and an operator `D`
-on `E`. -/
+/-- Parts (a)–(c) of Proposition 4.1 (`prop:conversion`) for a block $`(K, t, e)`, a polynomial
+$`q`, numbers $`\tau, \eta`, integers $`m, c`, an isometry $`J : K \to E`, a block $`(E, S, Je)` and
+an operator $`D` on $`E`. -/
 structure IsConversion (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (τ η : ℝ) (m c : ℕ)
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
     (J : K →ₗᵢ[ℂ] E) (S D : E →L[ℂ] E) : Prop where
-  /-- `m ≥ 2` -/
+  /-- $`m \ge 2` -/
   two_le_m : 2 ≤ m
-  /-- `c > d + ℓ`, `ℓ = max{1, deg q}` -/
+  /-- $`c > d + \ell`, $`\ell = \max\{1, \deg q\}` -/
   lt_c : d + max 1 q.natDegree < c
-  /-- `dim E = (m + 1) c` -/
+  /-- $`\dim E = (m + 1) c` -/
   finrank_E : finrank ℂ E = (m + 1) * c
-  /-- `(E, S, J e)` is a block -/
+  /-- $`(E, S, J e)` is a block -/
   block : IsBlock S (J e)
-  /-- (a) `D J = J t` -/
+  /-- (a) $`D J = J t` -/
   D_J : D ∘L J.toContinuousLinearMap = J.toContinuousLinearMap ∘L t
-  /-- (a) `JK` reduces `D`: also `D† J = J t†` -/
+  /-- (a) $`JK` reduces $`D`: also $`D^\dagger J = J t^\dagger` -/
   Dadj_J : adjoint D ∘L J.toContinuousLinearMap = J.toContinuousLinearMap ∘L adjoint t
-  /-- (a) on `(JK)ᗮ`, `D` is an orthogonal sum of `m` truncated shifts of weight `1` and length `d`
-  and of `m + 1` truncated shifts of weight `ρ = (1 + τ)^{1/d}` and length `c − d` -/
+  /-- (a) on $`(JK)^\perp`, $`D` is an orthogonal sum of $`m` truncated shifts of weight $`1` and
+  length $`d` and of $`m + 1` truncated shifts of weight $`\rho = (1 + \tau)^{1/d}` and length
+  $`c - d` -/
   shifts : IsTruncShifts D (LinearMap.range J.toLinearMap) (ι := Fin m ⊕ Fin (m + 1))
     (Sum.elim (fun _ => d) (fun _ => c - d)) (Sum.elim (fun _ => 1) (fun _ => rho τ d))
-  /-- (b) `‖S − D‖ ≤ η` -/
+  /-- (b) $`\|S - D\| \le \eta` -/
   norm_sub_le : ‖S - D‖ ≤ η
   /-- (b), (2.9) `eq:low-diff` -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval S p - aeval D p‖ ≤ η * l1 p
@@ -65,15 +69,15 @@ structure IsConversion (t : K →L[ℂ] K) (e : K) (q : ℂ[X]) (τ η : ℝ) (m
   low_inter_adj : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval S p) ∘L J.toContinuousLinearMap
       - J.toContinuousLinearMap ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.12) `eq:low-comp` with the single copy head `JK` -/
+  /-- (b), (2.12) `eq:low-comp` with the single copy head $`JK` -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval S p - conjIso J (aeval t p)‖ ≤ (1 + τ + η) * l1 p
-  /-- (c) `J† S^c J = q(t)` -/
+  /-- (c) $`J^\dagger S^c J = q(t)` -/
   compress_pow :
     adjoint J.toContinuousLinearMap ∘L (S ^ c) ∘L J.toContinuousLinearMap = aeval t q
-  /-- (c) `‖S^c J − J q(t)‖ ≤ η` -/
+  /-- (c) $`\|S^c J - J q(t)\| \le \eta` -/
   pow_inter : ‖(S ^ c) ∘L J.toContinuousLinearMap - J.toContinuousLinearMap ∘L aeval t q‖ ≤ η
-  /-- (c) `‖(S†)^c J − J q(t)†‖ ≤ η` -/
+  /-- (c) $`\|(S^\dagger)^c J - J q(t)^\dagger\| \le \eta` -/
   pow_inter_adj : ‖(adjoint S ^ c) ∘L J.toContinuousLinearMap
       - J.toContinuousLinearMap ∘L adjoint (aeval t q)‖ ≤ η
 
@@ -83,7 +87,7 @@ variable {t : K →L[ℂ] K} {e : K} {q : ℂ[X]} {τ η : ℝ} {m c : ℕ}
   {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
   {J : K →ₗᵢ[ℂ] E} {S D : E →L[ℂ] E}
 
-/-- Parts (a)–(c) with tolerance `η` hold with every larger tolerance. -/
+/-- Parts (a)–(c) with tolerance $`\eta` hold with every larger tolerance. -/
 theorem mono (h : IsConversion t e q τ η m c J S D) {η' : ℝ} (hη : η ≤ η') :
     IsConversion t e q τ η' m c J S D where
   two_le_m := h.two_le_m
@@ -103,7 +107,6 @@ theorem mono (h : IsConversion t e q τ η m c J S D) {η' : ℝ} (hη : η ≤ 
   pow_inter := h.pow_inter.trans hη
   pow_inter_adj := h.pow_inter_adj.trans hη
 
-set_option doc.verso true in
 /-- Let $`(K, t, e)` be a block of dimension $`d`, let $`0 < \tau, \eta \le 1` and
 $`\theta \in (0, 1]`, and let the isometry $`J : K \to E` and the block $`(E, S, Je)` be given by
 Proposition 4.1 or by Proposition 4.2, with these $`\tau` and $`\eta`. For all
@@ -131,12 +134,12 @@ theorem ConvPar.d_le_c (P : ConvPar t e q ϑ τ Γ m γ c) : d ≤ (𝔊).c := b
   change d ≤ c
   omega
 
-/-- The isometry `J` of a conversion grid, onto the head of row `0`. -/
+/-- The isometry $`J` of a conversion grid, onto the head of row $`0`. -/
 def ConvPar.J (P : ConvPar t e q ϑ τ Γ m γ c) : K →ₗᵢ[ℂ] (𝔊).E :=
   (𝔊).Jₗᵢ (r := 0) (Nat.succ_pos m) P.d_le_c
 
-/-- A conversion grid with the conclusions of `conversion_grid_of_le` for `ξ ≤ η` satisfies
-parts (a)–(c) of Proposition 4.1. -/
+/-- A conversion grid with the conclusions of {name}`conversion_grid_of_le` for $`\xi \le \eta`
+satisfies parts (a)–(c) of Proposition 4.1. -/
 theorem ConvGridOut.isConversion (P : ConvPar t e q ϑ τ Γ m γ c) {η ξ : ℝ}
     (O : ConvGridOut t e q ϑ τ Γ m γ c η ξ) (hξ : ξ ≤ η) :
     IsConversion t e q τ η m c P.J (𝔊).S (𝔊).D where
@@ -157,7 +160,8 @@ theorem ConvGridOut.isConversion (P : ConvPar t e q ϑ τ Γ m γ c) {η ξ : �
   pow_inter := O.pow_inter
   pow_inter_adj := O.pow_inter_adj
 
-/-- The lower bound of Proposition 4.2: for every conversion grid, `‖S^c‖ ≥ max{1, ‖q(t)‖}`. -/
+/-- The lower bound of Proposition 4.2: for every conversion grid,
+$`\|S^c\| \ge \max\{1, \|q(t)\|\}`. -/
 theorem ConvPar.le_norm_pow (P : ConvPar t e q ϑ τ Γ m γ c) :
     max 1 ‖aeval t q‖ ≤ ‖(𝔊).S ^ c‖ := by
   have hc := P.lt_c
@@ -188,8 +192,9 @@ theorem ConvPar.le_norm_pow (P : ConvPar t e q ϑ τ Γ m γ c) :
 
 end Grid
 
-/-- Proposition 4.1 for `ϑ ≥ 1` and `ϑ > |q(0)|`, with the conversion grid of its proof: this covers
-Proposition 4.1 (`ϑ > max{1, |q(0)|}`) and Remark 4.3 (`ϑ = 1`). -/
+/-- Proposition 4.1 for $`\vartheta \ge 1` and $`\vartheta > |q(0)|`, with the conversion grid of
+its proof: this covers Proposition 4.1 ($`\vartheta > \max\{1, |q(0)|\}`) and Remark 4.3
+($`\vartheta = 1`). -/
 theorem exists_conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {ϑ τ η : ℝ}
     (hϑ1 : 1 ≤ ϑ) (hq0 : ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ (Γ : ℝ) (m : ℕ) (γ : ℝ) (c : ℕ) (P : ConvPar t e q ϑ τ Γ m γ c),
@@ -211,7 +216,6 @@ theorem exists_conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q
   have P : ConvPar t e q ϑ τ Γ m γ₀ c := ⟨hb, hϑ1, hτ, hΓ, hm, hγ₀, hc1⟩
   exact ⟨Γ, m, γ₀, c, P, O.isConversion P le_rfl, O.norm_pow⟩
 
-set_option doc.verso true in
 /-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a polynomial, and let
 $`\vartheta > \max\{1, |q(0)|\}` and $`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and
 $`\ell = \max\{1, \deg q\}`. There are integers $`m \ge 2`, $`c > d + \ell`, a Hilbert space $`E` of
@@ -235,7 +239,6 @@ theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {
     ((le_max_left _ _).trans hϑ.le) ((le_max_right _ _).trans_lt hϑ) hτ hτ1 hη hη1
   exact ⟨m, c, _, _, _, _, P.J, _, _, h, hn⟩
 
-set_option doc.verso true in
 /-- When $`|q(0)| < 1` one may take $`\vartheta = 1` in Proposition 4.1. -/
 @[blueprint "rem:theta-one"]
 theorem conversion_theta_one (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
@@ -246,14 +249,14 @@ theorem conversion_theta_one (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q :
   obtain ⟨Γ, m, γ, c, P, h, hn⟩ := exists_conversion_grid t e hb q le_rfl hq0 hτ hτ1 hη hη1
   exact ⟨m, c, _, _, _, _, P.J, _, _, h, hn⟩
 
-/-- `|q(0)| ≤ ‖q(t)‖` for a block: `t` is nilpotent, so `0 ∈ σ(t)` and `q(0) ∈ σ(q(t))`. -/
+/-- $`|q(0)| \le \|q(t)\|` for a block: $`t` is nilpotent, so $`0 \in \sigma(t)` and
+$`q(0) \in \sigma(q(t))`. -/
 theorem IsBlock.norm_eval_zero_le {t : K →L[ℂ] K} {e : K} (hb : IsBlock t e) (q : ℂ[X]) :
     ‖q.eval 0‖ ≤ ‖aeval t q‖ := by
   have : Nontrivial K := Module.nontrivial_of_finrank_pos hb.finrank_pos
   have h0 : (0 : ℂ) ∈ spectrum ℂ t := (spectrum.zero_mem_iff ℂ).2 hb.nilpotent.not_isUnit
   exact spectrum.norm_le_norm_of_mem (spectrum.subset_polynomial_aeval t q ⟨0, h0, rfl⟩)
 
-set_option doc.verso true in
 /-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a complex polynomial, and let
 $`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and $`\ell = \max\{1, \deg q\}`. There are
 integers $`m \ge 2` and $`c > d + \ell`, a Hilbert space $`E` of dimension $`(m + 1)c`, an isometry

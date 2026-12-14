@@ -1,18 +1,20 @@
-/-
-The Fredholm essential spectrum (`overleaf/subset.tex`, §1.c), with the facts about it used in the
-proof of Proposition 5.7 (`prop:tower-spectrum`, `Subset/SharpLimit.lean`):
-
-* `IsFredholm`, `essSpectrum`        : the notions of the conventions (§1.c), which are not in Mathlib;
-* `essSpectrum_subset_spectrum`      : `σ_ess(A) ⊆ σ(A)`;
-* `not_weaklyNull_of_closedRange_ker` : an operator with closed range and finite-dimensional kernel
-  does not map a weakly null sequence of unit vectors to a norm-null sequence;
-* `Tower.weaklyNull_of_orth`         : unit vectors `x_j ⊥ ι_{n_j} K_{n_j}` with `n_j ≥ j` tend
-  weakly to `0`.
--/
-
 import Subset.GapShift
 import Subset.Cyclic
 import Subset.ConvLevel
+
+/-!
+# The essential spectrum
+
+The Fredholm essential spectrum (`overleaf/subset.tex`, §1.c), with the facts about it used in the
+proof of Proposition 5.7 (`prop:tower-spectrum`, `Subset/SharpLimit.lean`):
+
+* `IsFredholm`, `essSpectrum`: the notions of the conventions (§1.c), which are not in Mathlib;
+* `essSpectrum_subset_spectrum`: $`\sigma_{\mathrm{ess}}(A) \subseteq \sigma(A)`;
+* `not_weaklyNull_of_closedRange_ker` : an operator with closed range and finite-dimensional kernel
+  does not map a weakly null sequence of unit vectors to a norm-null sequence;
+* `Tower.weaklyNull_of_orth`: unit vectors $`x_j \perp \iota_{n_j} K_{n_j}` with $`n_j \ge j` tend
+  weakly to $`0`.
+-/
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -28,23 +30,22 @@ section Fredholm
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- `A` is Fredholm: closed range, finite-dimensional kernel and finite-dimensional cokernel
-`H / ran A`. -/
+/-- $`A` is Fredholm: closed range, finite-dimensional kernel and finite-dimensional cokernel
+$`H / \operatorname{ran} A`. -/
 def IsFredholm (A : H →L[ℂ] H) : Prop :=
   IsClosed (Set.range A) ∧ FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H)) ∧
     FiniteDimensional ℂ (H ⧸ LinearMap.range (A : H →ₗ[ℂ] H))
 
-set_option doc.verso true in
-/-- The Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)` is the set of $`\lambda \in \mathbb C`
-for which $`T - \lambda I` is not Fredholm. -/
+/-- The Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)` is the set of
+$`\lambda \in \mathbb C` for which $`T - \lambda I` is not Fredholm. -/
 @[blueprint "def:ess-spectrum"]
 def essSpectrum (A : H →L[ℂ] H) : Set ℂ := {z | ¬ IsFredholm (A - z • (1 : H →L[ℂ] H))}
 
-/-- A sequence of vectors tends weakly to `0`. -/
+/-- A sequence of vectors tends weakly to $`0`. -/
 def WeaklyNull (u : ℕ → H) : Prop := ∀ x : H, Tendsto (fun j => ⟪x, u j⟫_ℂ) atTop (𝓝 0)
 
-/-- The component of a weakly null sequence in a finite-dimensional subspace `N` tends to `0` in norm:
-`u_j = k_j + (u_j − k_j)` with `k_j ∈ N`, `u_j − k_j ⊥ N`, `k_j → 0`. -/
+/-- The component of a weakly null sequence in a finite-dimensional subspace $`N` tends to $`0` in
+norm: $`u_j = k_j + (u_j - k_j)` with $`k_j \in N`, $`u_j - k_j \perp N`, $`k_j \to 0`. -/
 theorem WeaklyNull.exists_decomp {u : ℕ → H} (hw : WeaklyNull u) (N : Submodule ℂ H)
     [FiniteDimensional ℂ N] :
     ∃ k : ℕ → H, (∀ j, k j ∈ N) ∧ (∀ j, u j - k j ∈ Nᗮ) ∧ Tendsto k atTop (𝓝 0) := by
@@ -92,8 +93,8 @@ theorem not_weaklyNull_of_bddBelow (Q : H →L[ℂ] H) (N : Submodule ℂ H) [Fi
   have := le_of_tendsto_of_tendsto' h2 h1 h3
   linarith
 
-/-- Open mapping theorem for an operator with closed range: every `A w` has a preimage of norm at most
-`C ‖A w‖`. -/
+/-- Open mapping theorem for an operator with closed range: every $`A w` has a preimage of norm at
+most $`C \|A w\|`. -/
 theorem exists_preimage_bound (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A)) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : H, ∃ x : H, A x = A w ∧ ‖x‖ ≤ C * ‖A w‖ := by
   set R := LinearMap.range (A : H →ₗ[ℂ] H) with hR
@@ -137,7 +138,7 @@ theorem not_weaklyNull_of_closedRange_ker (A : H →L[ℂ] H) (hcl : IsClosed (S
     · exact le_of_mul_le_mul_right h3 h
   exact h4.trans hxn
 
-/-- `σ_ess(A) ⊆ σ(A)`: an invertible operator is Fredholm. -/
+/-- $`\sigma_{\mathrm{ess}}(A) \subseteq \sigma(A)`: an invertible operator is Fredholm. -/
 theorem essSpectrum_subset_spectrum (A : H →L[ℂ] H) : essSpectrum A ⊆ spectrum ℂ A := by
   intro z hz
   by_contra hcon
@@ -177,7 +178,7 @@ namespace Tower
 variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- Unit vectors `u_j ⊥ ι_{n_j} K_{n_j}` with `n_j ≥ j` tend weakly to `0`. -/
+/-- Unit vectors $`u_j \perp \iota_{n_j} K_{n_j}` with $`n_j \ge j` tend weakly to $`0`. -/
 theorem weaklyNull_of_orth (hι : IsEmbed 𝔗.V ι) (n : ℕ → ℕ) (hn : ∀ j, j ≤ n j) (u : ℕ → H)
     (hu : ∀ j, ‖u j‖ = 1) (h : ∀ j w, ⟪ι (n j) w, u j⟫_ℂ = 0) : WeaklyNull u := by
   intro x

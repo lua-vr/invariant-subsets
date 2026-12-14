@@ -1,16 +1,19 @@
-/-
-Auxiliary material for §2 "Row grids" of `overleaf/subset.tex`:
-
-* the constants of a block (§2.a): the coordinate functionals `Subset.coord t e i` (`ℓ_i`) of the cyclic
-  basis `e, te, …, t^{d-1}e`, the constants `Subset.κ t e = Σ ‖ℓ_i‖`, `Subset.κ' t e = Σ ‖t^i e‖`,
-  and the remark `‖A t^i e‖ ≤ C` for all `i < d` implies `‖A‖ ≤ κ C` (`IsBlock.norm_le_κ_mul`);
-* `Subset.psum l a f = Σ_{j ≤ l} a_j • f j` (the combinations in the recursion heads);
-* `Subset.lowB t τ = max{1 + τ, max_{k<d} ‖t^k‖}` (the constant `B` of Lemma 2.2);
-* tools for `Subset.traceNorm` (the nuclear-norm definition of `‖·‖₁`).
--/
-
 import Subset.Defs
 import Hyp.Tools
+
+/-!
+# Row grids: auxiliary material
+
+Auxiliary material for §2 "Row grids" of `overleaf/subset.tex`:
+
+* the constants of a block (§2.a): the coordinate functionals `Subset.coord t e i` ($`\ell_i`) of
+  the cyclic basis $`e, te, \dots, t^{d-1}e`, the constants `Subset.κ t e = Σ ‖ℓ_i‖`,
+  `Subset.κ' t e = Σ ‖t^i e‖`, and the remark $`\|A t^i e\| \le C` for all $`i < d` implies
+  $`\|A\| \le \kappa C` (`IsBlock.norm_le_κ_mul`);
+* `Subset.psum l a f = Σ_{j ≤ l} a_j • f j` (the combinations in the recursion heads);
+* `Subset.lowB t τ = max{1 + τ, max_{k<d} ‖t^k‖}` (the constant $`B` of Lemma 2.2);
+* tools for {name}`Subset.traceNorm` (the nuclear-norm definition of $`\|\cdot\|_1`).
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -21,7 +24,7 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-! ### The constants of a block (§2.a) -/
+/-! ## The constants of a block (§2.a) -/
 
 section Block
 
@@ -30,7 +33,7 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- In a block, `t ^ d = 0` (`d = dim K`). -/
+/-- In a block, $`t^d = 0` ($`d = \dim K`). -/
 theorem IsBlock.pow_finrank (h : IsBlock t e) : t ^ d = 0 := by
   have h1 : IsNilpotent (t : K →ₗ[ℂ] K) := by
     obtain ⟨n, hn⟩ := h.nilpotent
@@ -52,12 +55,12 @@ theorem IsBlock.pow_finrank (h : IsBlock t e) : t ^ d = 0 := by
   rw [← h5, h3]
   rfl
 
-/-- The vectors `e, te, …, t^{d-1}e` span `K`. -/
+/-- The vectors $`e, te, \dots, t^{d-1}e` span $`K`. -/
 theorem IsBlock.span_pow (h : IsBlock t e) :
     Submodule.span ℂ (Set.range fun a : Fin d => (t ^ (a : ℕ)) e) = ⊤ :=
   IspMinimal.span_pow_of_cyclic h.pow_finrank h.cyclic
 
-/-- The cyclic basis `e, te, …, t^{d-1}e` of a block. -/
+/-- The cyclic basis $`e, te, \dots, t^{d-1}e` of a block. -/
 def IsBlock.basis (h : IsBlock t e) : Basis (Fin d) ℂ K :=
   basisOfTopLeSpanOfCardEqFinrank (fun a : Fin d => (t ^ (a : ℕ)) e) h.span_pow.ge
     (by rw [Fintype.card_fin])
@@ -66,8 +69,9 @@ theorem IsBlock.basis_apply (h : IsBlock t e) (a : Fin d) : h.basis a = (t ^ (a 
   rw [IsBlock.basis, coe_basisOfTopLeSpanOfCardEqFinrank]
 
 open Classical in
-/-- The coordinate functional `ℓ_i` of the cyclic basis `e, te, …, t^{d-1}e` of a block (§2.a):
-`v = Σ_{i<d} ℓ_i(v) t^i e`. (Junk value `0` if `(K, t, e)` is not a block or `i ≥ d`.) -/
+/-- The coordinate functional $`\ell_i` of the cyclic basis $`e, te, \dots, t^{d-1}e` of a block
+(§2.a): $`v = \sum_{i<d} \ell_i(v) t^i e`. (Junk value $`0` if $`(K, t, e)` is not a block or
+$`i \ge d`.) -/
 def coord (t : K →L[ℂ] K) (e : K) (i : ℕ) : K →L[ℂ] ℂ :=
   if h : IsBlock t e ∧ i < d then LinearMap.toContinuousLinearMap (h.1.basis.coord ⟨i, h.2⟩) else 0
 
@@ -81,18 +85,18 @@ theorem coord_eq_zero_of_le {i : ℕ} (hi : d ≤ i) : coord t e i = 0 := by
 
 attribute [irreducible] coord
 
-/-- `v = Σ_{i<d} ℓ_i(v) t^i e`. -/
+/-- $`v = \sum_{i<d} \ell_i(v) t^i e`. -/
 theorem IsBlock.sum_coord (h : IsBlock t e) (v : K) :
     ∑ i : Fin d, coord t e i v • (t ^ (i : ℕ)) e = v := by
   simp only [h.coord_eq, ← h.basis_apply]
   exact h.basis.sum_repr v
 
-/-- `ℓ_l(t^i e) = δ_{il}`. -/
+/-- $`\ell_l(t^i e) = \delta_{il}`. -/
 theorem IsBlock.coord_pow (h : IsBlock t e) (i l : Fin d) :
     coord t e l ((t ^ (i : ℕ)) e) = if i = l then 1 else 0 := by
   rw [h.coord_eq, ← h.basis_apply, Basis.repr_self, Finsupp.single_apply]
 
-/-- The top coordinate `ℓ_{d-1}` on the cyclic basis. -/
+/-- The top coordinate $`\ell_{d-1}` on the cyclic basis. -/
 theorem IsBlock.top_pow (h : IsBlock t e) (i : ℕ) (hi : i < d) :
     coord t e (d - 1) ((t ^ i) e) = if i + 1 = d then 1 else 0 := by
   have h1 := h.coord_pow ⟨i, hi⟩ ⟨d - 1, by omega⟩
@@ -103,7 +107,6 @@ theorem IsBlock.top_pow (h : IsBlock t e) (i : ℕ) (hi : i < d) :
   · rw [if_neg h2, if_neg (by omega)]
 
 variable (t e) in
-set_option doc.verso true in
 /-- Let $`(K, t, e)` be a block of dimension $`d`, and let $`\xi_0, \ldots, \xi_{d-1}` be the
 coordinate functionals of the basis $`e, te, \ldots, t^{d-1}e`, so that
 $`v = \sum_{i<d}\xi_i(v)\,t^ie`. The _constants of the block_ are
@@ -114,7 +117,7 @@ In Lean, $`\kappa'` is the next definition. -/
 def κ : ℝ := ∑ i : Fin d, ‖coord t e i‖
 
 variable (t e) in
-/-- The constant `κ' = Σ_{i<d} ‖t^i e‖` of a block (§2.a). -/
+/-- The constant $`\kappa' = \sum_{i<d} \|t^i e\|` of a block (§2.a). -/
 def κ' : ℝ := ∑ i : Fin d, ‖(t ^ (i : ℕ)) e‖
 
 theorem κ_nonneg : 0 ≤ κ t e := Finset.sum_nonneg fun _ _ => norm_nonneg _
@@ -140,8 +143,9 @@ theorem IsBlock.norm_pow_e_le (h : IsBlock t e) (i : ℕ) : ‖(t ^ i) e‖ ≤ 
   · rw [pow_eq_zero_of_le (not_lt.1 hi) h.pow_finrank]
     simpa using κ'_nonneg
 
-/-- §2.a, the remark after the definition of `κ, κ'`: if `‖A t^i e‖ ≤ C` for all `i < d`, then
-`‖A‖ ≤ κ C`. (Stated for bounded operators from `K` into any normed space.) -/
+/-- §2.a, the remark after the definition of $`\kappa, \kappa'`: if $`\|A t^i e\| \le C` for all
+$`i < d`, then $`\|A\| \le \kappa C`. (Stated for bounded operators from $`K` into any normed
+space.) -/
 theorem IsBlock.norm_le_κ_mul {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℂ F]
     (h : IsBlock t e) (A : K →L[ℂ] F) (C : ℝ) (hA : ∀ i, i < d → ‖A ((t ^ i) e)‖ ≤ C) :
     ‖A‖ ≤ κ t e * C := by
@@ -158,7 +162,8 @@ theorem IsBlock.norm_le_κ_mul {F : Type*} [SeminormedAddCommGroup F] [NormedSpa
     _ = κ t e * C * ‖v‖ := by ring
 
 variable (t) in
-/-- The constant `B = max{1 + τ, max_{0 ≤ k < d} ‖t^k‖}` of Lemma 2.2 (`lem:low-power`). -/
+/-- The constant $`B = \max\{1 + \tau, \max_{0 \le k < d} \|t^k\|\}` of Lemma 2.2
+(`lem:low-power`). -/
 def lowB (τ : ℝ) : ℝ := max (1 + τ) (⨆ k : Fin d, ‖t ^ (k : ℕ)‖)
 
 theorem le_lowB (τ : ℝ) : 1 + τ ≤ lowB t τ := le_max_left _ _
@@ -167,7 +172,7 @@ theorem norm_pow_le_lowB (τ : ℝ) {k : ℕ} (hk : k < d) : ‖t ^ k‖ ≤ low
   le_trans (le_ciSup (f := fun k : Fin d => ‖t ^ (k : ℕ)‖) (Finite.bddAbove_range _) ⟨k, hk⟩)
     (le_max_right _ _)
 
-/-- In a block all powers of `t` are bounded by `B` (as `t^d = 0`), if `τ ≥ -1`. -/
+/-- In a block all powers of $`t` are bounded by $`B` (as $`t^d = 0`), if $`\tau \ge -1`. -/
 theorem IsBlock.norm_pow_le_lowB (h : IsBlock t e) {τ : ℝ} (hτ : -1 ≤ τ) (k : ℕ) :
     ‖t ^ k‖ ≤ lowB t τ := by
   by_cases hk : k < d
@@ -177,14 +182,15 @@ theorem IsBlock.norm_pow_le_lowB (h : IsBlock t e) {τ : ℝ} (hτ : -1 ≤ τ) 
 
 end Block
 
-/-! ### Combinations with the coefficients of a polynomial -/
+/-! ## Combinations with the coefficients of a polynomial -/
 
 section Psum
 
 variable {E : Type*} [AddCommGroup E] [Module ℂ E]
 
-/-- The combination `Σ_{j=0}^{l} a_j • f j` of the values of `f` with the coefficients of the
-polynomial `a(z) = Σ_j a_j z^j` (as in the recursion heads, eq. (2.1) of `overleaf/subset.tex`). -/
+/-- The combination `Σ_{j=0}^{l} a_j • f j` of the values of $`f` with the coefficients of the
+polynomial $`a(z) = \sum_j a_j z^j` (as in the recursion heads, eq. (2.1) of
+`overleaf/subset.tex`). -/
 def psum (l : ℕ) (a : ℂ[X]) (f : ℕ → E) : E := ∑ j ∈ Finset.range (l + 1), a.coeff j • f j
 
 theorem psum_congr (l : ℕ) (a : ℂ[X]) {f g : ℕ → E} (h : ∀ j, j ≤ l → f j = g j) :
@@ -203,7 +209,7 @@ theorem map_psum {F : Type*} [AddCommGroup F] [Module ℂ F] {G : Type*} [FunLik
     L (psum l a f) = psum l a (fun k => L (f k)) := by
   simp only [psum, map_sum, map_smul]
 
-/-- If `deg a ≤ l`, the sum may be taken over any longer range. -/
+/-- If $`\deg a \le l`, the sum may be taken over any longer range. -/
 theorem psum_eq_of_natDegree_le {l m : ℕ} {a : ℂ[X]} (ha : a.natDegree ≤ l) (hm : l ≤ m)
     (f : ℕ → E) : psum m a f = psum l a f := by
   symm
@@ -213,7 +219,7 @@ theorem psum_eq_of_natDegree_le {l m : ℕ} {a : ℂ[X]} (ha : a.natDegree ≤ l
 
 end Psum
 
-/-- A partial sum of the moduli of the coefficients is at most `|a|₁`. -/
+/-- A partial sum of the moduli of the coefficients is at most $`|a|_1`. -/
 theorem sum_norm_coeff_le_l1 (a : ℂ[X]) (s : Finset ℕ) : ∑ j ∈ s, ‖a.coeff j‖ ≤ l1 a := by
   classical
   have h1 : ∑ j ∈ s, ‖a.coeff j‖ = ∑ j ∈ s ∩ a.support, ‖a.coeff j‖ := by
@@ -236,7 +242,7 @@ theorem norm_psum_le {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℂ E] 
     _ = (∑ j ∈ Finset.range (l + 1), ‖a.coeff j‖) * B := by rw [Finset.sum_mul]
     _ ≤ l1 a * B := mul_le_mul_of_nonneg_right (sum_norm_coeff_le_l1 a _) hB0
 
-/-! ### The trace norm -/
+/-! ## The trace norm -/
 
 section Trace
 
@@ -259,7 +265,8 @@ theorem traceNorm_set_bddBelow (C : K →L[ℂ] K) :
   rintro s ⟨n, u, y, -, rfl⟩
   exact Finset.sum_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
 
-/-- If `C` is a finite sum of rank-one operators `⟨·, y i⟩ u i`, then `‖C‖₁ ≤ Σ ‖u i‖ ‖y i‖`. -/
+/-- If $`C` is a finite sum of rank-one operators $`\langle \cdot, y_i\rangle u_i`, then
+$`\|C\|_1 \le \sum_i \|u_i\| \|y_i\|`. -/
 theorem traceNorm_le_of_eq_sum {ι : Type*} (s : Finset ι) (u y : ι → K) (C : K →L[ℂ] K)
     (hC : C = ∑ i ∈ s, rankOne (u i) (y i)) : traceNorm C ≤ ∑ i ∈ s, ‖u i‖ * ‖y i‖ := by
   refine csInf_le (traceNorm_set_bddBelow C) ?_
@@ -269,7 +276,8 @@ theorem traceNorm_le_of_eq_sum {ι : Type*} (s : Finset ι) (u y : ι → K) (C 
   · rw [← Finset.sum_coe_sort s (fun i => ‖u i‖ * ‖y i‖)]
     exact (Equiv.sum_comp s.equivFin.symm (fun i : s => ‖u i‖ * ‖y i‖)).symm
 
-/-- `‖C‖ ≤ ‖C‖₁` for an operator of finite rank (given as a finite sum of rank-one operators). -/
+/-- $`\|C\| \le \|C\|_1` for an operator of finite rank (given as a finite sum of rank-one
+operators). -/
 theorem norm_le_traceNorm {ι : Type*} (s : Finset ι) (u y : ι → K) (C : K →L[ℂ] K)
     (hC : C = ∑ i ∈ s, rankOne (u i) (y i)) : ‖C‖ ≤ traceNorm C := by
   refine le_csInf ?_ ?_
@@ -280,7 +288,7 @@ theorem norm_le_traceNorm {ι : Type*} (s : Finset ι) (u y : ι → K) (C : K �
     rw [hC']
     exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => norm_rankOne_le _ _)
 
-/-- The rank of a sum of `n` rank-one operators is at most `n`. -/
+/-- The rank of a sum of $`n` rank-one operators is at most $`n`. -/
 theorem finrank_range_le_of_eq_sum {ι : Type*} (s : Finset ι) (u y : ι → K) (C : K →L[ℂ] K)
     (hC : C = ∑ i ∈ s, rankOne (u i) (y i)) :
     finrank ℂ (LinearMap.range (C : K →ₗ[ℂ] K)) ≤ s.card := by

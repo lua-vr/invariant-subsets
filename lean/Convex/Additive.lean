@@ -1,9 +1,12 @@
-/-
+import Convex.Translates
+import Convex.Poisson
+
+/-!
+# Invariant sets stable under addition
+
 §3.e of `convex-ISP-05.tex`: Theorem 3.11 (`thm:additive`), closed invariant sets which are stable
 under addition.
 -/
-import Convex.Translates
-import Convex.Poisson
 
 open Set Filter Topology Metric
 open scoped ComplexConjugate NNReal ENNReal Pointwise
@@ -12,7 +15,7 @@ noncomputable section
 
 namespace ConvexISP
 
-/-! ### Step 1: a polynomial with non-negative integer coefficients -/
+/-! ## Step 1: a polynomial with non-negative integer coefficients -/
 
 /-- Step 1 of the proof of Theorem 3.11: for $`\lambda \in \mathbb{C} \setminus \mathbb{R}` there
 are natural numbers $`q \ge 1`, $`m`, $`n` and $`k \ge 1` with
@@ -133,7 +136,7 @@ lemma exists_nat_poly_lt_one (lam : ℂ) (hlam : lam.im ≠ 0) :
     _ = (‖u‖ + ‖v‖) / N := by ring
     _ < 1 := by rw [div_lt_one hN']; exact hN
 
-/-! ### Steps 2 and 3 -/
+/-! ## Steps 2 and 3 -/
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 

@@ -1,12 +1,17 @@
-/-
-`convex-ISP-05.tex`, §5.3: Lemma 5.4 (`lem:construction`), real case: "If `(K_0, t_0)` is real and the real
-companion step is used, the tower is real.  In particular, there are towers satisfying (T5) and (T6), with real
-blocks."  The construction of `Convex/TowerConstruction.lean` is run again with stages carrying the real
-subspaces `K_{n,ℝ}` (with `K_{n+1,ℝ} = K_{n,ℝ}^{D_{n+1}}`), using the real step `HasStepReal c` (Proposition 5.3,
-real companion step, cited from [Badea] with `c = 7`: `prop_step_real`).  The parts not involving the real
+import Convex.TowerReal
+
+/-!
+# Construction of real towers
+
+`convex-ISP-05.tex`, §5.3: Lemma 5.4 (`lem:construction`), real case: "If $`(K_0, t_0)` is real and
+the real companion step is used, the tower is real. In particular, there are towers satisfying (T5)
+and (T6), with real blocks." The construction of `Convex/TowerConstruction.lean` is run again with
+stages carrying the real subspaces $`K_{n,\mathbb R}` (with
+$`K_{n+1,\mathbb R} = K_{n,\mathbb R}^{D_{n+1}}`), using the real step `HasStepReal c` (Proposition
+5.3, real companion step, cited from \[Badea\] with $`c = 7`:
+{name (full := ConvexISP.prop_step_real)}`prop_step_real`). The parts not involving the real
 subspaces (the tower axioms) are copied from `Convex/TowerConstruction.lean`.
 -/
-import Convex.TowerReal
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -36,7 +41,7 @@ section PowR
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
 
-/-- The real subspace `K_ℝ^D` of `K^D` (`D = m + 1`). -/
+/-- The real subspace $`K_{\mathbb R}^D` of $`K^D` ($`D = m + 1`). -/
 def powR (m : ℕ) (KR : Submodule ℝ K) : Submodule ℝ (Pw m K) where
   carrier := {v | ∀ s, v s ∈ KR}
   add_mem' ha hb s := KR.add_mem (ha s) (hb s)
@@ -46,7 +51,8 @@ def powR (m : ℕ) (KR : Submodule ℝ K) : Submodule ℝ (Pw m K) where
 theorem mem_powR {m : ℕ} {KR : Submodule ℝ K} {v : Pw m K} : v ∈ powR m KR ↔ ∀ s, v s ∈ KR :=
   Iff.rfl
 
-/-- If `K = K_ℝ ⊕ iK_ℝ`, then `K^D = K_ℝ^D ⊕ iK_ℝ^D`. -/
+/-- If $`K = K_{\mathbb R} \oplus iK_{\mathbb R}`, then
+$`K^D = K_{\mathbb R}^D \oplus iK_{\mathbb R}^D`. -/
 theorem isRealForm_powR (m : ℕ) {KR : Submodule ℝ K} (h : IsRealForm KR) : IsRealForm (powR m KR) := by
   refine ⟨fun x hx y hy => ?_, fun z => ?_⟩
   · rw [PiLp.inner_apply, Complex.im_sum]
@@ -60,7 +66,7 @@ end PowR
 
 namespace Construction
 
-/-- A stage together with a real subspace `K_{n,ℝ}` of `K_n`, invariant under `t_n`. -/
+/-- A stage together with a real subspace $`K_{n,\mathbb R}` of $`K_n`, invariant under $`t_n`. -/
 structure RStage where
   s : Stage
   KR : Submodule ℝ s.K
@@ -69,14 +75,15 @@ structure RStage where
 
 variable (c : ℝ) (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ)
 
-/-- A link between real stages, with `K_{n+1,ℝ} = K_{n,ℝ}^{D_{n+1}}`. -/
+/-- A link between real stages, with $`K_{n+1,\mathbb R} = K_{n,\mathbb R}^{D_{n+1}}`. -/
 structure RLink (n : ℕ) (a r : RStage) where
   link : Link c b n a.s r.s
   slots_mem : ∀ v, v ∈ r.KR ↔ ∀ i, link.slots v i ∈ a.KR
 
 variable {c b}
 
-/-- Proof of Lemma 5.4, one stage, with the real companion step (same choices as `exists_next`). -/
+/-- Proof of Lemma 5.4, one stage, with the real companion step (same choices as
+{name}`exists_next`). -/
 theorem exists_next_real (hstep : HasStepReal c) (hc : 2 ≤ c) (hb : ∀ l l', 0 < b l l')
     (a : RStage) (n : ℕ) : Nonempty (Σ r : RStage, RLink c b n a r) := by
   have hL := one_le_L a.s.t
@@ -147,7 +154,8 @@ def rseq : ℕ → RStage
 def rlink (n : ℕ) : RLink c b n (rseq hstep hc hb r0 n) (rseq hstep hc hb r0 (n + 1)) :=
   (Classical.choice (exists_next_real hstep hc hb (rseq hstep hc hb r0 n) n)).2
 
-/-! The tower axioms, as in `Convex/TowerConstruction.lean` (copied, for the stages `(rseq n).s`). -/
+/-! The tower axioms, as in `Convex/TowerConstruction.lean` (copied, for the stages
+`(rseq n).s`). -/
 
 theorem rμmin_le_μ (k m : ℕ) (hk : 1 ≤ k) (h : k ≤ m) :
     (rseq hstep hc hb r0 m).s.μmin ≤ (rseq hstep hc hb r0 k).s.μ := by
@@ -211,7 +219,7 @@ def rtower : Tower where
     have : (0 : ℝ) < (1 / 2) ^ (k + 3) := by positivity
     nlinarith
 
-/-- The real structure of `rtower`: `K_{n,ℝ}` from the real stages. -/
+/-- The real structure of {name}`rtower`: $`K_{n,\mathbb R}` from the real stages. -/
 def rtowerReal : (rtower hstep hc hb r0).RealStr where
   KR n := (rseq hstep hc hb r0 n).KR
   isRealForm n := (rseq hstep hc hb r0 n).real
@@ -240,7 +248,7 @@ open Construction in
 /-- Lemma 5.4, real case, for a real step with constant $`c \ge 2`: if $`(K_0, t_0)` is a real
 block, with real subspace $`K_\mathbb{R}`, with $`\|t_0\| < 1`, and the real companion step is used,
 then the tower of Lemma 5.4 is real, with real subspace $`K_\mathbb{R}` at level $`0`;
-(i)–(iii) hold as in `lem_construction`. -/
+(i)–(iii) hold as in {name}`lem_construction`. -/
 theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
@@ -262,7 +270,7 @@ theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
 /-- Lemma 5.4, last assertion, real case: a real block $`(K_0, t_0)`, with real subspace
 $`K_\mathbb{R}`, and with $`\|t_0\| < 1` is the initial block of a real tower satisfying (T5) and
 (T6), with real subspace $`K_\mathbb{R}` at level $`0`. Uses the real companion step with
-$`c_{\mathrm{step}} = 7` (`prop_step_real`, cited). -/
+$`c_{\mathrm{step}} = 7` ({name (full := ConvexISP.prop_step_real)}`prop_step_real`, cited). -/
 theorem exists_real_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)

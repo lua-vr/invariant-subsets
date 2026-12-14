@@ -1,8 +1,11 @@
-/-
+import Convex.TheoremA
+
+/-!
+# Translates and affine images of invariant sets
+
 §3.d of `convex-ISP-05.tex`: Corollary 3.9 (`cor:translate`) and Corollary 3.10 (`cor:affine`).
 Theorem 3.11 (`thm:additive`, §3.e) is in `Convex/Additive.lean`.
 -/
-import Convex.TheoremA
 
 open Set Filter Topology Metric
 open scoped ComplexConjugate NNReal ENNReal Pointwise
@@ -39,8 +42,8 @@ lemma ltriv_smul_one_add {Q : X →L[𝕜] X} (hL : Ltriv Q) (c : 𝕜) :
   rw [Ltriv, Lat_smul_one_add]
   exact hL
 
-/-- If the closed invariant convex sets of `S` are its closed invariant subspaces and `Lat(S)` is
-trivial, then `S` has no non-trivial closed invariant convex set. -/
+/-- If the closed invariant convex sets of $`S` are its closed invariant subspaces and
+$`\operatorname{Lat}(S)` is trivial, then $`S` has no non-trivial closed invariant convex set. -/
 lemma ctriv_of_ltriv [NormedSpace ℝ X] (S : X →L[𝕜] X) (hL : Ltriv S)
     (h : ∀ C : Set X, IsClosedConvexInvariant S C ↔ ∃ M ∈ Lat S, (M : Set X) = C) : Ctriv S := by
   rintro ⟨C, hconv, hne, hcl, hinv, h0, h1⟩
@@ -50,7 +53,7 @@ lemma ctriv_of_ltriv [NormedSpace ℝ X] (S : X →L[𝕜] X) (hL : Ltriv S)
   · exact h0 (Submodule.bot_coe)
   · exact h1 (Submodule.top_coe)
 
-/-- If `aₙ^{1/n} → L > 1`, then `aₙ → ∞`. -/
+/-- If $`a_n^{1/n} \to L > 1`, then $`a_n \to \infty`. -/
 lemma tendsto_atTop_of_root (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (L : ℝ) (hL : 1 < L)
     (h : Tendsto (fun n : ℕ => a n ^ (1 / (n : ℝ))) atTop (𝓝 L)) : Tendsto a atTop atTop := by
   have hq : 1 < (1 + L) / 2 := by linarith
@@ -72,7 +75,7 @@ lemma enorm_le_spectralRadius_of_mem {B : Y →L[ℂ] Y} {z : ℂ} (hz : z ∈ s
   push Not at h
   exact hz (spectrum.mem_resolventSet_of_spectralRadius_lt h)
 
-/-- The spectrum of a quasinilpotent operator is contained in `{0}`. -/
+/-- The spectrum of a quasinilpotent operator is contained in $`\{0\}`. -/
 lemma spectrum_subset_zero_of_quasinilpotent (Q : Y →L[ℂ] Y) (hQ : Quasinilpotent Q) :
     spectrum ℂ Q ⊆ {0} := by
   intro z hz
@@ -81,7 +84,7 @@ lemma spectrum_subset_zero_of_quasinilpotent (Q : Y →L[ℂ] Y) (hQ : Quasinilp
   rw [h0] at this
   simpa using this
 
-/-- `σ(λ I + Q) ⊂ {λ}` for quasinilpotent `Q`. -/
+/-- $`\sigma(\lambda I + Q) \subset \{\lambda\}` for quasinilpotent $`Q`. -/
 lemma spectrum_translate (Q : Y →L[ℂ] Y) (hQ : Quasinilpotent Q) (lam : ℂ) :
     spectrum ℂ (lam • (1 : Y →L[ℂ] Y) + Q) ⊆ {lam} := by
   intro z hz
@@ -93,7 +96,7 @@ lemma spectrum_translate (Q : Y →L[ℂ] Y) (hQ : Quasinilpotent Q) (lam : ℂ)
   have := spectrum_subset_zero_of_quasinilpotent Q hQ h1
   simpa [sub_eq_zero] using this
 
-/-- `c > r(B) + 1` bounds the spectrum of `B`. -/
+/-- $`c > r(B) + 1` bounds the spectrum of $`B`. -/
 lemma norm_add_one_lt_of_mem_spectrum {B : Y →L[ℂ] Y} {z : ℂ} (hz : z ∈ spectrum ℂ B) {c : ℝ}
     (hc : spectralRadius ℂ B + 1 < ENNReal.ofReal c) : ‖z‖ + 1 < c := by
   have h1 := enorm_le_spectralRadius_of_mem hz

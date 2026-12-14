@@ -1,15 +1,18 @@
-/-
+import Subset.ConvBoundary
+import Subset.ConvSpectral
+
+/-!
+# The conversion step for the tapered grid
+
 §4 of `overleaf/subset.tex`: Proposition 4.1 (`prop:conversion`) for the concrete tapered grid
 `convGrid t e q ϑ τ Γ m γ c`: "The choice of the parameters" and the assertions (a)–(d).
 
 * `ConvGridOut t e q ϑ τ η ξ Γ m γ c` : the assertions (a)–(d) for the tapered grid;
-* `convGridOut_of`                     : (a)–(d) from (4.3), `β ≤ δ` and `‖S^c - A‖ ≤ η`;
-* `conversion_grid`                    : Proposition 4.1 with the paper's quantifiers and choices
-  `Γ = min{1, η/(4κ)}`, `M K₁/√(m-1) ≤ η/2`, `δ = min{ξ, η/(2(d+1)B²)}`, `Λ = 2 m K₁ Γ ϑ^{m-1}/δ`.
+* `convGridOut_of`: (a)–(d) from (4.3), $`\beta \le \delta` and $`\|S^c - A\| \le \eta`;
+* `conversion_grid`: Proposition 4.1 with the paper's quantifiers and choices
+  $`\Gamma = \min\{1, \eta/(4\kappa)\}`, $`M K_1/\sqrt{m-1} \le \eta/2`,
+  $`\delta = \min\{\xi, \eta/(2(d+1)B^2)\}`, $`\Lambda = 2 m K_1 \Gamma \vartheta^{m-1}/\delta`.
 -/
-
-import Subset.ConvBoundary
-import Subset.ConvSpectral
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -27,7 +30,7 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- The constant `κ` of a block is positive (as `ℓ_0(e) = 1`). -/
+/-- The constant $`\kappa` of a block is positive (as $`\ell_0(e) = 1`). -/
 theorem IsBlock.κ_pos {t : K →L[ℂ] K} {e : K} (hb : IsBlock t e) : 0 < κ t e := by
   have h1 : coord t e 0 e = 1 := by
     have h := hb.coord_pow ⟨0, hb.finrank_pos⟩ ⟨0, hb.finrank_pos⟩
@@ -49,26 +52,27 @@ local notation "𝔄" => convA t e q ϑ τ Γ m γ c
 
 variable (t e q ϑ τ Γ m γ c) in
 /-- The assertions of Proposition 4.1 (`prop:conversion`) for the tapered grid `convGrid …`, with
-`E = (convGrid …).E` (of dimension `(m + 1) c`), `J = J_0`, `S` and `D` the operators of the grid. -/
+`E = (convGrid …).E` (of dimension $`(m + 1) c`), $`J = J_0`, $`S` and $`D` the operators of the
+grid. -/
 structure ConvGridOut (η ξ : ℝ) : Prop where
   /-- the grid satisfies the conditions of §2.b -/
   valid : (𝔊).Valid
-  /-- `J` is an isometry -/
+  /-- $`J` is an isometry -/
   isometry : ∀ v : K, ‖(𝔊).J 0 v‖ = ‖v‖
-  /-- `(E, S, J e)` is a block -/
+  /-- $`(E, S, J e)` is a block -/
   block : IsBlock (𝔊).S ((𝔊).J 0 e)
-  /-- (a) `D J = J t` -/
+  /-- (a) $`D J = J t` -/
   D_J : (𝔊).D ∘L (𝔊).J 0 = (𝔊).J 0 ∘L t
-  /-- (a) `JK` reduces `D`: `D^* J = J t^*` -/
+  /-- (a) $`JK` reduces $`D`: $`D^* J = J t^*` -/
   Dadj_J : adjoint (𝔊).D ∘L (𝔊).J 0 = (𝔊).J 0 ∘L adjoint t
-  /-- (a) on `(JK)ᗮ`, `D` is an orthogonal sum of `m` truncated shifts of weight `1` and length `d`
-  and of `m + 1` truncated shifts of weight `ρ` and length `c - d` -/
+  /-- (a) on $`(JK)^\perp`, $`D` is an orthogonal sum of $`m` truncated shifts of weight $`1` and
+  length $`d` and of $`m + 1` truncated shifts of weight $`\rho` and length $`c - d` -/
   shifts : IsTruncShifts (𝔊).D (LinearMap.range ((𝔊).J 0 : K →ₗ[ℂ] (𝔊).E)) (ι := Fin m ⊕ Fin (m + 1))
     (Sum.elim (fun _ => d) (fun _ => c - d)) (Sum.elim (fun _ => 1) (fun _ => rho τ d))
-  /-- (b) `rank (S - D) ≤ 2m + 1` -/
+  /-- (b) $`\operatorname{rank} (S - D) \le 2m + 1` -/
   rank_le : finrank ℂ (LinearMap.range (((𝔊).S - (𝔊).D : (𝔊).E →L[ℂ] (𝔊).E) : (𝔊).E →ₗ[ℂ] (𝔊).E))
     ≤ 2 * m + 1
-  /-- (b) `‖S - D‖₁ ≤ ξ` -/
+  /-- (b) $`\|S - D\|_1 \le \xi` -/
   traceNorm_le : traceNorm ((𝔊).S - (𝔊).D) ≤ ξ
   /-- (b), (2.9) -/
   low_diff : ∀ p : ℂ[X], p.natDegree ≤ d → ‖aeval (𝔊).S p - aeval (𝔊).D p‖ ≤ η * l1 p
@@ -81,20 +85,20 @@ structure ConvGridOut (η ξ : ℝ) : Prop where
   /-- (b), (2.11), adjoints -/
   low_inter_adj : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖adjoint (aeval (𝔊).S p) ∘L (𝔊).J 0 - (𝔊).J 0 ∘L adjoint (aeval t p)‖ ≤ η * l1 p
-  /-- (b), (2.12) with the single copy head `JK` -/
+  /-- (b), (2.12) with the single copy head $`JK` -/
   low_comp : ∀ p : ℂ[X], p.natDegree ≤ d →
     ‖aeval (𝔊).S p - (𝔊).J 0 ∘L aeval t p ∘L adjoint ((𝔊).J 0)‖ ≤ (1 + τ + η) * l1 p
-  /-- (c) `J^* S^c J = q(t)` -/
+  /-- (c) $`J^* S^c J = q(t)` -/
   compress_pow : adjoint ((𝔊).J 0) ∘L ((𝔊).S ^ c) ∘L (𝔊).J 0 = aeval t q
-  /-- (c) `‖S^c J - J q(t)‖ ≤ η` -/
+  /-- (c) $`\|S^c J - J q(t)\| \le \eta` -/
   pow_inter : ‖((𝔊).S ^ c) ∘L (𝔊).J 0 - (𝔊).J 0 ∘L aeval t q‖ ≤ η
-  /-- (c) `‖(S^*)^c J - J q(t)^*‖ ≤ η` -/
+  /-- (c) $`\|(S^*)^c J - J q(t)^*\| \le \eta` -/
   pow_inter_adj : ‖(adjoint (𝔊).S ^ c) ∘L (𝔊).J 0 - (𝔊).J 0 ∘L adjoint (aeval t q)‖ ≤ η
-  /-- (d) `‖S^c‖ ≤ max{‖q(t)‖, ϑ} + η` -/
+  /-- (d) $`\|S^c\| \le \max\{\|q(t)\|, \vartheta\} + \eta` -/
   norm_pow : ‖(𝔊).S ^ c‖ ≤ max ‖aeval t q‖ ϑ + η
 
-/-- The end of the proof of Proposition 4.1: if (4.3) holds, `β ≤ δ` with
-`2(d+1)B²δ ≤ η`, `δ ≤ ξ`, and `‖S^c - A‖ ≤ η`, then (a)–(d) hold. -/
+/-- The end of the proof of Proposition 4.1: if (4.3) holds, $`\beta \le \delta` with
+$`2(d+1)B^2\delta \le \eta`, $`\delta \le \xi`, and $`\|S^c - A\| \le \eta`, then (a)–(d) hold. -/
 theorem convGridOut_of (P : ConvPar t e q ϑ τ Γ m γ c) {η ξ δ : ℝ} (hτ1 : τ ≤ 1) (hη1 : η ≤ 1)
     (hδξ : δ ≤ ξ) (hδ : 2 * (((d : ℕ) : ℝ) + 1) * lowB t τ ^ 2 * δ ≤ η) (hβ : (𝔊).β ≤ δ)
     (herr : ‖(𝔊).S ^ c - 𝔄‖ ≤ η) : ConvGridOut t e q ϑ τ Γ m γ c η ξ := by
@@ -155,14 +159,15 @@ theorem convGridOut_of (P : ConvPar t e q ϑ τ Γ m γ c) {η ξ δ : ℝ} (hτ
     rw [h]
     exact (norm_add_le _ _).trans (add_le_add (norm_convA_le P) herr)
 
-/-- **Proposition 4.1** (`prop:conversion`) and **Remark 4.3** (`rem:theta-one`) for the tapered grid:
-for `ϑ ≥ 1` with `ϑ > |q(0)|` there are `Γ ∈ (0, 1]` and `m ≥ 2` (depending only on `(K, t, e)`, `q`,
-`ϑ`, `τ`, `η`) such that for every `ξ > 0` there are `γ₀ > 0` and `Λ > 0` such that for all
-`γ ∈ (0, γ₀]` and `c > d + l` with `γ ρ^{c-1} ≥ Λ` the tapered grid `convGrid t e q ϑ τ Γ m γ c` has
-the properties (a)–(d).
+/-- *Proposition 4.1* (`prop:conversion`) and *Remark 4.3* (`rem:theta-one`) for the tapered grid:
+for $`\vartheta \ge 1` with $`\vartheta > |q(0)|` there are $`\Gamma \in (0, 1]` and $`m \ge 2`
+(depending only on $`(K, t, e)`, $`q`, $`\vartheta`, $`\tau`, $`\eta`) such that for every
+$`\xi > 0` there are $`\gamma_0 > 0` and $`\Lambda > 0` such that for all
+$`\gamma \in (0, \gamma_0]` and $`c > d + l` with $`\gamma \rho^{c-1} \ge \Lambda` the tapered grid
+`convGrid t e q ϑ τ Γ m γ c` has the properties (a)–(d).
 
-The constant `K₁` of (4.4) comes from a number `b ∈ (|q(0)|, ϑ)` and the bound `‖L^k‖ ≤ C_b b^k` of
-the spectral radius formula (`exists_norm_convLop_pow_le`). -/
+The constant $`K_1` of (4.4) comes from a number $`b \in (|q(0)|, \vartheta)` and the bound
+$`\|L^k\| \le C_b b^k` of the spectral radius formula ({name}`exists_norm_convLop_pow_le`). -/
 theorem conversion_grid_of_le (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) (ϑ τ η : ℝ)
     (hϑ1 : 1 ≤ ϑ) (hq0 : ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ Γ : ℝ, 0 < Γ ∧ Γ ≤ 1 ∧ ∃ m : ℕ, 2 ≤ m ∧ ∀ ξ : ℝ, 0 < ξ →
@@ -272,9 +277,9 @@ theorem conversion_grid_of_le (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q 
     linarith
   exact convGridOut_of P hτ1 hη1 hδξ hδη hβ herr
 
-/-- **Proposition 4.1** (`prop:conversion`) for the tapered grid, under the hypothesis
-`ϑ > max{1, ‖q‖_𝔻}` of the earlier version: a special case of `conversion_grid_of_le`, as
-`|q(0)| ≤ ‖q‖_𝔻`. -/
+/-- *Proposition 4.1* (`prop:conversion`) for the tapered grid, under the hypothesis
+$`\vartheta > \max\{1, \|q\|_{\mathbb D}\}` of the earlier version: a special case of
+{name}`conversion_grid_of_le`, as $`|q(0)| \le \|q\|_{\mathbb D}`. -/
 theorem conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) (ϑ τ η : ℝ)
     (hϑ : max 1 (dnorm q) < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ Γ : ℝ, 0 < Γ ∧ Γ ≤ 1 ∧ ∃ m : ℕ, 2 ≤ m ∧ ∀ ξ : ℝ, 0 < ξ →

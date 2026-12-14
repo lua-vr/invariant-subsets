@@ -1,19 +1,23 @@
-/-
-Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Steps 1 and 2 of the proof.
-
-* `Grid.Group G r0 s c Γ γ`: a group of `d` rows of a grid, as in Step 1: row `r0` has a copy head of
-  scale `s`, the rows `r0 + j`, `1 ≤ j < d`, have recursion heads of length `d - j` with the polynomial
-  `c z` and head scale `Γ`, and all rows of the group have gap scale `γ`. The lemmas `Group.h_base`,
-  `Group.h_step`, `Group.h_gap` are the three lines of (3.1) (`eq:sep-rows`).
-* `sepGrid t e τ lam u P`: the grid of Step 1, with the scales of the table: `(s, Γ, γ) = (1, u, u²)` and
-  coefficient `-λ` in the first group, `(u³, u⁴, u⁵)` and coefficient `+λ` in the second.
-* Step 2: the three kinds of terms of the boundary sum (`Group.βhead_base_le`, `Group.βhead_rec_le`,
-  `Group.h_zero_eq`, `Group.norm_h_zero_le`, `sepGrid_rowEnd_le`) and `sepGrid_β_le`:
-  `β ≤ (4d - 1) C₁ u`.
--/
-
 import Subset.GridLow
 import Subset.StepSpec
+
+/-!
+# The separation step: the grid
+
+Proposition 3.1 (`prop:sep-step`) of `overleaf/subset.tex`, Steps 1 and 2 of the proof.
+
+* `Grid.Group G r0 s c Γ γ`: a group of $`d` rows of a grid, as in Step 1: row $`r_0` has a copy
+  head of scale $`s`, the rows $`r_0 + j`, $`1 \le j < d`, have recursion heads of length $`d - j`
+  with the polynomial $`c z` and head scale $`\Gamma`, and all rows of the group have gap scale
+  $`\gamma`. The lemmas `Group.h_base`, `Group.h_step`, `Group.h_gap` are the three lines of (3.1)
+  (`eq:sep-rows`).
+* `sepGrid t e τ lam u P`: the grid of Step 1, with the scales of the table:
+  $`(s, \Gamma, \gamma) = (1, u, u^2)` and coefficient $`-\lambda` in the first group,
+  $`(u^3, u^4, u^5)` and coefficient $`+\lambda` in the second.
+* Step 2: the three kinds of terms of the boundary sum (`Group.βhead_base_le`, `Group.βhead_rec_le`,
+  `Group.h_zero_eq`, `Group.norm_h_zero_le`, `sepGrid_rowEnd_le`) and `sepGrid_β_le`:
+  $`\beta \le (4d - 1) C_1 u`.
+-/
 
 open Polynomial Module
 open scoped InnerProductSpace
@@ -30,7 +34,7 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-! ### Small general facts -/
+/-! ## Small general facts -/
 
 theorem psum_one_C_mul_X {E : Type*} [AddCommGroup E] [Module ℂ E] (c : ℂ) (f : ℕ → E) :
     psum 1 (C c * X) f = c • f 1 := by
@@ -63,23 +67,24 @@ theorem sum_pow_le_one_add_pow {x : ℝ} (hx : 0 ≤ x) (j : ℕ) :
     rw [h1, pow_succ]
     nlinarith [mul_le_mul_of_nonneg_left ih hx]
 
-/-! ### Step 1: groups of rows -/
+/-! ## Step 1: groups of rows -/
 
-/-- A *group* of `d` rows of a grid, as in Step 1 of the proof of Proposition 3.1: row `r0` has a
-copy head with scale `s`; the row `r0 + j`, `1 ≤ j < d`, has a recursion head of length `d - j` with
-the polynomial `a(z) = c z` and head scale `Γ`; all rows of the group have the gap scale `γ`; and
-`l = 1`. -/
+/-- A _group_ of $`d` rows of a grid, as in Step 1 of the proof of Proposition 3.1: row $`r_0` has a
+copy head with scale $`s`; the row $`r_0 + j`, $`1 \le j < d`, has a recursion head of length
+$`d - j` with the polynomial $`a(z) = c z` and head scale $`\Gamma`; all rows of the group have the
+gap scale $`\gamma`; and $`l = 1`. -/
 structure Grid.Group {t : K →L[ℂ] K} {e : K} (G : Grid t e) (r0 : ℕ) (s : ℝ) (c : ℂ) (Γ γ : ℝ) :
     Prop where
   /-- the group fits into the grid -/
   le : r0 + d ≤ G.rstar
-  /-- `l = 1` -/
+  /-- $`l = 1` -/
   l_eq : G.l = 1
-  /-- row `r0` has a copy head with scale `s` -/
+  /-- row $`r_0` has a copy head with scale $`s` -/
   base : G.head r0 = .copy s
-  /-- row `r0 + j` has a recursion head of length `d - j` with polynomial `c z` and head scale `Γ` -/
+  /-- row $`r_0 + j` has a recursion head of length $`d - j` with polynomial $`c z` and head scale
+$`\Gamma` -/
   recr : ∀ j, 0 < j → j < d → G.head (r0 + j) = .recur (d - j) (C c * X) Γ
-  /-- the gap scale is `γ` -/
+  /-- the gap scale is $`\gamma` -/
   gam : ∀ j, j < d → G.γ (r0 + j) = γ
 
 namespace Grid.Group
@@ -100,18 +105,19 @@ theorem γ_pos (F : G.Group r0 s c Γ γ) (hG : G.Valid) : 0 < γ := by
 theorem Γ_pos (F : G.Group r0 s c Γ γ) (hG : G.Valid) {j : ℕ} (hj0 : 0 < j) (hj : j < d) : 0 < Γ :=
   (hG.recur_ok _ _ _ _ (F.recr j hj0 hj)).2.2.2
 
-/-- (3.1) `eq:sep-rows`, first line: `h_{r0,i} = s J t^i e` for `i < d`. -/
+/-- (3.1) `eq:sep-rows`, first line: $`h_{r_0,i} = s J t^i e` for $`i < d`. -/
 theorem h_base (F : G.Group r0 s c Γ γ) (hG : G.Valid) {l : ℕ} (hl : l < d) :
     G.h r0 l = (s : ℂ) • G.J r0 ((t ^ l) e) :=
   G.h_copy (by have := F.le; have := hG.d_pos; omega) F.base hl
 
-/-- (3.1) `eq:sep-rows`, third line: `h_{r0+j,i} = γ ρ^i φ_{r0+j,i}` for `i + j ≥ d`. -/
+/-- (3.1) `eq:sep-rows`, third line: $`h_{r_0+j,i} = \gamma \rho^i \varphi_{r_0+j,i}` for
+$`i + j \ge d`. -/
 theorem h_gap (F : G.Group r0 s c Γ γ) {j l : ℕ} (hj : j < d) (hl : d ≤ j + l) :
     G.h (r0 + j) l = ((γ * G.ρ ^ l : ℝ) : ℂ) • G.φ (r0 + j) l := by
   rw [Grid.h_gap G (by have := F.le; omega) (by rw [F.n_eq hj]; omega), Grid.g, F.gam j hj]
 
 /-- (3.1) `eq:sep-rows`, second line:
-`h_{r0+j+1,i} = c h_{r0+j,i+1} + Γ φ_{r0+j+1,i}` for `i + j + 1 < d`. -/
+$`h_{r_0+j+1,i} = c h_{r_0+j,i+1} + \Gamma \varphi_{r_0+j+1,i}` for $`i + j + 1 < d`. -/
 theorem h_step (F : G.Group r0 s c Γ γ) {j l : ℕ} (hjl : j + 1 + l < d) :
     G.h (r0 + j + 1) l = c • G.h (r0 + j) (l + 1) + (Γ : ℂ) • G.φ (r0 + j + 1) l := by
   have h := G.h_recur (r := r0 + j) (by have := F.le; omega)
@@ -138,9 +144,10 @@ theorem Ja_h_eq_zero (F : G.Group r0 s c Γ γ) (hG : G.Valid) {r' : ℕ}
         G.Ja_φ_eq_zero (Or.inl hne), smul_zero, smul_zero, add_zero]
     · rw [F.h_gap hj (by omega), map_smul, G.Ja_φ_eq_zero (Or.inl (hr' (j + 1) hj)), smul_zero]
 
-/-! ### Step 2: the terms of the boundary sum -/
+/-! ## Step 2: the terms of the boundary sum -/
 
-/-- Step 2, copy heads: the term of the boundary sum is at most `κ γ ρ^d / s ≤ (1 + τ) κ γ / s`. -/
+/-- Step 2, copy heads: the term of the boundary sum is at most
+$`\kappa \gamma \rho^d / s \le (1 + \tau) \kappa \gamma / s`. -/
 theorem βhead_base_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ) :
     G.βhead r0 ≤ (1 + τ) * κ t e * (γ / s) := by
   have hs := F.s_pos hG
@@ -153,9 +160,9 @@ theorem βhead_base_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ : ℝ} (hρ
   calc _ ≤ κ t e * (γ * (1 + τ)) / s := div_le_div_of_nonneg_right h1 hs.le
     _ = (1 + τ) * κ t e * (γ / s) := by ring
 
-/-- Step 2, recursion heads: for the row `r0 + j`, `1 ≤ j < d`, the vector of the boundary sum is
-`g_{r0+j,d-j} - c h_{r0+j-1,d-j+1}`, a combination of two coordinate vectors in columns at most `d`,
-and the term is at most `(1 + τ)(1 + λ) γ / Γ`. -/
+/-- Step 2, recursion heads: for the row $`r_0 + j`, $`1 \le j < d`, the vector of the boundary sum
+is $`g_{r_0+j,d-j} - c h_{r_0+j-1,d-j+1}`, a combination of two coordinate vectors in columns at
+most $`d`, and the term is at most $`(1 + \tau)(1 + \lambda) \gamma / \Gamma`. -/
 theorem βhead_rec_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam : ℝ} (hρ : G.ρ ^ d ≤ 1 + τ)
     (hc : ‖c‖ ≤ lam) {j : ℕ} (hj0 : 0 < j) (hj : j < d) :
     G.βhead (r0 + j) ≤ (1 + τ) * (1 + lam) * (γ / Γ) := by
@@ -188,8 +195,8 @@ theorem βhead_rec_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {τ lam : ℝ} (
     _ = (1 + τ) * (1 + lam) * (γ / Γ) := by ring
 
 /-- Step 2, row ends: iterating (3.1),
-`h_{r0+j,l} = c^j h_{r0,j+l} + Γ Σ_{k<j} c^k φ_{r0+j-k,l+k}` for `j + l < d`
-(the paper states the case `l = 0`). -/
+$`h_{r_0+j,l} = c^j h_{r_0,j+l} + \Gamma \sum_{k<j} c^k \varphi_{r_0+j-k,l+k}` for $`j + l < d`
+(the paper states the case $`l = 0`). -/
 theorem h_iter (F : G.Group r0 s c Γ γ) : ∀ j l, j + l < d →
     G.h (r0 + j) l = c ^ j • G.h r0 (j + l) +
       (Γ : ℂ) • ∑ k ∈ Finset.range j, c ^ k • G.φ (r0 + j - k) (l + k) := by
@@ -215,14 +222,16 @@ theorem h_iter (F : G.Group r0 s c Γ γ) : ∀ j l, j + l < d →
     congr 1
     rw [add_comm]
 
-/-- Step 2, row ends: `h_{r0+j,0} = c^j h_{r0,j} + Γ Σ_{k<j} c^k φ_{r0+j-k,k}` for `j < d`. -/
+/-- Step 2, row ends: $`h_{r_0+j,0} = c^j h_{r_0,j} + \Gamma \sum_{k<j} c^k \varphi_{r_0+j-k,k}` for
+$`j < d`. -/
 theorem h_zero_eq (F : G.Group r0 s c Γ γ) {j : ℕ} (hj : j < d) :
     G.h (r0 + j) 0 = c ^ j • G.h r0 j +
       (Γ : ℂ) • ∑ k ∈ Finset.range j, c ^ k • G.φ (r0 + j - k) k := by
   have h := F.h_iter j 0 (by omega)
   simpa using h
 
-/-- Step 2, row ends: `‖h_{r0+j,0}‖ ≤ λ^j s κ' + Γ Σ_{k<j} λ^k` for `j < d`. -/
+/-- Step 2, row ends: $`\|h_{r_0+j,0}\| \le \lambda^j s \kappa' + \Gamma \sum_{k<j} \lambda^k` for
+$`j < d`. -/
 theorem norm_h_zero_le' (F : G.Group r0 s c Γ γ) (hG : G.Valid) {lam : ℝ} (hc : ‖c‖ ≤ lam)
     (hΓ : 0 ≤ Γ) {j : ℕ} (hj : j < d) :
     ‖G.h (r0 + j) 0‖ ≤ lam ^ j * s * κ' t e + Γ * ∑ k ∈ Finset.range j, lam ^ k := by
@@ -242,7 +251,8 @@ theorem norm_h_zero_le' (F : G.Group r0 s c Γ γ) (hG : G.Valid) {lam : ℝ} (h
             (by positivity)
       _ = lam ^ k := mul_one _
 
-/-- Step 2, row ends: `‖h_{r0+j,0}‖ ≤ M₀ = (1 + λ)^d (κ' + 1)` for `j < d`, if `s, Γ ≤ 1`. -/
+/-- Step 2, row ends: $`\|h_{r_0+j,0}\| \le M_0 = (1 + \lambda)^d (\kappa' + 1)` for $`j < d`, if
+$`s, \Gamma \le 1`. -/
 theorem norm_h_zero_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {lam : ℝ} (hc : ‖c‖ ≤ lam)
     (hΓ : 0 ≤ Γ) (hΓ1 : Γ ≤ 1) (hs1 : s ≤ 1) {j : ℕ} (hj : j < d) :
     ‖G.h (r0 + j) 0‖ ≤ (1 + lam) ^ d * (κ' t e + 1) := by
@@ -265,17 +275,18 @@ theorem norm_h_zero_le (F : G.Group r0 s c Γ γ) (hG : G.Valid) {lam : ℝ} (hc
 
 end Grid.Group
 
-/-! ### Step 1: the grid of the separation step -/
+/-! ## Step 1: the grid of the separation step -/
 
-/-- The heads of the grid of Step 1 (rows `r < 2d`; periodic for the other `r`). -/
+/-- The heads of the grid of Step 1 (rows $`r < 2d`; periodic for the other $`r`). -/
 def sepHead (n : ℕ) (lam u : ℝ) (r : ℕ) : Head :=
   if r % n = 0 then .copy (if r < n then 1 else u ^ 3)
   else .recur (n - r % n) (C (((if r < n then -lam else lam : ℝ)) : ℂ) * X)
     (if r < n then u else u ^ 4)
 
-/-- The grid of Step 1 of the proof of Proposition 3.1: `2d` rows of length `P`, `l = 1`,
-`ρ = (1 + τ)^{1/d}`; the scales are `(s, Γ, γ) = (1, u, u²)` in the first group (rows `0, …, d-1`,
-coefficient `-λ`) and `(u³, u⁴, u⁵)` in the second (rows `d, …, 2d-1`, coefficient `+λ`). -/
+/-- The grid of Step 1 of the proof of Proposition 3.1: $`2d` rows of length $`P`, $`l = 1`,
+$`\rho = (1 + \tau)^{1/d}`; the scales are $`(s, \Gamma, \gamma) = (1, u, u^2)` in the first group
+(rows $`0, \dots, d-1`, coefficient $`-\lambda`) and $`(u^3, u^4, u^5)` in the second (rows
+$`d, \dots, 2d-1`, coefficient $`+\lambda`). -/
 def sepGrid (t : K →L[ℂ] K) (e : K) (τ lam u : ℝ) (P : ℕ) : Grid t e where
   rstar := 2 * d
   l := 1
@@ -332,7 +343,7 @@ theorem valid (h : SepParams t e τ lam u P) : (sepGrid t e τ lam u P).Valid wh
     show 0 < if r < d then u ^ 2 else u ^ 5
     split_ifs <;> positivity
 
-/-- The first group: rows `0, …, d-1`, `(s, c, Γ, γ) = (1, -λ, u, u²)`. -/
+/-- The first group: rows $`0, \dots, d-1`, $`(s, c, \Gamma, \gamma) = (1, -\lambda, u, u^2)`. -/
 theorem groupM (h : SepParams t e τ lam u P) :
     (sepGrid t e τ lam u P).Group 0 1 (-(lam : ℂ)) u (u ^ 2) where
   le := by show 0 + d ≤ 2 * d; omega
@@ -351,7 +362,8 @@ theorem groupM (h : SepParams t e τ lam u P) :
     show (if 0 + j < d then u ^ 2 else u ^ 5) = u ^ 2
     rw [ite_eq_left (by omega)]
 
-/-- The second group: rows `d, …, 2d-1`, `(s, c, Γ, γ) = (u³, +λ, u⁴, u⁵)`. -/
+/-- The second group: rows $`d, \dots, 2d-1`,
+$`(s, c, \Gamma, \gamma) = (u^3, +\lambda, u^4, u^5)`. -/
 theorem groupP (h : SepParams t e τ lam u P) :
     (sepGrid t e τ lam u P).Group d (u ^ 3) (lam : ℂ) (u ^ 4) (u ^ 5) where
   le := by show d + d ≤ 2 * d; omega
@@ -378,7 +390,7 @@ theorem norm_cM (h : SepParams t e τ lam u P) : ‖(-(lam : ℂ))‖ ≤ lam :=
 theorem norm_cP (h : SepParams t e τ lam u P) : ‖(lam : ℂ)‖ ≤ lam := by
   rw [Complex.norm_real, Real.norm_of_nonneg (by linarith [h.lam_ge])]
 
-/-- The rows `0` and `d` are the rows with a copy head. -/
+/-- The rows $`0` and $`d` are the rows with a copy head. -/
 theorem copies_eq (h : SepParams t e τ lam u P) : (sepGrid t e τ lam u P).copies = {0, d} := by
   have hd := h.d_pos
   ext r
@@ -402,11 +414,11 @@ theorem copies_eq (h : SepParams t e τ lam u P) : (sepGrid t e τ lam u P).copi
     · exact ⟨by show 0 < 2 * d; omega, _, h.groupM.base⟩
     · exact ⟨by show d < 2 * d; omega, _, h.groupP.base⟩
 
-/-- `h_{2d,i} = 0`. -/
+/-- $`h_{2d,i} = 0`. -/
 theorem h_2d (i : ℕ) : (sepGrid t e τ lam u P).h (d + d) i = 0 :=
   Grid.h_of_le _ (by show 2 * d ≤ d + d; omega) i
 
-/-- Step 2: `‖h_{d,0}‖ ≤ κ'`. -/
+/-- Step 2: $`\|h_{d,0}\| \le \kappa'`. -/
 theorem norm_h_d_le (h : SepParams t e τ lam u P) :
     ‖(sepGrid t e τ lam u P).h d 0‖ ≤ u ^ 3 * κ' t e := by
   have hu := h.u_pos
@@ -417,10 +429,10 @@ theorem norm_h_d_le (h : SepParams t e τ lam u P) :
 
 end SepParams
 
-/-- `C₁ = max{(1 + τ) κ, (1 + τ)(1 + λ)}` (Step 2). -/
+/-- $`C_1 = \max\{(1 + \tau) \kappa, (1 + \tau)(1 + \lambda)\}` (Step 2). -/
 def sepC₁ (t : K →L[ℂ] K) (e : K) (τ lam : ℝ) : ℝ := max ((1 + τ) * κ t e) ((1 + τ) * (1 + lam))
 
-/-- `M₀ = (1 + λ)^d (κ' + 1)` (Step 2). -/
+/-- $`M_0 = (1 + \lambda)^d (\kappa' + 1)` (Step 2). -/
 def sepM₀ (t : K →L[ℂ] K) (e : K) (lam : ℝ) : ℝ := (1 + lam) ^ d * (κ' t e + 1)
 
 namespace SepParams
@@ -429,7 +441,7 @@ theorem one_le_C₁ (h : SepParams t e τ lam u P) : 1 ≤ sepC₁ t e τ lam :=
   refine le_trans ?_ (le_max_right _ _)
   nlinarith [h.τ_pos, h.lam_ge]
 
-/-- Step 2: all the chain vectors `h_{r+1,0}`, `r < 2d - 1`, have norm at most `M₀`. -/
+/-- Step 2: all the chain vectors $`h_{r+1,0}`, $`r < 2d - 1`, have norm at most $`M_0`. -/
 theorem norm_h_succ_zero_le (h : SepParams t e τ lam u P) {r : ℕ} (hr : r + 1 < 2 * d) :
     ‖(sepGrid t e τ lam u P).h (r + 1) 0‖ ≤ sepM₀ t e lam := by
   have hu := h.u_pos
@@ -442,7 +454,7 @@ theorem norm_h_succ_zero_le (h : SepParams t e τ lam u P) {r : ℕ} (hr : r + 1
       (pow_le_one₀ hu.le hu1.le) (j := r + 1 - d) (by omega)
     rwa [show d + (r + 1 - d) = r + 1 by omega] at this
 
-/-- Step 2, copy heads: each contributes at most `(1 + τ) κ u²`. -/
+/-- Step 2, copy heads: each contributes at most $`(1 + \tau) \kappa u^2`. -/
 theorem βhead_copy_le (h : SepParams t e τ lam u P) :
     (sepGrid t e τ lam u P).βhead 0 ≤ (1 + τ) * κ t e * u ^ 2 ∧
       (sepGrid t e τ lam u P).βhead d ≤ (1 + τ) * κ t e * u ^ 2 := by
@@ -453,7 +465,7 @@ theorem βhead_copy_le (h : SepParams t e τ lam u P) :
   · have := h.groupP.βhead_base_le h.valid h.ρ_pow.le
     rwa [show u ^ 5 / u ^ 3 = u ^ 2 by field_simp] at this
 
-/-- Step 2, recursion heads: each contributes at most `(1 + τ)(1 + λ) u`. -/
+/-- Step 2, recursion heads: each contributes at most $`(1 + \tau)(1 + \lambda) u`. -/
 theorem βhead_recur_le (h : SepParams t e τ lam u P) {j : ℕ} (hj0 : 0 < j) (hj : j < d) :
     (sepGrid t e τ lam u P).βhead j ≤ (1 + τ) * (1 + lam) * u ∧
       (sepGrid t e τ lam u P).βhead (d + j) ≤ (1 + τ) * (1 + lam) * u := by
@@ -464,7 +476,7 @@ theorem βhead_recur_le (h : SepParams t e τ lam u P) {j : ℕ} (hj0 : 0 < j) (
   · have := h.groupP.βhead_rec_le h.valid h.ρ_pow.le h.norm_cP hj0 hj
     rwa [show u ^ 5 / u ^ 4 = u by field_simp] at this
 
-/-- Step 2: every head contributes at most `C₁ u` to the boundary sum. -/
+/-- Step 2: every head contributes at most $`C_1 u` to the boundary sum. -/
 theorem βhead_le (h : SepParams t e τ lam u P) {r : ℕ} (hr : r < 2 * d) :
     (sepGrid t e τ lam u P).βhead r ≤ sepC₁ t e τ lam * u := by
   have hu := h.u_pos
@@ -486,7 +498,7 @@ theorem βhead_le (h : SepParams t e τ lam u P) {r : ℕ} (hr : r < 2 * d) :
       rw [show d + (r - d) = r by omega] at this
       exact this.trans hr'
 
-/-- Step 2, row ends: if `M₀ ≤ u⁶ ρ^{P-1}`, every row end contributes at most `u`. -/
+/-- Step 2, row ends: if $`M_0 \le u^6 \rho^{P-1}`, every row end contributes at most $`u`. -/
 theorem rowEnd_le (h : SepParams t e τ lam u P)
     (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1)) {r : ℕ} (hr : r + 1 < 2 * d) :
     ‖(sepGrid t e τ lam u P).h (r + 1) 0‖ /
@@ -509,7 +521,7 @@ theorem rowEnd_le (h : SepParams t e τ lam u P)
     _ ≤ u * ((sepGrid t e τ lam u P).γ r * rho τ d ^ (P - 1)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hγ hρ.le) hu.le
 
-/-- Step 2: `β ≤ (4d - 1) C₁ u`, if `M₀ ≤ u⁶ ρ^{P-1}`. -/
+/-- Step 2: $`\beta \le (4d - 1) C_1 u`, if $`M_0 \le u^6 \rho^{P-1}`. -/
 theorem β_le (h : SepParams t e τ lam u P) (hP : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1)) :
     (sepGrid t e τ lam u P).β ≤ (4 * (d : ℝ) - 1) * sepC₁ t e τ lam * u := by
   have hu := h.u_pos

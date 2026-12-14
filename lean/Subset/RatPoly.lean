@@ -1,9 +1,3 @@
-/-
-Polynomials with coefficients in `ℚ + iℚ` (proof of Theorem A, `overleaf/subset.tex` §5.g): the
-targets `q_n` run through them, each infinitely often (`IsRichSeq`), and the operators `q(T)` are
-norm dense in `𝒜(T)` (`exists_ratPoly_near_elemental`).
--/
-
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Topology.Algebra.Algebra
@@ -11,13 +5,22 @@ import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import Mathlib.Data.Finsupp.Encodable
 import Mathlib.Data.Rat.Encodable
 
+/-!
+# Polynomials with Gaussian rational coefficients
+
+Polynomials with coefficients in $`\mathbb Q + i\mathbb Q` (proof of Theorem A,
+`overleaf/subset.tex` §5.g): the targets $`q_n` run through them, each infinitely often
+(`IsRichSeq`), and the operators $`q(T)` are norm dense in $`\mathcal A(T)`
+(`exists_ratPoly_near_elemental`).
+-/
+
 open Polynomial
 
 noncomputable section
 
 namespace Subset
 
-/-- `a + ib` for rational `a, b`. -/
+/-- $`a + ib` for rational $`a, b`. -/
 def ratCoeff (c : ℚ × ℚ) : ℂ := (c.1 : ℂ) + (c.2 : ℂ) * Complex.I
 
 theorem ratCoeff_zero : ratCoeff 0 = 0 := by simp [ratCoeff]
@@ -31,8 +34,8 @@ theorem exists_ratCoeff_near (z : ℂ) {δ : ℝ} (hδ : 0 < δ) : ∃ c : ℚ �
   rw [h1, h2, abs_of_pos (by linarith), abs_of_pos (by linarith)]
   linarith
 
-/-- The polynomial with coefficients `a_k ∈ ℚ + iℚ`; these are the polynomials with coefficients in
-`ℚ + iℚ`, a countable set. -/
+/-- The polynomial with coefficients $`a_k \in \mathbb Q + i\mathbb Q`; these are the polynomials
+with coefficients in $`\mathbb Q + i\mathbb Q`, a countable set. -/
 def ratPoly (a : ℕ →₀ ℚ × ℚ) : ℂ[X] := ∑ k ∈ a.support, monomial k (ratCoeff (a k))
 
 theorem ratPoly_eq_sum (a : ℕ →₀ ℚ × ℚ) (n : ℕ) (h : a.support ⊆ Finset.range n) :
@@ -40,8 +43,8 @@ theorem ratPoly_eq_sum (a : ℕ →₀ ℚ × ℚ) (n : ℕ) (h : a.support ⊆ 
   refine Finset.sum_subset h fun k _ hk => ?_
   rw [Finsupp.notMem_support_iff.1 hk, ratCoeff_zero, monomial_zero_right]
 
-/-- Every polynomial with coefficients in `ℚ + iℚ` occurs infinitely often in the sequence `qt`, at
-indices `n ≡ 2 mod 9`. -/
+/-- Every polynomial with coefficients in $`\mathbb Q + i\mathbb Q` occurs infinitely often in the
+sequence `qt`, at indices $`n \equiv 2 \bmod 9`. -/
 def IsRichSeq (qt : ℕ → ℂ[X]) : Prop :=
   ∀ a : ℕ →₀ ℚ × ℚ, ∀ M : ℕ, ∃ n, M ≤ n ∧ n % 9 = 2 ∧ qt n = ratPoly a
 
@@ -60,7 +63,8 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 theorem aeval_mem_elemental (T : H →L[ℂ] H) (p : ℂ[X]) : aeval T p ∈ Algebra.elemental ℂ T :=
   Subalgebra.le_topologicalClosure _ (aeval_mem_adjoin_singleton ℂ T)
 
-/-- Operators `q(T)`, `q` with coefficients in `ℚ + iℚ`, approximate every `p(T)` in norm. -/
+/-- Operators $`q(T)`, $`q` with coefficients in $`\mathbb Q + i\mathbb Q`, approximate every
+$`p(T)` in norm. -/
 theorem exists_ratPoly_norm_near (T : H →L[ℂ] H) (p : ℂ[X]) {ε : ℝ} (hε : 0 < ε) :
     ∃ a : ℕ →₀ ℚ × ℚ, ‖aeval T p - aeval T (ratPoly a)‖ < ε := by
   classical
@@ -93,7 +97,8 @@ theorem exists_ratPoly_norm_near (T : H →L[ℂ] H) (p : ℂ[X]) {ε : ℝ} (h�
   rw [← Finset.mul_sum, ← hB, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
   nlinarith
 
-/-- Every element of `𝒜(T)` is a norm limit of operators `q(T)`, `q` with coefficients in `ℚ + iℚ`. -/
+/-- Every element of $`\mathcal A(T)` is a norm limit of operators $`q(T)`, $`q` with coefficients
+in $`\mathbb Q + i\mathbb Q`. -/
 theorem exists_ratPoly_near_elemental (T : H →L[ℂ] H) {A : H →L[ℂ] H}
     (hA : A ∈ Algebra.elemental ℂ T) {ε : ℝ} (hε : 0 < ε) :
     ∃ a : ℕ →₀ ℚ × ℚ, ‖aeval T (ratPoly a) - A‖ < ε := by

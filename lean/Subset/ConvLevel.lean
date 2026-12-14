@@ -1,15 +1,19 @@
-/-
+import Subset.LimitOp
+
+/-!
+# Powers at the conversion levels
+
 Powers at the conversion levels (`overleaf/subset.tex`, §5.e): the steps of the proof of
 Proposition 5.6 (`prop:conv-level`) which hold in every `Tower`. The proposition itself is
 `SharpTower.conv_level` (`Subset/SharpLimit.lean`).
 
-* `Tower.IsLimitOp.conv_level`          : (5.7) `eq:conv-level` for `E_n ι_n`;
-* `Tower.IsLimitOp.conv_level_norm`     : `‖T^{c_n}‖ ≤ max{Π_{n+1}, 1 + τ_{n+1}} + η̃_{n+1}`, from
-  (5.6) at level `n + 1`;
-* `Tower.IsLimitOp.norm_aeval_level_le` : `‖q(T_n)‖ ≤ ‖q(T)‖ + η̃_n |q|₁`, from (5.5) at level `n`.
+* `Tower.IsLimitOp.conv_level`: (5.7) `eq:conv-level` for $`E_n \iota_n`;
+* `Tower.IsLimitOp.conv_level_norm`:
+  $`\|T^{c_n}\| \le \max\{\Pi_{n+1}, 1 + \tau_{n+1}\} + \tilde{\eta}_{n+1}`, from (5.6) at level
+  $`n + 1`;
+* `Tower.IsLimitOp.norm_aeval_level_le` : $`\|q(T_n)\| \le \|q(T)\| + \tilde{\eta}_n |q|_1`, from
+  (5.5) at level $`n`.
 -/
-
-import Subset.LimitOp
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -30,8 +34,8 @@ namespace Tower
 variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
-/-- Proposition 5.6 (`prop:conv-level`), (5.7) for `E_n ι_n`: for `n ≡ 2 mod 3`,
-`‖(T^{c_n} − q_n(T)) ι_n‖ ≤ (1 + |q_n|₁) η̃_n`. -/
+/-- Proposition 5.6 (`prop:conv-level`), (5.7) for $`E_n \iota_n`: for $`n \equiv 2 \bmod 3`,
+$`\|(T^{c_n} - q_n(T)) \iota_n\| \le (1 + |q_n|_1) \tilde{\eta}_n`. -/
 theorem IsLimitOp.conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (hn : n % 3 = 2) :
     ‖(T ^ 𝔗.c n - aeval T (𝔗.q n)) ∘L (ι n).toContinuousLinearMap‖
@@ -58,8 +62,9 @@ theorem IsLimitOp.conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T
     rw [h5]; ring
   linarith
 
-/-- The first step of the proof of (5.8) `eq:taper-limitnorm`: for `n ≡ 2 mod 3`,
-`‖T^{c_n}‖ ≤ max{Π_{n+1}, 1 + τ_{n+1}} + η̃_{n+1}`, by (5.6) at level `n + 1` and (T6). -/
+/-- The first step of the proof of (5.8) `eq:taper-limitnorm`: for $`n \equiv 2 \bmod 3`,
+$`\|T^{c_n}\| \le \max\{\Pi_{n+1}, 1 + \tau_{n+1}\} + \tilde{\eta}_{n+1}`, by (5.6) at level
+$`n + 1` and (T6). -/
 theorem IsLimitOp.conv_level_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (hn : n % 3 = 2) :
     ‖T ^ 𝔗.c n‖ ≤ max (𝔗.Pi (n + 1)) (1 + 𝔗.τ (n + 1)) + 𝔗.ηTail (n + 1) := by
@@ -68,7 +73,7 @@ theorem IsLimitOp.conv_level_norm (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp
   rw [aeval_X_pow, aeval_X_pow, Hyp.l1_X_pow, mul_one, mul_one] at h
   exact h.trans (add_le_add_left (max_le_max (𝔗.conv_norm n hn) le_rfl) _)
 
-/-- `‖q(T_n)‖ ≤ ‖q(T)‖ + η̃_n |q|₁` for `deg q ≤ d_n`. -/
+/-- $`\|q(T_n)\| \le \|q(T)\| + \tilde{\eta}_n |q|_1` for $`\deg q \le d_n`. -/
 theorem IsLimitOp.norm_aeval_level_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (p : ℂ[X]) (hp : p.natDegree ≤ 𝔗.d n) :
     ‖aeval (𝔗.T n) p‖ ≤ ‖aeval T p‖ + 𝔗.ηTail n * l1 p := by
