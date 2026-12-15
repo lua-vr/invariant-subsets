@@ -14,7 +14,7 @@ not listed under *Coverage*, the absence of findings means "not checked", not "n
   Lemma 5.2, Prop. 5.3, Lemma 5.4, Props. 5.5–5.7), Theorem A and Corollary B: formalized along
   the paper's proofs, no `sorry` (`lean/Subset/`, declarations listed in `STATEMENTS.md`; each
   carries the blueprint label of the paper).
-- The construction of §5.b (order of the choices of Table 1, the budget (5.1), sharp conversion
+- The construction of §5.b (order of the choices of Table 3, the budget (5.1), sharp conversion
   steps) is `Subset.SharpConstruction` (`SharpTower.lean`).
 - Theorem A: `Subset.exists_hypercyclic_operator`; Corollary B: `Subset.exists_universallyHypercyclic`
   (`SharpMain.lean`).
@@ -35,7 +35,7 @@ constants, along the paper's argument.
   ϑ ≥ 1 and ϑ > |q(0)|, which makes Remark 4.3 part of the proposition. The only uses of ϑ > 1
   are line 1101 (where G_r ≥ Γ needs only ϑ ≥ 1) and the geometric sum in (4.7), line 1191.
   There, bound the m recursion-head contributions by mγρ^{d′}(1 + |q|₁)/Γ, as Remark 4.3 does;
-  this is enough because γ is chosen after m (Table 1, rows 12–13). Lean: `Subset.conversion`
+  this is enough because γ is chosen after m (Table 3, rows 12–13). Lean: `Subset.conversion`
   uses this bound (`ConvProp.lean`, constant `c3`), and `Subset.conversion_theta_one` is Remark 4.3.
 
 *Simpler arguments*
@@ -49,7 +49,7 @@ constants, along the paper's argument.
 - (2.7), line 499: the proof gives the stronger bound ‖S − D‖₁ ≤ β for the trace norm, since S − D
   is the sum of the rank-one maps listed. Lean: `Subset.Grid.eq_rank`.
 
-## `convex/convex-ISP-05.tex` — Badea, Calderaro, Noor, Viana Reis, "Invariant convex sets of operators without invariant subspaces"
+## `convex/convex-ISP-05.tex` — Badea, Calderaro, Noor, Viana Reis, "Invariant convex sets for operators without non-trivial invariant subspaces"
 
 ### Coverage
 
@@ -64,11 +64,13 @@ constants, along the paper's argument.
   B.2, D_λ, Theorem 4.10 and the remark after it): formalized completely, no `sorry`
   (`lean/Convex/Poisson.lean`, `SA.lean`, `Markov.lean`, `TheoremB.lean`). The independent
   fidelity pass predates Lemma 4.6(b)(c) and Theorem 4.10.
-- §5 (Definition 5.1, Theorem 5.2, Prop. 5.3, Lemma 5.4, Prop. 5.5, Theorem C): formalized, no
-  `sorry` except the cited steps of Prop. 5.3 ([Exp] with c = 18, `ConvexISP.prop_step_Exp`;
-  [Badea] real step with c = 7, `ConvexISP.prop_step_real`) (`lean/Convex/Tower*.lean`,
-  `TheoremC.lean`). Real towers (H = H_ℝ ⊕ iH_ℝ, T_ℝ ∈ Qtriv(H_ℝ), Theorem C(b) with its
-  "Moreover") are proved modulo the real step.
+- §5 (Definition 5.1, Theorem 5.2, Prop. 5.3, Lemma 5.4, Prop. 5.5): formalized, no `sorry` except
+  the real step of Prop. 5.3, cited from [Badea] with c = 7 (`ConvexISP.prop_step_real`)
+  (`lean/Convex/Tower*.lean`). The step of [Exp] is proved with the paper's constant c = 18
+  (`ConvexISP.prop_step`). Real towers (H = H_ℝ ⊕ iH_ℝ, T_ℝ ∈ Qtriv(H_ℝ)) are proved modulo the
+  real step.
+- Theorem C (`lean/Convex/TheoremC.lean`) and its consequence for weakly closed sets
+  (`WeakTower.lean`): not compiled at present, because of an `#exit` before the proofs.
 - §6 (Lemma 6.1, Props. 6.2–6.5): formalized along the paper (`lean/Convex/Weak.lean`,
   `RealForms`, `TwoHalfSpaces`, `RealScalars`, `WeakTower`). Left as `sorry`: the existence of
   the example in §6.2 (lines 2141–2196, cited from [Badea], `ConvexISP.exists_SA_ltriv_rl`), and
@@ -77,15 +79,7 @@ constants, along the paper's argument.
 
 ### Errors
 
-1. **Prop. 5.3(c), line 1743: c_step = 18 for the step of [Exp]** — *suspected (citation).* The
-   formalized step of the coupled-block construction (`lean/Minimal/`, on which this repository's
-   proof rests) gives the constant 24 with the paper's L(t): `ConvexISP.prop_step` is proved with
-   c = 24, and c = 18 could not be confirmed (`ConvexISP.prop_step_Exp` is left as a cited
-   `sorry`). Harmless, since the paper now says that only c_step ≥ 2 is used
-   (`ConvexISP.lem_construction` is proved for every c ≥ 2); it remains to check 18 against
-   [Exp, Prop. 5.1(c), Remark 5.11].
-
-No other error was found in §2–§4: every hypothesis is used where the paper says (see below for
+No error was found in §2–§4: every hypothesis is used where the paper says (see below for
 the redundant ones); all constants (4C, 2, 1 and 2C, e^{-2t} in Lemma 4.1; the factor e^{Mℓ_j};
 (2m²/L)^k; the exponents in Prop. 5.5 with M = 1, ℓ_n = n d_n²) are confirmed by the compiled
 proofs, and the real case of Theorem B is covered by the same proof.
@@ -117,6 +111,11 @@ proofs, and the real case of Theorem B is covered by the same proof.
 - Lemma 5.4 (line 1759): "b_n depends only on the blocks and numbers with m ≤ n" — all uses
   ((T5), (T6), Remark 5.6) depend only on (n, d_n), which would make the statement shorter.
   Lean: `ConvexISP.lem_construction`, `exists_tower_T5_T6`.
+
+*Better constants*
+
+- Prop. 5.3(c), line 1743: the step of [Exp] also satisfies Split with c_step = 7, by the estimate in
+  [Badea, proof of Prop. 3.2(c)], so one constant serves for both steps. *Suspected* (checked by hand).
 
 *What the formalization confirms about the cited results*
 
