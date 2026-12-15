@@ -68,7 +68,7 @@ theorem convGrid_βhead_succ_le (P : ConvPar t e q ϑ τ Γ m γ c) {s : ℕ} (h
 
 /-- The geometric sum in the proof of (4.7):
 $`\sum_{s=1}^m 1/G_s \le 1/(\Gamma (1 - \vartheta^{-1}))`. (The formalized bound for the recursion
-heads does not use it; see `REVIEW.md`.) -/
+heads does not use it.) -/
 theorem sum_inv_convG_le {Γ ϑ : ℝ} (hΓ : 0 < Γ) (hϑ : 1 < ϑ) (m : ℕ) :
     ∑ s ∈ Finset.range m, 1 / convG Γ ϑ (s + 1) ≤ 1 / (Γ * (1 - ϑ⁻¹)) := by
   have hϑ0 : 0 < ϑ := lt_trans zero_lt_one hϑ
