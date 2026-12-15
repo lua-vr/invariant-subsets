@@ -136,27 +136,36 @@ theorem SepParams.isSeparation (h : SepParams t e τ lam u P) {η : ℝ} (hη0 :
     split := fun θ _ pp hpp pm hpm => hS.split h.d_pos θ pp hpp pm hpm
     reach := O.reach }
 
-/-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, and let $`0 < \tau, \eta \le 1` and
-$`\lambda \ge 2`. There is an integer $`P_0 \ge d + 2` with the following property. For every
-integer $`P \ge P_0` there are a Hilbert space $`E` of dimension $`2dP`, isometries
-$`J_-, J_+ : K \to E` with orthogonal ranges, a block $`(E, S, J_-e)` and an operator $`D` on $`E`
-such that the following hold.
-(a) Comparison. The subspaces $`J_\pm K` reduce $`D`, and $`DJ_\pm = J_\pm t`. On
-$`(J_-K \oplus J_+K)^\perp`, $`D` is an orthogonal sum of truncated shifts of weight $`1` or
-$`\rho = (1 + \tau)^{1/d}`. The isometry $`V = (J_- + J_+)/\sqrt2` satisfies $`DV = Vt`.
-(b) Low powers. $`\|S - D\| \le \eta`, and the estimates of Lemma 2.2 hold for every polynomial
-$`p` of degree at most $`d`, with the two copy heads $`J_-K` and $`J_+K`.
-(c) A long power. $`\|S^P - \lambda(J_+tJ_+^* - J_-tJ_-^*)\| \le 2`.
-(d) Splitting. Put $`B = \max\{1 + \tau, \max_{0 \le k < d}\|t^k\|\}` and
-$`\varpi = (3B + 2)/\lambda + \eta B/2`. Let $`\theta > 0`, and let $`p_\pm \in z^2\mathbb C[z]` be
-polynomials of degree less than $`d` with $`|p_\pm|_1 \le \theta` and $`\|p_\pm(t)\| \le 1`. There
-is $`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le 2\theta/\lambda`,
-$`\|g(S)\| \le 1` and
-$`\|g(S) - J_+p_+(t)J_+^* - J_-p_-(t)J_-^*\| \le 4\theta[(B + 1)\varpi + \eta B]`.
-(e) Reach. For every $`\theta' > 0` there is $`\mu > 0` with the following property. If
-$`v, w \in E` satisfy $`\|v\|, \|w\| \le 2` and $`\|\sqrt2J_-^*v\|, \|\sqrt2J_+^*w\| \ge \frac12`,
-then there is $`g \in z^2\mathbb C[z]` of degree less than $`2dP` with $`|g|_1 \le \theta'`,
-$`\|g(S)\| \le 1` and $`\operatorname{Re}\langle g(S)v, w\rangle \ge \mu`. -/
+/-- *Two-ended separation.* Let $`(K,t,e)` be a block of dimension $`d\ge1`, and let $`0<\tau,\eta\le1`
+and $`\lambda\ge2`. There is an integer $`P_0\ge d+2` with the following property. For every integer
+$`P\ge P_0` there are a Hilbert space $`E` of dimension $`2dP`, isometries $`J_-,J_+\colon K\to E`
+with orthogonal ranges, a block $`(E,S,J_-e)` and an operator $`D` on $`E` such that the following
+hold.
+
+(a) _Comparison._ The subspaces $`J_\pm K` reduce $`D`, and $`DJ_\pm=J_\pm t`. On $`(J_-K\oplus
+J_+K)^\perp`, $`D` is an orthogonal sum of truncated shifts of weight $`1` or
+$`\rho=(1+\tau)^{1/d}`. The isometry $`V=(J_-+J_+)/\sqrt2` satisfies $`DV=Vt`.
+
+(b) _Low powers._ $`\lVert S-D\rVert\le\eta`, and the estimates (2.9)–(2.12) hold for every
+polynomial $`p` of degree at most $`d`, with the two copy heads $`J_-K` and $`J_+K`.
+
+(c) _A long power._ $`\lVert S^P-\lambda(J_+tJ_+^*-J_-tJ_-^*)\rVert\le2`.
+
+(d) _Splitting._ Put $`B=\max\{1+\tau,\max_{0\le k<d}\lVert t^k\rVert\}` and
+$`\varpi=(3B+2)/\lambda+\eta B/2`. Let $`\theta>0`, and let $`p_\pm\in z^2\mathbb C[z]` be
+polynomials of degree less than $`d` with $`\lvert p_\pm\rvert_1\le\theta` and $`\lVert
+p_\pm(t)\rVert\le1`. There is $`g\in z^2\mathbb C[z]` of degree less than $`2dP` with $`\lvert
+g\rvert_1\le2\theta/\lambda`, $`\lVert g(S)\rVert\le1` and
+$$`\lVert g(S)-J_+p_+(t)J_+^*-J_-p_-(t)J_-^*\rVert \le4\theta\bigl[(B+1)\varpi+\eta B\bigr].`
+
+(e) _Reach._ For every $`\theta'>0` there is $`\mu>0` with the following property. If $`v,w\in E`
+satisfy $`\lVert v\rVert,\lVert w\rVert\le2` and
+$`\lVert\sqrt2J_-^*v\rVert,\lVert\sqrt2J_+^*w\rVert\ge\frac12`, then there is $`g\in z^2\mathbb
+C[z]` of degree less than $`2dP` with $`\lvert g\rvert_1\le\theta'`, $`\lVert g(S)\rVert\le1` and
+$`\operatorname{Re}\langle g(S)v,w\rangle\ge\mu`.
+
+The zero polynomial is allowed wherever a degree bound occurs. The bounds in (b)–(d) do not depend
+on $`P`, whereas the number $`\mu` in (e) depends on $`P` (and on the block and on $`\theta'`). -/
 @[blueprint "prop:sep-step"]
 theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) :

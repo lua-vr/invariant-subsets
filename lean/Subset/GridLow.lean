@@ -339,10 +339,13 @@ def βhead (r : ℕ) : ℝ :=
   | .copy s => ‖coord t e (d - 1)‖ * (G.γ r * G.ρ ^ d) / s
   | .recur n a Γ => 1 / Γ * ‖G.g r n - psum G.l a (fun j => G.h (r - 1) (n + j))‖
 
-/-- The operator $`S - D` of a grid is the sum of rank-one maps, one for each head and one for
-the last coordinate of each row but the last. The _boundary sum_ $`\beta` is the sum of their
-norms:
-$$`\beta = \sum_{\text{copy heads}}\frac{\|\xi_{d-1}\|\,\gamma_r\rho^d}{s_r} + \sum_{\text{recursion heads}}\frac{1}{\Gamma_r}\Bigl\|g_{r,n_r} - \sum_{j=0}^{\ell}a_{r,j}h_{r-1,n_r+j}\Bigr\| + \sum_{r<r_*-1}\frac{\|h_{r+1,0}\|}{\gamma_r\rho^{c-1}}.` -/
+/-- Hence
+$$`\operatorname{rank}(S-D)\le2r_*-1,\qquad\lVert S-D\rVert\le\beta, \tag{2.7}`
+where the rank bound is independent of the row length $`c` and the _boundary sum_ $`\beta` is the
+sum of the norms of these rank-one maps:
+$$`\beta=\sum_{\text{copy heads}}\frac{\lVert\xi_{d-1}\rVert\,\gamma_r\rho^d}{s_r} +\sum_{\text{recursion
+heads}}\frac{1}{\Gamma_r} \Bigl\lVert g_{r,n_r}-\sum_{j=0}^{\ell}a_{r,j}h_{r-1,n_r+j}\Bigr\rVert +\sum_{r<r_*-1}\frac{\lVert
+h_{r+1,0}\rVert}{\gamma_r\rho^{c-1}} . \tag{2.8}` -/
 @[blueprint "def:boundary-sum"]
 def β : ℝ :=
   ∑ r ∈ Finset.range G.rstar, G.βhead r +
@@ -700,15 +703,15 @@ theorem norm_S_le (h : G.Low τ δ η) : ‖G.S‖ ≤ max ‖t‖ (1 + τ) + η
   have hl : l1 (X : ℂ[X]) = 1 := by simpa using l1_X_pow 1
   rwa [aeval_X, aeval_X, hl, mul_one, mul_one] at h1
 
-/-- Let $`0 < \tau \le 1` and suppose that $`\rho^d \le 1 + \tau`. Put
-$`B = \max\{1 + \tau, \max_{0 \le k < d}\|t^k\|\}`, and suppose that $`\beta \le \delta`, where
-$`2(d + 1)B^2\delta \le \eta \le 1`. Then for every polynomial $`p` of degree at most $`d` and
-each copy head $`J_rK`,
-$`\|p(S) - p(D)\| \le \eta|p|_1`,
-$`\|p(S)\| \le \max\{\|p(t)\|, (1 + \tau)|p|_1\} + \eta|p|_1`,
-$`\max\{\|p(S)J_r - J_rp(t)\|, \|p(S)^*J_r - J_rp(t)^*\|\} \le \eta|p|_1`, and
-$`\|p(S) - \sum_{\text{copy heads}}J_rp(t)J_r^*\| \le (1 + \tau + \eta)|p|_1`.
-In particular $`\|S\| \le \max\{\|t\|, 1 + \tau\} + \eta`. -/
+/-- *Low powers.* Let $`0<\tau\le1` and suppose that $`\rho^d\le1+\tau`. Put $`B=\max\{1+\tau,\max_{0\le
+k<d}\lVert t^k\rVert\}`, and suppose that $`\beta\le\delta`, where $`2(d+1)B^2\delta\le\eta\le1`.
+Then for every polynomial $`p` of degree at most $`d` and each copy head $`J_rK`,
+$$`\begin{align*} \lVert p(S)-p(D)\rVert&\le\eta\lvert p\rvert_1, \tag{2.9} \\ \lVert
+p(S)\rVert&\le\max\{\lVert p(t)\rVert,(1+\tau)\lvert p\rvert_1\}+\eta\lvert p\rvert_1, \tag{2.10} \\
+\max\bigl\{\lVert p(S)J_r-J_rp(t)\rVert,\, \lVert p(S)^*J_r-J_rp(t)^*\rVert\bigr\} &\le\eta\lvert
+p\rvert_1, \tag{2.11} \\ \Bigl\lVert p(S)-\sum_{\text{copy heads}}J_rp(t)J_r^*\Bigr\rVert
+&\le(1+\tau+\eta)\lvert p\rvert_1. \tag{2.12} \end{align*}`
+In particular $`\lVert S\rVert\le\max\{\lVert t\rVert,1+\tau\}+\eta`. -/
 @[blueprint "lem:low-power"]
 theorem low_power [CompleteSpace K] (h : G.Low τ δ η) :
     (∀ p : ℂ[X], p.natDegree ≤ d →

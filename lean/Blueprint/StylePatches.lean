@@ -198,11 +198,22 @@ def declNamesInHeadingCss : String := r##"
 }
 "##
 
+/-- Keep the figures within the text width, and center them. -/
+def figureCss : String := r##"
+main section img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto 0.5rem;
+}
+"##
+
 /-- The style patches, for the `extraHead` of the render configuration. -/
 def styleHead : Array Html := #[
   html%{<style>{Html.raw fontCss}</style>},
   html%{<style>{Html.raw manualBoxCss}</style>},
   html%{<style>{Html.raw declNamesInHeadingCss}</style>},
+  html%{<style>{Html.raw figureCss}</style>},
   html%{<script>{Html.raw declNamesInHeadingJs}</script>}
 ]
 

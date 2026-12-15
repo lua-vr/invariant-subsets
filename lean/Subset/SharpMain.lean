@@ -275,11 +275,12 @@ theorem exists_pow_tendsto (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
 
 end SharpTower
 
-/-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
-$`\|T\| < 1 + \varepsilon` such that every non-zero vector is hypercyclic for both $`T` and $`T^*`.
-Its spectrum and its Fredholm essential spectrum are the closed unit disc. For every
-$`A \in \mathcal A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such
-that $`T^{k_j} \to A` in the strong-$`*` topology and $`\|T^{k_j}\| \to \max\{1, \|A\|\}`. -/
+/-- For every $`\varepsilon>0` there exists a bounded linear operator $`T` on $`\ell^2` with $`\lVert
+T\rVert<1+\varepsilon` such that every non-zero vector is hypercyclic for both $`T` and $`T^*`. Its
+spectrum and its Fredholm essential spectrum are the closed unit disc. For every $`A\in\mathcal
+A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such that
+$$`T^{k_j}\longrightarrow A\quad\text{in the strong-$*$ topology}, \qquad \lVert
+T^{k_j}\rVert\longrightarrow\max\{1,\lVert A\rVert\}.` -/
 @[blueprint "thm:hypercyclic"]
 theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
@@ -337,9 +338,9 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     rw [← aeval_adjoint, Polynomial.map_map, hcc, Polynomial.map_id] at h
     exact h x
 
-/-- For every $`\varepsilon > 0` there exists a bounded linear operator $`T` on $`\ell^2` with
-$`\|T\| < 1 + \varepsilon` whose only closed non-empty invariant subsets are $`\{0\}` and
-$`\ell^2`. The same holds for $`T^*`. -/
+/-- For every $`\varepsilon>0` there exists a bounded linear operator $`T` on $`\ell^2` with $`\lVert
+T\rVert<1+\varepsilon` whose only closed non-empty invariant subsets are $`\{0\}` and $`\ell^2`. The
+same holds for $`T^*`. -/
 @[blueprint "cor:B"]
 theorem exists_universallyHypercyclic (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧

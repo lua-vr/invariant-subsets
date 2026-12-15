@@ -130,19 +130,29 @@ end Slots
 
 /-! ## Towers (Definition 5.1) -/
 
-/-- A tower consists of blocks $`(K_n, t_n)`, $`n \ge 0`, with $`\|t_n\| \le 1`, of integers
-$`D_n \ge 3` with $`K_n = K_{n-1}^{D_n}` for $`n \ge 1`, and of positive numbers
-$`\tau_n, \mu_n, \Gamma_n`, $`n \ge 1`, such that for every $`n \ge 1`:
-(T1) Near: $`\|t_n - t_{n-1} \otimes I_{D_n}\| \le \tau_n`, and $`\tau_{n+1} \le \tau_n/2`;
-(T2) Reach: if $`v, w \in K_n` satisfy $`\|v\|, \|w\| \le 2` and
-$`\|V_n^- v\|, \|V_n^+ w\| \ge 1/2`, then $`\operatorname{Re}\langle Av, w\rangle \ge \mu_n` for
-some $`A \in \mathcal{I}_1(t_n)`; (T3) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t_{n-1})` there
-is $`A \in \mathcal{I}_1(t_n)` with
-$`\|A - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le \Gamma_n`; (T4) Schedule:
-$`2L(t_n)\tau_{n+1} \le \Gamma_{n+1}` and $`\sum_{m>n}\Gamma_m \le \mu_n/4`.
+/-- *\[Bad26a, Definition 6.1\].* A _tower_ consists of blocks $`(K_n,t_n)`, $`n\ge0`, with $`\lVert
+t_n\rVert\le1`, of integers $`D_n\ge3` with $`K_n=K_{n-1}^{D_n}` for $`n\ge1`, and of positive
+numbers $`\tau_n,\mu_n,\Gamma_n`, $`n\ge1`. In the following conditions the maps $`V_n^\pm` and the
+operators $`A_-\oplus0\oplus\cdots\oplus0\oplus A_+` refer to the $`D_n` slots of $`K_n`. For every
+$`n\ge1`:
 
-The identification $`K_n = K_{n-1}^{D_n}` is the field `slots (n - 1)`; the values `D 0`, `τ 0`,
-`μ 0`, `Γ 0` are not used, and the conditions for $`n \ge 1` are written with $`n + 1`. -/
+(T1) _Near._ $`\lVert t_n-t_{n-1}\otimes I_{D_n}\rVert\le\tau_n`, and $`\tau_{n+1}\le\tau_n/2`.
+
+(T2) _Reach._ If $`v,w\in K_n` satisfy $`\lVert v\rVert,\lVert w\rVert\le2` and $`\lVert
+V_n^-v\rVert,\lVert V_n^+w\rVert\ge\frac12`, then $`\operatorname{Re}\langle Av,w\rangle\ge\mu_n`
+for some $`A\in\mathcal I_1(t_n)`.
+
+(T3) _Split._ For all $`A_-,A_+\in\mathcal I_1(t_{n-1})` there is $`A\in\mathcal I_1(t_n)` with
+$`\lVert A-(A_-\oplus0\oplus\cdots\oplus0\oplus A_+)\rVert\le\Gamma_n`.
+
+(T4) _Schedule._ $`2L(t_n)\tau_{n+1}\le\Gamma_{n+1}` and $`\sum_{m>n}\Gamma_m\le\mu_n/4`.
+
+The tower is _fast_ if, with $`d_n=\dim K_n`,
+
+(T5) _Decay._ $`2d_n\tau_{n+1}\le2^{-nd_n}` for every $`n\ge0`.
+
+The tower is _real_ if all its blocks are real and $`K_{n,\mathbb R}=K_{n-1,\mathbb R}^{D_n}` for
+$`n\ge1`. The vectors and operators in (T2) and (T3) are complex also in a real tower. -/
 @[blueprint "def:tower"]
 structure Tower where
   /-- the spaces $`K_n` -/

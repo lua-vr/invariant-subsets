@@ -107,11 +107,12 @@ theorem mono (h : IsConversion t e q τ η m c J S D) {η' : ℝ} (hη : η ≤ 
   pow_inter := h.pow_inter.trans hη
   pow_inter_adj := h.pow_inter_adj.trans hη
 
-/-- Let $`(K, t, e)` be a block of dimension $`d`, let $`0 < \tau, \eta \le 1` and
-$`\theta \in (0, 1]`, and let the isometry $`J : K \to E` and the block $`(E, S, Je)` be given by
-Proposition 4.1 or by Proposition 4.2, with these $`\tau` and $`\eta`. For all
-$`p_+, p_- \in \mathcal T_\theta(K, t)` there is $`g \in \mathcal T_\theta(E, S)` with
-$`\|g(S) - \frac12J(p_+(t) + p_-(t))J^*\| \le 2(1 + \tau + \eta)\theta \le 6\theta`. -/
+/-- *Tests across a conversion step.* Let $`(K,t,e)` be a block of dimension $`d`, let
+$`0<\tau,\eta\le1` and $`\theta\in(0,1]`, and let the isometry $`J\colon K\to E` and the block
+$`(E,S,Je)` be given by Proposition 4.1 or by Proposition 4.2, with these $`\tau` and $`\eta`. For
+all $`p_+,p_-\in\mathcal T_\theta(K,t)` there is $`g\in\mathcal T_\theta(E,S)` with
+$$`\bigl\lVert g(S)-\tfrac12J\bigl(p_+(t)+p_-(t)\bigr)J^*\bigr\rVert
+\le2(1+\tau+\eta)\theta\le6\theta .` -/
 @[blueprint "lem:conv-split"]
 theorem conv_split (h : IsConversion t e q τ η m c J S D) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η)
     (hη1 : η ≤ 1) (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (pp pm : ℂ[X]) (hpp : pp ∈ Tests t θ)
@@ -216,19 +217,23 @@ theorem exists_conversion_grid (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q
   have P : ConvPar t e q ϑ τ Γ m γ₀ c := ⟨hb, hϑ1, hτ, hΓ, hm, hγ₀, hc1⟩
   exact ⟨Γ, m, γ₀, c, P, O.isConversion P le_rfl, O.norm_pow⟩
 
-/-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a polynomial, and let
-$`\vartheta > \max\{1, |q(0)|\}` and $`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and
-$`\ell = \max\{1, \deg q\}`. There are integers $`m \ge 2`, $`c > d + \ell`, a Hilbert space $`E` of
-dimension $`(m + 1)c`, an isometry $`J : K \to E`, a block $`(E, S, Je)` and an operator $`D` on
-$`E` with the following properties.
-(a) Comparison. $`JK` reduces $`D`, and $`DJ = Jt`. On $`(JK)^\perp`, $`D` is an orthogonal sum of
-$`m` truncated shifts of weight $`1` and length $`d` and of $`m + 1` truncated shifts of weight
-$`\rho` and length $`c - d`.
-(b) Low powers. $`\|S - D\| \le \eta`, and the estimates of Lemma 2.2 hold for every polynomial
-$`p` of degree at most $`d`, with the single copy head $`JK`.
-(c) The row shift on the old block. $`J^*S^cJ = q(t)`,
-$`\|S^cJ - Jq(t)\| \le \eta` and $`\|(S^*)^cJ - Jq(t)^*\| \le \eta`.
-(d) The norm of the row shift. $`\|S^c\| \le \max\{\|q(t)\|, \vartheta\} + \eta`. -/
+/-- *Polynomial conversion.* Let $`(K,t,e)` be a block of dimension $`d\ge1`, let $`q` be a polynomial,
+and let $`\vartheta>\max\{1,\lvert q(0)\rvert\}` and $`0<\tau,\eta\le1`. Put $`\rho=(1+\tau)^{1/d}`
+and $`\ell=\max\{1,\deg q\}`. There are integers $`m\ge2`, $`c>d+\ell`, a Hilbert space $`E` of
+dimension $`(m+1)c`, an isometry $`J\colon K\to E`, a block $`(E,S,Je)` and an operator $`D` on $`E`
+with the following properties.
+
+(a) _Comparison._ $`JK` reduces $`D`, and $`DJ=Jt`. On $`(JK)^\perp`, $`D` is an orthogonal sum of
+$`m` truncated shifts of weight $`1` and length $`d` and of $`m+1` truncated shifts of weight
+$`\rho` and length $`c-d`.
+
+(b) _Low powers._ $`\lVert S-D\rVert\le\eta`, and the estimates (2.9)–(2.12) hold for every
+polynomial $`p` of degree at most $`d`, with the single copy head $`JK`.
+
+(c) _The row shift on the old block._ $`J^*S^cJ=q(t)` and
+$$`\lVert S^cJ-Jq(t)\rVert\le\eta,\qquad \lVert(S^*)^cJ-Jq(t)^*\rVert\le\eta .`
+
+(d) _The norm of the row shift._ $`\lVert S^c\rVert\le\max\{\lVert q(t)\rVert,\vartheta\}+\eta`. -/
 @[blueprint "prop:conversion"]
 theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {ϑ τ η : ℝ}
     (hϑ : max 1 ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
@@ -239,7 +244,13 @@ theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {
     ((le_max_left _ _).trans hϑ.le) ((le_max_right _ _).trans_lt hϑ) hτ hτ1 hη hη1
   exact ⟨m, c, _, _, _, _, P.J, _, _, h, hn⟩
 
-/-- When $`|q(0)| < 1` one may take $`\vartheta = 1` in Proposition 4.1. -/
+/-- This remark is not used in the sequel. When $`\lvert q(0)\rvert<1` one may even take $`\vartheta=1`
+in Proposition 4.1. Choose $`\lvert q(0)\rvert<b<1` in its proof. Then (4.4) holds with
+$`\vartheta=1`, the bound $`\lVert A\rVert\le\max\{\lVert q(t)\rVert,1\}` still holds, $`G_r=\Gamma`
+for every $`r`, and the sum of the $`m` recursion-head contributions to the boundary sum is bounded
+by $`m\gamma\rho^{d'}(1+\lvert q\rvert_1)/\Gamma`, which can be made arbitrarily small after $`m`
+has been fixed. For example, this applies to $`q(z)=2z` with $`\vartheta=1`, although $`\lVert
+q\rVert_{\mathbb D}=2`. -/
 @[blueprint "rem:theta-one"]
 theorem conversion_theta_one (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hq0 : ‖q.eval 0‖ < 1) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
@@ -257,13 +268,15 @@ theorem IsBlock.norm_eval_zero_le {t : K →L[ℂ] K} {e : K} (hb : IsBlock t e)
   have h0 : (0 : ℂ) ∈ spectrum ℂ t := (spectrum.zero_mem_iff ℂ).2 hb.nilpotent.not_isUnit
   exact spectrum.norm_le_norm_of_mem (spectrum.subset_polynomial_aeval t q ⟨0, h0, rfl⟩)
 
-/-- Let $`(K, t, e)` be a block of dimension $`d \ge 1`, let $`q` be a complex polynomial, and let
-$`0 < \tau, \eta \le 1`. Put $`\rho = (1 + \tau)^{1/d}` and $`\ell = \max\{1, \deg q\}`. There are
-integers $`m \ge 2` and $`c > d + \ell`, a Hilbert space $`E` of dimension $`(m + 1)c`, an isometry
-$`J : K \to E`, a block $`(E, S, Je)` and an operator $`D` on $`E`, all arising from a conversion
-grid as in the proof of Proposition 4.1, which satisfy parts (a)–(c) of Proposition 4.1 and
-$`\max\{1, \|q(t)\|\} \le \|S^c\| \le \max\{1, \|q(t)\|\} + \eta`. The lower bound holds for every
-conversion grid as in the proof of Proposition 4.1. -/
+/-- *Sharp conversion.* Let $`(K,t,e)` be a block of dimension $`d\ge1`, let $`q` be a complex
+polynomial, and let $`0<\tau,\eta\le1`. Put $`\rho=(1+\tau)^{1/d}` and $`\ell=\max\{1,\deg q\}`.
+There are integers $`m\ge2` and $`c>d+\ell`, a Hilbert space $`E` of dimension $`(m+1)c`, an
+isometry $`J\colon K\to E`, a block $`(E,S,Je)` and an operator $`D` on $`E`, all arising from a
+conversion grid as in the proof of Proposition 4.1, which satisfy parts (a)–(c) of Proposition 4.1
+and
+$$`\max\{1,\lVert q(t)\rVert\}\le\lVert S^c\rVert\le\max\{1,\lVert q(t)\rVert\}+\eta . \tag{4.8}`
+The lower bound in (4.8) holds for every conversion grid as in the proof of Proposition 4.1, so
+$`\max\{1,\lVert q(t)\rVert\}` is the infimum of the possible row-shift norms in this construction. -/
 @[blueprint "prop:sharp"]
 theorem sharp_conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :

@@ -383,12 +383,15 @@ theorem affine_real (B : X →L[ℝ] X) (c : ℝ)
 end Real
 
 universe u in
-/-- Let $`Q` be a quasinilpotent operator on a complex Banach space $`X` with
-$`\operatorname{Lat}(Q) = \{\{0\}, X\}`, and let $`\lambda \in \mathbb{C} \setminus \mathbb{R}`
-with $`|\lambda| > 1`. Then the operator $`S = \lambda I + Q` has no non-trivial closed invariant
-convex set, and every non-zero vector is convex-cyclic for $`S`. Nevertheless
-$`\|S^n x\| \to \infty` and $`\|S^n x\|^{1/n} \to |\lambda|` for $`x \ne 0`. If $`X` is real, the
-same statements hold for $`S = \lambda I + Q` with $`\lambda` real and $`\lambda < -1`. -/
+/-- *Translates of quasinilpotent operators.* Let $`Q` be a quasinilpotent operator on a complex Banach
+space $`X` with $`\operatorname{Lat}(Q)=\{\{0\},X\}`, and let $`\lambda\in\mathbb C\setminus\mathbb
+R` with $`|\lambda|>1`; for instance $`\lambda=2i`. Then the operator $`S=\lambda I+Q` has no
+non-trivial closed invariant convex set, and every non-zero vector is convex-cyclic for $`S`.
+Nevertheless
+$$`\lVert S^nx\rVert\longrightarrow\infty\qquad\text{and}\qquad \lVert
+S^nx\rVert^{1/n}\longrightarrow|\lambda|\qquad(x\ne0).`
+If $`X` is real, the same statements hold for $`S=\lambda I+Q` with $`\lambda` real and
+$`\lambda<-1`. -/
 @[blueprint "cor:translate"]
 theorem translate :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (Q : X →L[ℂ] X),
@@ -413,9 +416,9 @@ theorem translate :
         translate_real_norm Q hQ hL lam hlam x hx⟩⟩⟩
 
 universe u in
-/-- Let $`B` be an operator on a complex Banach space, let $`c > r(B) + 1`, and put
-$`S = B + icI`. The non-empty closed invariant convex sets of $`S` are exactly the closed invariant
-subspaces of $`B`. On a real Banach space the same holds for $`S = B - cI`. -/
+/-- *A reformulation of the invariant subspace problem.* Let $`B` be an operator on a complex Banach
+space, let $`c>r(B)+1`, and put $`S=B+icI`. The non-empty closed invariant convex sets of $`S` are
+exactly the closed invariant subspaces of $`B`. On a real Banach space the same holds for $`S=B-cI`. -/
 @[blueprint "cor:affine"]
 theorem affine :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (B : X →L[ℂ] X)

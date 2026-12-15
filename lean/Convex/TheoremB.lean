@@ -138,9 +138,9 @@ theorem norm_le_of_taylor_bound (c : ℕ → 𝕜) {ω : 𝕜} (hω : ‖ω‖ =
       mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)), one_mul]
   rwa [hder] at hmk
 
-/-- Let $`T \in \mathrm{SA}(X)`, let $`x \in X` and $`x^* \in X^*`, and let $`\omega \in \mathbb{F}`
-with $`|\omega| = 1`. If $`\sup_{t \ge 0}|\langle e^{t\omega T}x, x^*\rangle| < \infty`, then
-$`\langle T^k x, x^*\rangle = 0` for every $`k \ge 1`. -/
+/-- Let $`T\in\mathcal{SA}(X)`, let $`x\in X` and $`x^*\in X^*`, and let $`\omega\in\mathbb F` with
+$`|\omega|=1`. If $`\sup_{t\ge0}|\langle e^{t\omega T}x,x^*\rangle|<\infty`, then $`\langle
+T^kx,x^*\rangle=0` for every $`k\ge1`. -/
 @[blueprint "prop:markov"]
 theorem prop_markov {T : X →L[𝕜] X} (hT : SA T) (x : X) (xs : StrongDual 𝕜 X) {ω : 𝕜}
     (hω : ‖ω‖ = 1)
@@ -223,10 +223,9 @@ theorem norm_apply_exp_sub_taylor_le {A : X →L[𝕜] X} {d : ℕ} (hd : 1 ≤ 
     _ ≤ ‖xs‖ * (1 * ‖x‖) := by gcongr
     _ = ‖x‖ * ‖xs‖ := by ring
 
-/-- Let $`T \in \mathcal{B}(X)` satisfy (∗), let $`x \in X` and $`x^* \in X^*`, and let
-$`\omega \in \mathbb{F}` with $`|\omega| = 1`. If
-$`\sup_{t \ge 0}|\langle e^{t\omega T}x, x^*\rangle| < \infty`, then
-$`\langle T^k x, x^*\rangle = 0` for every $`k \ge 1`. -/
+/-- Let $`T\in\mathcal B(X)` satisfy ($`\ast`), let $`x\in X` and $`x^*\in X^*`, and let
+$`\omega\in\mathbb F` with $`|\omega|=1`. If $`\sup_{t\ge0}|\langle e^{t\omega
+T}x,x^*\rangle|<\infty`, then $`\langle T^kx,x^*\rangle=0` for every $`k\ge1`. -/
 @[blueprint "prop:markov-star"]
 theorem prop_markov_star {T : X →L[𝕜] X} (hT : PowStar T) (x : X) (xs : StrongDual 𝕜 X) {ω : 𝕜}
     (hω : ‖ω‖ = 1)
@@ -397,15 +396,15 @@ theorem Quasinilpotent.smul {T : X →L[𝕜] X} (hT : Quasinilpotent T) (c : �
   rw [smul_pow, norm_smul, norm_pow c n, Real.mul_rpow (by positivity) (norm_nonneg _), one_div,
     Real.pow_rpow_inv_natCast (norm_nonneg _) hn.ne']
 
-/-- Entire functions along half-lines. Let $`X` be a Banach space over
-$`\mathbb{F} = \mathbb{R}` or $`\mathbb{C}` with $`\dim X \ge 2`, and let $`T \in \mathcal{B}(X)`
-satisfy $`\operatorname{Lat}(T) = \{\{0\}, X\}`. Assume that $`T \in \mathrm{SA}(X)`, or that
-$`T` satisfies (∗). Then $`T` is quasinilpotent, and for all non-zero $`x \in X` and
-$`x^* \in X^*` the entire function
-$$`F_{x,x^*}(z) = \sum_{k \ge 0}\frac{\langle T^k x, x^*\rangle}{k!}z^k`
-is unbounded on every closed half-line $`\{z_0 + t\omega : t \ge 0\}` in $`\mathbb{F}`, where
-$`z_0, \omega \in \mathbb{F}` and $`|\omega| = 1`. For $`z \in \mathbb{F}` we have
-$`F_{x,x^*}(z) = \langle e^{zT}x, x^*\rangle`, which is the form stated here. -/
+/-- *Entire functions along half-lines.* Let $`X` be a Banach space over $`\mathbb F=\mathbb R` or
+$`\mathbb C` with $`\dim X\ge2`, and let $`T\in\mathcal B(X)` satisfy
+$`\operatorname{Lat}(T)=\{\{0\},X\}`. Assume that $`T\in\mathcal{SA}(X)`, or that $`T` satisfies
+($`\ast`). Then $`T` is quasinilpotent, and for all non-zero $`x\in X` and $`x^*\in X^*` the entire
+function
+$$`F_{x,x^*}(z)=\sum_{k\ge0}\frac{\langle T^kx,x^*\rangle}{k!}\,z^k \qquad(z\in\mathbb C)`
+is unbounded on every closed half-line $`\{z_0+t\omega:t\ge0\}` in $`\mathbb F`, where
+$`z_0,\omega\in\mathbb F` and $`|\omega|=1`. For $`z\in\mathbb F` we have $`F_{x,x^*}(z)=\langle
+e^{zT}x,x^*\rangle`; if $`\mathbb F=\mathbb R`, the half-lines are half-lines in $`\mathbb R`. -/
 @[blueprint "thm:B"]
 theorem thmB (hdim : 2 ≤ Module.rank 𝕜 X) {T : X →L[𝕜] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) :
@@ -579,12 +578,11 @@ theorem corB1_adj (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA 
     Ctriv (adj (lam • (1 + w • T))) :=
   necessary_c _ (corB1 hdim hT hL hlam hlam1 hw) hrefl
 
-/-- Complex scalars. Let $`X` and $`T` be as in Theorem B, with $`X` complex. Let
-$`\lambda \in \mathbb{C} \setminus \mathbb{R}` with $`|\lambda| \ge 1`, and let
-$`w \in \mathbb{C} \setminus \{0\}`. Then $`S = \lambda(I + wT)` has no non-trivial closed
-invariant convex set; equivalently, $`\sup_n \operatorname{Re}\langle S^n x, x^*\rangle = +\infty`
-for all non-zero $`x \in X` and $`x^* \in X^*`. If $`X` is reflexive, for instance a Hilbert space,
-the same holds for $`S^*`. -/
+/-- *Complex scalars.* Let $`X` and $`T` be as in Theorem B, with $`X` complex. Let $`\lambda\in\mathbb
+C\setminus\mathbb R` with $`|\lambda|\ge1`, and let $`w\in\mathbb C\setminus\{0\}`. Then
+$`S=\lambda(I+wT)` has no non-trivial closed invariant convex set; equivalently,
+$`\sup_n\operatorname{Re}\langle S^nx,x^*\rangle=+\infty` for all non-zero $`x\in X` and $`x^*\in
+X^*`. If $`X` is reflexive, for instance a Hilbert space, the same holds for $`S^*`. -/
 @[blueprint "cor:B1"]
 theorem corollaryB1 (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0) :
@@ -649,9 +647,9 @@ theorem corB2_condIII (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT :
     rw [← e, ← Real.norm_eq_abs] at this
     exact this
 
-/-- Real scalars. Let $`X` and $`T` be as in Theorem B, with $`X` real. For every $`\rho \ge 1`
-and every $`w \in \mathbb{R} \setminus \{0\}`, the operator $`-\rho(I + wT)` has no non-trivial
-closed invariant convex set. -/
+/-- *Real scalars.* Let $`X` and $`T` be as in Theorem B, with $`X` real. For every $`\rho\ge1` and
+every $`w\in\mathbb R\setminus\{0\}`, the operator $`-\rho(I+wT)` has no non-trivial closed
+invariant convex set. -/
 @[blueprint "cor:B2"]
 theorem corB2 (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {ρ : ℝ} (hρ : 1 ≤ ρ) {w : ℝ} (hw : w ≠ 0) :
@@ -1129,14 +1127,15 @@ theorem orbit_hull :
 
 open scoped Pointwise in
 universe u in
-/-- Orbit hulls on the unit circle. Let $`T \in \mathcal{B}(X)` belong to $`\mathrm{SA}(X)` or
-satisfy (∗), and let $`w \in \mathbb{F} \setminus \{0\}`. Let $`\lambda \in \mathbb{C} \setminus
-\mathbb{R}` with $`|\lambda| = 1` if $`\mathbb{F} = \mathbb{C}`, and let $`\lambda = -1` if
-$`\mathbb{F} = \mathbb{R}`. Put $`S = \lambda(I + wT)` and, for $`x \in X`, let $`Y_x` be the closed
-linear span of $`\{T^k x : k \ge 1\}` over $`\mathbb{F}`. Then
-$$`\overline{\operatorname{conv}}\{S^n x : n \ge 0\} = D_\lambda x + Y_x \qquad (x \in X).`
-Moreover, in the operator norm of $`\mathcal{B}(X)`,
-$$`\overline{\operatorname{conv}}\{S^n : n \ge 0\} = D_\lambda I + \overline{\operatorname{span}}_\mathbb{F}\{T^k : k \ge 1\}.` -/
+/-- *Orbit hulls on the unit circle.* Let $`T\in\mathcal B(X)` belong to $`\mathcal{SA}(X)` or satisfy
+($`\ast`), and let $`w\in\mathbb F\setminus\{0\}`. Let $`\lambda\in\mathbb C\setminus\mathbb R` with
+$`|\lambda|=1` if $`\mathbb F=\mathbb C`, and let $`\lambda=-1` if $`\mathbb F=\mathbb R`. Put
+$`S=\lambda(I+wT)` and, for $`x\in X`, let $`Y_x` be the closed linear span of $`\{T^kx:k\ge1\}`
+over $`\mathbb F`. Then
+$$`\overline{\operatorname{conv}}\,\{S^nx:n\ge0\}=D_\lambda x+Y_x\qquad(x\in X). \tag{4.4}`
+Moreover, in the operator norm of $`\mathcal B(X)`,
+$$`\overline{\operatorname{conv}}\,\{S^n:n\ge0\} =D_\lambda
+I+\overline{\operatorname{span}}_{\mathbb F}\{T^k:k\ge1\}.` -/
 @[blueprint "thm:hull"]
 theorem orbit_hull_theorem :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]

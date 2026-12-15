@@ -392,11 +392,8 @@ theorem norm_T_le_three (n : ℕ) : ‖𝔗.T n‖ ≤ 3 := by
 theorem bddAbove_norm_T : BddAbove (Set.range fun n => ‖𝔗.T n‖) :=
   ⟨3, by rintro _ ⟨n, rfl⟩; exact 𝔗.norm_T_le_three n⟩
 
-/-- The _limit operator_ of a tower is the strong-$`*` limit $`T` of the operators
-$`\iota_nT_n\iota_n^*` on $`\ell^2`.
-
-In Lean, the predicate states that $`T` is this limit, for given compatible isometric
-embeddings $`\iota_n`; its existence is part (a) of Proposition 5.3. -/
+/-- The operators $`\iota_nT_n\iota_n^*` converge in the strong-$`*` topology to an operator $`T` on
+$`\ell^2`, the _limit operator_ of the tower, -/
 @[blueprint "def:limit-operator"]
 structure IsLimitOp (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (T : H →L[ℂ] H) : Prop where
   /-- $`\iota_nT_n\iota_n^* \to T` strongly -/

@@ -296,19 +296,21 @@ theorem exists_real_tower_T5_T6
   nlinarith
 
 open Construction in
-/-- Construction of towers. Let $`(K_0, t_0)` be a block with $`\|t_0\| < 1`. For every
-$`n \ge 0` let a positive number $`b_n` be given, which depends only on the blocks $`(K_m, t_m)` and
-the numbers $`\tau_m, \mu_m, \Gamma_m` with $`m \le n`. Then there is a tower with initial block
-$`(K_0, t_0)` such that for every $`n \ge 0`:
-(i) $`\tau_{n+1} \le b_n`;
-(ii) $`(K_{n+1}, t_{n+1}) = (K_n^D, S_\varepsilon)`, where $`D` and $`S_\varepsilon` are given by
-Proposition 5.3, applied to $`(K_n, t_n)` with $`\tau = \tau_{n+1}` and some admissible
-$`\varepsilon = \varepsilon_{n+1}`;
-(iii) $`\Gamma_{n+1} = c_{\mathrm{step}} L(t_n)\tau_{n+1}`.
-If $`(K_0, t_0)` is real and the real companion step is used, the tower is real. In particular,
-there are towers satisfying (T5) and (T6), real or not.
+/-- *Construction of towers.* Let $`(K_0,t_0)` be a block with $`\lVert t_0\rVert<1`. For every $`n\ge0`
+let a positive number $`b_n` be given, which depends only on the blocks $`(K_m,t_m)` and the numbers
+$`\tau_m,\mu_m,\Gamma_m` with $`m\le n`. Then there is a tower with initial block $`(K_0,t_0)` such
+that for every $`n\ge0`:
 
-Here the step is a hypothesis with any constant $`c_{\mathrm{step}} \ge 2`. -/
+(i) $`\tau_{n+1}\le b_n`;
+
+(ii) $`(K_{n+1},t_{n+1})=(K_n^{D},S_\varepsilon)`, where $`D` and $`S_\varepsilon` are given by
+Proposition 5.3, applied to $`(K_n,t_n)` with $`\tau=\tau_{n+1}` and some admissible
+$`\varepsilon=\varepsilon_{n+1}`;
+
+(iii) $`\Gamma_{n+1}=c_{\mathrm{step}}L(t_n)\tau_{n+1}`.
+
+If $`(K_0,t_0)` is real and the real companion step is used, the tower is real. In particular, there
+are towers satisfying (T5) and (T6), real or not. -/
 @[blueprint "lem:construction"]
 theorem construction {c : ℝ} (hc : 2 ≤ c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]

@@ -5,8 +5,7 @@ import Blueprint.Subset.Bibliography
 import Subset.SharpMain
 
 open Verso.Genre Informal
-open Verso.Genre.Manual (docstring)
-open Verso.Genre.Manual.InlineLean (name)
+open Verso.Genre.Manual (ref table)
 open Subset
 
 set_option verso.blueprint.foldCodeBlocks true
@@ -18,110 +17,235 @@ htmlSplit := .never
 
 # Cyclic and hypercyclic vectors
 
-Let $`T` be a bounded operator on a separable infinite-dimensional complex Hilbert space $`H`; the
-standard model is $`\ell^2 = \ell^2(\mathbb N, \mathbb C)`.
+Let $`T` be a bounded operator on a separable infinite-dimensional complex Hilbert space $`H`. We
+write $`\ell^2=\ell^2(\mathbb N,\mathbb C)`, where $`\mathbb N=\{1,2,3,\ldots\}`, for the standard
+model of such a space.
 
 {blueprint_decl Subset.IsHypercyclicVector}
 
-{blueprint_decl Subset.IsCyclicVector}
-
-{blueprint_decl Subset.IsHypercyclic}
-
-{blueprint_decl Subset.IsCyclic}
-
 The closed linear span of the orbit of $`x` is the smallest closed invariant subspace containing
-$`x`, and the closure of the orbit is the smallest closed invariant set containing $`x`. Hence every
-non-zero vector is cyclic exactly when the only closed invariant subspaces are $`\{0\}` and $`H`,
-and every non-zero vector is hypercyclic exactly when the only non-empty closed invariant sets are
-$`\{0\}` and $`H`.
+$`x`, and the closure of the orbit is the smallest closed invariant _set_ containing $`x`; here a
+set $`F` is invariant if $`T(F)\subseteq F`.
 
 {blueprint_decl Subset.IsUniversallyHypercyclic}
 
-In Lean, the second equivalence is used in the form `isUniversallyHypercyclic_of_forall`: if every
-non-zero vector is hypercyclic, then the operator is universally hypercyclic.
+The coupled-block construction of Claude (Anthropic) gives a Hilbert space operator for which every
+non-zero vector is cyclic {citep Cla26}[]; the paper {citep Bad26a}[] gives a detailed exposition
+and shows that a minor modification of the construction produces a quasinilpotent example. See also
+{citep Bad26b}[] for a more elaborate construction of counterexamples to the invariant subspace
+problem. The present paper is self-contained: no result from {citep Bad26b Bad26a Cla26}[] is used
+below. In particular, Proposition {bpref "prop:universal-cyclicity"}[5.5] contains a complete proof
+that every non-zero vector is cyclic for the operator constructed here, so a distinct counterexample
+to the invariant subspace problem is presented along the way. On Banach spaces the invariant
+subspace problem was solved negatively by Enflo {citep Enf87}[] and Read {citep Rea84}[]; Read's
+examples include operators on $`\ell^1` without non-trivial closed invariant subspaces
+{citep Rea85}[].
 
-The coupled-block construction of {citet Cla26}[] gives a Hilbert space operator for which every
-non-zero vector is cyclic; {citet Bad26a}[] gives a detailed exposition, and {citet Bad26b}[] a more
-elaborate construction. On Banach spaces the invariant subspace problem was solved negatively by
-Enflo {citep Enf87}[] and Read {citep Rea84 Rea85}[], and Read constructed an operator on
-$`\ell^1` for which every non-zero vector is hypercyclic {citep Rea88}[]. On Hilbert space,
-Grivaux and Roginskaya constructed an operator whose orbit closures are subspaces {citep GR08}[],
-two operators whose joint semigroup orbit is dense at every non-zero vector {citep GR13}[], and, for
-$`0 < \delta < 1`, an operator for which the orbit of each vector outside an exceptional line comes
-within $`\delta` of a fixed hypercyclic unit vector {citep GR14}[]. Whether a hypercyclic operator
-on Hilbert space can have a hypercyclic adjoint was asked by Herrero {citep Her91}[] and answered
-positively by Salas {citep Sal91}[].
+For a counterexample to the invariant _subset_ problem one asks for an operator for which every
+non-zero vector is hypercyclic. Read constructed such an operator on $`\ell^1` {citep Rea88}[]. Its
+adjoint acts on the non-separable space $`\ell^\infty`, so it has no hypercyclic vectors at all. On
+Hilbert space, several partial results are known. For instance, Grivaux and Roginskaya constructed
+an operator whose orbit closures are subspaces {citep GR08}[], and two operators whose joint
+semigroup orbit is dense at every non-zero vector {citep GR13}[]. In another construction, given
+$`0<\delta<1`, the orbit of each vector outside an exceptional line comes within $`\delta` of a
+fixed hypercyclic unit vector {citep GR14}[Theorem 1.7]. Even a single hypercyclic operator whose
+adjoint is also hypercyclic is not entirely obvious: whether such an operator exists on Hilbert
+space was asked by Herrero {citep Her91}[Question 2], and Salas {citep Sal91}[] answered this
+question positively with a bilateral weighted shift. In the operator constructed below, _every_
+non-zero vector is hypercyclic for $`T` and for $`T^*`.
 
-# The main result
+The aim of this paper is to prove the following result.
 
 :::definition "def:generated-algebra" (lean := "Algebra.elemental")
-For a bounded operator $`T`, $`\mathcal A(T) = \overline{\{p(T) : p \in \mathbb C[z]\}}` is the
-norm-closed unital algebra generated by $`T`. In Lean it is Mathlib's elemental algebra
-$`\mathrm{elemental}\ \mathbb C\ T`.
+We denote by
+$$`\mathcal A(T)=\overline{\{p(T):p\in\mathbb C[z]\}}^{\|\cdot\|}`
+the norm-closed unital algebra generated by $`T`, by $`\sigma(T)` the spectrum of $`T`, and by
+$`r(T)` its spectral radius.
 :::
 
-{blueprint_decl Subset.exists_hypercyclic_operator}
+{blueprint_decl Subset.exists_hypercyclic_operator (displayLabel := "A")}
 
-The proof is given at the end of the chapter "The tower and its limit".
+The quantity $`\max\{1,\lVert A\rVert\}` in Theorem A is the least possible limiting norm, not only
+for this operator but for every hypercyclic operator $`T`. Indeed, if $`r(T)<1`, then $`\lVert
+T^k\rVert\to0` by the spectral radius formula, and every orbit tends to $`0`. Hence $`r(T)\ge1`, and
+so $`\lVert T^k\rVert\ge r(T^k)=r(T)^k\ge1` for every $`k`; moreover $`\liminf_j\lVert
+T^{k_j}\rVert\ge\lVert A\rVert` whenever $`T^{k_j}\to A` strongly. The condition on the norm of $`T`
+is also optimal: an operator $`T` with $`\lVert T\rVert\le1` cannot be hypercyclic, since all of its
+orbits are bounded.
 
-The quantity $`\max\{1, \|A\|\}` is the least possible limiting norm for every hypercyclic operator
-$`T`: if $`r(T) < 1`, then every orbit tends to $`0`, so $`r(T) \ge 1` and
-$`\|T^k\| \ge r(T)^k \ge 1`; moreover $`\liminf_j \|T^{k_j}\| \ge \|A\|` whenever
-$`T^{k_j} \to A` strongly. An operator with $`\|T\| \le 1` cannot be hypercyclic, since its orbits
-are bounded. Theorem A is consistent with the theorems of Brown, Chevreau and Pearcy {citep BCP88}[]
-and of Ambrozie and Müller {citep AM04}[]: the operator $`T` has spectrum $`\overline{\mathbb D}`
-and no non-trivial closed invariant subspace, so it is neither a contraction nor polynomially
-bounded.
+Theorem A is consistent with, and complementary to, two positive results on invariant subspaces.
+Brown, Chevreau and Pearcy {citep BCP88}[] proved that every contraction on Hilbert space whose
+spectrum contains the unit circle has a non-trivial closed invariant subspace, and Ambrozie and
+Müller {citep AM04}[] extended this to polynomially bounded operators. The spectrum of the operator
+$`T` of Theorem A is the closed unit disc, which contains the unit circle, and $`T` has no
+non-trivial closed invariant subspace; hence $`T` can be neither a contraction nor polynomially
+bounded. As a consequence of Theorem A, we immediately obtain the following.
 
-{blueprint_decl Subset.exists_universallyHypercyclic}
+{blueprint_decl Subset.exists_universallyHypercyclic (displayLabel := "B")}
 
-Let $`T` be as in Theorem A, and let $`F` be a closed non-empty invariant set of $`T` other than
-$`\{0\}`. If $`x \in F \setminus \{0\}`, then $`F` contains the orbit of $`x` and hence its closure,
-which is $`\ell^2`. The same argument applies to $`T^*`.
+_Proof._ Let $`T` be as in Theorem A, and let $`F` be a closed non-empty invariant set of $`T` other
+than $`\{0\}`. If $`x\in F\setminus\{0\}`, then $`F` contains $`\mathcal O_T(x)` and hence its
+closure, which is $`\ell^2` by Theorem A. The same argument applies to $`T^*`. □
 
-In Lean: {name}`isUniversallyHypercyclic_of_forall`.
+:::table +header
+*
+  * Symbol
+  * Meaning
+*
+  * $`\mathcal O_T(x)`, $`\mathcal A(T)`
+  * orbit of $`x`, and norm-closed unital algebra generated by $`T`
+*
+  * $`\sigma(T)`, $`\sigma_{\mathrm{ap}}(T)`, $`\sigma_{\mathrm{ess}}(T)`, $`r(T)`
+  * spectrum, approximate point spectrum, Fredholm essential spectrum, and spectral radius
+*
+  * $`\lvert p\rvert_1`, $`\lVert p\rVert_{\mathbb D}`
+  * sum of the moduli of the coefficients of $`p`, and maximum of $`\lvert p\rvert` on
+    $`\overline{\mathbb D}`
+*
+  * $`(K,t,e)`, $`d`, $`\xi_i`, $`\kappa`, $`\kappa'`
+  * a block, its dimension, the coordinate functionals of its cyclic basis, and its two basis
+    constants
+*
+  * $`\phi_{r,i}`, $`h_{r,i}`
+  * orthonormal coordinates and chain basis of a grid
+*
+  * $`r_*`, $`c` ($`P` in Section {ref "sec:separation"}[3])
+  * number of rows and row length
+*
+  * $`J_r`, $`J_-,J_+`, $`J`
+  * copy-head isometries in a grid, a separation step, and a conversion step
+*
+  * $`\gamma_r`, $`\Gamma_r`, $`\rho`
+  * gap scale, recursion-head scale, and gap growth factor
+*
+  * $`\ell`, $`a_r`
+  * degree bound, and polynomial of a recursion head
+*
+  * $`S`, $`D`, $`\beta`, $`B`
+  * grid operator, comparison operator, boundary sum, and the bound
+    $`\max\{1+\tau,\max_{k<d}\lVert t^k\rVert\}`
+*
+  * $`\lambda`, $`P_0`, $`\varpi`
+  * separation factor in the targets $`-\lambda t` and $`+\lambda t`, minimal row length, and
+    splitting error
+*
+  * $`m`, $`w_r`, $`G_r`, $`\vartheta`, $`d'`
+  * number of conversion rows after the first, their weights, head scales, head-scale ratio, and
+    $`d+\ell`
+*
+  * $`F`, $`\Upsilon_r`, $`L`, $`b`, $`C_b`, $`K_1`
+  * truncated shift on $`\mathbb C^{d'}`, the map $`e'_i\mapsto h_{r,i}`, the operator
+    $`q(F)\Pi_d`, a number in $`(\lvert q(0)\rvert,\vartheta)`, a constant with $`\lVert
+    L^k\rVert\le C_bb^k`, and the bound for $`\lVert\Upsilon_r\rVert/G_r`
+*
+  * $`(K_n,T_n,e_n)`, $`d_n`
+  * tower block and its dimension at level $`n`
+*
+  * $`V_n`, $`W_n^\pm`, $`D_{n+1}`
+  * embedding into $`K_{n+1}`, maps back to $`K_n`, and comparison on $`K_{n+1}`
+*
+  * $`\tau_n`, $`\eta_j`, $`\tilde\eta_n`
+  * parameter in $`\rho_n^{d_n}=1+\tau_n`, perturbation tolerance at level $`j\ge1`, and tail
+    $`\sum_{j>n}\eta_j`
+*
+  * $`\mathcal T_n`, $`\theta_n`, $`\nu_{n+1}`
+  * polynomial tests, bound on their coefficient norms, and error in passing tests to the next
+    level
+*
+  * $`\mu_{n+1}`, $`\bar\mu_n`
+  * reach bound at $`n\equiv0\pmod3`, and minimum of $`1` and the earlier recorded bounds
+*
+  * $`W_\omega`, $`\mathcal C_n`
+  * pull-back $`K_N\to K_{n_1}` along a sequence of signs $`\omega`, and the averaging map
+    $`(A_+,A_-)\mapsto\frac12\sum_\pm(W_n^\pm)^*A_\pm W_n^\pm`
+*
+  * $`q_n`, $`c_n`, $`E_n`
+  * target, row length, and error $`T^{c_n}-q_n(T)` at conversion level $`n`
+*
+  * $`\iota_n`, $`P_n`
+  * embedding into $`H=\ell^2` and projection onto $`\iota_nK_n`
+:::
 
-{docstring isUniversallyHypercyclic_of_forall}
+*Table 1.* Main symbols of the construction.
 
-# The construction
+# The construction, using two finite-dimensional steps
 
-The operator is a limit of nilpotent matrices $`T_n` on finite-dimensional Hilbert spaces $`K_n`,
-with isometric embeddings $`V_n : K_n \to K_{n+1}`. Each $`T_n` has a single Jordan block, and
-$`T_{n+1}` almost agrees with $`T_n` on the embedded copy of $`K_n`. Each cycle of the construction
-consists of two separation steps and one conversion step. A separation step places two copies of
-$`K_n` in a long Jordan chain so that a high power of $`T_{n+1}` acts approximately as
-$`-\lambda T_n` on the first copy and as $`+\lambda T_n` on the second; this is the coupled-block
-mechanism of {citet Cla26}[], and it gives a lower bound for matrix coefficients of polynomial tests
-which survives the passage to the limit. A conversion step arranges a long Jordan chain in rows of
-length $`c`, so that $`S^c` moves down one row and acts on the copy of $`K_n` as a prescribed
-polynomial $`q(T_n)`, with $`\|S^c\|` close to $`\max\{1, \|q(T_n)\|\}`.
+The constructed operator is a limit of nilpotent matrices $`T_n` acting on finite-dimensional
+Hilbert spaces $`K_n`, with isometric embeddings $`V_n: K_n \hookrightarrow K_{n+1}`. Each $`T_n`
+has a single Jordan block, and $`T_{n+1}` almost agrees with $`T_n` on the embedded copy of $`K_n`.
+We identify the spaces $`K_n` with nested subspaces of $`H=\ell^2` by isometries $`\iota_n`
+satisfying $`\iota_{n+1}V_n=\iota_n`, with $`\bigcup_n\iota_n K_n` dense in $`H`.
 
-# Status of the formalization
+Each cycle consists of two separation steps and one conversion step. The first separation gives a
+positive lower bound on a matrix coefficient of a polynomial test. Once this bound is known, the
+second separation makes the test coefficients small enough that the next conversion costs only a
+fraction of each recorded lower bound. It also increases the dimension beyond the degree of the next
+polynomial target.
 
-Every statement and definition of the paper is attached to a declaration of the Lean development,
-which compiles without `sorry`; Theorem A and Corollary B use only the axioms `propext`,
-`Classical.choice` and `Quot.sound`.
+_Separation._ To prove that $`x\ne0` is cyclic, one has to show that no vector $`y\neq 0` is
+orthogonal to $`p(T)x` for every polynomial $`p`. A separation step places two copies of $`K_n` in
+different places in a long Jordan chain, in such a way that a high power of $`T_{n+1}` acts
+approximately as $`-\lambda T_n` on the first copy and as $`+\lambda T_n` on the second. Polynomials
+in $`T_{n+1}` can then act differently on the two copies. The old space is diagonally embedded in
+the two copies, and an average over the two projections back onto it controls $`x` and $`y` at the
+same time. This is the mechanism behind the _coupled-block construction_ found in the counterexample
+to the invariant subspace problem {citep Cla26 Bad26a}[]; it yields a lower bound for a matrix
+coefficient $`\operatorname{Re}\langle p(T)x,y\rangle` which survives the passage to the limit
+(Proposition {bpref "prop:universal-cyclicity"}[5.5]). The grid of a separation step is shown in
+Figure 1.
 
-# Conventions
+_Conversion._ Arrange a long Jordan chain in rows of length $`c`. One application of the new matrix
+$`S` moves one place along the chain, and $`S^c` moves down one whole row. The first row begins with
+a copy of $`K_n`, the _head_ of the row. The remaining chain vectors form the _gap_ and are
+orthogonal to the copy of $`K_n`. The first few gap vectors have very small norm, and their norms
+grow geometrically along the row. The head of the second row is chosen so that $`S^c` acts on the
+copy of $`K_n` as a prescribed polynomial $`q(T_n)`, up to a small error. For instance, if $`K_n`
+has an orthonormal basis $`u_0,u_1` with $`T_nu_0=u_1`, $`T_nu_1=0`, and $`q(z)=a+bz`, one arranges
+$$`S^cu_0=au_0+bu_1+\Gamma f_0,\qquad S^cu_1=au_1+bg+\Gamma f_1,`
+where $`f_0,f_1` are orthonormal vectors in the second row, $`\Gamma` is small, and $`g`, the next
+vector of the chain after $`u_1`, is a vector of small norm in the gap of the first row. The vectors
+$`g`, $`f_0` and $`f_1` are orthogonal to $`K_n`, so the compression of $`S^c` to $`K_n` (see
+Subsection {ref "subsec:conventions"}[1.c]) is exactly $`q(T_n)`. The further rows control $`\lVert
+S^c\rVert` on the whole new space. To see why this is needed, let $`A` be the target operator on
+$`H`. If $`P_n` is the orthogonal projection of $`H` onto $`\iota_nK_n` and $`\sup_j\lVert
+T^{c_j}\rVert\le C`, then for every fixed $`n`
+$$`\lVert(T^{c_j}-A)x\rVert\le(C+\lVert A\rVert)\,\lVert x-P_nx\rVert+\lVert(T^{c_j}-A)P_nx\rVert.`
+Letting first $`j\to\infty` and then $`n\to\infty`, this extends the convergence $`T^{c_j}\to A`
+from $`\bigcup_n\iota_nK_n` to every vector of $`H`. The same estimate applies to the adjoints.
 
-Strong-$`*` convergence $`A_j \to A` means that $`A_jx \to Ax` and $`A_j^*x \to A^*x` for every
-$`x`. We write $`\mathbb D = \{z \in \mathbb C : |z| < 1\}`. Besides the spectrum $`\sigma(T)` and
-the spectral radius $`r(T)`, we use the following two spectra.
+In the recursion which defines the further rows, we multiply the coefficients of $`q` by weights
+which decrease linearly from $`1` in the first row to $`0` in the last (Proposition
+{bpref "prop:conversion"}[4.1] and Figure 2). The target can then be any polynomial $`q`, and the
+adjoint $`(S^*)^c` is controlled as well. By Proposition {bpref "prop:sharp"}[4.2], $`\lVert
+S^c\rVert` can be made arbitrarily close to $`\max\{1,\lVert q(T_n)\rVert\}`, the lower bound
+imposed by the gaps and the compression.
 
-{blueprint_decl Subset.apSpectrum}
+Once every $`q(T)` is a strong limit of powers of $`T`, the orbit closure of $`x` contains all
+vectors $`q(T)x`. These are dense whenever $`x` is cyclic. The adjoint estimates give the
+corresponding inclusion for $`T^*` along the same powers. The sharp finite-block bound of
+Proposition {bpref "prop:sharp"}[4.2] will also give the limiting norm in Theorem A.
+
+# Organisation and conventions
+%%%
+tag := "subsec:conventions"
+%%%
+
+Section {ref "sec:rows"}[2] sets up the row grids and proves the identities on which all later
+estimates rest. Sections {ref "sec:separation"}[3] and {ref "sec:conversion"}[4] contain the
+separation and the conversion step. Section {ref "sec:tower"}[5] builds the tower, determines the
+spectrum of its limit operator and proves Theorem A. Table 1 lists the main symbols of the
+construction. The order in which the parameters of one cycle of the construction are chosen, and
+what each of them depends on, is summarised in Table 3 of Subsection {ref "sec:schedule"}[5.b].
+
+_Conventions._ Inner products are linear in the first variable. $`\mathcal B(H)` is the algebra of
+bounded operators on $`H`. Strong convergence $`A_j\to A` means $`A_jx\to Ax` for every $`x`.
+Strong-$`*` convergence means that both $`A_j\to A` and $`A_j^*\to A^*` strongly. We use the
+conventions $`\deg 0=-\infty` and $`0^0=1`. We write $`\mathbb D=\{z\in\mathbb C:\lvert z\rvert<1\}`
+and $`\mathbb T=\partial\mathbb D`.
 
 {blueprint_decl Subset.essSpectrum}
 
-For polynomials we use two norms.
-
-:::definition "IspMinimal.l1" (lean := "IspMinimal.l1")
-For a polynomial $`p(z) = \sum_j p_jz^j`, $`|p|_1 = \sum_j |p_j|`. Thus
-$`|pq|_1 \le |p|_1|q|_1`.
-:::
-
 {blueprint_decl Subset.dnorm}
-
-Thus $`\|p\|_{\mathbb D} \le |p|_1`.
 
 {blueprint_decl Subset.compression}
 

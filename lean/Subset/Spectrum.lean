@@ -36,8 +36,9 @@ def IsFredholm (A : H →L[ℂ] H) : Prop :=
   IsClosed (Set.range A) ∧ FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H)) ∧
     FiniteDimensional ℂ (H ⧸ LinearMap.range (A : H →ₗ[ℂ] H))
 
-/-- The Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)` is the set of
-$`\lambda \in \mathbb C` for which $`T - \lambda I` is not Fredholm. -/
+/-- Besides the spectrum $`\sigma(T)` and the spectral radius $`r(T)`, we use the approximate point
+spectrum $`\sigma_{\mathrm{ap}}(T)` and the Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)`,
+the set of $`\lambda\in\mathbb C` for which $`T-\lambda I` is not Fredholm. -/
 @[blueprint "def:ess-spectrum"]
 def essSpectrum (A : H →L[ℂ] H) : Set ℂ := {z | ¬ IsFredholm (A - z • (1 : H →L[ℂ] H))}
 

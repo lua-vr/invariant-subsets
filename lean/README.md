@@ -40,7 +40,7 @@ There are two blueprints, with a common home page (`Blueprint/Home.lean`):
     lake exe blueprint convex         # renders only the Convex blueprint, then reassembles _out/site/
     ./blueprint.sh                    # serves _out/site/ on localhost:8000, rebuilding on changes
 
-The statements and their informal descriptions are the `@[blueprint]` docstrings in `Convex/`, respectively in `Subset/`; the chapters in `Blueprint/Convex/Chapters/` and `Blueprint/Subset/Chapters/` connect them with prose. The dependency graph and summary of each blueprint are captured in its `Index.lean` (`renderModel`), from the `@[blueprint]` nodes that file imports.
+The text is that of the papers, verbatim: the statements are the `@[blueprint]` docstrings in `Convex/`, respectively in `Subset/`, and the rest, with the proofs, is in the chapters in `Blueprint/Convex/Chapters/` and `Blueprint/Subset/Chapters/`. The figures in `Blueprint/figures/` are compiled from the TikZ code in `overleaf/subset.tex`. The dependency graph and summary of each blueprint are captured in its `Index.lean` (`renderModel`), from the `@[blueprint]` nodes that file imports.
 
 Pushes to the `blueprint` branch publish the site at <https://invariant-subsets.pages.dev/>, with the blueprints at `/convex/` and `/subset/` (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
 

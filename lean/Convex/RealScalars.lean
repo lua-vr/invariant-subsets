@@ -302,14 +302,16 @@ theorem realStr_nontrivial_invariant [Nontrivial H] (h : IsRealStr HR) (B : H �
 end RealStr
 
 universe u in
-/-- Restriction of scalars. Let $`X` be complex. A subset of $`X` is a closed convex set invariant
-under $`S` if and only if it is a closed convex subset of $`X_{\mathrm{rl}}` invariant under
-$`S_{\mathrm{rl}}`. Hence $`S \in \mathcal{C}_{\mathrm{triv}}(X)` if and only if
-$`S_{\mathrm{rl}} \in \mathcal{C}_{\mathrm{triv}}(X_{\mathrm{rl}})`, and then
-$`S_{\mathrm{rl}} \in \mathcal{L}_{\mathrm{triv}}(X_{\mathrm{rl}})` by Lemma 2.2(a). If
-$`X = H_\mathbb{R} \oplus iH_\mathbb{R}` is the complexification of a real Hilbert space and $`S`
-maps $`H_\mathbb{R}` into itself, then $`H_\mathbb{R}` is a non-trivial closed invariant convex set
-of $`S`. -/
+/-- *Restriction of scalars.* Let $`X` be complex. Since convexity refers to real convex combinations, a
+subset of $`X` is a closed convex set invariant under $`S` if and only if it is a closed convex
+subset of $`X_{\mathrm r}` invariant under $`S_{\mathrm r}`. Hence $`S\in\mathcal
+C_{\mathrm{triv}}(X)` if and only if $`S_{\mathrm r}\in\mathcal C_{\mathrm{triv}}(X_{\mathrm r})`,
+and then $`S_{\mathrm r}\in\mathcal L_{\mathrm{triv}}(X_{\mathrm r})` by Lemma 2.2(a). This is
+stronger than $`S\in\mathcal L_{\mathrm{triv}}(X)`: the invariant subspaces of $`S_{\mathrm r}` are
+the closed real-linear subspaces of $`X` invariant under $`S`, and they need not be complex
+subspaces. For instance, if $`X=H_{\mathbb R}\oplus iH_{\mathbb R}` is the complexification of a
+real Hilbert space and $`S` maps $`H_{\mathbb R}` into itself, then $`H_{\mathbb R}` is a
+non-trivial closed invariant convex set of $`S`. -/
 @[blueprint "rem:realification"]
 theorem realification :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]
@@ -329,11 +331,11 @@ section Negative
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpace ℝ H]
   [IsScalarTower ℝ ℂ H] [CompleteSpace H]
 
-/-- Let $`H` be a complex Hilbert space of dimension at least two, and let $`T \in \mathrm{SA}(H)`
-satisfy $`\operatorname{Lat}(T_{\mathrm{rl}}) = \{\{0\}, H\}`. Then $`T` is quasinilpotent,
-$`\operatorname{Lat}(T) = \{\{0\}, H\}`, and for every $`w \in \mathbb{R} \setminus \{0\}` the
-operator $`\lambda(I + wT)` has no non-trivial closed invariant convex set whenever
-$`|\lambda| \ge 1` and $`\lambda \notin [1, \infty)`, and has one whenever $`|\lambda| < 1`. -/
+/-- Let $`H` be a complex Hilbert space of dimension at least two, and let $`T\in\mathcal{SA}(H)`
+satisfy $`\operatorname{Lat}(T_{\mathrm r})=\{\{0\},H\}`. Then $`T` is quasinilpotent,
+$`\operatorname{Lat}(T)=\{\{0\},H\}`, and for every $`w\in\mathbb R\setminus\{0\}` the operator
+$`\lambda(I+wT)` has no non-trivial closed invariant convex set whenever $`|\lambda|\ge1` and
+$`\lambda\notin[1,\infty)`, and has one whenever $`|\lambda|<1`. -/
 @[blueprint "prop:negative"]
 theorem prop_negative (hdim : 2 ≤ Module.rank ℂ H) {T : H →L[ℂ] H} (hSA : SA T)
     (hL : Ltriv (T.restrictScalars ℝ)) :

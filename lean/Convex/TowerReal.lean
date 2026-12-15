@@ -171,20 +171,27 @@ theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ 
         ∀ s, Seps t R ε v s ∈ KR := by
   sorry
 
-/-- The step. Let $`(K, t)` be a block of size $`d`, let $`L = L(t)`, and let
-$`0 < \tau \le 1 - \|t\|`. There are an integer $`D \ge 2d + 1` and an operator $`R` on $`K^D`
-with the following property. For every $`\varepsilon > 0` with $`\varepsilon\|R\| \le \tau`, the
-pair $`(K^D, S_\varepsilon)`, where $`S_\varepsilon = t \otimes I_D + \varepsilon R`, is a block of
-size $`dD`, and there is a number $`\mu = \mu(\varepsilon) > 0` such that
-(a) Near: $`\|S_\varepsilon - t \otimes I_D\| \le \tau`, and $`\|S_\varepsilon\| \le 1`;
-(b) Reach: if $`v, w \in K^D` satisfy $`\|v\|, \|w\| \le 2` and $`\|V_- v\|, \|V_+ w\| \ge 1/2`,
-then $`\operatorname{Re}\langle Av, w\rangle \ge \mu` for some
-$`A \in \mathcal{I}_1(S_\varepsilon)`;
-(c) Split: for all $`A_-, A_+ \in \mathcal{I}_1(t)` there is $`G \in \mathcal{I}_1(S_\varepsilon)`
-with $`\|G - (A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+)\| \le c_{\mathrm{step}} L\tau`,
-where $`c_{\mathrm{step}} = 18` for the step of \[Exp\] and $`c_{\mathrm{step}} = 7` for the real
-companion step of \[Badea\]. In the real companion step, if $`(K, t)` is a real block, then so is
-$`(K^D, S_\varepsilon)`, with real subspace $`K_\mathbb{R}^D`. -/
+/-- *The step.* Let $`(K,t)` be a block of size $`d`, let $`L=L(t)`, and let $`0<\tau\le1-\lVert
+t\rVert`. There are an integer $`D\ge2d+1` and an operator $`R` on $`K^D` with the following
+property. For every $`\varepsilon>0` with $`\varepsilon\lVert R\rVert\le\tau`, the pair
+$`(K^D,S_\varepsilon)`, where
+$$`S_\varepsilon=t\otimes I_D+\varepsilon R ,`
+is a block of size $`dD`, and there is a number $`\mu=\mu(\varepsilon)>0` such that
+
+(a) _Near._ $`\lVert S_\varepsilon-t\otimes I_D\rVert\le\tau`, and $`\lVert
+S_\varepsilon\rVert\le1`;
+
+(b) _Reach._ if $`v,w\in K^D` satisfy $`\lVert v\rVert,\lVert w\rVert\le2` and $`\lVert
+V_-v\rVert,\lVert V_+w\rVert\ge\frac12`, then $`\operatorname{Re}\langle Av,w\rangle\ge\mu` for some
+$`A\in\mathcal I_1(S_\varepsilon)`;
+
+(c) _Split._ for all $`A_-,A_+\in\mathcal I_1(t)` there is $`G\in\mathcal I_1(S_\varepsilon)` with
+$`\lVert G-(A_-\oplus0\oplus\cdots\oplus0\oplus A_+)\rVert\le c_{\mathrm{step}}L\tau`,
+
+where $`c_{\mathrm{step}}=18` for the step of \[Bad26a\] (see \[Bad26a, Proposition 5.1(c) and
+Remark 5.11\]) and $`c_{\mathrm{step}}=7` for the real companion step of \[Bad26b\]. In the real
+companion step, if $`(K,t)` is a real block, then so is $`(K^D,S_\varepsilon)`, with real subspace
+$`K_{\mathbb R}^D`. -/
 @[blueprint "prop:step"]
 theorem step {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
@@ -500,11 +507,11 @@ theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
   · left; rw [hc, h, Submodule.comap_bot, LinearMap.ker_eq_bot.2 hinj]
   · right; rw [hc, h, Submodule.comap_top]
 
-/-- Let $`T` be the limit operator of a tower satisfying (T6). Then $`T \in \mathrm{SA}(H)`, with
-$`N_n = \widehat t_n`, $`M = 1` and $`\ell_n = n\,d_n^2` $`(n \ge 1)`. Hence $`T` is
-quasinilpotent, and $`\operatorname{Lat}(T) = \{\{0\}, H\}`. If the tower is real, then
-$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R})`, with $`N_n = \widehat t_n|_{H_\mathbb{R}}`, and
-$`T_\mathbb{R} \in \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`. -/
+/-- Let $`T` be the limit operator of a tower satisfying (T6). Then $`T\in\mathcal{SA}(H)`, with
+$`N_n=\widehat t_n`, $`M=1` and $`\ell_n=n\,d_n^{\,2}` $`(n\ge1)`. Hence $`T` is quasinilpotent, and
+$`\operatorname{Lat}(T)=\{\{0\},H\}`. If the tower is real, then $`T_{\mathbb
+R}\in\mathcal{SA}(H_{\mathbb R})`, with $`N_n=\widehat t_n|_{H_{\mathbb R}}`, and $`T_{\mathbb
+R}\in\mathcal Q_{\mathrm{triv}}(H_{\mathbb R})`. -/
 @[blueprint "prop:tower-SA"]
 theorem tower_SA (h6 : P.T6) :
     IsSAData (P.limitOp J hJ) (fun j => P.hat J hJ (j + 1) (P.t (j + 1))) (fun j => P.d (j + 1))

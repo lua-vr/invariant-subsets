@@ -186,10 +186,10 @@ lemma summable_norm_pow_apply (T : X →L[ℂ] X) (μ : ℂ) (hσ : spectrum ℂ
   filter_upwards [hev] with n hn
   rwa [norm_norm]
 
-/-- Closed additive invariant sets. Let $`Q` be a quasinilpotent operator on a complex Banach space
-$`X` with $`\dim X \ge 2` and $`\operatorname{Lat}(Q) = \{\{0\}, X\}`, let
-$`\lambda \in \mathbb{C} \setminus \mathbb{R}`, and put $`S = \lambda I + Q`. If $`F` is a closed
-set with $`S(F) \subset F` and $`F + F \subset F`, then $`F` is $`\emptyset`, $`\{0\}` or $`X`. -/
+/-- *Closed additive invariant sets.* Let $`Q` be a quasinilpotent operator on a complex Banach space
+$`X` with $`\dim X\ge2` and $`\operatorname{Lat}(Q)=\{\{0\},X\}`, let $`\lambda\in\mathbb
+C\setminus\mathbb R`, and put $`S=\lambda I+Q`. If $`F` is a closed set with $`S(F)\subset F` and
+$`F+F\subset F`, then $`F` is $`\emptyset`, $`\{0\}` or $`X`. -/
 @[blueprint "thm:additive"]
 theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q)
     (hL : Ltriv Q) (lam : ℂ) (hlam : lam.im ≠ 0) (F : Set X) (hcl : IsClosed F)

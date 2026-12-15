@@ -54,3 +54,15 @@ def read1988 : Citable := .article
   , number := .empty
   , pages := some (1, 40)
   }
+
+@[bib "Rei26"]
+def reis2026 : Citable := .article
+  { title := inlines!"A bounded operator on ℓ² with no non-trivial closed invariant subset"
+  , authors := #[inlines!"L. Viana Reis"]
+  , journal := inlines!"Palomar Registry, record PALOMAR-2026-12-05-000022"
+  , year := 2026
+  , month := none
+  , volume := .empty
+  , number := .empty
+  , url := some "https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000022&version=1"
+  }

@@ -14,28 +14,36 @@ namespace Subset
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 
-/-- A vector $`x \in H` is _hypercyclic_ for $`T` if its orbit
-$`\mathcal O_T(x) = \{T^n x : n = 0, 1, 2, \ldots\}` is dense in $`H`. -/
+/-- A vector $`x\in H` is _hypercyclic_ for $`T` if its orbit
+$$`\mathcal O_T(x)=\{T^nx:n=0,1,2,\ldots\}`
+is dense in $`H`, and it is _cyclic_ for $`T` if the linear span of $`\mathcal O_T(x)` is dense in
+$`H`. The operator $`T` is _hypercyclic_ (respectively _cyclic_) if it has a hypercyclic
+(respectively cyclic) vector. -/
 @[blueprint "def:hypercyclic"]
 def IsHypercyclicVector (T : H →L[ℂ] H) (x : H) : Prop :=
   Dense (Set.range fun n : ℕ => (T ^ n) x)
 
-/-- A vector $`x \in H` is _cyclic_ for $`T` if the linear span of $`\mathcal O_T(x)` is dense in
+/-- A vector $`x\in H` is _hypercyclic_ for $`T` if its orbit
+$$`\mathcal O_T(x)=\{T^nx:n=0,1,2,\ldots\}`
+is dense in $`H`, and it is _cyclic_ for $`T` if the linear span of $`\mathcal O_T(x)` is dense in
 $`H`. -/
-@[blueprint "def:cyclic"]
+@[blueprint "def:hypercyclic"]
 def IsCyclicVector (T : H →L[ℂ] H) (x : H) : Prop :=
   Dense (Submodule.span ℂ (Set.range fun n : ℕ => (T ^ n) x) : Set H)
 
-/-- The operator $`T` is _hypercyclic_ if it has a hypercyclic vector. -/
-@[blueprint "def:hypercyclic-operator"]
+/-- The operator $`T` is _hypercyclic_ (respectively _cyclic_) if it has a hypercyclic (respectively
+cyclic) vector. -/
+@[blueprint "def:hypercyclic"]
 def IsHypercyclic (T : H →L[ℂ] H) : Prop := ∃ x, IsHypercyclicVector T x
 
-/-- The operator $`T` is _cyclic_ if it has a cyclic vector. -/
-@[blueprint "def:cyclic-operator"]
+/-- The operator $`T` is _hypercyclic_ (respectively _cyclic_) if it has a hypercyclic (respectively
+cyclic) vector. -/
+@[blueprint "def:hypercyclic"]
 def IsCyclic (T : H →L[ℂ] H) : Prop := ∃ x, IsCyclicVector T x
 
-/-- The operator $`T` is _universally hypercyclic_ if its only non-empty closed invariant sets are
-$`\{0\}` and $`H`; here a set $`F` is invariant if $`T(F) \subseteq F`. -/
+/-- Hence every non-zero vector is cyclic exactly when the only closed invariant subspaces are $`\{0\}`
+and $`H`, and every non-zero vector is hypercyclic exactly when the only non-empty closed invariant
+sets are $`\{0\}` and $`H`. We call an operator with the second property _universally hypercyclic_. -/
 @[blueprint "def:universally-hypercyclic"]
 def IsUniversallyHypercyclic (T : H →L[ℂ] H) : Prop :=
   ∀ F : Set H, IsClosed F → F.Nonempty → Set.MapsTo T F F → F = {0} ∨ F = Set.univ

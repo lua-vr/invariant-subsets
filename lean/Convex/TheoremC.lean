@@ -133,18 +133,19 @@ theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
     rintro ⟨h1, h2⟩
     exact ((P.thmC_a J hJ h6).2.2 lam h1 h2 w (by exact_mod_cast hw)).1
 
-/-- Towers with super-decay. Let $`T` be the limit operator, on the limit space $`H`, of a tower
+/-- *Towers with super-decay.* Let $`T` be the limit operator, on the limit space $`H`, of a tower
 satisfying (T6).
-(a) $`T \in \mathrm{SA}(H)` and $`\operatorname{Lat}(T) = \{\{0\}, H\}`. Consequently, for every
-$`\lambda \in \mathbb{C} \setminus \mathbb{R}` with $`|\lambda| \ge 1` and every
-$`w \in \mathbb{C} \setminus \{0\}`, neither $`\lambda(I + wT)` nor its adjoint has a non-trivial
-closed invariant convex set.
-(b) If the tower is real, then
-$`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R}) \cap \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, and
-$`-\rho(I + wT_\mathbb{R})` has no non-trivial closed invariant convex set for $`\rho \ge 1` and
-$`w \in \mathbb{R} \setminus \{0\}`. Moreover, for $`w \in \mathbb{R} \setminus \{0\}` and
-$`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
-convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. -/
+
+(a) $`T\in\mathcal{SA}(H)` and $`\operatorname{Lat}(T)=\{\{0\},H\}`. Consequently, for every
+$`\lambda\in\mathbb C\setminus\mathbb R` with $`|\lambda|\ge1` and every $`w\in\mathbb
+C\setminus\{0\}`, neither $`\lambda(I+wT)` nor its adjoint has a non-trivial closed invariant convex
+set.
+
+(b) If the tower is real, then $`T_{\mathbb R}\in\mathcal{SA}(H_{\mathbb R})\cap\mathcal
+Q_{\mathrm{triv}}(H_{\mathbb R})`, and $`-\rho(I+wT_{\mathbb R})` has no non-trivial closed
+invariant convex set for $`\rho\ge1` and $`w\in\mathbb R\setminus\{0\}`. Moreover, for $`w\in\mathbb
+R\setminus\{0\}` and $`\lambda\in\mathbb C`, the operator $`\lambda(I+wT)` has no non-trivial closed
+invariant convex set if and only if $`\lambda\notin\mathbb R` and $`|\lambda|\ge1`. -/
 @[blueprint "thm:C"]
 theorem theoremC (h6 : P.T6) :
     (SA (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧

@@ -16,6 +16,17 @@ def bermudezBonillaFeldman2016 : Citable := .article
   , pages := some (1166, 1181)
   }
 
+@[bib "BE95"]
+def borweinErdelyi1995 : Citable := .article
+  { title := inlines!"Polynomials and Polynomial Inequalities"
+  , authors := #[inlines!"P. Borwein", inlines!"T. Erdélyi"]
+  , journal := inlines!"Graduate Texts in Mathematics 161, Springer, New York"
+  , year := 1995
+  , month := none
+  , volume := .empty
+  , number := .empty
+  }
+
 @[bib "CS04"]
 def chanSanders2004 : Citable := .article
   { title := inlines!"A weakly hypercyclic operator that is not norm hypercyclic"
@@ -70,19 +81,6 @@ def feldmanMcGuire2017 : Citable := .article
   , pages := some (465, 492)
   }
 
-@[bib "ISP26"]
-def isp2026 : Citable := .article
-  { title := inlines!"A counterexample to the invariant subspace problem on ℓ², with a Lean \
-      formalization"
-  , authors := #[inlines!"Claude (Anthropic)"]
-  , journal := inlines!"GitHub repository anthropics/formal-math, directory isp-hilbert-spaces"
-  , year := 2026
-  , month := none
-  , volume := .empty
-  , number := .empty
-  , url := some "https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces"
-  }
-
 @[bib "Kit82"]
 def kitai1982 : Citable := .thesis
   { title := inlines!"Invariant closed sets for linear operators"
@@ -104,16 +102,15 @@ def muller2005 : Citable := .article
   , pages := some (2997, 3004)
   }
 
-@[bib "Rei26"]
-def reis2026 : Citable := .article
-  { title := inlines!"A bounded operator on ℓ² with no non-trivial closed invariant subset"
-  , authors := #[inlines!"L. Viana Reis"]
-  , journal := inlines!"Palomar Registry, record PALOMAR-2026-12-05-000022"
-  , year := 2026
+@[bib "Rem91"]
+def remmert1991 : Citable := .article
+  { title := inlines!"Theory of Complex Functions"
+  , authors := #[inlines!"R. Remmert"]
+  , journal := inlines!"Graduate Texts in Mathematics 122, Springer, New York"
+  , year := 1991
   , month := none
   , volume := .empty
   , number := .empty
-  , url := some "https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000022&version=1"
   }
 
 @[bib "Rez13"]

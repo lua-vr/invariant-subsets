@@ -59,19 +59,15 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 
 local notation "d" => Module.finrank ℂ K
 
-/-- Fix a block $`(K, t, e)` of dimension $`d`, integers $`r_* \ge 1` (the number of rows),
-$`\ell \ge 1` and $`c \ge d + \ell + 1` (the length of the rows), and a number $`\rho > 1`. Let $`E`
-be a Hilbert space with orthonormal basis $`\phi_{r,i}` ($`0 \le r < r_*`, $`0 \le i < c`), the
-_coordinates of row_ $`r`. Each row $`r` is divided into a _head_, consisting of its first $`n_r`
-coordinates, where $`1 \le n_r \le d`, and a _gap_, consisting of the others. Each row has a
-_gap scale_ $`\gamma_r > 0`. Each head is of one of two kinds. A _copy head_ has length $`n_r = d`
-and comes with an isometry $`J_r` of $`K` onto the span of the head coordinates and a scale
-$`s_r > 0`; row $`0` always has a copy head. A _recursion head_ belongs to a row $`r \ge 1` and
-comes with a polynomial $`a_r` of degree at most $`\ell` and a _head scale_ $`\Gamma_r > 0`.
-
-In Lean, $`E = \mathbb C^{r_* \times c}`, the isometry $`J_r` is given by an orthonormal basis of
-$`K` which it maps to the head coordinates, and the conditions on the parameters are collected in
-the predicate _Valid_ below. -/
+/-- Fix a block $`(K,t,e)` of dimension $`d`, integers $`r_*\ge1` (the number of rows), $`\ell\ge1` and
+$`c\ge d+\ell+1` (the length of the rows), and a number $`\rho>1`. Let $`E` be a Hilbert space with
+orthonormal basis
+$$`\phi_{r,i}\qquad(0\le r<r_*,\ 0\le i<c).`
+We call $`\phi_{r,0},\ldots,\phi_{r,c-1}` the _coordinates of row_ $`r`. Each row $`r` is divided
+into a _head_, consisting of its first $`n_r` coordinates, where $`1\le n_r\le d`, and a _gap_,
+consisting of the others. Each gap is non-empty since $`c>d\ge n_r`. Each row has a _gap scale_
+$`\gamma_r>0`; we put
+$$`g_{r,i}=\gamma_r\rho^i\phi_{r,i}\qquad(0\le i<c).` -/
 @[blueprint "def:grid"]
 structure Grid (t : K →L[ℂ] K) (e : K) where
   /-- the number $`r_*` of rows -/
@@ -401,13 +397,22 @@ def rowv (prev : ℕ → G.E) (r i : ℕ) : G.E :=
     | .recur n a Γ =>
         if i < n then psum G.l a (fun k => prev (i + k)) + (Γ : ℂ) • G.φ r i else G.g r i
 
-/-- In a grid, put $`g_{r,i} = \gamma_r\rho^i\phi_{r,i}` ($`0 \le i < c`). The vectors $`h_{r,i}`
-are defined row by row: in the gaps, $`h_{r,i} = g_{r,i}` for $`n_r \le i < c`; on a copy head,
-$`h_{r,i} = s_rJ_rt^ie` ($`0 \le i < d`); on a recursion head,
-$`h_{r,i} = \sum_{j=0}^{\ell}a_{r,j}\,h_{r-1,i+j} + \Gamma_r\phi_{r,i}` ($`0 \le i < n_r`). They
-form a basis of $`E`, the _chain basis_. We put $`h_{r_*,i} = 0`.
+/-- We now define vectors $`h_{r,i}`, row by row. In the gaps, $`h_{r,i}=g_{r,i}` for $`n_r\le i<c`.
+Each head is of one of two kinds.
 
-In Lean, $`h_{r,i} = 0` for all $`r \ge r_*`. -/
+* A _copy head_ has length $`n_r=d`. It comes with an isometry $`J_r` of $`K` onto the span of the
+  head coordinates and a scale $`s_r>0`, and
+  $$`h_{r,i}=s_rJ_rt^ie\qquad(0\le i<d).`
+  Row $`0` always has a copy head.
+
+* A _recursion head_ belongs to a row $`r\ge1`. It comes with a polynomial
+  $`a_r(z)=\sum_{j=0}^{\ell}a_{r,j}z^j` of degree at most $`\ell` and a _head scale_ $`\Gamma_r>0`,
+  and
+  $$`h_{r,i}=\sum_{j=0}^{\ell}a_{r,j}\,h_{r-1,i+j}+\Gamma_r\phi_{r,i} \qquad(0\le i<n_r). \tag{2.1}`
+
+The indices in (2.1) satisfy $`i+j\le d-1+\ell<c`, so the right-hand side involves only vectors of
+row $`r-1`, which are already defined. The vectors $`h_{r,i}` form a basis of $`E`, the _chain
+basis_. -/
 @[blueprint "def:chain-basis"]
 def h : ℕ → ℕ → G.E
   | 0 => G.rowv (fun _ => 0) 0
@@ -523,13 +528,11 @@ def tabS (p : Fin G.rstar × Fin G.c) : G.E :=
       else if (p.2 : ℕ) + 1 = n then (Γ : ℂ)⁻¹ • G.recEnd p.1 n a
       else G.gapS p.1 p.2
 
-/-- The operator $`S` on the space $`E` of a grid advances the chain basis in lexicographic
-order: $`Sh_{r,i} = h_{r,i+1}` for $`i < c - 1` and $`Sh_{r,c-1} = h_{r+1,0}`. Thus $`S` is
-nilpotent with a single Jordan block of size $`r_*c`, $`h_{0,0}` is a cyclic vector, and
-$`S^ch_{r,i} = h_{r+1,i}`.
-
-In Lean, $`S` is defined by its values on the coordinates, as given by Lemma 2.1(a); the
-relations above are then proved. -/
+/-- Let $`S` be the operator on $`E` which advances the chain basis in lexicographic order:
+$$`Sh_{r,i}=h_{r,i+1}\quad(i<c-1),\qquad Sh_{r,c-1}=h_{r+1,0}.`
+Thus $`S` is nilpotent with a single Jordan block of size $`r_*c`, $`h_{0,0}` is a cyclic vector,
+and
+$$`S^ch_{r,i}=h_{r+1,i}\qquad(0\le r<r_*,\ 0\le i<c). \tag{2.2}` -/
 @[blueprint "def:grid-operator"]
 def S : G.E →L[ℂ] G.E := tab (G.tabS)
 
@@ -539,8 +542,8 @@ def tabD (p : Fin G.rstar × Fin G.c) : G.E :=
   | .copy _ => if h : (p.2 : ℕ) < d then G.J p.1 (t (G.u p.1 ⟨p.2, h⟩)) else G.gapD p.1 p.2
   | .recur _ _ _ => G.tabDf p
 
-/-- The _comparison operator_ $`D` of a grid leaves invariant the span of each head and of each
-gap, and acts there as $`J_rtJ_r^*` on a copy head, as the truncated shift of weight $`1` on a
+/-- Let $`D` be the operator on $`E` which leaves invariant the span of each head and of each gap, and
+acts there as follows: as $`J_rtJ_r^*` on a copy head, as the truncated shift of weight $`1` on a
 recursion head, and as the truncated shift of weight $`\rho` on a gap (with respect to the
 coordinates $`\phi_{r,i}`). -/
 @[blueprint "def:comparison"]
@@ -916,16 +919,20 @@ theorem coordinates_b (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
   ⟨fun _ hi hi' => G.Sc_φ_gap hG hr hi hi', fun _ hk _ hi => G.Sc_J_pow hG hr hk hi,
     fun _ _ _ hk _ hi => G.Sc_φ_recur hG hr hk hi⟩
 
-/-- Let $`r < r_*` be a row of a grid.
-(a) One step. In the gap of row $`r`, $`S\phi_{r,i} = \rho\,\phi_{r,i+1}` ($`n_r \le i < c - 1`)
-and $`S\phi_{r,c-1} = h_{r+1,0}/(\gamma_r\rho^{c-1})`. On a copy head,
-$`SJ_rv = J_rtv + \frac{\xi_{d-1}(v)}{s_r}\,g_{r,d}` ($`v \in K`). On a recursion head,
-$`S\phi_{r,i} = \phi_{r,i+1}` for $`0 \le i < n_r - 1`, and
-$`S\phi_{r,n_r-1} = \frac1{\Gamma_r}\bigl(g_{r,n_r} - \sum_{j=0}^{\ell}a_{r,j}\,h_{r-1,n_r+j}\bigr)`.
-(b) One row. In the gap of row $`r`, $`S^c\phi_{r,i} = (\gamma_r\rho^i)^{-1}h_{r+1,i}`. On a copy
-head, $`S^cJ_rt^ie = s_r^{-1}h_{r+1,i}`. On a recursion head,
-$`S^c\phi_{r,i} = \frac1{\Gamma_r}\bigl(h_{r+1,i} - \sum_{j=0}^{\ell}a_{r,j}\,h_{r,i+j}\bigr)`
-($`0 \le i < n_r`). -/
+/-- *The action on the coordinates.* (a) One step. In the gap of row $`r`,
+$$`S\phi_{r,i}=\rho\,\phi_{r,i+1}\quad(n_r\le i<c-1),\qquad
+S\phi_{r,c-1}=\frac{h_{r+1,0}}{\gamma_r\rho^{c-1}} . \tag{2.3}`
+On a copy head,
+$$`SJ_rv=J_rtv+\frac{\xi_{d-1}(v)}{s_r}\,g_{r,d}\qquad(v\in K). \tag{2.4}`
+On a recursion head, $`S\phi_{r,i}=\phi_{r,i+1}` for $`0\le i<n_r-1` (an empty range if $`n_r=1`),
+and
+$$`S\phi_{r,n_r-1}=\frac1{\Gamma_r}\Bigl(g_{r,n_r} -\sum_{j=0}^{\ell}a_{r,j}\,h_{r-1,n_r+j}\Bigr).
+\tag{2.5}`
+
+(b) One row. In the gap of row $`r`, $`S^c\phi_{r,i}=(\gamma_r\rho^i)^{-1}h_{r+1,i}`. On a copy
+head, $`S^cJ_rt^ie=s_r^{-1}h_{r+1,i}`. On a recursion head,
+$$`S^c\phi_{r,i}=\frac1{\Gamma_r}\Bigl(h_{r+1,i} -\sum_{j=0}^{\ell}a_{r,j}\,h_{r,i+j}\Bigr)\qquad(0\le
+i<n_r). \tag{2.6}` -/
 @[blueprint "lem:coordinates"]
 theorem coordinates (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
     ((∀ i, G.n r ≤ i → i < G.c - 1 → G.S (G.φ r i) = (G.ρ : ℂ) • G.φ r (i + 1)) ∧

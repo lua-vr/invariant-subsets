@@ -38,6 +38,7 @@ def renderConfig : IO RenderConfig := do
   let jsDelivr ← IO.ofExcept <| Host.ofString "cdn.jsdelivr.net"
   return {
     extraHead := styleHead
+    extraFiles := [("Blueprint/figures", "figures")]
     contentSecurityPolicy :=
       { allowWebAssemblyCompilation := true
         extraScriptSources := #[{ scheme := some .https, host := jsDelivr }]

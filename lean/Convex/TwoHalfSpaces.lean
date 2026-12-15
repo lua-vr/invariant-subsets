@@ -68,12 +68,9 @@ section Transfer
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpace ℝ H]
   [IsScalarTower ℝ ℂ H] {HR : Submodule ℝ H}
 
-/-- Two half-spaces. Let $`H`, $`H_\mathbb{R}` and $`E` be as in Proposition 6.2. Then $`E` meets
-every non-empty intersection $`W_1 \cap W_2` of two open real half-spaces
-$`W_k = \{v \in H : \operatorname{Re}\langle v, y_k\rangle > c_k\}`, where $`y_k \ne 0` and
-$`c_k \in \mathbb{R}`.
-
-The hypotheses $`y_k \ne 0` and $`\dim H_\mathbb{R} \ge 2` are not needed. -/
+/-- *Two half-spaces.* Let $`H`, $`H_{\mathbb R}` and $`E` be as in Proposition 6.2. Then $`E` meets
+every non-empty intersection $`W_1\cap W_2` of two open real half-spaces $`W_k=\{v\in
+H:\operatorname{Re}\langle v,y_k\rangle>c_k\}`, where $`y_k\ne0` and $`c_k\in\mathbb R`. -/
 @[blueprint "prop:R2"]
 theorem realCone_meets_two (h : IsRealStr HR) (y₁ y₂ : H) (c₁ c₂ : ℝ)
     (hne : (halfSpace y₁ c₁ ∩ halfSpace y₂ c₂).Nonempty) :
@@ -300,17 +297,15 @@ theorem not_hasR_two_of_inv [Nontrivial H] {S : H →L[ℂ] H} (hS : IsUnit S)
     Complex.neg_re] at h0 h1
   rcases le_abs'.1 (hy n) with h | h <;> linarith
 
-/-- Obstructions to $`(R_2)`. Let $`H` be a complex Hilbert space, $`H \ne \{0\}`.
+/-- *Obstructions to $`(R_2)`.* Let $`H` be a complex Hilbert space, $`H\ne\{0\}`.
 
-* (a) Let $`H = H_\mathbb{R} \oplus iH_\mathbb{R}` and let $`B` be an operator on $`H` which maps
-  $`H_\mathbb{R}` into itself. If $`\lambda \ne 0` and $`\lambda/|\lambda|` is a root of unity, then
-  $`\lambda B` does not have $`(R_2)`.
-* (b) Let $`S` be an invertible operator on $`H` with $`r(S^{-1}) < 1`. Then for every $`x \ne 0`
-  there are $`y \in H` and $`\delta > 0` such that
-  $`|\operatorname{Re}\langle S^n x, y\rangle| \ge \delta` for all $`n \ge 0`. In particular, $`S`
-  does not have $`(R_2)`.
+(a) Let $`H=H_{\mathbb R}\oplus iH_{\mathbb R}` and let $`B` be an operator on $`H` which maps
+$`H_{\mathbb R}` into itself. If $`\lambda\ne0` and $`\lambda/|\lambda|` is a root of unity, then
+$`\lambda B` does not have $`(R_2)`.
 
-The probabilistic step of (b) is {name}`exists_forall_le_abs_re_inner`, which is not formalized. -/
+(b) Let $`S` be an invertible operator on $`H` with $`r(S^{-1})<1`. Then for every $`x\ne0` there
+are $`y\in H` and $`\delta>0` such that $`|\operatorname{Re}\langle S^nx,y\rangle|\ge\delta` for all
+$`n\ge0`. In particular, $`S` does not have $`(R_2)`. -/
 @[blueprint "prop:R2-obstr"]
 theorem R2_obstructions [Nontrivial H] :
     (∀ {HR : Submodule ℝ H}, IsRealStr HR → ∀ B : H →L[ℂ] H, (∀ x ∈ HR, B x ∈ HR) →

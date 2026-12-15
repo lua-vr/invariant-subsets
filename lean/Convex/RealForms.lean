@@ -350,13 +350,14 @@ theorem not_forall_weaklyHypercyclic (h : IsRealStr HR) (hdim : 2 ≤ Module.ran
     ¬∀ x : H, x ≠ 0 → IsWeaklyHypercyclic (c • B) x := fun hw =>
   not_hasR_three h hdim B hB c (hasR_of_weaklyHypercyclic _ hw 3)
 
-/-- Real structures. Let $`H = H_\mathbb{R} \oplus iH_\mathbb{R}` be the complexification of a real
-Hilbert space $`H_\mathbb{R}` of dimension at least two, and let $`B` be an operator on $`H` which
-maps $`H_\mathbb{R}` into itself. The set $`E = \{cu : c \in \mathbb{C}, u \in H_\mathbb{R}\}` is
-weakly closed, it is different from $`\emptyset`, $`\{0\}` and $`H`, and it is invariant under
-$`cB` for every $`c \in \mathbb{C}`. There are three open real half-spaces whose intersection is
-non-empty and does not meet $`E`. Consequently $`cB` does not have $`(R_3)`, and not every
-non-zero vector is weakly hypercyclic for $`cB`. -/
+/-- *Real structures.* Let $`H=H_{\mathbb R}\oplus iH_{\mathbb R}` be the complexification of a real
+Hilbert space $`H_{\mathbb R}` of dimension at least two, and let $`B` be an operator on $`H` which
+maps $`H_{\mathbb R}` into itself. The set
+$$`E=\{cu:\ c\in\mathbb C,\ u\in H_{\mathbb R}\}`
+is weakly closed, it is different from $`\emptyset`, $`\{0\}` and $`H`, and it is invariant under
+$`cB` for every $`c\in\mathbb C`. There are three open real half-spaces whose intersection is
+non-empty and does not meet $`E`. Consequently $`cB` does not have $`(R_3)`, and not every non-zero
+vector is weakly hypercyclic for $`cB`. -/
 @[blueprint "prop:real-forms"]
 theorem real_forms (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) (B : H →L[ℂ] H)
     (hB : ∀ x ∈ HR, B x ∈ HR) :

@@ -28,13 +28,7 @@ namespace Subset
 
 open IspMinimal (l1 l1_nonneg)
 
-/-- A _tower_ is the sequence of blocks $`(K_n, T_n, e_n)` with
-$`(K_0, T_0, e_0) = (\mathbb C, 0, 1)` built by the separation steps ($`n \equiv 0, 1 \pmod 3`,
-Proposition 3.1) and the conversion steps ($`n \equiv 2 \pmod 3`, Proposition 4.2 with the target
-$`q_n`) of §5.b, together with the accompanying data: the isometries $`V_n : K_n \to K_{n+1}`, the
-comparison operators $`D_{n+1}`, the maps $`W_n^\pm : K_{n+1} \to K_n`, the numbers $`\tau_n`,
-$`\eta_{n+1}`, $`\theta_n`, $`\nu_{n+1}`, $`\mu_{n+1}` and the row lengths $`c_n`. In Lean a tower
-is recorded by the properties (T1)–(T6) of Lemma 5.2 which the construction provides. -/
+/-- A sequence of blocks obtained in this way, together with the accompanying data, is called a _tower_. -/
 @[blueprint "def:sharp-tower"]
 structure SharpTower extends Tower where
   /-- (T6): the adjoint estimate holds with $`\eta_{n+1}` -/
@@ -513,29 +507,39 @@ def tower (H : Hyps τ ηb) : SharpTower where
 
 end SharpConstruction
 
-/-- The construction of §5.b gives, for every non-increasing sequence $`\tau_n \in (0, 1]`, all
-targets $`q_n` and all prescribed upper bounds for the tolerances $`\eta_{n+1}`, a tower; in a
-tower the following holds for every $`n \ge 0`, with $`\rho_n = (1 + \tau_n)^{1/d_n}`.
-(T1) $`V_n` is an isometry, its range reduces $`D_{n+1}`, and $`D_{n+1}V_n = V_nT_n`. On
-$`K_{n+1} \ominus V_nK_n`, $`D_{n+1}` is an orthogonal sum of truncated shifts of weight $`1` or
+/-- *Properties of the steps.* In a tower, the following holds for every $`n\ge0`. Let
+$`\rho_n=(1+\tau_n)^{1/d_n}`.
+
+(T1) $`V_n` is an isometry, its range reduces $`D_{n+1}`, and $`D_{n+1}V_n=V_nT_n`. On
+$`K_{n+1}\ominus V_nK_n`, $`D_{n+1}` is an orthogonal sum of truncated shifts of weight $`1` or
 $`\rho_n` and, at a separation step, of one further operator unitarily equivalent to $`T_n`. At a
-conversion step these summands include $`m \ge 2` truncated shifts of weight $`1` and length $`d_n`.
-(T2) For every polynomial $`p` of degree at most $`d_n`,
-$`\|p(T_{n+1}) - p(D_{n+1})\| \le \eta_{n+1}|p|_1`. Consequently
-$`\max\{\|p(T_{n+1})V_n - V_np(T_n)\|, \|p(T_{n+1})^*V_n - V_np(T_n)^*\|\} \le \eta_{n+1}|p|_1` and
-$`\|p(T_{n+1})\| \le \max\{\|p(T_n)\|, (1 + \tau_n)|p|_1\} + \eta_{n+1}|p|_1`.
-(T3) $`W_n^\pm V_n = I`, and $`\frac12(\|W_n^+v\|^2 + \|W_n^-v\|^2) \le \|v\|^2` for
-$`v \in K_{n+1}`.
-(T4) For all $`p_+, p_- \in \mathcal T_n` there is $`g \in \mathcal T_{n+1}` with
-$`\|g(T_{n+1}) - \frac12\sum_\pm (W_n^\pm)^*p_\pm(T_n)W_n^\pm\| \le \nu_{n+1}`. Moreover
-$`\sum_{j \ge n_0+2}\nu_j \le \mu_{n_0+1}/4` for every $`n_0 \equiv 0 \pmod 3`.
-(T5) If $`n \equiv 0 \pmod 3` and $`v, w \in K_{n+1}` satisfy $`\|v\|, \|w\| \le 2` and
-$`\|W_n^-v\|, \|W_n^+w\| \ge \frac12`, then there is $`g \in \mathcal T_{n+1}` with
-$`\operatorname{Re}\langle g(T_{n+1})v, w\rangle \ge \mu_{n+1}`.
-(T6) If $`n \equiv 2 \pmod 3`, then $`c_n < d_{n+1}`,
-$`\max\{\|T_{n+1}^{c_n}V_n - V_nq_n(T_n)\|, \|(T_{n+1}^*)^{c_n}V_n - V_nq_n(T_n)^*\|\} \le \eta_{n+1}`
-and $`\|T_{n+1}^{c_n}\| \le \max\{1, \|q_n(T_n)\|\} + \eta_{n+1}`. Moreover
-$`\|T_n\| \le 1 + \tau_0 + \sum_{j=1}^n \eta_j` and $`d_{n+1} \ge 2d_n`. -/
+conversion step these summands include $`m\ge2` truncated shifts of weight $`1` and length $`d_n`.
+
+(T2) For every polynomial $`p` of degree at most $`d_n`, $`\lVert
+p(T_{n+1})-p(D_{n+1})\rVert\le\eta_{n+1}\lvert p\rvert_1`. Consequently
+$$`\begin{gather*} \max\bigl\{\lVert p(T_{n+1})V_n-V_np(T_n)\rVert, \lVert
+p(T_{n+1})^*V_n-V_np(T_n)^*\rVert\bigr\} \le\eta_{n+1}\lvert p\rvert_1, \tag{5.2} \\ \lVert
+p(T_{n+1})\rVert\le\max\{\lVert p(T_n)\rVert,(1+\tau_n)\lvert p\rvert_1\} +\eta_{n+1}\lvert
+p\rvert_1 . \tag{5.3} \end{gather*}`
+
+(T3) $`W_n^\pm V_n=I`, and
+$$`\frac12(\lVert W_n^+v\rVert^2+\lVert W_n^-v\rVert^2)\le\lVert v\rVert^2 \qquad \text{for} \quad
+v\in K_{n+1}. \tag{5.4}`
+
+(T4) For all $`p_+,p_-\in\mathcal T_n` there is $`g\in\mathcal T_{n+1}` with
+$$`\Bigl\lVert g(T_{n+1})-\tfrac12\sum_{\pm}(W_n^\pm)^*p_\pm(T_n)W_n^\pm \Bigr\rVert\le\nu_{n+1} .`
+Moreover $`\sum_{j\ge n_0+2}\nu_j\le\mu_{n_0+1}/4` for every $`n_0\equiv0\pmod3`.
+
+(T5) If $`n\equiv0\pmod3` and $`v,w\in K_{n+1}` satisfy $`\lVert v\rVert,\lVert w\rVert\le2` and
+$`\lVert W_n^-v\rVert,\lVert W_n^+w\rVert\ge\frac12`, then there is $`g\in\mathcal T_{n+1}` with
+$`\operatorname{Re}\langle g(T_{n+1})v,w\rangle\ge\mu_{n+1}`.
+
+(T6) If $`n\equiv2\pmod3`, then $`c_n<d_{n+1}` and
+$$`\begin{gather*} \max\bigl\{\lVert T_{n+1}^{c_n}V_n-V_nq_n(T_n)\rVert,
+\lVert(T_{n+1}^*)^{c_n}V_n-V_nq_n(T_n)^*\rVert\bigr\}\le\eta_{n+1}, \\ \lVert
+T_{n+1}^{c_n}\rVert\le\max\{1,\lVert q_n(T_n)\rVert\}+\eta_{n+1}. \end{gather*}`
+
+Moreover $`\lVert T_n\rVert\le1+\tau_0+\sum_{j=1}^n\eta_j` and $`d_{n+1}\ge2d_n`. -/
 @[blueprint "lem:steps"]
 theorem exists_sharpTower (τ : ℕ → ℝ) (hτ0 : ∀ n, 0 < τ n) (hτ1 : ∀ n, τ n ≤ 1)
     (hτ : ∀ n, τ (n + 1) ≤ τ n) (q : ℕ → ℂ[X]) (ηb : ℕ → ℝ) (hηb : ∀ n, 0 < ηb n) :

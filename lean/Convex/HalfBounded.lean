@@ -514,24 +514,25 @@ theorem half_bounded_real_b (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
 end Real
 
 universe u in
-/-- Let $`A` be an operator on a Banach space $`X` over $`\mathbb{F} = \mathbb{R}` or
-$`\mathbb{C}` with $`0 \notin \sigma(A)`. Assume that
+/-- Let $`A` be an operator on a Banach space $`X` over $`\mathbb F=\mathbb R` or $`\mathbb C` with
+$`0\notin\sigma(A)`. Assume that
 
-* $`(\mathrm{P}_\mathbb{R})`: if $`\mathbb{F} = \mathbb{R}`, then
-  $`\sigma(A) \cap [0,\infty) = \emptyset`;
-* $`(\mathrm{P}_\mathbb{C})`: if $`\mathbb{F} = \mathbb{C}`, then $`\sigma(A)^{-1} \subset K` for a
-  compact set $`K \subset \mathbb{C}` such that $`K \cap \widetilde K = \emptyset` and
-  $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
+(P$`_{\mathbb R}`) if $`\mathbb F=\mathbb R`, then $`\sigma(A)\cap[0,\infty)=\emptyset`;
 
-Let $`x \in X`, and let $`\varphi` be a continuous real-linear functional on $`X`.
+(P$`_{\mathbb C}`) if $`\mathbb F=\mathbb C`, then $`\sigma(A)^{-1}\subset K` for a compact set
+$`K\subset\mathbb C` such that $`K\cap\widetilde K=\emptyset` and $`\mathbb
+C\setminus(K\cup\widetilde K)` is connected.
 
-* (a) If $`\varphi(A^n x) \le 0` for all $`n \ge 0`, then $`\varphi(A^n x) = 0` for all $`n \ge 0`.
-* (b) Assume, in addition, that $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset` if
-  $`\mathbb{F} = \mathbb{R}`, and that $`K \subset \mathbb{D}` if $`\mathbb{F} = \mathbb{C}`. If
-  $`\sup_{n \ge 0} \varphi(A^n x) < \infty`, then $`\varphi(A^n x) = 0` for all $`n \ge 0`.
+Let $`x\in X`, and let $`\varphi` be a continuous real-linear functional on $`X`.
 
-In the complex case the conclusion is stronger: if $`\varphi = \operatorname{Re} x^*` with
-$`x^* \in X^*`, then $`\langle A^n x, x^* \rangle = 0` for all $`n \ge 0`. -/
+(a) If $`\varphi(A^nx)\le0` for all $`n\ge0`, then $`\varphi(A^nx)=0` for all $`n\ge0`.
+
+(b) Assume, in addition, that $`\sigma(A)\cap\overline{\mathbb D}=\emptyset` if $`\mathbb F=\mathbb
+R`, and that $`K\subset\mathbb D` if $`\mathbb F=\mathbb C`. If $`\sup_{n\ge0}\varphi(A^nx)<\infty`,
+then $`\varphi(A^nx)=0` for all $`n\ge0`.
+
+In the complex case the conclusion is stronger: if $`\varphi=\operatorname{Re} x^*` with $`x^*\in
+X^*`, then $`\langle A^nx,x^*\rangle=0` for all $`n\ge0`. -/
 @[blueprint "thm:half-bounded"]
 theorem half_bounded :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (A : X →L[ℂ] X),

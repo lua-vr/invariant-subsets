@@ -492,12 +492,13 @@ theorem poisson_b {Q : X →L[ℝ] X} (hQ : Quasinilpotent Q) (x : X) (xs : Stro
 end Real
 
 universe u in
-/-- Poisson averaging. Let $`Q` be a quasinilpotent operator on $`X`, let $`x \in X`,
-$`x^* \in X^*`, and put $`b_n = \langle (I+Q)^n x, x^*\rangle`,
-$`F(z) = \langle e^{zQ}x, x^*\rangle`.
-(a) If $`X` is complex, $`\theta \in \mathbb{R} \setminus \pi\mathbb{Z}` and
-$`\sup_n \operatorname{Re}(e^{in\theta} b_n) < \infty`, then $`\sup_{t \ge 0}|F(t)| < \infty`.
-(b) If $`X` is real and $`\sup_n (-1)^n b_n < \infty`, then $`\sup_{t \ge 0}|F(t)| < \infty`. -/
+/-- *Poisson averaging.* Let $`Q` be a quasinilpotent operator on $`X`, and let $`x\in X`, $`x^*\in
+X^*`.
+
+(a) Let $`X` be complex. If $`\theta\in\mathbb R\setminus\pi\mathbb Z` and
+$`\sup_n\operatorname{Re}(e^{in\theta}b_n)<\infty`, then $`\sup_{t\ge0}|F(t)|<\infty`.
+
+(b) Let $`X` be real. If $`\sup_n(-1)^nb_n<\infty`, then $`\sup_{t\ge0}|F(t)|<\infty`. -/
 @[blueprint "lem:poisson"]
 theorem poisson :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] {Q : X →L[ℂ] X},

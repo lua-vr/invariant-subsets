@@ -246,13 +246,14 @@ theorem convex_basic_iii_i (S : X →L[𝕜] X) (h : CondIII S) : Ctriv S := by
   exact absurd (hfu _ (pow_mem_of_invariant hinv hxC n)) (not_lt.2 hn.le)
 
 omit [CompleteSpace X] in
-/-- Let $`X` be a Banach space over $`\mathbb{F} = \mathbb{R}` or $`\mathbb{C}` and
-$`S \in \mathcal{B}(X)`. The following are equivalent.
+/-- The following are equivalent.
 
-* (i) $`S` has no non-trivial closed invariant convex set.
-* (ii) For every non-zero $`x \in X`, the convex hull of $`\mathcal{O}_S(x)` is dense in $`X`.
-* (iii) For all non-zero $`x \in X` and $`x^* \in X^*`,
-  $`\sup_{n \ge 0} \operatorname{Re} \langle S^n x, x^* \rangle = +\infty`. -/
+(i) $`S` has no non-trivial closed invariant convex set.
+
+(ii) For every non-zero $`x\in X`, the convex hull of $`\mathcal O_S(x)` is dense in $`X`.
+
+(iii) For all non-zero $`x\in X` and $`x^*\in X^*`, $`\sup_{n\ge0}\operatorname{Re}\langle
+S^nx,x^*\rangle=+\infty`. -/
 @[blueprint "lem:convex-basic"]
 theorem convex_basic (S : X →L[𝕜] X) : List.TFAE [Ctriv S, CondII S, CondIII S] := by
   tfae_have 1 → 2 := convex_basic_i_ii S
@@ -439,14 +440,16 @@ theorem necessary_c_hilbert (S : H →L[𝕜] H) (hS : Ctriv S) :
 end Hilbert
 
 universe u v in
-/-- Let $`X \ne \{0\}` and $`S \in \operatorname{Ctriv}(X)`.
+/-- Let $`X\ne\{0\}`, and let $`S\in\mathcal C_{\mathrm{triv}}(X)`.
 
-* (a) $`S \in \operatorname{Ltriv}(X)`. If $`\dim X \ge 2`, then $`S` has no eigenvectors, that is,
-  no eigenvalues in $`\mathbb{F}`.
-* (b) Every non-zero orbit of $`S` is unbounded; in particular $`r(S) \ge 1`.
-* (c) If $`X` is reflexive, then the adjoint $`S^*` belongs to $`\operatorname{Ctriv}(X^*)`. In
-  particular, if $`X` is a Hilbert space, then the Hilbert space adjoint $`S^*` belongs to
-  $`\operatorname{Ctriv}(X)`. -/
+(a) $`S\in\mathcal L_{\mathrm{triv}}(X)`. If $`\dim X\ge2`, then $`S` has no eigenvectors, that is,
+no eigenvalues in $`\mathbb F`.
+
+(b) Every non-zero orbit of $`S` is unbounded; in particular $`r(S)\ge1`.
+
+(c) If $`X` is reflexive, then the adjoint $`S^*` belongs to $`\mathcal C_{\mathrm{triv}}(X^*)`. In
+particular, if $`X` is a Hilbert space, then the Hilbert space adjoint $`S^*` belongs to $`\mathcal
+C_{\mathrm{triv}}(X)`. -/
 @[blueprint "lem:necessary"]
 theorem necessary {𝕜 : Type v} [RCLike 𝕜] :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]

@@ -158,10 +158,11 @@ structure IsSAData (T : X →L[𝕜] X) (N : ℕ → X →L[𝕜] X) (d : ℕ �
   /-- $`\ell_j / d_j^2 \to \infty`. -/
   tendsto : Tendsto (fun j => ℓ j / (d j : ℝ) ^ 2) atTop atTop
 
-/-- An operator $`T` on $`X` is super-fast approximable by nilpotents, $`T \in \mathrm{SA}(X)`,
-if there are operators $`N_j`, integers $`d_j \ge 1` with $`N_j^{d_j} = 0`, a constant
-$`M \ge \sup_j \max\{\|T\|, \|N_j\|\}` and numbers $`\ell_j > 0` such that
-$`\ell_j e^{M\ell_j}\|T - N_j\| \le 1` for all $`j` and $`\ell_j / d_j^2 \to \infty`. -/
+/-- An operator $`T` on $`X` is _super-fast approximable by nilpotents_, $`T\in\mathcal{SA}(X)`, if
+there are operators $`N_j`, integers $`d_j\ge1` with $`N_j^{d_j}=0`, a constant
+$`M\ge\sup_j\max\{\lVert T\rVert,\lVert N_j\rVert\}` and numbers $`\ell_j>0` such that
+$$`\ell_je^{M\ell_j}\lVert T-N_j\rVert\le1\quad(j\ge1),
+\qquad\frac{\ell_j}{d_j^{\,2}}\longrightarrow\infty . \tag{4.3}` -/
 @[blueprint "def:SA"]
 def SA (T : X →L[𝕜] X) : Prop :=
   ∃ (N : ℕ → X →L[𝕜] X) (d : ℕ → ℕ) (M : ℝ) (ℓ : ℕ → ℝ), IsSAData T N d M ℓ
@@ -309,11 +310,14 @@ theorem SA.smul_conj {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 𝕜 Y] (hT
     ring
 
 universe w in
-/-- Let $`T \in \mathrm{SA}(X)`, with $`N_j, d_j, M, \ell_j` as in Definition 4.4.
-(a) $`\ell_j \to \infty` and $`\|T - N_j\| \le 1/\ell_j \to 0`.
+/-- Let $`T\in\mathcal{SA}(X)`, with $`N_j,d_j,M,\ell_j` as in Definition 4.4.
+
+(a) $`\ell_j\to\infty` and $`\lVert T-N_j\rVert\le1/\ell_j\to0`.
+
 (b) $`T` is quasinilpotent.
-(c) If $`V : X \to Y` is an invertible operator onto a Banach space $`Y`, and $`c` is a non-zero
-scalar, then $`cVTV^{-1} \in \mathrm{SA}(Y)`. -/
+
+(c) If $`V\colon X\to Y` is an invertible operator onto a Banach space $`Y`, and $`c` is a non-zero
+scalar, then $`cVTV^{-1}\in\mathcal{SA}(Y)`. -/
 @[blueprint "lem:SA-qn"]
 theorem IsSAData.properties (h : IsSAData T N d M ℓ) :
     (Tendsto ℓ atTop atTop ∧ (∀ j, ‖T - N j‖ ≤ 1 / ℓ j) ∧
@@ -643,11 +647,14 @@ theorem not_sa_invCubeShift :
 end WeightedShift
 
 universe u v in
-/-- Let $`T \in \mathcal{B}(X)`.
-(a) If $`T` satisfies (∗), then $`T` is quasinilpotent.
-(b) If $`T \in \mathrm{SA}(X)`, then $`T` satisfies (∗).
-(c) The weighted shift $`We_k = k^{-3}e_{k+1}` $`(k \ge 1)` on $`\ell^2` satisfies (∗), but it
-does not belong to $`\mathrm{SA}(\ell^2)`. -/
+/-- Let $`T\in\mathcal B(X)`.
+
+(a) If $`T` satisfies ($`\ast`), then $`T` is quasinilpotent.
+
+(b) If $`T\in\mathcal{SA}(X)`, then $`T` satisfies ($`\ast`).
+
+(c) The weighted shift $`We_k=k^{-3}e_{k+1}` $`(k\ge1)` on $`\ell^2` satisfies ($`\ast`), but it
+does not belong to $`\mathcal{SA}(\ell^2)`. -/
 @[blueprint "lem:star"]
 theorem powStar_lemma :
     (∀ {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [NormedSpace 𝕜 X]

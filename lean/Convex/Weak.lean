@@ -283,10 +283,12 @@ theorem lemma_R_b [Nontrivial H] (S : H →L[ℂ] H) :
   tfae_have 2 ↔ 3 := weaklyHypercyclic_iff_no_weaklyClosed S
   tfae_finish
 
-/-- Let $`H \ne \{0\}` be a complex Hilbert space and $`S \in \mathcal{B}(H)`.
-(a) $`S` has $`(R_1)` if and only if $`S \in \mathcal{C}_{\mathrm{triv}}(H)`.
-(b) $`S` has $`(R_m)` for every $`m` if and only if every non-zero vector is weakly hypercyclic
-for $`S`, that is, if and only if $`S` has no non-trivial weakly closed invariant set. -/
+/-- Let $`H\ne\{0\}` be a complex Hilbert space and $`S\in\mathcal B(H)`.
+
+(a) $`S` has $`(R_1)` if and only if $`S\in\mathcal C_{\mathrm{triv}}(H)`.
+
+(b) $`S` has $`(R_m)` for every $`m` if and only if every non-zero vector is weakly hypercyclic for
+$`S`, that is, if and only if $`S` has no non-trivial weakly closed invariant set. -/
 @[blueprint]
 theorem lemma_R [Nontrivial H] (S : H →L[ℂ] H) :
     (HasR S 1 ↔ Ctriv S) ∧

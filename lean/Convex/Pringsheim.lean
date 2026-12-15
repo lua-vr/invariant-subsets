@@ -292,14 +292,14 @@ theorem half_plane_upper (σ : Set ℂ) (hσ : IsCompact σ) (hup : σ ⊆ {z | 
   obtain ⟨h1, -, h3, h4, h5⟩ := half_plane _ hE hElow
   exact ⟨⟨h1, subset_closedConvexHull, h3, h4⟩, fun hD => h5 (invSet_subset_disc hD)⟩
 
-/-- Let $`E \subset \mathbb{C}` be a compact set contained in the open lower half-plane, and let
-$`K` be its closed convex hull. Then $`K` is a compact subset of the open lower half-plane,
-$`K \cap \widetilde K = \emptyset`, and $`\mathbb{C} \setminus (K \cup \widetilde K)` is connected.
-If $`E \subset \mathbb{D}`, then $`K \subset \mathbb{D}`. In particular, if $`\sigma(A)` lies in
-the open upper half-plane, then $`(\mathrm{P}_\mathbb{C})` holds with $`K` the closed convex hull
-of $`\sigma(A)^{-1}`, and $`K \subset \mathbb{D}` if $`\sigma(A) \cap \overline{\mathbb{D}} =
-\emptyset`; the same holds, with the roles of the half-planes exchanged, if $`\sigma(A)` lies in the
-open lower half-plane. -/
+/-- *Half-planes.* Let $`E\subset\mathbb C` be a compact set contained in the open lower half-plane, and
+let $`K` be its closed convex hull. Then $`K` is a compact subset of the open lower half-plane,
+$`K\cap\widetilde K=\emptyset`, and $`\mathbb C\setminus(K\cup\widetilde K)` is connected. If
+$`E\subset\mathbb D`, then $`K\subset\mathbb D`. In particular, if $`\sigma(A)` lies in the open
+upper half-plane, then (P$`_{\mathbb C}`) holds with $`K` the closed convex hull of
+$`\sigma(A)^{-1}`, and $`K\subset\mathbb D` if $`\sigma(A)\cap\overline{\mathbb D}=\emptyset`; the
+same holds, with the roles of the half-planes exchanged, if $`\sigma(A)` lies in the open lower
+half-plane. -/
 @[blueprint "lem:half-plane"]
 theorem half_plane_lemma :
     (∀ E : Set ℂ, IsCompact E → E ⊆ {z | z.im < 0} →
@@ -350,10 +350,11 @@ lemma changeOrigin_coeff_hasSum (c : ℕ → ℂ) (x0 : ℂ)
   rw [e]
   exact h2
 
-/-- Let $`h(z) = \sum_{n \ge 0} c_n z^n` be a power series with $`c_n \ge 0` and radius of
-convergence $`R \in (0, \infty)`. Then $`h` cannot be continued holomorphically to a
-neighbourhood of $`R`: for no $`\varepsilon > 0` is there a holomorphic function on
-$`D(0,R) \cup D(R,\varepsilon)` which agrees with $`h` on $`D(0,R)`. -/
+/-- *Pringsheim.* Let $`h(z)=\sum_{n\ge0}c_nz^n` be a power series with $`c_n\ge0` and radius of
+convergence $`R\in(0,\infty)`. Then $`h` cannot be continued holomorphically to a neighbourhood of
+$`R`: for no $`\varepsilon>0` is there a holomorphic function on $`D(0,R)\cup D(R,\varepsilon)`
+which agrees with $`h` on $`D(0,R)`. Here $`D(a,r)=\{z\in\mathbb C:|z-a|<r\}` denotes the open disc
+with centre $`a` and radius $`r`. -/
 @[blueprint "lem:pringsheim"]
 theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 < R)
     (hrad : (FormalMultilinearSeries.ofScalars ℂ fun n => (c n : ℂ)).radius = ENNReal.ofReal R)
@@ -496,10 +497,10 @@ theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 <
   rw [htval] at h5
   linarith
 
-/-- Let $`0 < R < \infty`, and let $`g` be holomorphic on an open set $`G` which contains the
-segment $`[0,R]`. Suppose that $`g(z) = \sum_n b_n z^n` near $`0`, where the $`b_n` are real
-numbers with $`b_n \le M` for all $`n`, and that $`R < 1` if $`M \ne 0`. Then the radius of
-convergence of $`\sum_n b_n z^n` is not $`R`. -/
+/-- Let $`0<R<\infty`, and let $`g` be holomorphic on an open set $`G` which contains the segment
+$`[0,R]`. Suppose that $`g(z)=\sum_nb_nz^n` near $`0`, where the $`b_n` are real numbers with
+$`b_n\le M` for all $`n`, for some $`M\in\mathbb R`. Suppose also that $`R<1` if $`M\ne0`. Then the
+radius of convergence of the series $`\sum_nb_nz^n` is not $`R`. -/
 @[blueprint "lem:pringsheim-use"]
 theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
     (hseg : ∀ t : ℝ, t ∈ Icc 0 R → (t : ℂ) ∈ G) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g G)
@@ -643,8 +644,8 @@ theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
     ext n
     simp [hpc, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm]
 
-/-- Let $`L \subset \mathbb{D}` be a compact set such that $`\mathbb{C} \setminus L` is
-connected. Then $`\mathbb{D} \setminus L` is connected. -/
+/-- Let $`L\subset\mathbb D` be a compact set such that $`\mathbb C\setminus L` is connected. Then
+$`\mathbb D\setminus L` is connected. -/
 @[blueprint "lem:topology"]
 theorem topology (L : Set ℂ) (hL : IsCompact L) (hLD : L ⊆ 𝔻) (hconn : IsConnected Lᶜ) :
     IsConnected (𝔻 \ L) := by
