@@ -135,18 +135,28 @@ In Lean: {name}`Seps`, {name}`IsStep'`, {name}`IsStep`.
 
 {docstring IsStep}
 
-The complex step is formalized with the constant $`c_{\mathrm{step}} = 24` of `Minimal/`. The
-statements with the constants $`18` of {citet Bad26a}[] and $`7` of the real companion step of
-{citet Bad26b}[] are cited, not formalized. The value of $`c_{\mathrm{step}}` plays no role: only
-$`c_{\mathrm{step}} \ge 2` is used.
+The step of {citet Bad26a}[] is formalized with its constant $`c_{\mathrm{step}} = 18`. The real
+companion step of {citet Bad26b}[], with the constant $`7`, is cited, not formalized. The value of
+$`c_{\mathrm{step}}` plays no role: only $`c_{\mathrm{step}} \ge 2` is used.
 
-In Lean: {name}`prop_step'`, {name}`prop_step`, {name}`prop_step_Exp`, {name}`prop_step_real`.
+For Split, let $`x = t \otimes I_D`, let $`y` be the auxiliary operator with $`S^d = \varepsilon y`,
+and put $`W_\pm = \frac12(y^2 \pm Sy)`. Then $`\|W_\pm - x^2E_\pm\| \le \frac92\tau`. If
+$`A_\pm = t^2p_\pm(t)` with $`p_\pm(z) = \sum_i c_iz^i`, then $`\sum_i (i+1)|c_i| \le L(t)`, so
+$`p_\pm(S)W_\pm` differs from $`p_\pm(x)x^2E_\pm` by at most
+$`\bigl(\frac92\sum_i|c_i| + \sum_i i|c_i|\bigr)\tau \le \frac92L(t)\tau`. The two signs together
+give $`9L(t)\tau`, and the normalisation doubles this.
+
+In Lean: {name}`norm_aeval_mul_Wop_sub_coord_le`, {name}`exists_norm_smul_le_one_and_norm_smul_sub_le`, {name}`exists_mem_I1_norm_sub_sepOp_le`, {name}`prop_step'`, {name}`prop_step`, {name}`prop_step_real`.
+
+{docstring norm_aeval_mul_Wop_sub_coord_le}
+
+{docstring exists_norm_smul_le_one_and_norm_smul_sub_le}
+
+{docstring exists_mem_I1_norm_sub_sepOp_le}
 
 {docstring prop_step'}
 
 {docstring prop_step}
-
-{docstring prop_step_Exp}
 
 {docstring prop_step_real}
 

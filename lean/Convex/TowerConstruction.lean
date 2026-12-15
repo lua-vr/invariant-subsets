@@ -54,7 +54,7 @@ def HasStep (c : ℝ) : Prop :=
     (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K → ∀ τ : ℝ, 0 < τ → τ ≤ 1 - ‖t‖ →
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep c t τ D R
 
-theorem hasStep_24 : HasStep 24 := fun _ _ _ _ _ ht hd _ hτ hτ1 => prop_step ht hd hτ hτ1
+theorem hasStep_18 : HasStep 18 := fun _ _ _ _ _ ht hd _ hτ hτ1 => prop_step ht hd hτ hτ1
 
 namespace Construction
 
@@ -327,7 +327,7 @@ theorem exists_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1) :
     ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ P.T5 ∧ P.T6 := by
-  obtain ⟨P, hP0, hP⟩ := lem_construction (by norm_num) hasStep_24 t0 h0 hd0 hn0 bT56 bT56_pos
+  obtain ⟨P, hP0, hP⟩ := lem_construction (by norm_num) hasStep_18 t0 h0 hd0 hn0 bT56 bT56_pos
   have key : ∀ n, P.τ (n + 1) ≤ min ((2 : ℝ)⁻¹ ^ (n * P.d n) / (2 * (P.d n : ℝ) + 1))
       (Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))) := by
     intro n

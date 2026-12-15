@@ -7,14 +7,16 @@ import Convex.Tower
 (`prop:step`), the perturbation step, which the paper cites from \[Exp, Proposition 5.1\] and
 \[Badea, Proposition 3.2\].
 
-`lean/Minimal/` contains the step as {name}`IspMinimal.lemma2` (Lemma 3.2 of \[CL\]); its pieces
+`lean/Minimal/` contains the step as {name}`IspMinimal.lemma2`, with the constant $`24`. Its pieces
 ({name (full := IspMinimal.exists_multipliers)}`exists_multipliers`,
 {name (full := IspMinimal.exists_S)}`exists_S`, {name (full := IspMinimal.qual_reach)}`qual_reach`,
-{name (full := IspMinimal.reach_of_qual)}`reach_of_qual`, `split`) give Proposition 5.3 in the form
-stated in the paper — $`D \ge 2d + 1` and $`R` independent of $`\varepsilon` — with
-$`c_{\mathrm{step}} = 24` (`prop_step`). The paper's values $`c_{\mathrm{step}} = 18` (\[Exp\]) and
-$`c_{\mathrm{step}} = 7` (\[Badea\], real companion step) are not in `Minimal/`; only
-$`c_{\mathrm{step}} \ge 2` is used.
+{name (full := IspMinimal.reach_of_qual)}`reach_of_qual`,
+{name (full := IspMinimal.norm_W_sub_le)}`norm_W_sub_le`) give the step in the form stated in the
+paper — $`D \ge 2d + 1` and $`R` independent of $`\varepsilon` — with the paper's constant
+$`c_{\mathrm{step}} = 18` (`prop_step`); Split with this constant is
+`exists_mem_I1_norm_sub_sepOp_le`. The real companion step of \[Badea\], with
+$`c_{\mathrm{step}} = 7`, is stated in `Convex/TowerReal.lean`. The construction of towers uses only
+$`c_{\mathrm{step}} \ge 2`.
 -/
 
 open Polynomial Module Filter Topology
@@ -138,6 +140,85 @@ theorem coeffBound_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 
   obtain ⟨p, hp, -, hL⟩ := exists_qA ht hd hA
   exact ⟨p, hp, (l1_add_ell_le p).trans hL⟩
 
+/-! ## Split -/
+
+/-- Split for one end slot $`s`: for $`W_e = \frac12(y^2 + e\,Sy)`, the operator $`p(S) W_e` is close
+to the operator which acts as $`t^2 p(t)` in the slot $`s` and as $`0` in the other slots. Here
+$`e = 1` corresponds to the last slot and $`e = -1` to the first one. -/
+theorem norm_aeval_mul_Wop_sub_coord_le {m : ℕ} (hm : 1 ≤ m) {t : K →L[ℂ] K} (ht : ‖t‖ ≤ 1)
+    {u : Fin (m + 1) → ℂ} (hu0 : u 0 = -1) (hul : u (Fin.last m) = 1) {τ : ℝ} (hτ1 : τ ≤ 1)
+    (hu : ∀ j, j ≠ 0 → j ≠ Fin.last m → ‖u j‖ ≤ τ) {η : ℂ} (hη : ‖η‖ ≤ τ)
+    {S : Pw m K →L[ℂ] Pw m K} (hS : ‖S - IspMinimal.lift m t‖ ≤ τ) (hS1 : ‖S‖ ≤ 1)
+    {e : ℂ} (he : ‖e‖ = 1) {s : Fin (m + 1)}
+    (hrel : ∀ j, sigma m j ^ 2 + e * sigma m j = if j = s then 2 else 0) (p : ℂ[X]) :
+    ‖aeval S p * Wop (yOp t u η) S e - coord (fun j => if j = s then aeval t (X ^ 2 * p) else 0)‖
+      ≤ (9 / 2 * l1 p + ell p) * τ := by
+  have hx : ‖IspMinimal.lift m t‖ ≤ 1 := (norm_lift_le t).trans ht
+  have hC : coord (fun j => if j = s then aeval t (X ^ 2 * p) else 0) =
+      aeval (IspMinimal.lift m t) p * x2E m t s := by
+    rw [mul_comm (X ^ 2) p, aeval_lift, x2E, IspMinimal.lift, coord_mul]
+    refine coord_congr fun j => ?_
+    split_ifs <;> simp [pow_two]
+  have hW := norm_W_sub_le hm t ht u hu0 hul τ hτ1 hu η hη S hS hS1 e he s hrel
+  have h := norm_mul_sub_mul_le _ _ _ _ (norm_aeval_le S hS1 p) (norm_aeval_sub_le S _ hS1 hx p)
+    hW (norm_x2E_le t ht s)
+  have hell := ell_nonneg p
+  grw [hC, h, hS]
+  linarith
+
+/-- A vector at distance at most $`\beta` from a point $`b` of the closed unit ball has a multiple in
+the ball at distance at most $`2\beta` from $`b`. -/
+theorem exists_norm_smul_le_one_and_norm_smul_sub_le {E : Type*} [SeminormedAddCommGroup E]
+    [NormedSpace ℝ E] {a b : E} {β : ℝ} (hb : ‖b‖ ≤ 1) (hab : ‖a - b‖ ≤ β) :
+    ∃ c : ℝ, ‖c • a‖ ≤ 1 ∧ ‖c • a - b‖ ≤ 2 * β := by
+  obtain ha | ha := le_or_gt ‖a‖ 1
+  · use 1
+    grind [one_smul, norm_nonneg]
+  have h1 : ‖‖a‖⁻¹ • a‖ = 1 := by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (by positivity)]
+  have h2 : ‖‖a‖⁻¹ • a - a‖ = |1 - ‖a‖| := by
+    rw [(SameRay.sameRay_nonneg_smul_left a (by positivity)).norm_sub, h1]
+  use ‖a‖⁻¹, h1.le
+  grind [norm_sub_le_norm_sub_add_norm_sub (‖a‖⁻¹ • a) a b, norm_sub_norm_le a b]
+
+/-- Split with the constant $`18`: $`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+`, with
+$`A_-, A_+ \in \mathcal{I}_1(t)`, is close to an element of $`\mathcal{I}_1(S)`. The number of slots
+is $`D = m + 1`. Compare {name}`IspMinimal.split`, which has the constant $`24`. -/
+theorem exists_mem_I1_norm_sub_sepOp_le {m : ℕ} (hm : 1 ≤ m) {t : K →L[ℂ] K} (ht : ‖t‖ ≤ 1)
+    {u : Fin (m + 1) → ℂ} (hu0 : u 0 = -1) (hul : u (Fin.last m) = 1) {τ : ℝ} (hτ1 : τ ≤ 1)
+    (hu : ∀ j, j ≠ 0 → j ≠ Fin.last m → ‖u j‖ ≤ τ) {η : ℂ} (hη : ‖η‖ ≤ τ)
+    {S : Pw m K →L[ℂ] Pw m K} (hS : ‖S - IspMinimal.lift m t‖ ≤ τ) (hS1 : ‖S‖ ≤ 1)
+    {q : ℕ} (hq : 1 ≤ q) {ε : ℂ} (hε : ε ≠ 0) (hpow : S ^ q = ε • yOp t u η)
+    {L : ℝ} (hL : CoeffBound t L) {Ap Am : K →L[ℂ] K} (hAp : Ap ∈ I1 t) (hAm : Am ∈ I1 t) :
+    ∃ G ∈ I1 S, ‖G - sepOp m Ap Am‖ ≤ 18 * L * τ := by
+  have hτ : 0 ≤ τ := (norm_nonneg _).trans hη
+  obtain ⟨-, hL⟩ := hL
+  obtain ⟨pp, hpp, hppL⟩ := hL Ap hAp
+  obtain ⟨pm, hpm, hpmL⟩ := hL Am hAm
+  have hGp := norm_aeval_mul_Wop_sub_coord_le hm ht hu0 hul hτ1 hu hη hS hS1 (e := 1) (by simp)
+    (sigma_rel_plus hm) pp
+  have hGm := norm_aeval_mul_Wop_sub_coord_le hm ht hu0 hul hτ1 hu hη hS hS1 (e := -1) (by simp)
+    (sigma_rel_minus hm) pm
+  rw [← hpp] at hGp
+  rw [← hpm] at hGm
+  set Gp := aeval S pp * Wop (yOp t u η) S 1
+  set Gm := aeval S pm * Wop (yOp t u η) S (-1)
+  have hG : Gp + Gm ∈ Alg2 S := add_mem_Alg2 (aeval_mul_mem_Alg2 pp (Wop_mem hq hε hpow 1))
+    (aeval_mul_mem_Alg2 pm (Wop_mem hq hε hpow (-1)))
+  have hC : sepOp m Ap Am = coord (fun j => if j = Fin.last m then Ap else 0) +
+      coord (fun j => if j = 0 then Am else 0) := by
+    rw [sepOp, coord_add]
+    refine coord_congr fun j => ?_
+    grind [zero_ne_last hm]
+  have hGC : ‖Gp + Gm - sepOp m Ap Am‖ ≤ 9 * L * τ := by
+    grw [hC, add_sub_add_comm, norm_add_le, hGp, hGm, ← add_mul]
+    gcongr
+    linarith [ell_nonneg pp, ell_nonneg pm]
+  obtain ⟨c, hc1, hc⟩ :=
+    exists_norm_smul_le_one_and_norm_smul_sub_le (norm_sepOp_le Ap Am 1 hAp.right hAm.right) hGC
+  use c • (Gp + Gm), ⟨smul_mem_Alg2 (c : ℂ) hG, hc1⟩
+  linarith
+
 /-! ## Proposition 5.3 (the step) -/
 
 /-- $`S_\varepsilon = t \otimes I_D + \varepsilon R`, with $`D = m + 1`. -/
@@ -161,12 +242,12 @@ def IsStep' (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (m : ℕ) (R : Pw m K →L[
 def IsStep (c : ℝ) (t : K →L[ℂ] K) (τ : ℝ) (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K) : Prop :=
   1 ≤ D ∧ IsStep' c t τ (D - 1) R
 
-/-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, the constant of `lean/Minimal/`: let
-$`(K, t)` be a block of size $`d`, and $`0 < \tau \le 1 - \|t\|`. There are $`D \ge 2d + 1` and $`R`
-on $`K^D` with the property {name}`IsStep'`. -/
+/-- The perturbation step with $`c_{\mathrm{step}} = 18`: for a block $`(K, t)` of size $`d` and
+$`0 < \tau \le 1 - \|t\|` there are $`D \ge 2d + 1` and $`R` on $`K^D` with the property
+{name}`IsStep'`. -/
 theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
-    ∃ (m : ℕ) (R : Pw m K →L[ℂ] Pw m K), IsStep' 24 t τ m R := by
+    ∃ (m : ℕ) (R : Pw m K →L[ℂ] Pw m K), IsStep' 18 t τ m R := by
   have ht1 : ‖t‖ ≤ 1 := by linarith
   have hτ1' : τ ≤ 1 := by linarith [norm_nonneg t]
   obtain ⟨d, hd2, hd1, u, hu0, hul, hur, hu⟩ := exists_multipliers (finrank ℂ K) τ hτ
@@ -191,23 +272,16 @@ theorem prop_step' {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 
     · intro h; exact hζ (by rw [Vplus_apply, h, smul_zero])
   obtain ⟨μ, hμ, hreach⟩ := reach_of_qual (Seps t R ε) (Vminus d K) (Vplus d K) hqual
   refine ⟨hblock, μ, hμ, ⟨ha, hS1⟩, hreach, fun Am hAm Ap hAp => ?_⟩
-  exact split hd1 t ht1 u hu0 hul τ hτ1' hur (τ : ℂ) hη _ ha hS1 hd hε0 hpow (L t)
-    (coeffBound_L ht hd) Ap Am hAp hAm
+  exact exists_mem_I1_norm_sub_sepOp_le hd1 ht1 hu0 hul hτ1' hur hη ha hS1 hd hε0 hpow
+    (coeffBound_L ht hd) hAp hAm
 
-/-- Proposition 5.3 with $`c_{\mathrm{step}} = 24`, in the form with $`D`. -/
+/-- The perturbation step with $`c_{\mathrm{step}} = 18`, indexed by the number $`D` of slots; see
+{name}`prop_step'`. -/
 theorem prop_step {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
-    ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 24 t τ D R := by
+    ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R := by
   obtain ⟨m, R, h⟩ := prop_step' ht hd hτ hτ1
   exact ⟨m + 1, R, by omega, h⟩
-
-/-- Proposition 5.3 with $`c_{\mathrm{step}} = 18` for the step of \[Exp, Proposition 5.1(c) and
-Remark 5.11\]. Cited, not formalized; `lean/Minimal/` has $`c_{\mathrm{step}} = 24`, see
-{name}`prop_step`. -/
-theorem prop_step_Exp {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
-    {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
-    ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 18 t τ D R := by
-  sorry
 
 end Block
 

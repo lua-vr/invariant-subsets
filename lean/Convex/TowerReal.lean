@@ -194,7 +194,7 @@ theorem step {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
       ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 7 t τ D R ∧
         ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ → ∀ v : Pw (D - 1) K, (∀ s, v s ∈ KR) →
           ∀ s, Seps t R ε v s ∈ KR :=
-  ⟨prop_step_Exp ht hd hτ hτ1, fun KR hKR htR => prop_step_real ht hd KR hKR htR hτ hτ1⟩
+  ⟨prop_step ht hd hτ hτ1, fun KR hKR htR => prop_step_real ht hd KR hKR htR hτ hτ1⟩
 
 namespace Tower
 
