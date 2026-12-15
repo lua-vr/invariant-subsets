@@ -1,5 +1,6 @@
 import Minimal.Main
 import Mathlib
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!

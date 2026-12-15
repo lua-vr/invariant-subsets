@@ -2,6 +2,7 @@ import Subset.Separation
 import Subset.Conversion
 import Subset.SepLemmas
 import Subset.TowerLemmas
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!
@@ -540,7 +541,7 @@ $$`\begin{gather*} \max\bigl\{\lVert T_{n+1}^{c_n}V_n-V_nq_n(T_n)\rVert,
 T_{n+1}^{c_n}\rVert\le\max\{1,\lVert q_n(T_n)\rVert\}+\eta_{n+1}. \end{gather*}`
 
 Moreover $`\lVert T_n\rVert\le1+\tau_0+\sum_{j=1}^n\eta_j` and $`d_{n+1}\ge2d_n`. -/
-@[blueprint "lem:steps"]
+@[blueprint "lem:steps", paper_env lemma "5.2"]
 theorem exists_sharpTower (τ : ℕ → ℝ) (hτ0 : ∀ n, 0 < τ n) (hτ1 : ∀ n, τ n ≤ 1)
     (hτ : ∀ n, τ (n + 1) ≤ τ n) (q : ℕ → ℂ[X]) (ηb : ℕ → ℝ) (hηb : ∀ n, 0 < ηb n) :
     ∃ 𝔗 : SharpTower, 𝔗.τ = τ ∧ (∀ n, n % 3 = 2 → 𝔗.q n = q n) ∧ (∀ n, 𝔗.η (n + 1) ≤ ηb n) ∧

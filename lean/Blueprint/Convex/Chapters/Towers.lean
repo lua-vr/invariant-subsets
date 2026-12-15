@@ -50,7 +50,7 @@ I_D)\iota=\iota A`, and $`V_\pm\iota=I_K`.
 
 # Towers and the limit operator
 
-{blueprint_decl ConvexISP.Tower (displayLabel := "5.1")}
+{blueprint_decl ConvexISP.Tower}
 
 Here $`\tau_n` bounds the perturbation made at level $`n`, $`\mu_n` is a _Reach constant_ of the
 block $`(K_n,t_n)`, and $`\Gamma_n` bounds the error of Split at level $`n`. Since $`\dim K_0\ge1`
@@ -79,7 +79,7 @@ $$`\lVert T\rVert\le1,\qquad\lVert\widehat t_n\rVert\le1,\qquad \widehat t_n^{\,
 T-\widehat t_n\rVert\le2\tau_{n+1}\qquad(n\ge0). \tag{5.1}`
 In a real tower, $`T` maps $`H_{\mathbb R}` into itself, and $`T=(T_{\mathbb R})_{\mathbb C}`.
 
-{blueprint_decl ConvexISP.Tower.tower_theorem (displayLabel := "5.2")}
+{blueprint_decl ConvexISP.Tower.tower_theorem}
 
 The first assertion uses only (T1)–(T4). The second follows at once from (5.1): as $`T` and
 $`\widehat t_n` are contractions and $`\widehat t_n^{\,d_n}=0`,
@@ -95,14 +95,14 @@ Towers are constructed inductively by the following perturbation step. We state 
 we use; in {citep Bad26a}[] they are contained in Proposition 5.1 and in Step 1 of its proof, and in
 {citep Bad26b}[] in Proposition 3.2 and its proof.
 
-{blueprint_decl ConvexISP.step (displayLabel := "5.3")}
+{blueprint_decl ConvexISP.step}
 
 The integer $`D`, the operator $`R` and the bound $`c_{\mathrm{step}}L\tau` in (c) do not depend on
 $`\varepsilon`; only the block $`S_\varepsilon` and the Reach constant $`\mu(\varepsilon)` do. The
 value of $`c_{\mathrm{step}}` plays no role: we use only $`c_{\mathrm{step}}\ge2`. The explicit form
 of $`R` is not needed here; see {citep Bad26a}[Section 5] and {citep Bad26b}[Section 3].
 
-{blueprint_decl ConvexISP.construction (displayLabel := "5.4")}
+{blueprint_decl ConvexISP.construction}
 
 _Proof._ This is the construction of {citep Bad26a}[Proposition 6.2] and {citep Bad26b}[Proposition 3.3];
 the latter already allows prescribed upper bounds $`b_n` of this kind. We recall the construction in
@@ -135,7 +135,7 @@ $`b_n=\min\{2^{-nd_n}/(2d_n),\exp(-2n\,d_n^{\,2})\}` for $`n\ge1`. □
 
 # Super-fast approximation
 
-{blueprint_decl ConvexISP.Tower.tower_SA (displayLabel := "5.5")}
+{blueprint_decl ConvexISP.Tower.tower_SA}
 
 _Proof._ By (5.1) and (T6),
 $$`\ell_ne^{\ell_n}\lVert T-\widehat t_n\rVert \le2n\,d_n^{\,2}\,e^{nd_n^2}e^{-2nd_n^2}

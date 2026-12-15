@@ -1,4 +1,5 @@
 import Subset.SepStep
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!
@@ -166,7 +167,7 @@ $`\operatorname{Re}\langle g(S)v,w\rangle\ge\mu`.
 
 The zero polynomial is allowed wherever a degree bound occurs. The bounds in (b)–(d) do not depend
 on $`P`, whereas the number $`\mu` in (e) depends on $`P` (and on the block and on $`\theta'`). -/
-@[blueprint "prop:sep-step"]
+@[blueprint "prop:sep-step", paper_env proposition "3.1"]
 theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) :
     ∃ P₀ : ℕ, d + 2 ≤ P₀ ∧ ∀ P : ℕ, P₀ ≤ P →

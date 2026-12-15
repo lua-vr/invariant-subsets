@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Algebra.Polynomial.AlgebraMap
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!

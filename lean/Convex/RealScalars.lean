@@ -312,7 +312,7 @@ the closed real-linear subspaces of $`X` invariant under $`S`, and they need not
 subspaces. For instance, if $`X=H_{\mathbb R}\oplus iH_{\mathbb R}` is the complexification of a
 real Hilbert space and $`S` maps $`H_{\mathbb R}` into itself, then $`H_{\mathbb R}` is a
 non-trivial closed invariant convex set of $`S`. -/
-@[blueprint "rem:realification"]
+@[blueprint "rem:realification", paper_env remark "2.3"]
 theorem realification :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]
       [IsScalarTower ℝ ℂ X] (S : X →L[ℂ] X),
@@ -336,7 +336,7 @@ satisfy $`\operatorname{Lat}(T_{\mathrm r})=\{\{0\},H\}`. Then $`T` is quasinilp
 $`\operatorname{Lat}(T)=\{\{0\},H\}`, and for every $`w\in\mathbb R\setminus\{0\}` the operator
 $`\lambda(I+wT)` has no non-trivial closed invariant convex set whenever $`|\lambda|\ge1` and
 $`\lambda\notin[1,\infty)`, and has one whenever $`|\lambda|<1`. -/
-@[blueprint "prop:negative"]
+@[blueprint "prop:negative", paper_env proposition "6.5"]
 theorem prop_negative (hdim : 2 ≤ Module.rank ℂ H) {T : H →L[ℂ] H} (hSA : SA T)
     (hL : Ltriv (T.restrictScalars ℝ)) :
     Quasinilpotent T ∧ Ltriv T ∧ ∀ w : ℝ, w ≠ 0 → ∀ lam : ℂ,

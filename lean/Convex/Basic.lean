@@ -254,7 +254,7 @@ omit [CompleteSpace X] in
 
 (iii) For all non-zero $`x\in X` and $`x^*\in X^*`, $`\sup_{n\ge0}\operatorname{Re}\langle
 S^nx,x^*\rangle=+\infty`. -/
-@[blueprint "lem:convex-basic"]
+@[blueprint "lem:convex-basic", paper_env lemma "2.1"]
 theorem convex_basic (S : X →L[𝕜] X) : List.TFAE [Ctriv S, CondII S, CondIII S] := by
   tfae_have 1 → 2 := convex_basic_i_ii S
   tfae_have 2 → 3 := convex_basic_ii_iii S
@@ -450,7 +450,7 @@ no eigenvalues in $`\mathbb F`.
 (c) If $`X` is reflexive, then the adjoint $`S^*` belongs to $`\mathcal C_{\mathrm{triv}}(X^*)`. In
 particular, if $`X` is a Hilbert space, then the Hilbert space adjoint $`S^*` belongs to $`\mathcal
 C_{\mathrm{triv}}(X)`. -/
-@[blueprint "lem:necessary"]
+@[blueprint "lem:necessary", paper_env lemma "2.2"]
 theorem necessary {𝕜 : Type v} [RCLike 𝕜] :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedSpace ℝ X]
         [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] [Nontrivial X] (S : X →L[𝕜] X), Ctriv S →

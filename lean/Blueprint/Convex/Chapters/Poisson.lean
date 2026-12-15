@@ -32,7 +32,7 @@ By (4.1) the series below converge absolutely, and for every scalar $`w`
 $$`\sum_{n\ge0}\pi_n(t)\,w^n(I+Q)^n=e^{-t}e^{tw(I+Q)}=e^{t(w-1)}e^{twQ}, \qquad
 \sum_{n\ge0}\pi_n(t)\,w^nb_n=e^{t(w-1)}F(tw). \tag{4.2}`
 
-{blueprint_decl ConvexISP.poisson (displayLabel := "4.1")}
+{blueprint_decl ConvexISP.poisson}
 
 _Proof._ (a) Choose $`C\ge0` with $`\operatorname{Re}(e^{in\theta}b_n)\le C` for all $`n`, and put
 $`u_n=C-\operatorname{Re}(e^{in\theta}b_n)\ge0`. Then
@@ -91,9 +91,9 @@ no information on the size of the Taylor coefficients of $`F`; see Section
 
 # Super-fast nilpotent approximation
 
-{blueprint_decl ConvexISP.SA (displayLabel := "4.4")}
+{blueprint_decl ConvexISP.SA}
 
-{blueprint_decl ConvexISP.IsSAData.properties (displayLabel := "4.5")}
+{blueprint_decl ConvexISP.IsSAData.properties}
 
 _Proof._ (a) Since $`d_j\ge1`, we have $`\ell_j\ge\ell_j/d_j^{\,2}\to\infty`, and (4.3) gives
 $`\lVert T-N_j\rVert\le1/\ell_j`.
@@ -115,7 +115,7 @@ with $`(cVN_jV^{-1})^{d_j}=0`, and the constant $`|c|\kappa M` and the numbers $
 satisfy (4.3) for $`cVTV^{-1}`, because $`\lVert cVTV^{-1}-cVN_jV^{-1}\rVert\le|c|\kappa\lVert
 T-N_j\rVert`. □
 
-{blueprint_decl ConvexISP.powStar_lemma (displayLabel := "4.6")}
+{blueprint_decl ConvexISP.powStar_lemma}
 
 _Proof._ (a) Along a sequence $`d\to\infty` we have $`\lVert T^d\rVert^{1/d}\le d^{-2}`, and
 $`r(T)=\inf_k\lVert T^k\rVert^{1/k}`.
@@ -140,7 +140,7 @@ $`\lVert W^{d_j}\rVert^{1/d_j}\ge d_j^{-3}`. □
 The operator $`W` in (c) has non-trivial invariant subspaces; it only shows that ($`\ast`) is a
 weaker condition than super-fast approximation.
 
-{blueprint_decl ConvexISP.markov (displayLabel := "4.7")}
+{blueprint_decl ConvexISP.markov}
 
 _Proof._ For a polynomial $`q` of degree at most $`m` with real coefficients, A. A. Markov's
 inequality $`\max_{[-1,1]}|q'|\le m^2\max_{[-1,1]}|q|` (see {citep BE95}[Theorem 5.1.8]),
@@ -151,7 +151,7 @@ The function $`q(t)=\operatorname{Re}(\alpha p(t))`, $`t\in\mathbb R`, is a poly
 most $`m` with real coefficients, and $`q'(t_0)=|p'(t_0)|` and $`|q|\le|p|`. Iterating the
 inequality $`k` times, using that $`p^{(j)}` has degree at most $`m`, gives the assertion. □
 
-{blueprint_decl ConvexISP.prop_markov (displayLabel := "4.8")}
+{blueprint_decl ConvexISP.prop_markov}
 
 _Proof._ Let $`N_j,d_j,M,\ell_j` be as in Definition {bpref "def:SA"}[4.4], and put $`F(t)=\langle
 e^{t\omega T}x,x^*\rangle` and
@@ -169,7 +169,7 @@ C'\Bigl(\frac{2d_j^{\,2}}{\ell_j}\Bigr)^k\longrightarrow0 \qquad(j\to\infty).`
 Since $`N_j\to T` in norm and $`\lVert N_j\rVert\le M`, the left-hand side tends to $`|\langle
 T^kx,x^*\rangle|`. So $`\langle T^kx,x^*\rangle=0`. □
 
-{blueprint_decl ConvexISP.prop_markov_star (displayLabel := "4.9")}
+{blueprint_decl ConvexISP.prop_markov_star}
 
 _Proof._ Let $`F(t)=\langle e^{t\omega T}x,x^*\rangle` and $`C_0=\sup_{t\ge0}|F(t)|`. If $`T` is
 nilpotent, then $`F` is a polynomial which is bounded on $`[0,\infty)`; so it is constant, and its
@@ -233,7 +233,7 @@ If $`\lambda=e^{i\theta}` with $`\theta/\pi` irrational, then $`D_\lambda` is th
 if $`\lambda` is a root of unity, $`D_\lambda` is the convex polygon with vertices $`\lambda^n`; and
 $`D_{-1}=[-1,1]`.
 
-{blueprint_decl ConvexISP.orbit_hull_theorem (displayLabel := "4.10")}
+{blueprint_decl ConvexISP.orbit_hull_theorem}
 
 _Proof._ The set $`D_\lambda x` is compact and $`Y_x` is a closed subspace, so the right-hand side
 $`R_x` of (4.4) is closed and convex. By the binomial formula, $`S^nx=\lambda^nx+\sum_{k=1}^n\binom

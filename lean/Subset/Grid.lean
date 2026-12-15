@@ -933,7 +933,7 @@ $$`S\phi_{r,n_r-1}=\frac1{\Gamma_r}\Bigl(g_{r,n_r} -\sum_{j=0}^{\ell}a_{r,j}\,h_
 head, $`S^cJ_rt^ie=s_r^{-1}h_{r+1,i}`. On a recursion head,
 $$`S^c\phi_{r,i}=\frac1{\Gamma_r}\Bigl(h_{r+1,i} -\sum_{j=0}^{\ell}a_{r,j}\,h_{r,i+j}\Bigr)\qquad(0\le
 i<n_r). \tag{2.6}` -/
-@[blueprint "lem:coordinates"]
+@[blueprint "lem:coordinates", paper_env lemma "2.1"]
 theorem coordinates (hG : G.Valid) {r : ℕ} (hr : r < G.rstar) :
     ((∀ i, G.n r ≤ i → i < G.c - 1 → G.S (G.φ r i) = (G.ρ : ℂ) • G.φ r (i + 1)) ∧
       G.S (G.φ r (G.c - 1)) = ((G.γ r * G.ρ ^ (G.c - 1) : ℝ) : ℂ)⁻¹ • G.h (r + 1) 0 ∧

@@ -148,7 +148,7 @@ $$`\begin{align*} \max\bigl\{\lVert p(T)\iota_n-\iota_np(T_n)\rVert, \lVert
 p(T)^*\iota_n-\iota_np(T_n)^*\rVert\bigr\} &\le\tilde\eta_n\lvert p\rvert_1, \tag{5.5} \\ \lVert
 p(T)\rVert&\le\max\{\lVert p(T_n)\rVert,(1+\tau_n)\lvert p\rvert_1\}+\tilde\eta_n\lvert p\rvert_1 .
 \tag{5.6} \end{align*}` -/
-@[blueprint "prop:limit"]
+@[blueprint "prop:limit", paper_env proposition "5.3"]
 theorem limit_transfer (ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H) (hι : IsEmbed 𝔗.V ι) :
     ∃ T : H →L[ℂ] H, 𝔗.IsLimitOp ι T ∧
       ‖T‖ ≤ ⨆ n, ‖𝔗.T n‖ ∧ ⨆ n, ‖𝔗.T n‖ ≤ 1 + 𝔗.τ 0 + 𝔗.ηTail 0 ∧
@@ -184,7 +184,7 @@ z\rVert^2` for every $`z\in K_N`.
 $`p\in\mathcal T_N` with
 $$`\Bigl\lVert p(T_N)-\mathbb E\bigl[W_\omega^*\,p_\omega(T_{n_1})\,W_\omega\bigr]
 \Bigr\rVert\le\sum_{j=n_1+1}^{N}\nu_j .` -/
-@[blueprint "lem:paths"]
+@[blueprint "lem:paths", paper_env lemma "5.4"]
 theorem paths (b k : ℕ) :
     (∀ (s : Fin k → Bool) (a : 𝔗.K b), 𝔗.Ws b k s (𝔗.up b k a) = a) ∧
     (∀ z : 𝔗.K (b + k), (∑ s : Fin k → Bool, ‖𝔗.Ws b k s z‖ ^ 2) / 2 ^ k ≤ ‖z‖ ^ 2) ∧
@@ -208,7 +208,7 @@ variable {𝔗} {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 /-- *Universal cyclicity.* For all unit vectors $`x,y\in\ell^2` there is a polynomial $`p` with
 $`\operatorname{Re}\langle p(T)x,y\rangle>0`. Consequently every non-zero vector of $`\ell^2` is
 cyclic for $`T`. -/
-@[blueprint "prop:universal-cyclicity"]
+@[blueprint "prop:universal-cyclicity", paper_env proposition "5.5"]
 theorem IsLimitOp.universally_cyclic (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     (∀ x y : H, ‖x‖ = 1 → ‖y‖ = 1 → ∃ p : ℂ[X], 0 < (⟪y, aeval T p x⟫_ℂ).re) ∧
     ∀ x : H, x ≠ 0 → IsCyclicVector T x :=
@@ -284,7 +284,7 @@ $$`\begin{align*} \max\{\lVert E_n\iota_n\rVert,\lVert E_n^*\iota_n\rVert\} &\le
 q_n\rvert_1)\tilde\eta_n, \tag{5.7} \\ \lVert T^{c_n}\rVert &\le \max\bigl\{\lVert
 q_n(T)\rVert+\tilde\eta_n\lvert q_n\rvert_1, 1+\tau_{n+1}\bigr\}+\tilde\eta_n . \tag{5.8}
 \end{align*}` -/
-@[blueprint "prop:conv-level"]
+@[blueprint "prop:conv-level", paper_env proposition "5.6"]
 theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ) (hn : n % 3 = 2) :
     max ‖(T ^ 𝔗.c n - aeval T (𝔗.q n)) ∘L (ι n).toContinuousLinearMap‖
         ‖adjoint (T ^ 𝔗.c n - aeval T (𝔗.q n)) ∘L (ι n).toContinuousLinearMap‖
@@ -369,7 +369,7 @@ theorem approx_eigen (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (z : �
 
 /-- For the limit operator $`T` of every tower,
 $$`\sigma_{\mathrm{ess}}(T)=\sigma_{\mathrm{ap}}(T)=\sigma(T)=\overline{\mathbb D}.` -/
-@[blueprint "prop:tower-spectrum"]
+@[blueprint "prop:tower-spectrum", paper_env proposition "5.7"]
 theorem spectrum_eq (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     essSpectrum T = Metric.closedBall 0 1 ∧ apSpectrum T = Metric.closedBall 0 1 ∧
       spectrum ℂ T = Metric.closedBall 0 1 := by

@@ -358,7 +358,7 @@ is weakly closed, it is different from $`\emptyset`, $`\{0\}` and $`H`, and it i
 $`cB` for every $`c\in\mathbb C`. There are three open real half-spaces whose intersection is
 non-empty and does not meet $`E`. Consequently $`cB` does not have $`(R_3)`, and not every non-zero
 vector is weakly hypercyclic for $`cB`. -/
-@[blueprint "prop:real-forms"]
+@[blueprint "prop:real-forms", paper_env proposition "6.2"]
 theorem real_forms (h : IsRealStr HR) (hdim : 2 ≤ Module.rank ℝ HR) (B : H →L[ℂ] H)
     (hB : ∀ x ∈ HR, B x ∈ HR) :
     IsWeaklyClosed (realCone HR) ∧

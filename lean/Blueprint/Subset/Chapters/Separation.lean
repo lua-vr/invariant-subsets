@@ -33,7 +33,7 @@ $`h_{r_\pm+j,i}=c_\pm h_{r_\pm+j-1,i+1}+\Gamma\phi_{r_\pm+j,i}` there. In the ga
 $`h_{r,i}=\gamma\rho^i\phi_{r,i}`. The operator $`S` moves one box to the right along the chain
 basis, and $`S^P` moves one row down; on the copy heads $`S^PJ_\pm\approx c_\pm J_\pm t`.
 
-{blueprint_decl Subset.separation (displayLabel := "3.1")}
+{blueprint_decl Subset.separation}
 
 _Proof._ _Step 1: the grid._ We use the scheme of Section {ref "subsec:grid"}[2.b] with $`2d` rows
 of length $`P`, $`\ell=1` and $`\rho=(1+\tau)^{1/d}`. The rows form two groups of $`d` rows each;

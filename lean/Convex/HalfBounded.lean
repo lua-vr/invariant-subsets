@@ -533,7 +533,7 @@ then $`\varphi(A^nx)=0` for all $`n\ge0`.
 
 In the complex case the conclusion is stronger: if $`\varphi=\operatorname{Re} x^*` with $`x^*\in
 X^*`, then $`\langle A^nx,x^*\rangle=0` for all $`n\ge0`. -/
-@[blueprint "thm:half-bounded"]
+@[blueprint "thm:half-bounded", paper_env theorem "3.1"]
 theorem half_bounded :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (A : X →L[ℂ] X),
       (0 : ℂ) ∉ spectrum ℂ A → ∀ K : Set ℂ, PC (spectrum ℂ A) K → ∀ x : X,

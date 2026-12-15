@@ -21,7 +21,7 @@ $`S\in\mathcal B(X)`. On a real space the real parts below are omitted. The equi
 (iii) in the next lemma, for a single vector $`x`, is the Hahn–Banach characterisation of
 convex-cyclic vectors of Bermúdez, Bonilla and Feldman {citep BBF16}[Corollary 2.2].
 
-{blueprint_decl ConvexISP.convex_basic (displayLabel := "2.1")}
+{blueprint_decl ConvexISP.convex_basic}
 
 _Proof._ (i)$`\Rightarrow`(ii). The closure of $`\operatorname{conv}\mathcal O_S(x)` is closed and
 convex, and it is invariant, because $`S(\operatorname{conv}\mathcal
@@ -38,7 +38,7 @@ and a point of $`X\setminus C`, there are $`x^*\ne0` and $`c\in\mathbb R` with $
 x^*\le c` on $`C`. Then $`\operatorname{Re}\langle S^nx,x^*\rangle\le c` for all $`n`, contrary to
 (iii). □
 
-{blueprint_decl ConvexISP.necessary (displayLabel := "2.2")}
+{blueprint_decl ConvexISP.necessary}
 
 _Proof._ (a) Subspaces are convex. If $`\dim X\ge2`, the line spanned by an eigenvector is a
 non-trivial closed invariant subspace. (b) A bounded orbit has a bounded closed convex hull, which
@@ -59,4 +59,4 @@ $`S^3x=-4Sx`; so the closed convex hull $`C` of the orbit contains a disc about 
 $`S(C)\subset C` and $`S` multiplies norms by $`2`, we get $`C=\mathbb R^2`. So $`S\in\mathcal
 C_{\mathrm{triv}}(\mathbb R^2)`, although $`S_{\mathbb C}` has the eigenvalues $`\pm2i`.
 
-{blueprint_decl ConvexISP.realification (displayLabel := "2.3")}
+{blueprint_decl ConvexISP.realification}

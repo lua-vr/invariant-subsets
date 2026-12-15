@@ -1,5 +1,6 @@
 import Subset.ConvProp
 import Subset.ConvSplit
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!
@@ -113,7 +114,7 @@ $`(E,S,Je)` be given by Proposition 4.1 or by Proposition 4.2, with these $`\tau
 all $`p_+,p_-\in\mathcal T_\theta(K,t)` there is $`g\in\mathcal T_\theta(E,S)` with
 $$`\bigl\lVert g(S)-\tfrac12J\bigl(p_+(t)+p_-(t)\bigr)J^*\bigr\rVert
 \le2(1+\tau+\eta)\theta\le6\theta .` -/
-@[blueprint "lem:conv-split"]
+@[blueprint "lem:conv-split", paper_env lemma "5.1"]
 theorem conv_split (h : IsConversion t e q τ η m c J S D) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η)
     (hη1 : η ≤ 1) (θ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (pp pm : ℂ[X]) (hpp : pp ∈ Tests t θ)
     (hpm : pm ∈ Tests t θ) :
@@ -234,7 +235,7 @@ polynomial $`p` of degree at most $`d`, with the single copy head $`JK`.
 $$`\lVert S^cJ-Jq(t)\rVert\le\eta,\qquad \lVert(S^*)^cJ-Jq(t)^*\rVert\le\eta .`
 
 (d) _The norm of the row shift._ $`\lVert S^c\rVert\le\max\{\lVert q(t)\rVert,\vartheta\}+\eta`. -/
-@[blueprint "prop:conversion"]
+@[blueprint "prop:conversion", paper_env proposition "4.1"]
 theorem conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {ϑ τ η : ℝ}
     (hϑ : max 1 ‖q.eval 0‖ < ϑ) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ (m c : ℕ) (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E)
@@ -251,7 +252,7 @@ for every $`r`, and the sum of the $`m` recursion-head contributions to the boun
 by $`m\gamma\rho^{d'}(1+\lvert q\rvert_1)/\Gamma`, which can be made arbitrarily small after $`m`
 has been fixed. For example, this applies to $`q(z)=2z` with $`\vartheta=1`, although $`\lVert
 q\rVert_{\mathbb D}=2`. -/
-@[blueprint "rem:theta-one"]
+@[blueprint "rem:theta-one", paper_env remark "4.3"]
 theorem conversion_theta_one (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hq0 : ‖q.eval 0‖ < 1) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     ∃ (m c : ℕ) (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E)
@@ -277,7 +278,7 @@ and
 $$`\max\{1,\lVert q(t)\rVert\}\le\lVert S^c\rVert\le\max\{1,\lVert q(t)\rVert\}+\eta . \tag{4.8}`
 The lower bound in (4.8) holds for every conversion grid as in the proof of Proposition 4.1, so
 $`\max\{1,\lVert q(t)\rVert\}` is the infimum of the possible row-shift norms in this construction. -/
-@[blueprint "prop:sharp"]
+@[blueprint "prop:sharp", paper_env proposition "4.2"]
 theorem sharp_conversion (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) (q : ℂ[X]) {τ η : ℝ}
     (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) :
     (∃ (ϑ Γ : ℝ) (m : ℕ) (γ : ℝ) (c : ℕ) (P : ConvPar t e q ϑ τ Γ m γ c),

@@ -11,7 +11,7 @@ open ConvexISP
 set_option verso.blueprint.foldCodeBlocks true
 
 -- TODO: once `Convex/TheoremC.lean` builds past its `#exit`, replace the prose statement of
--- Theorem C by `{blueprint_decl ConvexISP.Tower.theoremC (displayLabel := "C")}` and link to it
+-- Theorem C by `{blueprint_decl ConvexISP.Tower.theoremC}` and link to it
 -- with `{bpref "thm:C"}[C]`, here and in the other chapters.
 #doc (Manual) "Introduction and main results" =>
 %%%
@@ -113,7 +113,7 @@ $`Y` is complex.
 
 Our first result concerns an arbitrary operator on a Banach space.
 
-{blueprint_decl ConvexISP.theoremA (displayLabel := "A")}
+{blueprint_decl ConvexISP.theoremA}
 
 We now discuss the hypotheses of the theorem and the significance of the result.
 
@@ -200,13 +200,13 @@ $$`\liminf_{d\to\infty}d^{\,2}\lVert T^d\rVert^{1/d}=0 . \tag{$\ast$}`
 Every $`T\in\mathcal{SA}(X)` satisfies ($`\ast`), but not conversely (Lemma
 {bpref "lem:star"}[4.6]).
 
-{blueprint_decl ConvexISP.thmB (displayLabel := "B")}
+{blueprint_decl ConvexISP.thmB}
 
 The two consequences for convex sets concern complex and real scalars.
 
-{blueprint_decl ConvexISP.corollaryB1 (displayLabel := "B1")}
+{blueprint_decl ConvexISP.corollaryB1}
 
-{blueprint_decl ConvexISP.corB2 (displayLabel := "B2")}
+{blueprint_decl ConvexISP.corB2}
 
 For $`|\lambda|>1` in Corollary {bpref "cor:B1"}[B1] and $`\rho>1` in Corollary
 {bpref "cor:B2"}[B2], the conclusions hold for every quasinilpotent operator with trivial lattice,

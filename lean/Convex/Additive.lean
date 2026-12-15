@@ -190,7 +190,7 @@ lemma summable_norm_pow_apply (T : X →L[ℂ] X) (μ : ℂ) (hσ : spectrum ℂ
 $`X` with $`\dim X\ge2` and $`\operatorname{Lat}(Q)=\{\{0\},X\}`, let $`\lambda\in\mathbb
 C\setminus\mathbb R`, and put $`S=\lambda I+Q`. If $`F` is a closed set with $`S(F)\subset F` and
 $`F+F\subset F`, then $`F` is $`\emptyset`, $`\{0\}` or $`X`. -/
-@[blueprint "thm:additive"]
+@[blueprint "thm:additive", paper_env theorem "3.11"]
 theorem additive (hdim : 2 ≤ Module.rank ℂ X) (Q : X →L[ℂ] X) (hQ : Quasinilpotent Q)
     (hL : Ltriv Q) (lam : ℂ) (hlam : lam.im ≠ 0) (F : Set X) (hcl : IsClosed F)
     (hinv : IsInvariant (lam • (1 : X →L[ℂ] X) + Q) F) (hadd : F + F ⊆ F) :

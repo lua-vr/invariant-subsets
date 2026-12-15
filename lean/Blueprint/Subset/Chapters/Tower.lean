@@ -26,7 +26,7 @@ Part (d) of Proposition {bpref "prop:sep-step"}[3.1] says that two tests on the 
 imitated by one test for the new block, of smaller coefficient norm. A conversion step preserves
 tests in the following weaker sense.
 
-{blueprint_decl Subset.IsConversion.conv_split (displayLabel := "5.1")}
+{blueprint_decl Subset.IsConversion.conv_split}
 
 _Proof._ Let $`p=(p_++p_-)/2`; then $`z^2\mid p`, $`\lvert p\rvert_1\le\theta`, $`\lVert
 p(t)\rVert\le1` and $`\deg p<d<\dim E`. By (2.12), applied with the single copy head $`JK`, $`\lVert
@@ -231,7 +231,7 @@ $`\bar\mu_n` and not in absolute terms.
 data of the current level and on quantities listed above it. The reach constants enter only through
 $`\bar\mu_n`, which involves reach constants recorded at earlier steps.
 
-{blueprint_decl Subset.exists_sharpTower (displayLabel := "5.2")}
+{blueprint_decl Subset.exists_sharpTower}
 
 _Proof._ At a separation step put $`\widetilde V_n=(J_+-J_-)/\sqrt2`. The orthogonality of the two
 copies makes $`V_n` and $`\widetilde V_n` isometries with orthogonal ranges whose sum is
@@ -276,7 +276,7 @@ for the tails of the series of the tolerances.
 
 {blueprint_decl Subset.Tower.IsLimitOp}
 
-{blueprint_decl Subset.Tower.limit_transfer (displayLabel := "5.3")}
+{blueprint_decl Subset.Tower.limit_transfer}
 
 _Proof._ Compatibility gives $`\iota_mV_{m,n}=\iota_n` for $`m\ge n`. Put $`\widetilde
 T_m=\iota_mT_m\iota_m^*`. For $`\psi\in K_n` and $`m\ge n`,
@@ -323,7 +323,7 @@ The proof of cyclicity pulls vectors of a fine level $`K_N` back to a coarse lev
 sequences of signs, and averages over these sequences. The following lemma collects the two facts
 about this averaging which are needed.
 
-{blueprint_decl Subset.Tower.paths (displayLabel := "5.4")}
+{blueprint_decl Subset.Tower.paths}
 
 _Proof._ For operators $`A_+,A_-` on $`K_n` put $`\mathcal
 C_n(A_+,A_-)=\frac12\sum_{\pm}(W_n^\pm)^*A_\pm W_n^\pm`, an operator on $`K_{n+1}`. Write $`\mathcal
@@ -360,7 +360,7 @@ $$`\lVert\mathcal C_N(p^+(T_N),p^-(T_N))-\mathcal C_N(C^+,C^-)\rVert \le\max_{\s
 p^\sigma(T_N)-C^\sigma\rVert \le\sum_{j=n_1+1}^{N}\nu_j .`
 The triangle inequality gives (b) for $`N+1`. □
 
-{blueprint_decl Subset.Tower.IsLimitOp.universally_cyclic (displayLabel := "5.5")}
+{blueprint_decl Subset.Tower.IsLimitOp.universally_cyclic}
 
 We first choose a separation level $`n_0` to fix a positive reach constant $`\mu`. Every path from a
 finer level $`N` back to $`K_{n_0+1}` sends each embedded vector from $`K_{n_0}` to its copy under
@@ -431,7 +431,7 @@ proved for $`x/\lVert x\rVert` and $`y`. □
 
 # Powers at the conversion levels
 
-{blueprint_decl Subset.SharpTower.conv_level (displayLabel := "5.6")}
+{blueprint_decl Subset.SharpTower.conv_level}
 
 _Proof._ Since $`c_n<d_{n+1}` and $`\deg q_n<d_n`, we may apply (5.5) to $`z^{c_n}` at level $`n+1`
 and to $`q_n` at level $`n`. Using $`\iota_n=\iota_{n+1}V_n`, we obtain
@@ -454,7 +454,7 @@ q_n(T)\rVert+\tilde\eta_n\lvert q_n\rvert_1`. Combining these bounds proves (5.8
 Recall the approximate point spectrum $`\sigma_{\mathrm{ap}}(T)` and the Fredholm essential spectrum
 $`\sigma_{\mathrm{ess}}(T)` from Section {ref "subsec:conventions"}[1.c].
 
-{blueprint_decl Subset.SharpTower.spectrum_eq (displayLabel := "5.7")}
+{blueprint_decl Subset.SharpTower.spectrum_eq}
 
 _Proof._ At level $`n` the polynomial $`p(z)=z^{d_n}` has degree exactly $`d_n`, so (5.6) applies.
 Since $`T_n^{d_n}=0` and $`\lvert p\rvert_1=1`,

@@ -192,7 +192,7 @@ where $`c_{\mathrm{step}}=18` for the step of \[Bad26a\] (see \[Bad26a, Proposit
 Remark 5.11\]) and $`c_{\mathrm{step}}=7` for the real companion step of \[Bad26b\]. In the real
 companion step, if $`(K,t)` is a real block, then so is $`(K^D,S_\varepsilon)`, with real subspace
 $`K_{\mathbb R}^D`. -/
-@[blueprint "prop:step"]
+@[blueprint "prop:step", paper_env proposition "5.3"]
 theorem step {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1 - ‖t‖) :
@@ -512,7 +512,7 @@ $`N_n=\widehat t_n`, $`M=1` and $`\ell_n=n\,d_n^{\,2}` $`(n\ge1)`. Hence $`T` is
 $`\operatorname{Lat}(T)=\{\{0\},H\}`. If the tower is real, then $`T_{\mathbb
 R}\in\mathcal{SA}(H_{\mathbb R})`, with $`N_n=\widehat t_n|_{H_{\mathbb R}}`, and $`T_{\mathbb
 R}\in\mathcal Q_{\mathrm{triv}}(H_{\mathbb R})`. -/
-@[blueprint "prop:tower-SA"]
+@[blueprint "prop:tower-SA", paper_env proposition "5.5"]
 theorem tower_SA (h6 : P.T6) :
     IsSAData (P.limitOp J hJ) (fun j => P.hat J hJ (j + 1) (P.t (j + 1))) (fun j => P.d (j + 1))
       1 (fun j => P.ell (j + 1)) ∧

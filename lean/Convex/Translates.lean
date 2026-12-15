@@ -392,7 +392,7 @@ $$`\lVert S^nx\rVert\longrightarrow\infty\qquad\text{and}\qquad \lVert
 S^nx\rVert^{1/n}\longrightarrow|\lambda|\qquad(x\ne0).`
 If $`X` is real, the same statements hold for $`S=\lambda I+Q` with $`\lambda` real and
 $`\lambda<-1`. -/
-@[blueprint "cor:translate"]
+@[blueprint "cor:translate", paper_env corollary "3.9"]
 theorem translate :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (Q : X →L[ℂ] X),
       Quasinilpotent Q → Ltriv Q → ∀ lam : ℂ, lam.im ≠ 0 → 1 < ‖lam‖ →
@@ -419,7 +419,7 @@ universe u in
 /-- *A reformulation of the invariant subspace problem.* Let $`B` be an operator on a complex Banach
 space, let $`c>r(B)+1`, and put $`S=B+icI`. The non-empty closed invariant convex sets of $`S` are
 exactly the closed invariant subspaces of $`B`. On a real Banach space the same holds for $`S=B-cI`. -/
-@[blueprint "cor:affine"]
+@[blueprint "cor:affine", paper_env corollary "3.10"]
 theorem affine :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (B : X →L[ℂ] X)
       (c : ℝ), spectralRadius ℂ B + 1 < ENNReal.ofReal c → ∀ C : Set X,

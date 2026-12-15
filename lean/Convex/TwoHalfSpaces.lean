@@ -71,7 +71,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedSpa
 /-- *Two half-spaces.* Let $`H`, $`H_{\mathbb R}` and $`E` be as in Proposition 6.2. Then $`E` meets
 every non-empty intersection $`W_1\cap W_2` of two open real half-spaces $`W_k=\{v\in
 H:\operatorname{Re}\langle v,y_k\rangle>c_k\}`, where $`y_k\ne0` and $`c_k\in\mathbb R`. -/
-@[blueprint "prop:R2"]
+@[blueprint "prop:R2", paper_env proposition "6.3"]
 theorem realCone_meets_two (h : IsRealStr HR) (y₁ y₂ : H) (c₁ c₂ : ℝ)
     (hne : (halfSpace y₁ c₁ ∩ halfSpace y₂ c₂).Nonempty) :
     (realCone HR ∩ (halfSpace y₁ c₁ ∩ halfSpace y₂ c₂)).Nonempty := by
@@ -306,7 +306,7 @@ $`\lambda B` does not have $`(R_2)`.
 (b) Let $`S` be an invertible operator on $`H` with $`r(S^{-1})<1`. Then for every $`x\ne0` there
 are $`y\in H` and $`\delta>0` such that $`|\operatorname{Re}\langle S^nx,y\rangle|\ge\delta` for all
 $`n\ge0`. In particular, $`S` does not have $`(R_2)`. -/
-@[blueprint "prop:R2-obstr"]
+@[blueprint "prop:R2-obstr", paper_env proposition "6.4"]
 theorem R2_obstructions [Nontrivial H] :
     (∀ {HR : Submodule ℝ H}, IsRealStr HR → ∀ B : H →L[ℂ] H, (∀ x ∈ HR, B x ∈ HR) →
       ∀ lam : ℂ, lam ≠ 0 → ∀ m : ℕ, 0 < m → (lam / (‖lam‖ : ℂ)) ^ m = 1 →

@@ -187,7 +187,7 @@ theorem markov_of_bound {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ m) {L : ℝ
 /-- *Markov's inequality.* Let $`p` be a polynomial of degree at most $`m` with complex coefficients,
 and let $`L>0`. Then for $`k\ge0`
 $$`|p^{(k)}(0)|\le\Bigl(\frac{2m^2}L\Bigr)^k\max_{0\le t\le L}|p(t)| .` -/
-@[blueprint "lem:markov"]
+@[blueprint "lem:markov", paper_env lemma "4.7"]
 theorem markov {m : ℕ} {p : ℂ[X]} (hp : p.natDegree ≤ m) {L : ℝ} (hL : 0 < L) (k : ℕ) :
     ‖(derivative^[k] p).eval 0‖
       ≤ (2 * (m : ℝ) ^ 2 / L) ^ k * sSup ((fun t : ℝ => ‖p.eval (t : ℂ)‖) '' Set.Icc 0 L) := by

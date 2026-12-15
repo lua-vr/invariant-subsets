@@ -146,7 +146,7 @@ Q_{\mathrm{triv}}(H_{\mathbb R})`, and $`-\rho(I+wT_{\mathbb R})` has no non-tri
 invariant convex set for $`\rho\ge1` and $`w\in\mathbb R\setminus\{0\}`. Moreover, for $`w\in\mathbb
 R\setminus\{0\}` and $`\lambda\in\mathbb C`, the operator $`\lambda(I+wT)` has no non-trivial closed
 invariant convex set if and only if $`\lambda\notin\mathbb R` and $`|\lambda|\ge1`. -/
-@[blueprint "thm:C"]
+@[blueprint "thm:C", paper_env theorem "C"]
 theorem theoremC (h6 : P.T6) :
     (SA (P.limitOp J hJ) ∧ Ltriv (P.limitOp J hJ) ∧
       ∀ lam : ℂ, lam.im ≠ 0 → 1 ≤ ‖lam‖ → ∀ w : ℂ, w ≠ 0 →

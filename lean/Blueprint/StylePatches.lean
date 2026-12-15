@@ -2,8 +2,8 @@ import VersoManual
 
 /-!
 Style patches for the blueprint pages, shared by the blueprints: the JuliaMono code
-font, statement boxes in the style of the Verso manual's docstring boxes, and the Lean names in the
-statement headings.
+font, statement boxes in the style of the Verso manual's docstring boxes, the Lean names in the
+statement headings, and the captions of remarks.
 -/
 
 open Verso.Output Html
@@ -198,6 +198,30 @@ def declNamesInHeadingCss : String := r##"
 }
 "##
 
+/-- Caption the remarks, which `blueprint_decl` wraps in `.paper_remark`: verso-blueprint has no kind
+for them and calls them theorems. -/
+def remarkCaptionJs : String := r##"(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(
+      ".paper_remark .bp_heading_title_row_statement > .bp_caption, .paper_remark .bp_code_for"
+    ).forEach(function (caption) {
+      caption.textContent = caption.textContent.replace("Theorem", "Remark");
+    });
+  });
+})();
+"##
+
+/-- Hide the automatic numbers of the nodes not placed by `blueprint_decl`, such as `:::definition`
+blocks: only `paper_env` numbers are those of the paper. -/
+def automaticNumberCss : String := r##"
+.bp_heading_title_row_statement > .bp_label {
+  display: none;
+}
+.bp_graft_manifest_node .bp_heading_title_row_statement > .bp_label {
+  display: inline;
+}
+"##
+
 /-- Keep the figures within the text width, and center them. -/
 def figureCss : String := r##"
 main section img {
@@ -213,8 +237,10 @@ def styleHead : Array Html := #[
   html%{<style>{Html.raw fontCss}</style>},
   html%{<style>{Html.raw manualBoxCss}</style>},
   html%{<style>{Html.raw declNamesInHeadingCss}</style>},
+  html%{<style>{Html.raw automaticNumberCss}</style>},
   html%{<style>{Html.raw figureCss}</style>},
-  html%{<script>{Html.raw declNamesInHeadingJs}</script>}
+  html%{<script>{Html.raw declNamesInHeadingJs}</script>},
+  html%{<script>{Html.raw remarkCaptionJs}</script>}
 ]
 
 end Blueprint

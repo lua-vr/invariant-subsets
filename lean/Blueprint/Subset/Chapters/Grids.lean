@@ -57,7 +57,7 @@ $`(\gamma_r\rho^{c-1})^{-1}`, which can be made small by increasing $`c`. With
 $`\rho=(1+\tau)^{1/d}`, the gain over any $`k\le d` consecutive steps inside a gap is only
 $`\rho^k\le1+\tau`.
 
-{blueprint_decl Subset.Grid.coordinates (displayLabel := "2.1")}
+{blueprint_decl Subset.Grid.coordinates}
 
 _Proof._ (a) The formulas (2.3) express $`Sg_{r,i}=g_{r,i+1}` and $`Sg_{r,c-1}=h_{r+1,0}`. On a copy
 head, $`S` maps $`s_rJ_rt^ie` to $`s_rJ_rt^{i+1}e` for $`i<d-1`, and to $`h_{r,d}=g_{r,d}` for
@@ -87,7 +87,7 @@ The rank bound is not used in the sequel; it records that $`S` is a perturbation
 operator $`D` whose rank does not depend on the row length. The powers of $`D` are easy to compute,
 and the next lemma shows how the first $`d` of them approximate the low powers of $`S`.
 
-{blueprint_decl Subset.Grid.Low.low_power (displayLabel := "2.2")}
+{blueprint_decl Subset.Grid.Low.low_power}
 
 _Proof._ On a recursion head or a gap, the $`k`th power of $`D` has norm at most $`\rho^k\le1+\tau`
 for $`0\le k\le d`. On a copy head it is $`t^k` in isometric coordinates, and $`t^d=0`. So $`\lVert

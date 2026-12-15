@@ -163,7 +163,7 @@ there are operators $`N_j`, integers $`d_j\ge1` with $`N_j^{d_j}=0`, a constant
 $`M\ge\sup_j\max\{\lVert T\rVert,\lVert N_j\rVert\}` and numbers $`\ell_j>0` such that
 $$`\ell_je^{M\ell_j}\lVert T-N_j\rVert\le1\quad(j\ge1),
 \qquad\frac{\ell_j}{d_j^{\,2}}\longrightarrow\infty . \tag{4.3}` -/
-@[blueprint "def:SA"]
+@[blueprint "def:SA", paper_env definition "4.4"]
 def SA (T : X →L[𝕜] X) : Prop :=
   ∃ (N : ℕ → X →L[𝕜] X) (d : ℕ → ℕ) (M : ℝ) (ℓ : ℕ → ℝ), IsSAData T N d M ℓ
 
@@ -318,7 +318,7 @@ universe w in
 
 (c) If $`V\colon X\to Y` is an invertible operator onto a Banach space $`Y`, and $`c` is a non-zero
 scalar, then $`cVTV^{-1}\in\mathcal{SA}(Y)`. -/
-@[blueprint "lem:SA-qn"]
+@[blueprint "lem:SA-qn", paper_env lemma "4.5"]
 theorem IsSAData.properties (h : IsSAData T N d M ℓ) :
     (Tendsto ℓ atTop atTop ∧ (∀ j, ‖T - N j‖ ≤ 1 / ℓ j) ∧
       Tendsto (fun j => 1 / ℓ j) atTop (𝓝 0)) ∧ Quasinilpotent T ∧
@@ -655,7 +655,7 @@ universe u v in
 
 (c) The weighted shift $`We_k=k^{-3}e_{k+1}` $`(k\ge1)` on $`\ell^2` satisfies ($`\ast`), but it
 does not belong to $`\mathcal{SA}(\ell^2)`. -/
-@[blueprint "lem:star"]
+@[blueprint "lem:star", paper_env lemma "4.6"]
 theorem powStar_lemma :
     (∀ {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
       {T : X →L[𝕜] X}, (PowStar T → Quasinilpotent T) ∧ (SA T → PowStar T)) ∧

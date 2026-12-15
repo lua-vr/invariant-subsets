@@ -311,7 +311,7 @@ $`\varepsilon=\varepsilon_{n+1}`;
 
 If $`(K_0,t_0)` is real and the real companion step is used, the tower is real. In particular, there
 are towers satisfying (T5) and (T6), real or not. -/
-@[blueprint "lem:construction"]
+@[blueprint "lem:construction", paper_env lemma "5.4"]
 theorem construction {c : ℝ} (hc : 2 ≤ c)
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)

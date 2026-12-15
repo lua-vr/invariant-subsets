@@ -288,7 +288,7 @@ theorem thm_tower_fast (h5 : P.T5) : Quasinilpotent (P.limitOp J hJ) := by
 /-- *The tower theorem \[Bad26a, Theorems 7.3 and 8.3\], \[Bad26b, Lemma 2.3\].* Let $`T` be the limit
 operator of a tower. Then $`\operatorname{Lat}(T)=\{\{0\},H\}`. If the tower is fast, then $`T` is
 quasinilpotent. -/
-@[blueprint "thm:tower"]
+@[blueprint "thm:tower", paper_env theorem "5.2"]
 theorem tower_theorem : Ltriv (P.limitOp J hJ) ∧ (P.T5 → Quasinilpotent (P.limitOp J hJ)) :=
   ⟨P.thm_tower J hJ, P.thm_tower_fast J hJ⟩
 

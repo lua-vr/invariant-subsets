@@ -1,5 +1,6 @@
 import Minimal.Main
 import Mathlib
+import Blueprint.PaperEnv
 import VersoBlueprint
 
 /-!
@@ -153,7 +154,7 @@ The tower is _fast_ if, with $`d_n=\dim K_n`,
 
 The tower is _real_ if all its blocks are real and $`K_{n,\mathbb R}=K_{n-1,\mathbb R}^{D_n}` for
 $`n\ge1`. The vectors and operators in (T2) and (T3) are complex also in a real tower. -/
-@[blueprint "def:tower"]
+@[blueprint "def:tower", paper_env definition "5.1"]
 structure Tower where
   /-- the spaces $`K_n` -/
   K : ℕ → Type

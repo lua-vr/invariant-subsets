@@ -38,7 +38,7 @@ weights $`w_r` decrease linearly from $`1` to $`0`. On the old head $`S^cJ\appro
 intermediate head $`S^c` approximates $`\vartheta` times the isometry onto the next head (arrows).
 The gaps shift isometrically to the next gap, and $`S^c` vanishes on the last row.
 
-{blueprint_decl Subset.conversion (displayLabel := "4.1")}
+{blueprint_decl Subset.conversion}
 
 _Proof._ _The grid._ We use the scheme of Section {ref "subsec:grid"}[2.b] with $`m+1` rows of
 length $`c>d+\ell`. Row $`0` has a copy head with isometry $`J` and scale $`1`. The rows
@@ -152,7 +152,7 @@ $`\max\{1,\lVert q(t)\rVert\}` for small $`\eta`. Under the hypothesis $`\varthe
 q(0)\rvert\}` of Proposition {bpref "prop:conversion"}[4.1] the optimal value can be attained up to
 $`\eta`. This is the form of the conversion step which is used in the proof of Theorem A.
 
-{blueprint_decl Subset.sharp_conversion (displayLabel := "4.2")}
+{blueprint_decl Subset.sharp_conversion}
 
 _Proof._ _The upper bound._ Since $`t` is nilpotent, the spectrum of $`q(t)` is $`\{q(0)\}`, and so
 $`\lvert q(0)\rvert\le\lVert q(t)\rVert`. Apply Proposition {bpref "prop:conversion"}[4.1] with
@@ -167,4 +167,4 @@ _The lower bound._ For every conversion grid as in the proof of Proposition
 S^c\rVert\ge\lVert q(t)\rVert`. Moreover $`S^c` acts isometrically from the gap of row $`0` onto the
 gap of row $`1`, and these gaps have length $`c-d>0`; so $`\lVert S^c\rVert\ge1`. □
 
-{blueprint_decl Subset.conversion_theta_one (displayLabel := "4.3")}
+{blueprint_decl Subset.conversion_theta_one}

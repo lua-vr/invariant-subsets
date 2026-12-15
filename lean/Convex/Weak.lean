@@ -289,7 +289,7 @@ theorem lemma_R_b [Nontrivial H] (S : H →L[ℂ] H) :
 
 (b) $`S` has $`(R_m)` for every $`m` if and only if every non-zero vector is weakly hypercyclic for
 $`S`, that is, if and only if $`S` has no non-trivial weakly closed invariant set. -/
-@[blueprint]
+@[blueprint, paper_env lemma "6.1"]
 theorem lemma_R [Nontrivial H] (S : H →L[ℂ] H) :
     (HasR S 1 ↔ Ctriv S) ∧
       List.TFAE [∀ m, 1 ≤ m → HasR S m,

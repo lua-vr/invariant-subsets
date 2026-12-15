@@ -31,7 +31,7 @@ u,y\rangle>c\}`, where $`y\ne0` and $`c\in\mathbb R`. For $`m\ge1` we say that $
 $`(R_m)`_ if every non-zero orbit of $`S` meets every non-empty intersection of $`m` open real
 half-spaces.
 
-{blueprint_decl ConvexISP.lemma_R (displayLabel := "6.1")}
+{blueprint_decl ConvexISP.lemma_R}
 
 _Proof._ (a) is Lemma {bpref "lem:convex-basic"}[2.1](iii). (b) Every finite intersection of open
 half-spaces is weakly open. Conversely, every non-empty weakly open set contains a set
@@ -46,7 +46,7 @@ equivalence follows as in Lemma {bpref "lem:convex-basic"}[2.1]. □
 
 For operators which come from a real structure there is a simple obstruction to the third property.
 
-{blueprint_decl ConvexISP.real_forms (displayLabel := "6.2")}
+{blueprint_decl ConvexISP.real_forms}
 
 _Proof._ Invariance is clear: $`cB(c'u)=(cc')Bu` with $`Bu\in H_{\mathbb R}`. Write $`v=p+iq` with
 $`p,q\in H_{\mathbb R}`. Then $`v\in E` if and only if $`p` and $`q` are linearly dependent over
@@ -76,7 +76,7 @@ has its orbit in $`E`, and this orbit misses the intersection. □
 
 Three is the least number of half-spaces with this property.
 
-{blueprint_decl ConvexISP.realCone_meets_two (displayLabel := "6.3")}
+{blueprint_decl ConvexISP.realCone_meets_two}
 
 _Proof._ Let $`L\colon H\to\mathbb R^2` be the real-linear map $`L(v)=(\operatorname{Re}\langle
 v,y_1\rangle,\operatorname{Re}\langle v,y_2\rangle)`. Then $`W_1\cap W_2=L^{-1}(G)` with
@@ -94,7 +94,7 @@ Since $`\mathbb C u\subset E`, we obtain $`L(E)=L(H)`. □
 Thus the set $`E` gives no obstruction to $`(R_2)`. For particular operators there are other
 obstructions.
 
-{blueprint_decl ConvexISP.R2_obstructions (displayLabel := "6.4")}
+{blueprint_decl ConvexISP.R2_obstructions}
 
 _Proof._ (a) Let $`x,a\in H_{\mathbb R}` be non-zero. Then $`\langle(\lambda
 B)^nx,a\rangle=\lambda^n\langle B^nx,a\rangle` lies on the line $`\lambda^n\mathbb R`, and there are
@@ -154,7 +154,7 @@ in particular $`T_{\mathrm r}` must have trivial lattice. The following compleme
 C(b) shows that this condition suffices for $`\lambda\le-1` if, in addition,
 $`T\in\mathcal{SA}(X)`.
 
-{blueprint_decl ConvexISP.prop_negative (displayLabel := "6.5")}
+{blueprint_decl ConvexISP.prop_negative}
 
 _Proof._ Every closed complex subspace is a closed real subspace, so
 $`\operatorname{Lat}(T)\subset\operatorname{Lat}(T_{\mathrm r})` is trivial, and $`T` is

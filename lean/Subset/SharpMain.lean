@@ -281,7 +281,7 @@ spectrum and its Fredholm essential spectrum are the closed unit disc. For every
 A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such that
 $$`T^{k_j}\longrightarrow A\quad\text{in the strong-$*$ topology}, \qquad \lVert
 T^{k_j}\rVert\longrightarrow\max\{1,\lVert A\rVert\}.` -/
-@[blueprint "thm:hypercyclic"]
+@[blueprint "thm:hypercyclic", paper_env theorem "A"]
 theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       (∀ x, x ≠ 0 → IsHypercyclicVector T x ∧ IsHypercyclicVector (adjoint T) x) ∧
@@ -341,7 +341,7 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
 /-- For every $`\varepsilon>0` there exists a bounded linear operator $`T` on $`\ell^2` with $`\lVert
 T\rVert<1+\varepsilon` whose only closed non-empty invariant subsets are $`\{0\}` and $`\ell^2`. The
 same holds for $`T^*`. -/
-@[blueprint "cor:B"]
+@[blueprint "cor:B", paper_env corollary "B"]
 theorem exists_universallyHypercyclic (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       IsUniversallyHypercyclic T ∧ IsUniversallyHypercyclic (adjoint T) := by

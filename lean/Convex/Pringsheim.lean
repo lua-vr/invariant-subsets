@@ -300,7 +300,7 @@ upper half-plane, then (P$`_{\mathbb C}`) holds with $`K` the closed convex hull
 $`\sigma(A)^{-1}`, and $`K\subset\mathbb D` if $`\sigma(A)\cap\overline{\mathbb D}=\emptyset`; the
 same holds, with the roles of the half-planes exchanged, if $`\sigma(A)` lies in the open lower
 half-plane. -/
-@[blueprint "lem:half-plane"]
+@[blueprint "lem:half-plane", paper_env lemma "3.2"]
 theorem half_plane_lemma :
     (∀ E : Set ℂ, IsCompact E → E ⊆ {z | z.im < 0} →
       IsCompact (closedConvexHull ℝ E) ∧ closedConvexHull ℝ E ⊆ {z | z.im < 0} ∧
@@ -355,7 +355,7 @@ convergence $`R\in(0,\infty)`. Then $`h` cannot be continued holomorphically to 
 $`R`: for no $`\varepsilon>0` is there a holomorphic function on $`D(0,R)\cup D(R,\varepsilon)`
 which agrees with $`h` on $`D(0,R)`. Here $`D(a,r)=\{z\in\mathbb C:|z-a|<r\}` denotes the open disc
 with centre $`a` and radius $`r`. -/
-@[blueprint "lem:pringsheim"]
+@[blueprint "lem:pringsheim", paper_env lemma "3.3"]
 theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 < R)
     (hrad : (FormalMultilinearSeries.ofScalars ℂ fun n => (c n : ℂ)).radius = ENNReal.ofReal R)
     (ε : ℝ) (hε : 0 < ε) (ht : ℂ → ℂ) (hd : DifferentiableOn ℂ ht (ball 0 R ∪ ball (R : ℂ) ε))
@@ -501,7 +501,7 @@ theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 <
 $`[0,R]`. Suppose that $`g(z)=\sum_nb_nz^n` near $`0`, where the $`b_n` are real numbers with
 $`b_n\le M` for all $`n`, for some $`M\in\mathbb R`. Suppose also that $`R<1` if $`M\ne0`. Then the
 radius of convergence of the series $`\sum_nb_nz^n` is not $`R`. -/
-@[blueprint "lem:pringsheim-use"]
+@[blueprint "lem:pringsheim-use", paper_env lemma "3.4"]
 theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
     (hseg : ∀ t : ℝ, t ∈ Icc 0 R → (t : ℂ) ∈ G) (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g G)
     (b : ℕ → ℝ)
@@ -646,7 +646,7 @@ theorem pringsheim_use (R : ℝ) (hR : 0 < R) (G : Set ℂ) (hG : IsOpen G)
 
 /-- Let $`L\subset\mathbb D` be a compact set such that $`\mathbb C\setminus L` is connected. Then
 $`\mathbb D\setminus L` is connected. -/
-@[blueprint "lem:topology"]
+@[blueprint "lem:topology", paper_env lemma "3.5"]
 theorem topology (L : Set ℂ) (hL : IsCompact L) (hLD : L ⊆ 𝔻) (hconn : IsConnected Lᶜ) :
     IsConnected (𝔻 \ L) := by
   -- choose `r < 1` with `L ⊂ {|z| ≤ r}`

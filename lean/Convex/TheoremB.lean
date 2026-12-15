@@ -141,7 +141,7 @@ theorem norm_le_of_taylor_bound (c : ℕ → 𝕜) {ω : 𝕜} (hω : ‖ω‖ =
 /-- Let $`T\in\mathcal{SA}(X)`, let $`x\in X` and $`x^*\in X^*`, and let $`\omega\in\mathbb F` with
 $`|\omega|=1`. If $`\sup_{t\ge0}|\langle e^{t\omega T}x,x^*\rangle|<\infty`, then $`\langle
 T^kx,x^*\rangle=0` for every $`k\ge1`. -/
-@[blueprint "prop:markov"]
+@[blueprint "prop:markov", paper_env proposition "4.8"]
 theorem prop_markov {T : X →L[𝕜] X} (hT : SA T) (x : X) (xs : StrongDual 𝕜 X) {ω : 𝕜}
     (hω : ‖ω‖ = 1)
     (hF : ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ‖xs (exp (((t : 𝕜) * ω) • T) x)‖ ≤ C) :
@@ -226,7 +226,7 @@ theorem norm_apply_exp_sub_taylor_le {A : X →L[𝕜] X} {d : ℕ} (hd : 1 ≤ 
 /-- Let $`T\in\mathcal B(X)` satisfy ($`\ast`), let $`x\in X` and $`x^*\in X^*`, and let
 $`\omega\in\mathbb F` with $`|\omega|=1`. If $`\sup_{t\ge0}|\langle e^{t\omega
 T}x,x^*\rangle|<\infty`, then $`\langle T^kx,x^*\rangle=0` for every $`k\ge1`. -/
-@[blueprint "prop:markov-star"]
+@[blueprint "prop:markov-star", paper_env proposition "4.9"]
 theorem prop_markov_star {T : X →L[𝕜] X} (hT : PowStar T) (x : X) (xs : StrongDual 𝕜 X) {ω : 𝕜}
     (hω : ‖ω‖ = 1)
     (hF : ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ‖xs (exp (((t : 𝕜) * ω) • T) x)‖ ≤ C) :
@@ -405,7 +405,7 @@ $$`F_{x,x^*}(z)=\sum_{k\ge0}\frac{\langle T^kx,x^*\rangle}{k!}\,z^k \qquad(z\in\
 is unbounded on every closed half-line $`\{z_0+t\omega:t\ge0\}` in $`\mathbb F`, where
 $`z_0,\omega\in\mathbb F` and $`|\omega|=1`. For $`z\in\mathbb F` we have $`F_{x,x^*}(z)=\langle
 e^{zT}x,x^*\rangle`; if $`\mathbb F=\mathbb R`, the half-lines are half-lines in $`\mathbb R`. -/
-@[blueprint "thm:B"]
+@[blueprint "thm:B", paper_env theorem "B"]
 theorem thmB (hdim : 2 ≤ Module.rank 𝕜 X) {T : X →L[𝕜] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) :
     Quasinilpotent T ∧ ∀ x : X, x ≠ 0 → ∀ xs : StrongDual 𝕜 X, xs ≠ 0 → ∀ z₀ ω : 𝕜, ‖ω‖ = 1 →
@@ -583,7 +583,7 @@ C\setminus\mathbb R` with $`|\lambda|\ge1`, and let $`w\in\mathbb C\setminus\{0\
 $`S=\lambda(I+wT)` has no non-trivial closed invariant convex set; equivalently,
 $`\sup_n\operatorname{Re}\langle S^nx,x^*\rangle=+\infty` for all non-zero $`x\in X` and $`x^*\in
 X^*`. If $`X` is reflexive, for instance a Hilbert space, the same holds for $`S^*`. -/
-@[blueprint "cor:B1"]
+@[blueprint "cor:B1", paper_env corollary "B1"]
 theorem corollaryB1 (hdim : 2 ≤ Module.rank ℂ X) {T : X →L[ℂ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {lam : ℂ} (hlam : lam.im ≠ 0) (hlam1 : 1 ≤ ‖lam‖) {w : ℂ} (hw : w ≠ 0) :
     Ctriv (lam • (1 + w • T)) ∧ CondIII (lam • (1 + w • T)) ∧
@@ -650,7 +650,7 @@ theorem corB2_condIII (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT :
 /-- *Real scalars.* Let $`X` and $`T` be as in Theorem B, with $`X` real. For every $`\rho\ge1` and
 every $`w\in\mathbb R\setminus\{0\}`, the operator $`-\rho(I+wT)` has no non-trivial closed
 invariant convex set. -/
-@[blueprint "cor:B2"]
+@[blueprint "cor:B2", paper_env corollary "B2"]
 theorem corB2 (hdim : 2 ≤ Module.rank ℝ X) {T : X →L[ℝ] X} (hT : SA T ∨ PowStar T)
     (hL : Ltriv T) {ρ : ℝ} (hρ : 1 ≤ ρ) {w : ℝ} (hw : w ≠ 0) :
     Ctriv ((-ρ) • (1 + w • T)) :=
@@ -1136,7 +1136,7 @@ $$`\overline{\operatorname{conv}}\,\{S^nx:n\ge0\}=D_\lambda x+Y_x\qquad(x\in X).
 Moreover, in the operator norm of $`\mathcal B(X)`,
 $$`\overline{\operatorname{conv}}\,\{S^n:n\ge0\} =D_\lambda
 I+\overline{\operatorname{span}}_{\mathbb F}\{T^k:k\ge1\}.` -/
-@[blueprint "thm:hull"]
+@[blueprint "thm:hull", paper_env theorem "4.10"]
 theorem orbit_hull_theorem :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedSpace ℝ X]
       [IsScalarTower ℝ ℂ X] [CompleteSpace X] (T : X →L[ℂ] X), SA T ∨ PowStar T →

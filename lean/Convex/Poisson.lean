@@ -499,7 +499,7 @@ X^*`.
 $`\sup_n\operatorname{Re}(e^{in\theta}b_n)<\infty`, then $`\sup_{t\ge0}|F(t)|<\infty`.
 
 (b) Let $`X` be real. If $`\sup_n(-1)^nb_n<\infty`, then $`\sup_{t\ge0}|F(t)|<\infty`. -/
-@[blueprint "lem:poisson"]
+@[blueprint "lem:poisson", paper_env lemma "4.1"]
 theorem poisson :
     (∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] {Q : X →L[ℂ] X},
       Quasinilpotent Q → ∀ (x : X) (xs : StrongDual ℂ X) {θ : ℝ}, (∀ k : ℤ, θ ≠ k * Real.pi) →

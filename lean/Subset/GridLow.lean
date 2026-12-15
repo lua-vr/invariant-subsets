@@ -712,7 +712,7 @@ p(S)\rVert&\le\max\{\lVert p(t)\rVert,(1+\tau)\lvert p\rvert_1\}+\eta\lvert p\rv
 p\rvert_1, \tag{2.11} \\ \Bigl\lVert p(S)-\sum_{\text{copy heads}}J_rp(t)J_r^*\Bigr\rVert
 &\le(1+\tau+\eta)\lvert p\rvert_1. \tag{2.12} \end{align*}`
 In particular $`\lVert S\rVert\le\max\{\lVert t\rVert,1+\tau\}+\eta`. -/
-@[blueprint "lem:low-power"]
+@[blueprint "lem:low-power", paper_env lemma "2.2"]
 theorem low_power [CompleteSpace K] (h : G.Low τ δ η) :
     (∀ p : ℂ[X], p.natDegree ≤ d →
       ‖aeval G.S p - aeval G.D p‖ ≤ η * l1 p ∧
