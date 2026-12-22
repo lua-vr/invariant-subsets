@@ -183,19 +183,4 @@ theorem separation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : �
       (pow_le_pow_right₀ (one_lt_rho hτ hb.finrank_pos).le (by omega)) (by positivity))
   exact ⟨_, _, _, _, _, _, _, _, h'.isSeparation hη hη1 hP' h2 h3⟩
 
-/-- Proposition 3.1 together with the record {name}`SepOut` of the same grid, which carries the
-derived maps $`V = (J_- + J_+)/\sqrt 2`, $`W^\pm = \sqrt 2 J_\pm^\dagger` of a separation step of
-the tower (`SepLemmas.lean`). -/
-theorem exists_sepOut_isSeparation (t : K →L[ℂ] K) (e : K) (hb : IsBlock t e) {τ η lam : ℝ}
-    (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hη : 0 < η) (hη1 : η ≤ 1) (hlam : 2 ≤ lam) :
-    ∃ P₀ : ℕ, d + 2 ≤ P₀ ∧ ∀ P : ℕ, P₀ ≤ P →
-      ∃ O : SepOut t e τ η lam η, O.P = P ∧ IsSeparation t e τ η lam P O.Jm O.Jp O.S O.D := by
-  obtain ⟨u, P₀, h, hP, h1, h2, h3⟩ := exists_sepParams t e hb τ η lam η hτ hτ1 hη hlam hη
-  refine ⟨P₀, h.P_ge, fun P hP₀ => ?_⟩
-  have h' : SepParams t e τ lam u P := { h with P_ge := h.P_ge.trans hP₀ }
-  have hP' : sepM₀ t e lam ≤ u ^ 6 * rho τ d ^ (P - 1) :=
-    hP.trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_right₀ (one_lt_rho hτ hb.finrank_pos).le (by omega)) (by positivity))
-  exact ⟨h'.sepOut hη hη1 hP' h1 h2 h3, rfl, h'.isSeparation hη hη1 hP' h2 h3⟩
-
 end Subset

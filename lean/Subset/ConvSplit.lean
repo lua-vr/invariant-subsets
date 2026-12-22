@@ -1,7 +1,5 @@
-import Subset.Tower
 import Subset.SepStep
 import Subset.ConvProp
-import Subset.SepLemmas
 import Subset.Poly
 
 /-!
@@ -23,20 +21,6 @@ namespace Subset
 open IspMinimal (l1 l1_nonneg)
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
-
-theorem adjoint_isometry_apply {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] (J : K →ₗᵢ[ℂ] E) (v : K) : adjoint J.toContinuousLinearMap (J v) = v := by
-  apply ext_inner_right ℂ
-  intro w
-  rw [ContinuousLinearMap.adjoint_inner_left]
-  exact J.inner_map_map v w
-
-theorem norm_adjoint_isometry_le {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] (J : K →ₗᵢ[ℂ] E) (x : E) : ‖adjoint J.toContinuousLinearMap x‖ ≤ ‖x‖ := by
-  have h1 : ‖adjoint J.toContinuousLinearMap‖ ≤ 1 := by
-    rw [LinearIsometryEquiv.norm_map]
-    exact J.norm_toContinuousLinearMap_le
-  simpa using (adjoint J.toContinuousLinearMap).le_of_opNorm_le h1 x
 
 theorem norm_conjIso_le {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] (J : K →ₗᵢ[ℂ] E) (A : K →L[ℂ] K) : ‖conjIso J A‖ ≤ ‖A‖ :=

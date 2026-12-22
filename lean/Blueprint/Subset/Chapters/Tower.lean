@@ -108,7 +108,7 @@ $`\nu_{n+1}\le2^{-n-3}\bar\mu_n` here as well.
 At each step $`\eta_{n+1}` may be chosen below any prescribed positive bound, subject to (5.1) at
 separation steps.
 
-{blueprint_decl Subset.SharpTower}
+{blueprint_decl Subset.Tower}
 
 By the choice of $`P` in (ii) at the preceding step, $`\deg q_n<d_n` at every conversion level $`n`.
 
@@ -231,7 +231,7 @@ $`\bar\mu_n` and not in absolute terms.
 data of the current level and on quantities listed above it. The reach constants enter only through
 $`\bar\mu_n`, which involves reach constants recorded at earlier steps.
 
-{blueprint_decl Subset.exists_sharpTower}
+{blueprint_decl Subset.Tower.steps}
 
 _Proof._ At a separation step put $`\widetilde V_n=(J_+-J_-)/\sqrt2`. The orthogonality of the two
 copies makes $`V_n` and $`\widetilde V_n` isometries with orthogonal ranges whose sum is
@@ -431,7 +431,7 @@ proved for $`x/\lVert x\rVert` and $`y`. □
 
 # Powers at the conversion levels
 
-{blueprint_decl Subset.SharpTower.conv_level}
+{blueprint_decl Subset.Tower.conv_level}
 
 _Proof._ Since $`c_n<d_{n+1}` and $`\deg q_n<d_n`, we may apply (5.5) to $`z^{c_n}` at level $`n+1`
 and to $`q_n` at level $`n`. Using $`\iota_n=\iota_{n+1}V_n`, we obtain
@@ -454,7 +454,7 @@ q_n(T)\rVert+\tilde\eta_n\lvert q_n\rvert_1`. Combining these bounds proves (5.8
 Recall the approximate point spectrum $`\sigma_{\mathrm{ap}}(T)` and the Fredholm essential spectrum
 $`\sigma_{\mathrm{ess}}(T)` from Section {ref "subsec:conventions"}[1.c].
 
-{blueprint_decl Subset.SharpTower.spectrum_eq}
+{blueprint_decl Subset.Tower.spectrum_eq}
 
 _Proof._ At level $`n` the polynomial $`p(z)=z^{d_n}` has degree exactly $`d_n`, so (5.6) applies.
 Since $`T_n^{d_n}=0` and $`\lvert p\rvert_1=1`,

@@ -273,7 +273,7 @@ theorem fibers (b k : ℕ) (hb : b % 3 = 0) (a0 b0 : 𝔗.K b) (ha1 : ‖a0‖ �
   set a := 𝔗.V b a0 with ha_def
   set bb := 𝔗.V b b0 with hb_def
   set μ := 𝔗.μ (b + 1) with hμ_def
-  have hμ : 0 < μ := 𝔗.μ_pos _
+  have hμ : 0 < μ := 𝔗.μ_pos b hb
   have hna : ‖a‖ = ‖a0‖ := (𝔗.V b).norm_map a0
   have hnb : ‖bb‖ = ‖b0‖ := (𝔗.V b).norm_map b0
   -- the good paths

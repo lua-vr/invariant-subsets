@@ -7,7 +7,7 @@ A single truncated shift as an orthogonal summand of an operator, orthogonal to 
 isometry (`GapShift`). By (T1) of Lemma 5.2 (`overleaf/subset.tex`, `lem:steps`), at a conversion
 level $`n` the operator $`D_{n+1}` has such a summand of weight $`1` and length $`d_n` in
 $`K_{n+1} \ominus V_n K_n`; it gives the approximate eigenvectors in the proof of Proposition 5.7
-(`SharpTower.gapShift_one`, `GapShift.approx_eigen_one`).
+(`Tower.gapShift_one`, `GapShift.approx_eigen_one`).
 -/
 
 open Polynomial Module

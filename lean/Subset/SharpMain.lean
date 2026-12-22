@@ -1,4 +1,5 @@
 import Subset.SharpLimit
+import Subset.TowerConstruction
 import Subset.RatPoly
 
 /-!
@@ -119,9 +120,9 @@ theorem norm_lower {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] (T : H
       exact EReal.coe_le_coe_iff.2 hj.le
     exact le_liminf_of_le (by isBoundedDefault) ev
 
-namespace SharpTower
+namespace Tower
 
-variable {𝔗 : SharpTower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
 /-- The powers of the limit operator (proof of Theorem A): if every polynomial with coefficients in
@@ -273,7 +274,7 @@ theorem exists_pow_tendsto (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) 
   filter_upwards [(tendsto_order.1 h3).2 s hs] with j hj
   exact lt_of_le_of_lt (hlevel j).2.2 hj
 
-end SharpTower
+end Tower
 
 /-- For every $`\varepsilon>0` there exists a bounded linear operator $`T` on $`\ell^2` with $`\lVert
 T\rVert<1+\varepsilon` such that every non-zero vector is hypercyclic for both $`T` and $`T^*`. Its
@@ -296,14 +297,14 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
   have hα1 : α ≤ 1 := min_le_left _ _
   have hαε : α ≤ ε / 3 := min_le_right _ _
   obtain ⟨qt, hqt⟩ := exists_richSeq
-  obtain ⟨𝔗, hτ, hq, hη, -⟩ := exists_sharpTower (fun n => α / ((n : ℝ) + 1))
+  obtain ⟨𝔗, hτ, hq, hη⟩ := exists_tower (fun n => α / ((n : ℝ) + 1))
     (fun n => by positivity)
     (fun n => (div_le_one (by positivity)).2 (by have : (0 : ℝ) ≤ n := n.cast_nonneg; linarith))
     (fun n => div_le_div_of_nonneg_left hα0.le (by positivity) (by push_cast; linarith))
     qt (fun n => α * (1 / 2) ^ (n + 1)) (fun n => by positivity)
   obtain ⟨ι, hι⟩ := 𝔗.exists_embed
   obtain ⟨T, hT, hT1, hT2⟩ := 𝔗.limit_a ι hι
-  obtain ⟨hess, -, hspec⟩ := SharpTower.spectrum_eq (𝔗 := 𝔗) hι hT
+  obtain ⟨hess, -, hspec⟩ := Tower.spectrum_eq (𝔗 := 𝔗) hι hT
   have hτn : ∀ n, 𝔗.τ n = α / ((n : ℝ) + 1) := fun n => by rw [hτ]
   -- `‖T‖ ≤ 1 + τ₀ + η̃₀ ≤ 1 + 2α < 1 + ε`
   have hnorm : ‖T‖ < 1 + ε := by
@@ -325,7 +326,7 @@ theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     linarith
   have hτ1 : ∀ n, 𝔗.τ n ≤ 1 / ((n : ℝ) + 1) := fun n => by
     rw [hτn]; exact div_le_div_of_nonneg_right hα1 (by positivity)
-  have hmain := fun A hA => SharpTower.exists_pow_tendsto hι hT hqt hq hτ1 A hA
+  have hmain := fun A hA => Tower.exists_pow_tendsto hι hT hqt (fun n _ => congrFun hq n) hτ1 A hA
   -- every non-zero vector is hypercyclic for `T` and `T*`
   obtain ⟨-, hcyc, hcyc', -, -⟩ := hT.universal_cyclicity hι
   have hcc : (starRingEnd ℂ).comp (starRingEnd ℂ) = RingHom.id ℂ := by ext z; simp

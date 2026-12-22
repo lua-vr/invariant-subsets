@@ -204,7 +204,7 @@ theorem IsLimitOp.exists_re_pos (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp �
   obtain ⟨N0, hN0⟩ := ((h1.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1 / 8))).and
     (h2.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1 / 8)))).exists_forall_of_atTop
   have hb := hN0 (3 * N0) (by omega)
-  have hμ := 𝔗.μ_pos (3 * N0 + 1)
+  have hμ := 𝔗.μ_pos (3 * N0) (by omega)
   have hshift : Tendsto (fun k : ℕ => 3 * N0 + 1 + k) atTop atTop :=
     Filter.tendsto_atTop_atTop.mpr fun n => ⟨n, fun k hk => by omega⟩
   have h3 : Tendsto (fun k => 𝔗.ηTail (3 * N0 + 1 + k) + 3 * (‖x - proj (ι (3 * N0 + 1 + k)) x‖ +

@@ -1,4 +1,3 @@
-import Subset.SharpTower
 import Subset.Spectrum
 import Subset.Hypercyclic
 
@@ -249,8 +248,8 @@ theorem IsLimitOp.spectrum_subset_closedBall (hι : IsEmbed 𝔗.V ι) (hT : �
   have h3 : ‖z‖ ^ k ≤ ‖z‖ ^ 𝔗.d k := pow_le_pow_right₀ hcon.le (hdn k).le
   linarith
 
-/-- Approximate eigenvectors pass from $`D_n` to $`T`: for a unit vector $`u \in K_{n+1}`,
-$`\|(T - z)\iota_{n+1}u\| \le \|(D_n - z)u\| + \tilde{\eta}_n`, by (b) with $`p(z) = z` at level
+/-- Approximate eigenvectors pass from $`D_{n+1}` to $`T`: for a unit vector $`u \in K_{n+1}`,
+$`\|(T - z)\iota_{n+1}u\| \le \|(D_{n+1} - z)u\| + \tilde{\eta}_n`, by (b) with $`p(z) = z` at level
 $`n + 1` and by (T2) (proof of Proposition 5.7). -/
 theorem IsLimitOp.norm_sub_smul_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ)
     (u : 𝔗.K (n + 1)) (hu : ‖u‖ = 1) (z : ℂ) :
@@ -274,9 +273,9 @@ theorem IsLimitOp.norm_sub_smul_le (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitO
 
 end Tower
 
-namespace SharpTower
+namespace Tower
 
-variable {𝔗 : SharpTower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {𝔗 : Tower} {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] {ι : ∀ n, 𝔗.K n →ₗᵢ[ℂ] H} {T : H →L[ℂ] H}
 
 /-- Let $`n\equiv2\pmod3` be a conversion level of a tower and put $`E_n=T^{c_n}-q_n(T)`. Then
@@ -302,7 +301,7 @@ theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ
       adjoint_pow, adjoint_pow] at h1
     have h2 : ‖ι (n + 1) ((adjoint (𝔗.T (n + 1)) ^ 𝔗.c n) (𝔗.V n u))
         - ι n (adjoint (aeval (𝔗.T n) (𝔗.q n)) u)‖ ≤ 𝔗.η (n + 1) * ‖u‖ := by
-      rw [← hι.comp n, ← map_sub, LinearIsometry.norm_map, ← 𝔗.η'_eq n hn]
+      rw [← hι.comp n, ← map_sub, LinearIsometry.norm_map]
       exact ContinuousLinearMap.le_of_opNorm_le _ (𝔗.conv_adj n hn) u
     have h3 := hT.transfer_adj_apply hι n (𝔗.q n) (𝔗.q_deg n hn).le u
     have t1 := norm_sub_le_norm_sub_add_norm_sub ((adjoint T ^ 𝔗.c n) (ι n u))
@@ -321,7 +320,6 @@ theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ
     have h2 := hT.norm_aeval_level_le hι n (𝔗.q n) (𝔗.q_deg n hn).le
     have h3 := 𝔗.ηTail_eq n
     have hτ := 𝔗.τ_pos (n + 1)
-    rw [𝔗.Pi_eq n hn] at h1
     set M := max (‖aeval T (𝔗.q n)‖ + 𝔗.ηTail n * l1 (𝔗.q n)) (1 + 𝔗.τ (n + 1))
     have hM : 1 + 𝔗.τ (n + 1) ≤ M := le_max_right _ _
     have h4 : max 1 ‖aeval (𝔗.T n) (𝔗.q n)‖ ≤ M :=
@@ -334,11 +332,12 @@ theorem conv_level (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) (n : ℕ
 /-- The weight-$`1` truncated shift of length $`d_n` in $`K_{n+1} \ominus V_n K_n` at a conversion
 level (the last sentence of (T1)), as a reducing summand of $`D_{n+1}`. -/
 theorem gapShift_one (n : ℕ) (hn : n % 3 = 2) : GapShift (𝔗.V n) (𝔗.D n) 1 (𝔗.d n) := by
-  obtain ⟨ι', len, w, -, hsh, i, -, -, hwi, hli, -⟩ := 𝔗.unit_shifts n hn
+  obtain ⟨ι', len, w, -, hsh, hm, f, hf⟩ := 𝔗.shifts_conv n hn
+  obtain ⟨hwi, hli⟩ := hf ⟨0, by omega⟩
   have h := hsh.gapShift (fun x hx => by
     obtain ⟨v, rfl⟩ := hx
     exact ⟨𝔗.T n v, (DFunLike.congr_fun (𝔗.D_V n) v).symm⟩) (𝔗.V n)
-    (fun v => LinearMap.mem_range_self _ v) i
+    (fun v => LinearMap.mem_range_self _ v) (f ⟨0, by omega⟩)
   rwa [hwi, hli] at h
 
 /-- Approximate eigenvectors of $`T` (proof of Proposition 5.7): for $`|z| \le 1` the unit vectors
@@ -391,6 +390,6 @@ theorem spectrum_eq (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
   exact ⟨(h1.trans hsub).antisymm hess, (h2.trans hsub).antisymm hap,
     hsub.antisymm (hess.trans h1)⟩
 
-end SharpTower
+end Tower
 
 end Subset

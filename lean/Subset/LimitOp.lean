@@ -344,12 +344,11 @@ namespace Tower
 variable (𝔗 : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 theorem d_mono {n m : ℕ} (h : n ≤ m) : 𝔗.d n ≤ 𝔗.d m :=
-  monotone_nat_of_le_succ (fun n => by have := 𝔗.two_mul_d_le n; unfold d; omega) h
+  monotone_nat_of_le_succ (fun n => by have := 𝔗.two_mul_d_le n; omega) h
 
 theorem d_lt (n : ℕ) : 𝔗.d n < 𝔗.d (n + 1) := by
   have := 𝔗.two_mul_d_le n
   have := 𝔗.d_pos n
-  unfold d at *
   omega
 
 /-- Isometric embeddings $`\iota_n : K_n \to \ell^2(\mathbb N, \mathbb C)` with

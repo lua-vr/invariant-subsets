@@ -5,8 +5,8 @@ import Subset.Defs
 
 Common notions of the two finite-dimensional steps of `overleaf/subset.tex`, and the record
 `Subset.SepOut t e τ η lam ξ` of the output of the separation step (Proposition 3.1,
-`prop:sep-step`) with the consequences that enter a tower (built in `Subset/SepStep.lean`;
-Proposition 3.1 in the form of the paper is `Subset.separation`, `Subset/Separation.lean`).
+`prop:sep-step`; built in `Subset/SepStep.lean`). Proposition 3.1 in the form of the paper is
+`Subset.separation` (`Subset/Separation.lean`).
 
 Conventions.
 * `J† = ContinuousLinearMap.adjoint J`; finite-dimensional spaces are complete by the scoped
@@ -53,6 +53,20 @@ def conjIso (J : K →ₗᵢ[ℂ] E) (A : K →L[ℂ] K) : E →L[ℂ] E :=
 theorem conjIso_apply (J : K →ₗᵢ[ℂ] E) (A : K →L[ℂ] K) (x : E) :
     conjIso J A x = J (A (adjoint J.toContinuousLinearMap x)) := rfl
 
+theorem adjoint_isometry_apply (J : K →ₗᵢ[ℂ] E) (v : K) :
+    adjoint J.toContinuousLinearMap (J v) = v := by
+  apply ext_inner_right ℂ
+  intro w
+  rw [ContinuousLinearMap.adjoint_inner_left]
+  exact J.inner_map_map v w
+
+theorem norm_adjoint_isometry_le (J : K →ₗᵢ[ℂ] E) (x : E) :
+    ‖adjoint J.toContinuousLinearMap x‖ ≤ ‖x‖ := by
+  have h1 : ‖adjoint J.toContinuousLinearMap‖ ≤ 1 := by
+    rw [LinearIsometryEquiv.norm_map]
+    exact J.norm_toContinuousLinearMap_le
+  simpa using (adjoint J.toContinuousLinearMap).le_of_opNorm_le h1 x
+
 end
 
 variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
@@ -61,8 +75,7 @@ variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDime
 of dimension $`d = \dim_{\mathbb C} K`, numbers $`0 < \tau, \eta \le 1`, $`\lambda \ge 2` and
 $`\xi > 0`: an integer $`P \ge d + 2`, a space $`E` of dimension $`2 d P`, isometries
 $`J_-, J_+ : K \to E` with orthogonal ranges, a block $`(E, S, J_- e)` and an operator $`D` on $`E`
-with the properties (a)–(e). The derived statements of (a) about $`V = (J_- + J_+)/\sqrt 2` and
-$`\tilde V = (J_+ - J_-)/\sqrt 2` are the lemmas `SepOut.D_V`, … below. -/
+with the properties (a)–(e). -/
 structure SepOut (t : K →L[ℂ] K) (e : K) (τ η lam ξ : ℝ) where
   /-- the exponent $`P` -/
   P : ℕ
@@ -153,86 +166,5 @@ structure SepOut (t : K →L[ℂ] K) (e : K) (τ η lam ξ : ℝ) where
     ∃ g ∈ Tests S θ', μ ≤ (⟪w, aeval S g v⟫_ℂ).re
 
 attribute [instance] SepOut.nacg SepOut.ips SepOut.fd
-
-/-! ## The isometries $`V = (J_- + J_+)/\sqrt 2` and $`\tilde V = (J_+ - J_-)/\sqrt 2` of
-Proposition 3.1(a) -/
-
-namespace SepOut
-
-variable {t : K →L[ℂ] K} {e : K} {τ η lam ξ : ℝ} (X : SepOut t e τ η lam ξ)
-
-private theorem norm_comb (s : ℂ) (hs : ‖s‖ = 1) (v : K) :
-    ‖((Real.sqrt 2 : ℂ)⁻¹) • (X.Jp v + s • X.Jm v)‖ = ‖v‖ := by
-  have h0 : ⟪X.Jp v, s • X.Jm v⟫_ℂ = 0 := by
-    rw [inner_smul_right, ← inner_conj_symm, X.orth, map_zero, mul_zero]
-  have h1 := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
-  rw [norm_smul, hs, one_mul, LinearIsometry.norm_map, LinearIsometry.norm_map] at h1
-  have h2 : ‖X.Jp v + s • X.Jm v‖ = Real.sqrt 2 * ‖v‖ := by
-    rw [← Real.sqrt_mul_self (norm_nonneg (X.Jp v + s • X.Jm v)), h1, ← two_mul,
-      Real.sqrt_mul (by norm_num), Real.sqrt_mul_self (norm_nonneg v)]
-  have h3 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg h3.le, h2]
-  field_simp
-
-/-- $`V = (J_- + J_+)/\sqrt 2`. -/
-def V : K →ₗᵢ[ℂ] X.E where
-  toLinearMap := ((Real.sqrt 2 : ℂ)⁻¹) • (X.Jp.toLinearMap + X.Jm.toLinearMap)
-  norm_map' v := by
-    simpa using X.norm_comb 1 (by simp) v
-
-/-- $`\tilde V = (J_+ - J_-)/\sqrt 2`. -/
-def Vt : K →ₗᵢ[ℂ] X.E where
-  toLinearMap := ((Real.sqrt 2 : ℂ)⁻¹) • (X.Jp.toLinearMap + (-1 : ℂ) • X.Jm.toLinearMap)
-  norm_map' v := by
-    simpa using X.norm_comb (-1) (by simp) v
-
-theorem V_apply (v : K) : X.V v = ((Real.sqrt 2 : ℂ)⁻¹) • (X.Jp v + X.Jm v) := rfl
-
-theorem Vt_apply (v : K) : X.Vt v = ((Real.sqrt 2 : ℂ)⁻¹) • (X.Jp v + (-1 : ℂ) • X.Jm v) := rfl
-
-/-- Proposition 3.1(a): $`D V = V t`. -/
-theorem D_V : X.D ∘L X.V.toContinuousLinearMap = X.V.toContinuousLinearMap ∘L t := by
-  ext v
-  have h1 := DFunLike.congr_fun X.D_Jm v
-  have h2 := DFunLike.congr_fun X.D_Jp v
-  simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap] at h1 h2 ⊢
-  simp only [V_apply, map_smul, map_add, h1, h2]
-
-/-- Proposition 3.1(a): $`D^\dagger V = V t^\dagger`. -/
-theorem Dadj_V :
-    adjoint X.D ∘L X.V.toContinuousLinearMap = X.V.toContinuousLinearMap ∘L adjoint t := by
-  ext v
-  have h1 := DFunLike.congr_fun X.Dadj_Jm v
-  have h2 := DFunLike.congr_fun X.Dadj_Jp v
-  simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap] at h1 h2 ⊢
-  simp only [V_apply, map_smul, map_add, h1, h2]
-
-/-- Proposition 3.1(a): $`D \tilde V = \tilde V t`. -/
-theorem D_Vt : X.D ∘L X.Vt.toContinuousLinearMap = X.Vt.toContinuousLinearMap ∘L t := by
-  ext v
-  have h1 := DFunLike.congr_fun X.D_Jm v
-  have h2 := DFunLike.congr_fun X.D_Jp v
-  simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap] at h1 h2 ⊢
-  simp only [Vt_apply, map_smul, map_add, h1, h2]
-
-/-- Proposition 3.1(a): $`D^\dagger \tilde V = \tilde V t^\dagger`. -/
-theorem Dadj_Vt :
-    adjoint X.D ∘L X.Vt.toContinuousLinearMap = X.Vt.toContinuousLinearMap ∘L adjoint t := by
-  ext v
-  have h1 := DFunLike.congr_fun X.Dadj_Jm v
-  have h2 := DFunLike.congr_fun X.Dadj_Jp v
-  simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap] at h1 h2 ⊢
-  simp only [Vt_apply, map_smul, map_add, h1, h2]
-
-/-- The ranges of $`V` and $`\tilde V` are orthogonal. -/
-theorem inner_V_Vt (v w : K) : ⟪X.V v, X.Vt w⟫_ℂ = 0 := by
-  have h1 : ⟪X.Jp v, X.Jm w⟫_ℂ = 0 := by rw [← inner_conj_symm, X.orth, map_zero]
-  have h3 : ((Real.sqrt 2 : ℂ)⁻¹) = ((Real.sqrt 2)⁻¹ : ℝ) := by push_cast; rfl
-  rw [V_apply, Vt_apply, h3, inner_smul_left, inner_smul_right, inner_add_left, inner_add_right,
-    inner_add_right, inner_smul_right, inner_smul_right, X.orth, h1, LinearIsometry.inner_map_map,
-    LinearIsometry.inner_map_map]
-  ring
-
-end SepOut
 
 end Subset
