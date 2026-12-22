@@ -38,7 +38,7 @@ There are two blueprints, with a common home page (`Blueprint/Home.lean`):
 
     lake exe blueprint                # writes _out/site/
     lake exe blueprint convex         # renders only the Convex blueprint, then reassembles _out/site/
-    ./blueprint.sh                    # serves _out/site/ on localhost:8000, rebuilding on changes
+    ./blueprint.sh                    # serves _out/site/ on localhost:8001, rebuilding on changes
 
 The text is that of the papers, verbatim: the statements are the `@[blueprint]` docstrings in `Convex/`, respectively in `Subset/`, with their environment and number in the paper given by `paper_env` (`Blueprint/PaperEnv.lean`), and the rest, with the proofs, is in the chapters in `Blueprint/Convex/Chapters/` and `Blueprint/Subset/Chapters/`. The figures in `Blueprint/figures/` are compiled from the TikZ code in `overleaf/subset.tex`. The dependency graph and summary of each blueprint are captured in its `Index.lean` (`renderModel`), from the `@[blueprint]` nodes that file imports.
 
