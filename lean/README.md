@@ -42,6 +42,10 @@ There are two blueprints, with a common home page (`Blueprint/Home.lean`):
 
 The text is that of the papers, verbatim: the statements are the `@[blueprint]` docstrings in `Convex/`, respectively in `Subset/`, with their environment and number in the paper given by `paper_env` (`Blueprint/PaperEnv.lean`), and the rest, with the proofs, is in the chapters in `Blueprint/Convex/Chapters/` and `Blueprint/Subset/Chapters/`. The figures in `Blueprint/figures/` are compiled from the TikZ code in `overleaf/subset.tex`. The dependency graph and summary of each blueprint are captured in its `Index.lean` (`renderModel`), from the `@[blueprint]` nodes that file imports.
 
+To check this against the LaTeX sources, with the submodules `overleaf` and `convex` checked out and pdflatex installed:
+
+    ./check_verbatim.py               # exits with 1 and lists the differences, if any
+
 Pushes to the `blueprint` branch publish the site at <https://invariant-subsets.pages.dev/>, with the blueprints at `/convex/` and `/subset/` (`.github/workflows/blueprint-pages.yml`); pull requests get preview deployments.
 
 ## License
