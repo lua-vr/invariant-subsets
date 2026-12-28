@@ -54,6 +54,26 @@ def HasStep (c : ℝ) : Prop :=
     (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K → ∀ τ : ℝ, 0 < τ → τ ≤ 1 - ‖t‖ →
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep c t τ D R
 
+/-- A property of the data $`(K, t)`, $`\tau`, $`(D, R)` of a step. -/
+abbrev StepProp : Type 1 :=
+  ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
+    (_ : K →L[ℂ] K) (_ : ℝ) (D : ℕ) (_ : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), Prop
+
+/-- {name}`HasStep` for steps with an additional property $`Q`, which the construction hands on to
+the tower. -/
+def HasStepWith (c : ℝ) (Q : StepProp) : Prop :=
+  ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [FiniteDimensional ℂ K]
+    (t : K →L[ℂ] K), IsBlock t (finrank ℂ K) → 1 ≤ finrank ℂ K → ∀ τ : ℝ, 0 < τ → τ ≤ 1 - ‖t‖ →
+    ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep c t τ D R ∧ Q K t τ D R
+
+/-- No additional property. -/
+def StepProp.trivial : StepProp := fun _ _ _ _ _ _ _ _ => True
+
+theorem HasStep.with_trivial {c : ℝ} (h : HasStep c) : HasStepWith c .trivial :=
+  fun K _ _ _ t ht hd τ hτ hτ1 =>
+    let ⟨D, R, hR⟩ := h K t ht hd τ hτ hτ1
+    ⟨D, R, hR, True.intro⟩
+
 theorem hasStep_18 : HasStep 18 := fun _ _ _ _ _ ht hd _ hτ hτ1 => prop_step ht hd hτ hτ1
 
 namespace Construction
@@ -84,7 +104,7 @@ structure Stage where
 
 attribute [instance] Stage.nacg Stage.ips Stage.fd
 
-variable (c : ℝ) (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ)
+variable (c : ℝ) (Q : StepProp) (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ)
 
 /-- The data joining level $`n` (stage $`a`) to level $`n + 1` (stage $`s`). -/
 structure Link (n : ℕ) (a s : Stage) where
@@ -102,15 +122,15 @@ structure Link (n : ℕ) (a s : Stage) where
   reach : ∀ v w : s.K, ‖v‖ ≤ 2 → ‖w‖ ≤ 2 → 1 / 2 ≤ ‖slotVm slots v‖ →
     1 / 2 ≤ ‖slotVp slots w‖ → ∃ A ∈ I1 s.t, s.μ ≤ (⟪w, A v⟫_ℂ).re
   split : ∀ Am ∈ I1 a.t, ∀ Ap ∈ I1 a.t, ∃ A ∈ I1 s.t, ‖A - slotSep slots Am Ap‖ ≤ s.Γ
-  step : ∃ (R : Pw (D - 1) a.K →L[ℂ] Pw (D - 1) a.K) (ε : ℝ), IsStep c a.t s.σ D R ∧ 0 < ε ∧
+  step : ∃ (R : Pw (D - 1) a.K →L[ℂ] Pw (D - 1) a.K) (ε : ℝ), IsStep c a.t s.σ D R ∧ Q a.K a.t s.σ D R ∧ 0 < ε ∧
     ε * ‖R‖ ≤ s.σ ∧ ∀ v, slots (s.t v) = Seps a.t R ε (slots v)
 
-variable {c b}
+variable {c Q b}
 
 /-- Proof of Lemma 5.4, one stage: the choice of $`\tau_{n+1}`, then of $`D_{n+1}` and $`R` by the
 step, then of $`\varepsilon_{n+1}`. -/
-theorem exists_next (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l') (a : Stage) (n : ℕ) :
-    Nonempty (Σ s : Stage, Link c b n a s) := by
+theorem exists_next (hc : 2 ≤ c) (hstep : HasStepWith c Q) (hb : ∀ l l', 0 < b l l') (a : Stage) (n : ℕ) :
+    Nonempty (Σ s : Stage, Link c Q b n a s) := by
   have hL := one_le_L a.t
   have hσ := a.σ_pos
   have hμ := a.μmin_pos
@@ -131,7 +151,7 @@ theorem exists_next (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l
     linarith
   have hn : τ' ≤ 1 - ‖a.t‖ := by linarith [a.norm_t]
   -- the step gives `D` and `R`
-  obtain ⟨D, R, hD1, hD2, hR⟩ := hstep a.K a.t a.block a.dim_pos τ' hτ'0 hn
+  obtain ⟨D, R, ⟨hD1, hD2, hR⟩, hQ⟩ := hstep a.K a.t a.block a.dim_pos τ' hτ'0 hn
   -- now choose `ε` with `ε‖R‖ ≤ τ_{n+1}`
   have hR1 : 0 < ‖R‖ + 1 := by positivity
   set ε : ℝ := τ' / (‖R‖ + 1) with hε
@@ -162,7 +182,7 @@ theorem exists_next (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l
       σ_half := hτ'1, σ_le_b := hτ'2, Γ_eq := rfl, Γ_le := hτ'3, μmin_eq := rfl
       blocks_eq := rfl, nums_eq := rfl
       near := ha, reach := hreach, split := hsplit
-      step := ⟨R, ε, ⟨hD1, hD2, hR⟩, hε0, hεR, fun _ => rfl⟩ }⟩⟩
+      step := ⟨R, ε, ⟨hD1, hD2, hR⟩, hQ, hε0, hεR, fun _ => rfl⟩ }⟩⟩
 
 variable {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
 
@@ -186,7 +206,7 @@ def base (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ 
   blocks := [⟨K0, t0⟩]
   nums := []
 
-variable (hc : 2 ≤ c) (hstep : HasStep c) (hb : ∀ l l', 0 < b l l') (s0 : Stage)
+variable (hc : 2 ≤ c) (hstep : HasStepWith c Q) (hb : ∀ l l', 0 < b l l') (s0 : Stage)
 
 /-- The stages, by recursion with choice. -/
 def seq : ℕ → Stage
@@ -194,7 +214,7 @@ def seq : ℕ → Stage
   | n + 1 => (Classical.choice (exists_next hc hstep hb (seq n) n)).1
 
 /-- The links between consecutive stages. -/
-def link (n : ℕ) : Link c b n (seq hc hstep hb s0 n) (seq hc hstep hb s0 (n + 1)) :=
+def link (n : ℕ) : Link c Q b n (seq hc hstep hb s0 n) (seq hc hstep hb s0 (n + 1)) :=
   (Classical.choice (exists_next hc hstep hb (seq hc hstep hb s0 n) n)).2
 
 theorem μmin_le_μ (k m : ℕ) (hk : 1 ≤ k) (h : k ≤ m) :
@@ -279,6 +299,25 @@ theorem nums_eq (h0 : s0.nums = []) (n : ℕ) :
 end Construction
 
 open Construction in
+/-- `lem_construction` for steps with an additional
+property $`Q`. -/
+theorem lem_construction_with {c : ℝ} {Q : StepProp} (hc : 2 ≤ c) (hstep : HasStepWith c Q)
+    {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
+    (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)
+    (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ) (hb : ∀ l l', 0 < b l l') :
+    ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ ∀ n,
+      P.τ (n + 1) ≤ b (P.blocks n) (P.nums n) ∧
+      (∃ (R : Pw (P.D (n + 1) - 1) (P.K n) →L[ℂ] Pw (P.D (n + 1) - 1) (P.K n)) (ε : ℝ),
+        IsStep c (P.t n) (P.τ (n + 1)) (P.D (n + 1)) R ∧
+        Q (P.K n) (P.t n) (P.τ (n + 1)) (P.D (n + 1)) R ∧ 0 < ε ∧ ε * ‖R‖ ≤ P.τ (n + 1) ∧
+        ∀ v, P.slots n (P.t (n + 1) v) = Seps (P.t n) R ε (P.slots n v)) ∧
+      P.Γ (n + 1) = c * L (P.t n) * P.τ (n + 1) := by
+  refine ⟨tower hc hstep hb (base t0 h0 hd0 hn0), rfl, fun n => ⟨?_, ?_, ?_⟩⟩
+  · rw [blocks_eq hc hstep hb _ rfl, nums_eq hc hstep hb _ rfl]
+    exact (link hc hstep hb _ n).σ_le_b
+  · exact (link hc hstep hb _ n).step
+  · exact (link hc hstep hb _ n).Γ_eq
+
 /-- Lemma 5.4 for a step with $`c_{\mathrm{step}} = c \ge 2`: let $`(K_0, t_0)` be a block with
 $`\|t_0\| < 1`, and let positive numbers $`b_n` be given, depending only on the tower up to level
 $`n`. Then there is a tower with initial block $`(K_0, t_0)` such that for every $`n \ge 0`:
@@ -295,11 +334,10 @@ theorem lem_construction {c : ℝ} (hc : 2 ≤ c) (hstep : HasStep c)
         IsStep c (P.t n) (P.τ (n + 1)) (P.D (n + 1)) R ∧ 0 < ε ∧ ε * ‖R‖ ≤ P.τ (n + 1) ∧
         ∀ v, P.slots n (P.t (n + 1) v) = Seps (P.t n) R ε (P.slots n v)) ∧
       P.Γ (n + 1) = c * L (P.t n) * P.τ (n + 1) := by
-  refine ⟨tower hc hstep hb (base t0 h0 hd0 hn0), rfl, fun n => ⟨?_, ?_, ?_⟩⟩
-  · rw [blocks_eq hc hstep hb _ rfl, nums_eq hc hstep hb _ rfl]
-    exact (link hc hstep hb _ n).σ_le_b
-  · exact (link hc hstep hb _ n).step
-  · exact (link hc hstep hb _ n).Γ_eq
+  obtain ⟨P, hP0, hP⟩ := lem_construction_with hc hstep.with_trivial t0 h0 hd0 hn0 b hb
+  refine ⟨P, hP0, fun n => ?_⟩
+  obtain ⟨h1, ⟨R, ε, hR, -, h2⟩, h3⟩ := hP n
+  exact ⟨h1, ⟨R, ε, hR, h2⟩, h3⟩
 
 /-- The bounds $`b_n = \min\{2^{-nd_n}/(2d_n), \exp(-2n\,d_n^2)\}` at the end of the proof of
 Lemma 5.4, with $`2d_n + 1` in place of $`2d_n` so as to have a positive number for every list;
@@ -321,6 +359,25 @@ theorem Tower.length_blocks (P : Tower) (n : ℕ) : (P.blocks n).length = n + 1 
   | zero => rfl
   | succ n ih => simp [Tower.blocks, ih]
 
+/-- A tower with $`\tau_{n+1} \le b_n`, $`b_n` as in {name}`bT56`, satisfies (T5) and (T6). -/
+theorem Tower.T5_T6_of_le (P : Tower) (hP : ∀ n, P.τ (n + 1) ≤ bT56 (P.blocks n) (P.nums n)) :
+    P.T5 ∧ P.T6 := by
+  have key : ∀ n, P.τ (n + 1) ≤ min ((2 : ℝ)⁻¹ ^ (n * P.d n) / (2 * (P.d n : ℝ) + 1))
+      (Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))) := by
+    intro n
+    have h := hP n
+    cases n with
+    | zero => simpa [Tower.blocks, Tower.blk, bT56, Tower.d] using h
+    | succ n =>
+      simpa [Tower.blocks, Tower.blk, bT56, Tower.d, Tower.length_blocks] using h
+  refine ⟨fun n => ?_, fun n _ => (key n).trans (min_le_right _ _)⟩
+  have h := (key n).trans (min_le_left _ _)
+  have hd : (1 : ℝ) ≤ P.d n := by exact_mod_cast P.d_pos n
+  have hpos : (0 : ℝ) < 2 * (P.d n : ℝ) + 1 := by positivity
+  rw [le_div_iff₀ hpos] at h
+  have := P.τ_pos n
+  nlinarith
+
 /-- Lemma 5.4, last assertion, complex case: every block $`(K_0, t_0)` with $`\|t_0\| < 1` is the
 initial block of a tower satisfying (T5) and (T6). -/
 theorem exists_tower_T5_T6
@@ -328,20 +385,6 @@ theorem exists_tower_T5_T6
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1) :
     ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ P.T5 ∧ P.T6 := by
   obtain ⟨P, hP0, hP⟩ := lem_construction (by norm_num) hasStep_18 t0 h0 hd0 hn0 bT56 bT56_pos
-  have key : ∀ n, P.τ (n + 1) ≤ min ((2 : ℝ)⁻¹ ^ (n * P.d n) / (2 * (P.d n : ℝ) + 1))
-      (Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))) := by
-    intro n
-    have h := (hP n).1
-    cases n with
-    | zero => simpa [Tower.blocks, Tower.blk, bT56, Tower.d] using h
-    | succ n =>
-      simpa [Tower.blocks, Tower.blk, bT56, Tower.d, Tower.length_blocks] using h
-  refine ⟨P, hP0, fun n => ?_, fun n _ => (key n).trans (min_le_right _ _)⟩
-  have h := (key n).trans (min_le_left _ _)
-  have hd : (1 : ℝ) ≤ P.d n := by exact_mod_cast P.d_pos n
-  have hpos : (0 : ℝ) < 2 * (P.d n : ℝ) + 1 := by positivity
-  rw [le_div_iff₀ hpos] at h
-  have := P.τ_pos n
-  nlinarith
+  exact ⟨P, hP0, P.T5_T6_of_le fun n => (hP n).1⟩
 
 end ConvexISP

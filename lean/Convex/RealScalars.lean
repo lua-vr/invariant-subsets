@@ -1,6 +1,7 @@
 import Convex.TheoremB
 import Convex.Translates
 import Convex.RealForms
+import Convex.PhaseTower
 
 /-!
 # Real scalars and positivity
@@ -469,14 +470,30 @@ theorem ltriv_rl_of_real_polys (hdim : 2 ≤ Module.rank ℂ X) (T : X →L[ℂ]
     have : y ∈ L := htop' ▸ Submodule.mem_top
     exact this.1
 
-/-- Operators as in Proposition 6.5 exist, on $`\ell^2`. Cited, not formalized: the paper refers to
-the tower of \[Badea, Theorem B\] with phase $`e^{i\pi/4}`, and to its proof for the triviality of
-$`\operatorname{Lat}(T_{\mathrm{rl}})` (via {name}`ltriv_rl_of_real_polys`), with the additional
-bounds (T6). -/
+/-- Operators as in Proposition 6.5 exist, on $`\ell^2`: the limit operator of a tower with phase
+$`\lambda_0 = e^{i\pi/4}` ({name}`exists_tower_phase`), started from the zero block on
+$`\mathbb C`. The relations (6.3) give polynomials $`p_n` with real coefficients such that
+$`p_n(T) \to iT^2`; so {name}`ltriv_rl_of_real_polys` applies. -/
 theorem exists_SA_ltriv_rl :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2,
       SA T ∧ Ltriv (T.restrictScalars ℝ) := by
-  sorry
+  have hlam : Complex.exp ((Real.pi / 4 : ℝ) * Complex.I) ^ 2 = Complex.I := by
+    rw [← Complex.exp_nat_mul]
+    refine Eq.trans ?_ Complex.exp_pi_div_two_mul_I
+    congr 1
+    push_cast
+    ring
+  obtain ⟨P, -, h6, ε, Y, h⟩ := exists_tower_phase (Complex.norm_exp_ofReal_mul_I (Real.pi / 4))
+    IspMinimal.baseLevel.T
+    (by rw [IspMinimal.baseLevel.block.finrank_eq]; exact IspMinimal.baseLevel.block)
+    (by rw [IspMinimal.baseLevel.block.finrank_eq]; exact le_rfl)
+    (by change ‖(0 : ℂ →L[ℂ] ℂ)‖ < 1; simp)
+  obtain ⟨J, hJ⟩ := P.exists_limitSpace
+  have hdim : 2 ≤ Module.rank ℂ IspMinimal.ℓ2 := by
+    have h := mt Module.rank_lt_aleph0_iff.1 IspMinimal.ℓ2_not_finiteDimensional
+    exact (Cardinal.natCast_lt_aleph0 (n := 2)).le.trans (not_lt.1 h)
+  exact ⟨P.limitOp J hJ, P.prop_tower_SA J hJ h6,
+    ltriv_rl_of_real_polys hdim _ (P.prop_tower_Ltriv J hJ) _ (h.tendsto hlam J hJ)⟩
 
 end Existence
 

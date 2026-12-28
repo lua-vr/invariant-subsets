@@ -50,7 +50,7 @@ variable (c : ℝ) (b : List Blk → List (ℝ × ℝ × ℝ) → ℝ)
 
 /-- A link between real stages, with $`K_{n+1,\mathbb R} = K_{n,\mathbb R}^{D_{n+1}}`. -/
 structure RLink (n : ℕ) (a r : RStage) where
-  link : Link c b n a.s r.s
+  link : Link c .trivial b n a.s r.s
   slots_mem : ∀ v, v ∈ r.KR ↔ ∀ i, link.slots v i ∈ a.KR
 
 variable {c b}
@@ -113,7 +113,7 @@ theorem exists_next_real (hstep : HasStepReal c) (hc : 2 ≤ c) (hb : ∀ l l', 
           σ_half := hτ'1, σ_le_b := hτ'2, Γ_eq := rfl, Γ_le := hτ'3, μmin_eq := rfl
           blocks_eq := rfl, nums_eq := rfl
           near := ha, reach := hreach, split := hsplit
-          step := ⟨R, ε, ⟨hD1, hD2, hR⟩, hε0, hεR, fun _ => rfl⟩ }
+          step := ⟨R, ε, ⟨hD1, hD2, hR⟩, True.intro, hε0, hεR, fun _ => rfl⟩ }
       slots_mem := fun _ => Iff.rfl }⟩⟩
 
 variable (hstep : HasStepReal c) (hc : 2 ≤ c) (hb : ∀ l l', 0 < b l l') (r0 : RStage)
@@ -237,7 +237,8 @@ theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
   refine ⟨rtower hstep hc hb r0, rfl, ⟨rtowerReal hstep hc hb r0, HEq.rfl⟩, fun n => ⟨?_, ?_, ?_⟩⟩
   · rw [rblocks_eq hstep hc hb _ rfl, rnums_eq hstep hc hb _ rfl]
     exact (rlink hstep hc hb _ n).link.σ_le_b
-  · exact (rlink hstep hc hb _ n).link.step
+  · obtain ⟨R, ε, hR, -, h⟩ := (rlink hstep hc hb _ n).link.step
+    exact ⟨R, ε, hR, h⟩
   · exact (rlink hstep hc hb _ n).link.Γ_eq
 
 /-- Lemma 5.4, last assertion, real case: a real block $`(K_0, t_0)`, with real subspace
@@ -251,22 +252,7 @@ theorem exists_real_tower_T5_T6
     ∃ P : Tower, P.blk 0 = ⟨K0, t0⟩ ∧ (∃ R : P.RealStr, HEq (R.KR 0) KR) ∧ P.T5 ∧ P.T6 := by
   obtain ⟨P, hP0, hR, hP⟩ := lem_construction_real (by norm_num) hasStepReal_7 t0 h0 hd0 hn0 KR hKR
     htR bT56 bT56_pos
-  -- from here on as in `exists_tower_T5_T6`
-  have key : ∀ n, P.τ (n + 1) ≤ min ((2 : ℝ)⁻¹ ^ (n * P.d n) / (2 * (P.d n : ℝ) + 1))
-      (Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))) := by
-    intro n
-    have h := (hP n).1
-    cases n with
-    | zero => simpa [Tower.blocks, Tower.blk, bT56, Tower.d] using h
-    | succ n =>
-      simpa [Tower.blocks, Tower.blk, bT56, Tower.d, Tower.length_blocks] using h
-  refine ⟨P, hP0, hR, fun n => ?_, fun n _ => (key n).trans (min_le_right _ _)⟩
-  have h := (key n).trans (min_le_left _ _)
-  have hd : (1 : ℝ) ≤ P.d n := by exact_mod_cast P.d_pos n
-  have hpos : (0 : ℝ) < 2 * (P.d n : ℝ) + 1 := by positivity
-  rw [le_div_iff₀ hpos] at h
-  have := P.τ_pos n
-  nlinarith
+  exact ⟨P, hP0, hR, P.T5_T6_of_le fun n => (hP n).1⟩
 
 open Construction in
 /-- *Construction of towers.* Let $`(K_0,t_0)` be a block with $`\lVert t_0\rVert<1`. For every $`n\ge0`
