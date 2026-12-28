@@ -3,6 +3,7 @@ import VersoBlueprint
 import Blueprint.Commands
 import Blueprint.Convex.Bibliography
 import Convex.Additive
+import Convex.Remarks
 
 open Verso.Genre Informal
 open Verso.Genre.Manual (ref)
@@ -301,11 +302,5 @@ non-trivial closed set which is stable under addition and invariant under multip
 For closed invariant convex sets, on the other hand, the condition $`|\lambda|\ge1` is necessary
 (Lemma {bpref "lem:necessary"}[2.2](b)).
 
-*Remark 3.12 (Connected invariant sets).* Connectedness alone is a weaker requirement. Let $`Q` be
-as in Theorem {bpref "thm:additive"}[3.11], let $`S=2iI+Q` and $`x\ne0`, and let $`L` be the segment
-with end points $`x` and $`Sx`. It does not contain $`0`: otherwise $`(1-s)x+sSx=0` for some
-$`s\in(0,1]`, and $`s\ne1` because $`S` is invertible, so that $`-(1-s)/s<0` would be an eigenvalue
-of $`S`, whereas $`\sigma(S)=\{2i\}`. The segments $`S^nL`, $`n\ge0`, are joined end to end, and
-$`\min_{v\in L}\lVert S^nv\rVert\ge\min_{v\in L}\lVert v\rVert/\lVert S^{-n}\rVert\to\infty`. So
-their union is a locally finite union of compact sets. It is a closed, connected, invariant set
-which does not contain $`0`, although $`S` has no non-trivial closed invariant convex set.
+{blueprint_decl ConvexISP.connected_invariant}
+

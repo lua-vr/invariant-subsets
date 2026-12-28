@@ -50,8 +50,11 @@ theorem norm_le_norm_add_I_smul' {x y : E} (h : (⟪x, y⟫_ℂ).im = 0) : ‖y�
 
 end RealForm
 
-/-- The restriction to an invariant real subspace $`S` of an operator $`T` on a complex space; for
-$`S = H_\mathbb{R}` this is $`T_\mathbb{R}`. -/
+/-- Conversely, if $`H` is a complex Hilbert space of the form $`H=H_{\mathbb R}\oplus iH_{\mathbb
+R}` for a real Hilbert space $`H_{\mathbb R}`, and $`T` maps $`H_{\mathbb R}` into itself, we write
+$`T_{\mathbb R}` for the restriction of $`T` to $`H_{\mathbb R}`; then $`T=(T_{\mathbb R})_{\mathbb
+C}`. -/
+@[blueprint "def:real-part"]
 def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L[ℂ] E)
     (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) : S →L[ℝ] S :=
   ((T.restrictScalars ℝ).comp S.subtypeL).codRestrict S fun x => h x x.2
@@ -60,8 +63,11 @@ def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L
     (T : E →L[ℂ] E) (S : Submodule ℝ E) (h : ∀ x ∈ S, T x ∈ S) (x : S) :
     (restrictR T S h x : E) = T x := rfl
 
-/-- $`T \in \mathcal{Q}_{\mathrm{triv}}(Y)` for a real space $`Y`: $`T` is quasinilpotent and
-$`\operatorname{Lat}(T_\mathbb{C})` is trivial. -/
+-- The case of a real space `Y`.
+/-- We write $`\mathcal Q_{\mathrm{triv}}(Y)` for the set of quasinilpotent operators $`T` on a real
+or complex Hilbert space $`Y` such that $`\operatorname{Lat}(T_{\mathbb C})` is trivial, where
+$`T_{\mathbb C}=T` if $`Y` is complex. -/
+@[blueprint "def:qtriv"]
 def QtrivR {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : Y →L[ℝ] Y) : Prop :=
   Quasinilpotent T ∧ Ltriv T.complexify
 

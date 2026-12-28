@@ -2,6 +2,7 @@ import VersoManual
 import VersoBlueprint
 import Blueprint.Commands
 import Blueprint.Convex.Bibliography
+import Convex.Remarks
 import Convex.TheoremC
 import Convex.TowerRealConstruction
 
@@ -32,21 +33,10 @@ R}` for a real Hilbert space $`K_{\mathbb R}`, the _real subspace_, and $`t` map
 into itself. We put
 $$`\mathcal I(t)=\{t^2p(t):p\in\mathbb C[z]\},\qquad \mathcal I_1(t)=\{A\in\mathcal I(t):\lVert
 A\rVert\le1\}.`
-Every $`A\in\mathcal I(t)` is $`A=q_A(t)` for a unique polynomial $`q_A(z)=\sum_{j=2}^{d-1}a_jz^j`,
-and
-$$`L(t)=\max\Bigl\{1,\ \sup_{A\in\mathcal I_1(t)}\sum_{j=2}^{d-1}j\,|a_j|\Bigr\}`
-is finite, because $`\mathcal I(t)` is finite-dimensional.
 
-Let $`D\ge3`. The orthogonal sum $`K^D` of $`D` copies of $`K` consists of the vectors
-$`v=(v_0,\dots,v_{D-1})` with $`v_s\in K`; the $`s`th copy is _slot_ $`s`. For $`b\in K` we write
-$`[b]_s` for the vector with $`b` in slot $`s` and $`0` elsewhere. For $`A\in\mathcal B(K)` the
-operator $`A\otimes I_D` acts as $`A` in every slot. Let $`\iota_-b=[b]_0` and
-$`\iota_+b=[b]_{D-1}`, let $`E_\pm=\iota_\pm\iota_\pm^*` be the orthogonal projections onto the
-first and the last slot, and put
-$$`\iota=\tfrac1{\sqrt2}(\iota_-+\iota_+),\qquad V_\pm=\sqrt2\,\iota_\pm^*,\qquad
-A_-\oplus0\oplus\cdots\oplus0\oplus A_+ =\iota_-A_-\iota_-^*+\iota_+A_+\iota_+^*`
-for $`A_\pm\in\mathcal B(K)`. Thus $`\iota\colon K\to K^D` is an isometry with $`(A\otimes
-I_D)\iota=\iota A`, and $`V_\pm\iota=I_K`.
+{blueprint_decl ConvexISP.L}
+
+{blueprint_decl ConvexISP.slotLift}
 
 # Towers and the limit operator
 
@@ -59,25 +49,11 @@ Section {ref "sec:intro"}[1]:
 
 (T6) _Super-decay._ $`\tau_{n+1}\le\exp(-2n\,d_n^{\,2})` for every $`n\ge1`.
 
-_The limit space._ The maps $`\iota` of the slots of $`K_n` give isometries $`K_{n-1}\to K_n`, and
-we identify $`K_{n-1}` with its image. The limit space $`H` is the completion of $`\bigcup_nK_n`; it
-is a separable infinite-dimensional complex Hilbert space. In a real tower the closure $`H_{\mathbb
-R}` of $`\bigcup_nK_{n,\mathbb R}` is a real Hilbert space, and $`H=H_{\mathbb R}\oplus iH_{\mathbb
-R}`.
+{blueprint_decl ConvexISP.Tower.ι}
 
-_Amplification._ For $`A\in\mathcal B(K_n)` the operators $`A\otimes I_{D_{n+1}}\otimes\cdots\otimes
-I_{D_m}` on $`K_m`, $`m\ge n`, are compatible with the inclusions and define an operator $`\widehat
-A` on $`H`, the _amplification_ of $`A`. The map $`A\mapsto\widehat A` is a unital isometric
-$`*`-homomorphism of $`\mathcal B(K_n)` into $`\mathcal B(H)`, and $`\widehat{A\otimes
-I_{D_{n+1}}}=\widehat A`. In a real tower, $`\widehat A` maps $`H_{\mathbb R}` into itself if $`A`
-maps $`K_{n,\mathbb R}` into itself. See {citep Bad26a}[Section 6] and {citep Bad26b}[Section 2].
+{blueprint_decl ConvexISP.Tower.hat}
 
-_The limit operator._ By (T1), $`\lVert\widehat t_{n+1}-\widehat t_n\rVert =\lVert
-t_{n+1}-t_n\otimes I_{D_{n+1}}\rVert\le\tau_{n+1}`, and $`\sum_{m>n}\tau_m\le2\tau_{n+1}`. Hence the
-operators $`\widehat t_n` converge in norm to an operator $`T` on $`H`, the _limit operator_, and
-$$`\lVert T\rVert\le1,\qquad\lVert\widehat t_n\rVert\le1,\qquad \widehat t_n^{\,d_n}=0,\qquad \lVert
-T-\widehat t_n\rVert\le2\tau_{n+1}\qquad(n\ge0). \tag{5.1}`
-In a real tower, $`T` maps $`H_{\mathbb R}` into itself, and $`T=(T_{\mathbb R})_{\mathbb C}`.
+{blueprint_decl ConvexISP.Tower.limitOp}
 
 {blueprint_decl ConvexISP.Tower.tower_theorem}
 
@@ -172,22 +148,5 @@ real Hilbert space $`H_{\mathbb R}` into itself, since $`T` does and $`\lambda,w
 $`H_{\mathbb R}` is a non-trivial closed invariant convex set (Remark
 {bpref "rem:realification"}[2.3]). □
 
-*Remark 5.6 (Operators near an amplified nilpotent matrix).* Operators to which Theorem
-{bpref "thm:B"}[B] applies can also be obtained directly from the statement of
-{citep Bad26b}[Theorem A]. Let $`N` be a nilpotent operator on a non-zero finite-dimensional Hilbert
-space $`K` over $`\mathbb F`, let $`\delta>0`, and let $`(a_k)_{k\ge1}` be a sequence of positive
-numbers. By {citep Bad26b}[Theorem A] there are an operator $`T\in\mathcal
-Q_{\mathrm{triv}}(K\otimes\ell^2(\mathbb N,\mathbb F))` with $`\lVert T-N\otimes I\rVert<\delta` and
-a strictly increasing sequence of integers $`d_n` with $`\lVert T^{d_n}\rVert\le a_{d_n}` for every
-$`n`. For $`a_k=e^{-k^2}` we obtain $`d_n^{\,2}\lVert T^{d_n}\rVert^{1/d_n}\le
-d_n^{\,2}e^{-d_n}\to0`, so that $`T` satisfies ($`\ast`). As $`T\in\mathcal Q_{\mathrm{triv}}`, the
-lattices of $`T` and of $`T_{\mathbb C}` are trivial, and $`T_{\mathbb C}` satisfies ($`\ast`) as
-well, because $`\lVert T_{\mathbb C}^{\,d}\rVert=\lVert T^d\rVert`. Hence Corollaries
-{bpref "cor:B1"}[B1] and {bpref "cor:B2"}[B2] apply. If $`\mathbb F=\mathbb C`, the operator
-$`\lambda(I+wT)` has no non-trivial closed invariant convex set for all $`\lambda\in\mathbb
-C\setminus\mathbb R` with $`|\lambda|\ge1` and all $`w\ne0`. If $`\mathbb F=\mathbb R`, the same
-holds for $`-\rho(I+wT)` with $`\rho\ge1` and $`w\in\mathbb R\setminus\{0\}`, and for
-$`\lambda(I+wT_{\mathbb C})` with $`\lambda\in\mathbb C\setminus\mathbb R`, $`|\lambda|\ge1` and
-$`w\in\mathbb C\setminus\{0\}`; moreover, as in Theorem {bpref "thm:C"}[C](b), for real $`w\ne0` the
-operator $`\lambda(I+wT_{\mathbb C})` has no non-trivial closed invariant convex set if and only if
-$`\lambda\notin\mathbb R` and $`|\lambda|\ge1`.
+{blueprint_decl ConvexISP.near_amplified_nilpotent}
+

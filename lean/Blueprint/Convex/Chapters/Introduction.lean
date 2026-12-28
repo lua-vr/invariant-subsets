@@ -19,19 +19,19 @@ htmlSplit := .never
 # Four kinds of invariant sets
 
 Let $`H` be a separable infinite-dimensional Hilbert space, real or complex, and let $`S` be a
-bounded linear operator on $`H`. A set $`F\subset H` is _invariant_ under $`S` if $`S(F)\subset F`,
-and a non-void closed invariant set is _non-trivial_ if it is different from $`\{0\}` and $`H`. We
+bounded linear operator on $`H`.
+
+{blueprint_decl ConvexISP.IsNontrivialClosedInvariant}
+
+We
 consider four kinds of closed invariant sets: closed subspaces, closed convex sets, weakly closed
 sets and closed sets. Since closed convex sets are weakly closed,
 $$`\text{closed subspaces}\ \subset\ \text{closed convex sets}\ \subset\ \text{weakly closed sets}\
 \subset\ \text{closed sets}.`
-For $`x\in H`, the smallest invariant set of each kind which contains $`x` is, respectively, the
-closed linear span, the closed convex hull, the weak closure and the norm closure of the _orbit_
-$$`\mathcal O_S(x)=\{S^nx:n\ge0\}.`
-Hence $`S` has no non-trivial closed invariant set of the respective kind if and only if every
-non-zero vector is _cyclic_, _convex-cyclic_ {citep Rez13 BBF16 FM17}[] (the convex hull of its
-orbit is dense), _weakly hypercyclic_ {citep CS04}[] (its orbit is weakly dense), or _hypercyclic_
-(its orbit is dense). Convexity always refers to real convex combinations, also on complex spaces.
+
+{blueprint_decl ConvexISP.orbit}
+
+Convexity always refers to real convex combinations, also on complex spaces.
 
 The invariant subspace problem asks whether every operator on a separable infinite-dimensional
 complex Hilbert space has a non-trivial closed invariant subspace, and the invariant subset problem
@@ -77,34 +77,40 @@ Operators are bounded and linear, $`I` denotes the identity operator, and, unles
 stated, subspaces are closed linear subspaces. We write $`\mathcal B(X)` for the algebra of
 operators on a Banach space $`X`, $`X^*` for its dual, and $`\langle u,x^*\rangle=x^*(u)` for $`u\in
 X` and $`x^*\in X^*`; on a Hilbert space this is the inner product, which is linear in the first
-variable. For $`S\in\mathcal B(X)` the adjoint operator $`S^*\in\mathcal B(X^*)` is defined by
-$`\langle u,S^*x^*\rangle=\langle Su,x^*\rangle`. On a Hilbert space $`H` the same symbol denotes
+variable.
+
+{blueprint_decl ConvexISP.adj}
+
+On a Hilbert space $`H` the same symbol denotes
 the Hilbert space adjoint, defined by $`\langle u,S^*v\rangle=\langle Su,v\rangle` for $`u,v\in H`;
 it corresponds to the Banach space adjoint under the conjugate-linear Riesz identification of $`H^*`
 with $`H`. On a complex space every continuous real-linear functional $`f` has the form
-$`\operatorname{Re} x^*` for a unique $`x^*\in X^*`, namely $`x^*(u)=f(u)-if(iu)`. The lattice of
-invariant subspaces of $`S\in\mathcal B(X)` is $`\operatorname{Lat}(S)`. We write
-$$`\mathcal L_{\mathrm{triv}}(X)=\{S\in\mathcal B(X):\operatorname{Lat}(S)=\{\{0\},X\}\},`
-and $`\mathcal C_{\mathrm{triv}}(X)` for the set of the operators on $`X` which have no non-trivial
-closed invariant convex set. The spectrum of $`S` is $`\sigma(S)`, and $`r(S)` is its spectral
-radius; for an operator on a real space both refer to the complexification. An operator $`S` is
-_quasinilpotent_ if $`r(S)=0`, that is, if $`\lVert S^n\rVert^{1/n}\to0`. We write $`\mathbb
-D=\{z\in\mathbb C:|z|<1\}`, and $`\overline{\mathbb D}` for its closure. For $`E\subset\mathbb C` we
-put $`\widetilde E=\{\overline z:z\in E\}`, and, if $`0\notin E`, $`E^{-1}=\{1/z:z\in E\}`.
+$`\operatorname{Re} x^*` for a unique $`x^*\in X^*`, namely $`x^*(u)=f(u)-if(iu)`.
+
+{blueprint_decl ConvexISP.Ltriv}
+
+{blueprint_decl ConvexISP.σℝ}
+
+{blueprint_decl ConvexISP.Quasinilpotent}
+
+We write $`\mathbb
+D=\{z\in\mathbb C:|z|<1\}`, and $`\overline{\mathbb D}` for its closure.
+
+{blueprint_decl ConvexISP.tilde}
 
 _Complexification and restriction of scalars._ For a real Banach space $`Y` we let $`Y_{\mathbb
 C}=Y\oplus iY`, with the norm $`\lVert x+iy\rVert=\sup_\theta\lVert x\cos\theta+y\sin\theta\rVert`,
 and for $`T\in\mathcal B(Y)` we put $`T_{\mathbb C}(x+iy)=Tx+iTy`; then $`\lVert T_{\mathbb
 C}\rVert=\lVert T\rVert`. If $`Y` is a Hilbert space, $`Y_{\mathbb C}` carries the Hilbert space
-norm $`\lVert x+iy\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2`, which is equivalent. Conversely, if
-$`H` is a complex Hilbert space of the form $`H=H_{\mathbb R}\oplus iH_{\mathbb R}` for a real
-Hilbert space $`H_{\mathbb R}`, and $`T` maps $`H_{\mathbb R}` into itself, we write $`T_{\mathbb
-R}` for the restriction of $`T` to $`H_{\mathbb R}`; then $`T=(T_{\mathbb R})_{\mathbb C}`. For a
+norm $`\lVert x+iy\rVert^2=\lVert x\rVert^2+\lVert y\rVert^2`, which is equivalent.
+
+{blueprint_decl ConvexISP.restrictR}
+
+For a
 complex space $`X` we write $`X_{\mathrm r}` for $`X` regarded as a real space, and $`S_{\mathrm r}`
-for an operator $`S` on $`X` regarded as an operator on $`X_{\mathrm r}`. We write $`\mathcal
-Q_{\mathrm{triv}}(Y)` for the set of quasinilpotent operators $`T` on a real or complex Hilbert
-space $`Y` such that $`\operatorname{Lat}(T_{\mathbb C})` is trivial, where $`T_{\mathbb C}=T` if
-$`Y` is complex.
+for an operator $`S` on $`X` regarded as an operator on $`X_{\mathrm r}`.
+
+{blueprint_decl ConvexISP.QtrivR}
 
 # Convex sets away from the unit circle
 
@@ -191,9 +197,10 @@ $`T\in\mathcal{SA}(X)`, if there are nilpotent operators $`N_j` with $`N_j^{d_j}
 $`\ell_j>0` such that
 $$`\ell_je^{M\ell_j}\lVert T-N_j\rVert\le1\quad(j\ge1)\qquad\text{and}\qquad
 \ell_j/d_j^{\,2}\to\infty,`
-where $`M\ge\sup_j\max\{\lVert T\rVert,\lVert N_j\rVert\}` (Definition {bpref "def:SA"}[4.4]). A
-simpler condition, which involves only the powers of $`T`, is
-$$`\liminf_{d\to\infty}d^{\,2}\lVert T^d\rVert^{1/d}=0 . \tag{$\ast$}`
+where $`M\ge\sup_j\max\{\lVert T\rVert,\lVert N_j\rVert\}` (Definition {bpref "def:SA"}[4.4]).
+
+{blueprint_decl ConvexISP.PowStar}
+
 Every $`T\in\mathcal{SA}(X)` satisfies ($`\ast`), but not conversely (Lemma
 {bpref "lem:star"}[4.6]).
 
@@ -209,7 +216,7 @@ For $`|\lambda|>1` in Corollary {bpref "cor:B1"}[B1] and $`\rho>1` in Corollary
 {bpref "cor:B2"}[B2], the conclusions hold for every quasinilpotent operator with trivial lattice,
 by Theorem {bpref "thm:A"}[A]. Theorem {bpref "thm:B"}[B] is needed only on the unit circle, that
 is, for $`\lambda=e^{i\theta}` with $`\theta\in\mathbb R\setminus\pi\mathbb Z` and for $`\rho=1`.
-Positive real scalars are not covered by our methods (Remark 4.2 and Section
+Positive real scalars are not covered by our methods (Remark {bpref "rem:angles"}[4.2] and Section
 {ref "sec:real-scalars"}[6.b]).
 
 On the unit circle the argument gives more: it determines the closed convex hulls of the orbits,
@@ -235,7 +242,7 @@ the sense of Definition {bpref "def:tower"}[5.1], then $`H=H_{\mathbb R}\oplus i
 real Hilbert space $`H_{\mathbb R}`, and $`T` maps $`H_{\mathbb R}` into itself. Let $`d_n=\dim
 K_n`. We use the following condition:
 
-(T6) _Super-decay._ $`\tau_{n+1}\le\exp(-2n\,d_n^{\,2})` for every $`n\ge1`.
+{blueprint_decl ConvexISP.Tower.T6}
 
 This is an upper bound for $`\tau_{n+1}` in terms of the levels up to $`n`. We show in Lemma
 {bpref "lem:construction"}[5.4] that such a bound can be imposed in the inductive construction of a
@@ -251,7 +258,7 @@ $`T_{\mathrm r}` has trivial lattice, then the values $`\lambda\le-1` are allowe
 (Proposition {bpref "prop:negative"}[6.5]); such operators are obtained from towers with a non-real
 phase. Operators with trivial lattice which satisfy ($`\ast`), on real or complex Hilbert spaces and
 within any prescribed distance of an amplified nilpotent matrix, are also provided directly by
-{citep Bad26b}[Theorem A] (Remark 5.6).
+{citep Bad26b}[Theorem A] (Remark {bpref "rem:near"}[5.6]).
 
 _The idea of the proof._ Suppose that $`S=\lambda(I+T)`, with $`\lambda=\rho e^{i\theta}`, has a
 non-trivial closed invariant convex set. By the Hahn–Banach theorem there are non-zero vectors $`x`,

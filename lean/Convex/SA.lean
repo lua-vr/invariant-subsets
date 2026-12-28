@@ -303,9 +303,10 @@ section Star
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- Condition (∗):
-$$`\liminf_{d \to \infty} d^2\|T^d\|^{1/d} = 0.`
-The liminf is taken in `ℝ≥0∞`, where it always exists. -/
+-- The liminf is taken in `ℝ≥0∞`, where it always exists.
+/-- A simpler condition, which involves only the powers of $`T`, is
+$$`\liminf_{d\to\infty}d^{\,2}\lVert T^d\rVert^{1/d}=0 . \tag{$\ast$}` -/
+@[blueprint "def:star"]
 def PowStar (T : X →L[𝕜] X) : Prop :=
   liminf (fun d : ℕ => ENNReal.ofReal ((d : ℝ) ^ 2 * ‖T ^ d‖ ^ (1 / (d : ℝ)))) atTop = 0
 

@@ -42,17 +42,31 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 /-- A set $`F \subset X` is invariant under $`S` if $`S(F) \subset F`. -/
 def IsInvariant (S : X → X) (F : Set X) : Prop := S '' F ⊆ F
 
-/-- A non-void closed invariant set is non-trivial if it is different from $`\{0\}` and $`X`. -/
+/-- A set $`F\subset H` is _invariant_ under $`S` if $`S(F)\subset F`, and a non-void closed
+invariant set is _non-trivial_ if it is different from $`\{0\}` and $`H`. -/
+@[blueprint "def:invariant"]
 def IsNontrivialClosedInvariant (S : X → X) (F : Set X) : Prop :=
   F.Nonempty ∧ IsClosed F ∧ IsInvariant S F ∧ F ≠ {0} ∧ F ≠ univ
 
-/-- The orbit of $`x` under $`S` is $`\mathcal{O}_S(x) = \{S^n x : n \ge 0\}`. -/
+/-- For $`x\in H`, the smallest invariant set of each kind which contains $`x` is, respectively, the
+closed linear span, the closed convex hull, the weak closure and the norm closure of the _orbit_
+$$`\mathcal O_S(x)=\{S^nx:n\ge0\}.`
+Hence $`S` has no non-trivial closed invariant set of the respective kind if and only if every
+non-zero vector is _cyclic_, _convex-cyclic_ \[Rez13, BBF16, FM17\] (the convex hull of its orbit is
+dense), _weakly hypercyclic_ \[CS04\] (its orbit is weakly dense), or _hypercyclic_ (its orbit is
+dense). -/
+@[blueprint "def:orbit"]
 def orbit (S : X →L[𝕜] X) (x : X) : Set X := range fun n : ℕ => (S ^ n) x
 
-/-- $`\operatorname{Lat}(S)` is the lattice of closed invariant subspaces of $`S`. -/
+/-- The lattice of invariant subspaces of $`S\in\mathcal B(X)` is $`\operatorname{Lat}(S)`. -/
+@[blueprint "def:lattice"]
 def Lat (S : X →L[𝕜] X) : Set (Submodule 𝕜 X) := {M | IsClosed (M : Set X) ∧ IsInvariant S M}
 
-/-- $`\operatorname{Ltriv}(X) = \{S \in \mathcal{B}(X) : \operatorname{Lat}(S) = \{\{0\}, X\}\}`. -/
+/-- The lattice of invariant subspaces of $`S\in\mathcal B(X)` is $`\operatorname{Lat}(S)`. We write
+$$`\mathcal L_{\mathrm{triv}}(X)=\{S\in\mathcal B(X):\operatorname{Lat}(S)=\{\{0\},X\}\},`
+and $`\mathcal C_{\mathrm{triv}}(X)` for the set of the operators on $`X` which have no non-trivial
+closed invariant convex set. -/
+@[blueprint "def:lattice"]
 def Ltriv (S : X →L[𝕜] X) : Prop := Lat S = {⊥, ⊤}
 
 /-- A vector $`x` is cyclic for $`S` if the closed linear span of its orbit is $`X`. -/
@@ -60,21 +74,27 @@ def IsCyclic (S : X →L[𝕜] X) (x : X) : Prop := (Submodule.span 𝕜 (orbit 
 
 variable [NormedSpace ℝ X]
 
-/-- $`\operatorname{Ctriv}(X)` is the set of operators on $`X` which have no non-trivial closed
-invariant convex set. Convexity always refers to real convex combinations. -/
+/-- We write
+$$`\mathcal L_{\mathrm{triv}}(X)=\{S\in\mathcal B(X):\operatorname{Lat}(S)=\{\{0\},X\}\},`
+and $`\mathcal C_{\mathrm{triv}}(X)` for the set of the operators on $`X` which have no non-trivial
+closed invariant convex set. -/
+@[blueprint "def:lattice"]
 def Ctriv (S : X →L[𝕜] X) : Prop := ¬∃ C : Set X, Convex ℝ C ∧ IsNontrivialClosedInvariant S C
 
 /-- A vector $`x` is convex-cyclic for $`S` if the convex hull of its orbit is dense. -/
 def IsConvexCyclic (S : X →L[𝕜] X) (x : X) : Prop := Dense (convexHull ℝ (orbit S x))
 
 omit [NormedSpace ℝ X] in
-/-- An operator $`S` is quasinilpotent if $`r(S) = 0`, that is, if $`\|S^n\|^{1/n} \to 0`. -/
+/-- An operator $`S` is _quasinilpotent_ if $`r(S)=0`, that is, if $`\lVert S^n\rVert^{1/n}\to0`. -/
+@[blueprint "def:quasinilpotent"]
 def Quasinilpotent (S : X →L[𝕜] X) : Prop :=
   Tendsto (fun n : ℕ => ‖S ^ n‖ ^ (1 / (n : ℝ))) atTop (𝓝 0)
 
 end Defs
 
-/-- For $`E \subset \mathbb{C}`, $`\widetilde E = \{\overline z : z \in E\}`. -/
+/-- For $`E\subset\mathbb C` we put $`\widetilde E=\{\overline z:z\in E\}`, and, if $`0\notin E`,
+$`E^{-1}=\{1/z:z\in E\}`. -/
+@[blueprint "def:conjugate-set"]
 def tilde (E : Set ℂ) : Set ℂ := {w | ∃ z ∈ E, w = conj z}
 
 /-- For $`E \subset \mathbb{C}` with $`0 \notin E`, $`E^{-1} = \{1/z : z \in E\}`. -/
@@ -86,13 +106,15 @@ abbrev 𝔻 : Set ℂ := Metric.ball (0 : ℂ) 1
 /-- The closed unit disc $`\overline{\mathbb{D}}`. -/
 abbrev 𝔻bar : Set ℂ := Metric.closedBall (0 : ℂ) 1
 
-/-- The spectrum $`\sigma(A)` of an operator $`A` on a real Banach space refers to the
-complexification: $`\sigma(A) = \sigma(A_\mathbb{C})`. -/
+/-- The spectrum of $`S` is $`\sigma(S)`, and $`r(S)` is its spectral radius; for an operator on a
+real space both refer to the complexification. -/
+@[blueprint "def:spectrum"]
 def σℝ {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (A : X →L[ℝ] X) : Set ℂ :=
   spectrum ℂ A.complexify
 
-/-- For $`S \in \mathcal{B}(X)` the adjoint operator $`S^* \in \mathcal{B}(X^*)` is defined by
-$`\langle u, S^* x^* \rangle = \langle Su, x^* \rangle`. -/
+/-- For $`S\in\mathcal B(X)` the adjoint operator $`S^*\in\mathcal B(X^*)` is defined by $`\langle
+u,S^*x^*\rangle=\langle Su,x^*\rangle`. -/
+@[blueprint "def:adjoint"]
 def adj {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (S : X →L[𝕜] X) : StrongDual 𝕜 X →L[𝕜] StrongDual 𝕜 X :=
   ContinuousLinearMap.precomp 𝕜 S

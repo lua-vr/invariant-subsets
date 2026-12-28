@@ -55,9 +55,11 @@ with $`\|q_A(t)\| \le 1`. -/
 def Lset (t : K →L[ℂ] K) : Set ℝ :=
   {x | ∃ q : ℂ[X], X ^ 2 ∣ q ∧ q.natDegree < finrank ℂ K ∧ ‖aeval t q‖ ≤ 1 ∧ x = ell q}
 
-/-- The coefficient bound of a block:
-$$`L(t) = \max\Bigl\{1, \sup_{A \in \mathcal{I}_1(t)} \sum_{j=2}^{d-1} j|a_j|\Bigr\},`
-where $`A = q_A(t)` with $`q_A(z) = \sum_{j=2}^{d-1} a_j z^j`. -/
+/-- Every $`A\in\mathcal I(t)` is $`A=q_A(t)` for a unique polynomial
+$`q_A(z)=\sum_{j=2}^{d-1}a_jz^j`, and
+$$`L(t)=\max\Bigl\{1,\ \sup_{A\in\mathcal I_1(t)}\sum_{j=2}^{d-1}j\,|a_j|\Bigr\}`
+is finite, because $`\mathcal I(t)` is finite-dimensional. -/
+@[blueprint "def:coefficient-bound"]
 def L (t : K →L[ℂ] K) : ℝ := max 1 (sSup (Lset t))
 
 theorem one_le_L (t : K →L[ℂ] K) : 1 ≤ L t := le_max_left _ _
@@ -69,7 +71,17 @@ section Slots
 variable {K K' : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
   [NormedAddCommGroup K'] [InnerProductSpace ℂ K'] {m : ℕ}
 
-/-- The operator $`A \otimes I_D` on $`K' \cong K^D`, which acts as $`A` in every slot. -/
+/-- Let $`D\ge3`. The orthogonal sum $`K^D` of $`D` copies of $`K` consists of the vectors
+$`v=(v_0,\dots,v_{D-1})` with $`v_s\in K`; the $`s`th copy is _slot_ $`s`. For $`b\in K` we write
+$`[b]_s` for the vector with $`b` in slot $`s` and $`0` elsewhere. For $`A\in\mathcal B(K)` the
+operator $`A\otimes I_D` acts as $`A` in every slot. Let $`\iota_-b=[b]_0` and
+$`\iota_+b=[b]_{D-1}`, let $`E_\pm=\iota_\pm\iota_\pm^*` be the orthogonal projections onto the
+first and the last slot, and put
+$$`\iota=\tfrac1{\sqrt2}(\iota_-+\iota_+),\qquad V_\pm=\sqrt2\,\iota_\pm^*,\qquad
+A_-\oplus0\oplus\cdots\oplus0\oplus A_+ =\iota_-A_-\iota_-^*+\iota_+A_+\iota_+^*`
+for $`A_\pm\in\mathcal B(K)`. Thus $`\iota\colon K\to K^D` is an isometry with $`(A\otimes
+I_D)\iota=\iota A`, and $`V_\pm\iota=I_K`. -/
+@[blueprint "def:slots"]
 def slotLift (e : K' ≃ₗᵢ[ℂ] Pw m K) (A : K →L[ℂ] K) : K' →L[ℂ] K' :=
   e.symm.toLinearIsometry.toContinuousLinearMap ∘L IspMinimal.lift m A ∘L
     e.toLinearIsometry.toContinuousLinearMap
@@ -221,7 +233,8 @@ def d (n : ℕ) : ℕ := finrank ℂ (P.K n)
 $`d_n = \dim K_n`. -/
 def T5 : Prop := ∀ n, 2 * (P.d n : ℝ) * P.τ (n + 1) ≤ (2 : ℝ)⁻¹ ^ (n * P.d n)
 
-/-- (T6) Super-decay: $`\tau_{n+1} \le \exp(-2n\,d_n^2)` for every $`n \ge 1`. -/
+/-- (T6) _Super-decay._ $`\tau_{n+1}\le\exp(-2n\,d_n^{\,2})` for every $`n\ge1`. -/
+@[blueprint "def:super-decay"]
 def T6 : Prop := ∀ n, 1 ≤ n → P.τ (n + 1) ≤ Real.exp (-(2 * n * (P.d n : ℝ) ^ 2))
 
 /-- $`A \mapsto A \otimes I_{D_{n+1}}`, from $`B(K_n)` to $`B(K_{n+1})`. -/
@@ -229,7 +242,12 @@ def amp1 (n : ℕ) (A : P.K n →L[ℂ] P.K n) : P.K (n + 1) →L[ℂ] P.K (n + 
 
 theorem one_le_Dpred (n : ℕ) : 1 ≤ P.D (n + 1) - 1 := by have := P.three_le_D n; omega
 
-/-- The isometry $`\iota : K_n \to K_{n+1}` of the slots of $`K_{n+1}`. -/
+/-- _The limit space._ The maps $`\iota` of the slots of $`K_n` give isometries $`K_{n-1}\to K_n`,
+and we identify $`K_{n-1}` with its image. The limit space $`H` is the completion of
+$`\bigcup_nK_n`; it is a separable infinite-dimensional complex Hilbert space. In a real tower the
+closure $`H_{\mathbb R}` of $`\bigcup_nK_{n,\mathbb R}` is a real Hilbert space, and $`H=H_{\mathbb
+R}\oplus iH_{\mathbb R}`. -/
+@[blueprint "def:limit-space"]
 def ι (n : ℕ) : P.K n →ₗᵢ[ℂ] P.K (n + 1) :=
   ⟨(slotι (P.slots n)).toLinearMap, fun v => by
     change ‖(P.slots n).symm (Vmap _ _ v)‖ = ‖v‖
@@ -446,7 +464,14 @@ theorem exists_hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) :
   filter_upwards [eventually_ge_atTop m] with i hi
   exact (key m hm v i (by omega)).symm
 
-/-- The amplification $`\widehat A \in \mathcal{B}(H)` of $`A \in \mathcal{B}(K_n)`. -/
+/-- _Amplification._ For $`A\in\mathcal B(K_n)` the operators $`A\otimes
+I_{D_{n+1}}\otimes\cdots\otimes I_{D_m}` on $`K_m`, $`m\ge n`, are compatible with the inclusions
+and define an operator $`\widehat A` on $`H`, the _amplification_ of $`A`. The map
+$`A\mapsto\widehat A` is a unital isometric $`*`-homomorphism of $`\mathcal B(K_n)` into $`\mathcal
+B(H)`, and $`\widehat{A\otimes I_{D_{n+1}}}=\widehat A`. In a real tower, $`\widehat A` maps
+$`H_{\mathbb R}` into itself if $`A` maps $`K_{n,\mathbb R}` into itself. See \[Bad26a, Section 6\]
+and \[Bad26b, Section 2\]. -/
+@[blueprint "def:amplification"]
 def hat (n : ℕ) (A : P.K n →L[ℂ] P.K n) : H →L[ℂ] H := Classical.choose (P.exists_hat J hJ n A)
 
 /-- $`\|\widehat A\| \le \|A\|` (the paper states equality; only $`\le` is used). -/
@@ -513,7 +538,13 @@ theorem cauchySeq_hat : CauchySeq fun n => P.hat J hJ n (P.t n) := by
   rw [show k + 1 = 0 + 1 + k by ring]
   exact P.τ_le 0 k
 
-/-- The limit operator $`T = \lim_n \widehat t_n`, a norm limit on the limit space $`H`. -/
+/-- _The limit operator._ By (T1), $`\lVert\widehat t_{n+1}-\widehat t_n\rVert =\lVert
+t_{n+1}-t_n\otimes I_{D_{n+1}}\rVert\le\tau_{n+1}`, and $`\sum_{m>n}\tau_m\le2\tau_{n+1}`. Hence the
+operators $`\widehat t_n` converge in norm to an operator $`T` on $`H`, the _limit operator_, and
+$$`\lVert T\rVert\le1,\qquad\lVert\widehat t_n\rVert\le1,\qquad \widehat t_n^{\,d_n}=0,\qquad \lVert
+T-\widehat t_n\rVert\le2\tau_{n+1}\qquad(n\ge0). \tag{5.1}`
+In a real tower, $`T` maps $`H_{\mathbb R}` into itself, and $`T=(T_{\mathbb R})_{\mathbb C}`. -/
+@[blueprint "def:limit-operator"]
 def limitOp : H →L[ℂ] H := limUnder atTop fun n => P.hat J hJ n (P.t n)
 
 theorem tendsto_limitOp :

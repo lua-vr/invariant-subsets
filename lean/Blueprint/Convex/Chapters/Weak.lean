@@ -27,9 +27,9 @@ Theorem {bpref "thm:C"}[C] lie between the second and the fourth property. To co
 third one, let $`H\ne\{0\}` be a complex Hilbert space and $`S\in\mathcal B(H)`, and recall from
 Lemma {bpref "lem:convex-basic"}[2.1] that $`S\in\mathcal C_{\mathrm{triv}}(H)` if and only if every
 non-zero orbit of $`S` meets every _open real half-space_ $`\{u\in H:\operatorname{Re}\langle
-u,y\rangle>c\}`, where $`y\ne0` and $`c\in\mathbb R`. For $`m\ge1` we say that $`S` has _property
-$`(R_m)`_ if every non-zero orbit of $`S` meets every non-empty intersection of $`m` open real
-half-spaces.
+u,y\rangle>c\}`, where $`y\ne0` and $`c\in\mathbb R`.
+
+{blueprint_decl ConvexISP.HasR}
 
 {blueprint_decl ConvexISP.lemma_R}
 
@@ -136,7 +136,8 @@ they have $`(R_2)` when $`|\lambda|=1` and $`\lambda` is not a root of unity; Pr
 tag := "sec:real-scalars"
 %%%
 
-For $`\lambda=1` the operators $`I+wT` are not covered by Corollary {bpref "cor:B1"}[B1]. By Remark 4.3,
+For $`\lambda=1` the operators $`I+wT` are not covered by Corollary {bpref "cor:B1"}[B1]. By Remark
+{bpref "rem:pringsheim"}[4.3],
 a bound $`\operatorname{Re}\langle(I+T)^nx,y\rangle\le C` only gives $`\operatorname{Re} F_{x,y}\le
 C` on $`[0,\infty)`. One-sided bounds do not control Taylor coefficients: for $`A>0` the polynomial
 $`p(t)=C-(1-At)^2` satisfies $`p\le C` on $`[0,\infty)` and $`p(0)=C-1`, while $`p'(0)=2A` is as

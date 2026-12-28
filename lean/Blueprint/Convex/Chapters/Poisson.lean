@@ -2,6 +2,7 @@ import VersoManual
 import VersoBlueprint
 import Blueprint.Commands
 import Blueprint.Convex.Bibliography
+import Convex.Remarks
 import Convex.TheoremB
 
 open Verso.Genre Informal
@@ -55,39 +56,11 @@ $$`\sum_n\pi_n(t)(-1)^nu_n=Ce^{-2t}-F(t),\qquad \sum_n\pi_n(t)u_n=C-e^{-2t}F(-t)
 As $`u_n\ge0`, the modulus of the first sum is at most the second sum, and hence
 $`|F(t)|\le2C+e^{-2t}|F(-t)|`, which is bounded on $`[0,\infty)` by (4.1). □
 
-*Remark 4.2 (The excluded angles).* The proof of (a) needs $`1-\cos\theta>0`, that is,
-$`\theta\notin2\pi\mathbb Z`, and $`1-\cos2\theta>0`, that is, $`\theta\notin\pi\mathbb Z`. The
-second condition comes from the term with $`\overline{b_n}`, which appears because only the real
-part of $`e^{in\theta}b_n` is controlled. For $`\theta=0` the factor $`e^{-t(1-\cos\theta)}` does
-not decay. For $`\theta=\pi` the factor $`e^{-t(1-\cos2\theta)}` equals $`1` and
-$`F(te^{2i\theta})=F(t)`, so that the inequality becomes vacuous. In the real case (b) the numbers
-$`b_n` are real, no conjugate term appears, and $`\theta=\pi` is allowed. This is why negative real
-scalars can be treated on real spaces (Corollary {bpref "cor:B2"}[B2]), but not by part (a) on
-complex spaces (compare Proposition {bpref "prop:negative"}[6.5]), and why positive real scalars are
-not covered at all (Section {ref "sec:real-scalars"}[6.b]).
+{blueprint_decl ConvexISP.excluded_angles}
 
-*Remark 4.3 (Comparison with Theorem {bpref "thm:half-bounded"}[3.1]).* Let $`S=\lambda(I+Q)` with
-$`\lambda\ne0`. The generating function $`f(z)=\sum_n\langle S^nx,x^*\rangle
-z^n=\langle(I-zS)^{-1}x,x^*\rangle` is holomorphic on $`\mathbb C\setminus\{1/\lambda\}` and tends
-to $`0` at infinity. So $`1/\lambda` is its only possible singularity, and, by Liouville's theorem,
-it is a genuine singularity unless $`f` vanishes identically. Suppose that $`|\lambda|>1`, with
-$`\lambda\notin\mathbb R` if $`X` is complex and $`\lambda<-1` if $`X` is real, and that the real
-parts of the coefficients $`\langle S^nx,x^*\rangle` are bounded above by $`C`. Then Theorem
-{bpref "thm:half-bounded"}[3.1](b) forces all the coefficients to vanish. In the complex case,
-Pringsheim's theorem, applied to the series with non-negative coefficients
-$`C-\operatorname{Re}\langle S^nx,x^*\rangle`, first shows that the Taylor series of the symmetrised
-function $`\frac12(f+f^\#)` converges on the unit disc; reflection then continues $`f` across
-$`1/\lambda`, and Liouville's theorem gives $`f=0`. The restriction on $`\lambda` is needed. On
-$`X=\mathbb C`, with $`Q=0` and $`x=1`, the functional $`x^*(z)=-z` gives the coefficients $`-2^n`
-for $`\lambda=2`, which are bounded above and do not vanish; and $`x^*(z)=iz` gives the coefficients
-$`i(-2)^n` for $`\lambda=-2`, whose real parts vanish. If $`|\lambda|=1`, the point $`1/\lambda`
-lies on the circle of convergence, and nothing of this survives. Lemma {bpref "lem:poisson"}[4.1]
-uses instead the nature of the singularity: the averages $`e^{t(w-1)}F(tw)` decay along $`|w|=1`,
-$`w\ne1`, because $`F` has exponential type zero. The price is that the conclusion is only
-boundedness of $`F` on a half-line. The twist by $`e^{-in\theta}` is what isolates $`F(t)`. Without
-it ($`\theta=0`) one only obtains the one-sided bound $`\operatorname{Re} F(t)\le C`, which carries
-no information on the size of the Taylor coefficients of $`F`; see Section
-{ref "sec:real-scalars"}[6.b].
+
+{blueprint_decl ConvexISP.pringsheim_comparison}
+
 
 # Super-fast nilpotent approximation
 

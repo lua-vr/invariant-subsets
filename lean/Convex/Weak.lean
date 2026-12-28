@@ -28,8 +28,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 requires $`y \ne 0`. -/
 def halfSpace (y : H) (c : ℝ) : Set H := {u | c < (⟪y, u⟫_ℂ).re}
 
-/-- Property $`(R_m)`: every non-zero orbit of $`S` meets every non-empty intersection of $`m`
-open real half-spaces. The paper defines it for $`m \ge 1`. -/
+/-- For $`m\ge1` we say that $`S` has _property $`(R_m)`_ if every non-zero orbit of $`S` meets
+every non-empty intersection of $`m` open real half-spaces. -/
+@[blueprint "def:R-property"]
 def HasR (S : H →L[ℂ] H) (m : ℕ) : Prop :=
   ∀ x : H, x ≠ 0 → ∀ (y : Fin m → H) (c : Fin m → ℝ), (∀ j, y j ≠ 0) →
     (⋂ j, halfSpace (y j) (c j)).Nonempty → (orbit S x ∩ ⋂ j, halfSpace (y j) (c j)).Nonempty
