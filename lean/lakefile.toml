@@ -34,11 +34,18 @@ name = "verso-slides"
 git = "https://github.com/leanprover/verso-slides"
 rev = "v4.37.0-rc2"
 
-# Last, so that Mathlib's pins of shared dependencies (proofwidgets) take precedence.
+# Used by Convex/ only.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.37.0-rc2"
+
+# Last, so that Mathlib's pins of shared dependencies (proofwidgets) take precedence. The commit is
+# the one pinned by TauCeti, whose build cache is for that commit.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.37.0-rc2"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
 [[lean_lib]]
 name = "Challenge"

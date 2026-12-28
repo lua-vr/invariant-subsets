@@ -77,8 +77,8 @@ theorem proj_tendsto (x : H) : Tendsto (fun N => ‖x - proj (J N) x‖) atTop (
 theorem hat_smul (n : ℕ) (a : ℂ) (A : P.K n →L[ℂ] P.K n) :
     P.hat J hJ n (a • A) = a • P.hat J hJ n A := by
   refine P.ext_levels J hJ n _ _ fun m hm v => ?_
-  rw [ContinuousLinearMap.smul_apply, hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ hm,
-    P.ampSeq_smul n a A hm, ContinuousLinearMap.smul_apply, map_smul]
+  rw [smul_apply, hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ hm,
+    P.ampSeq_smul n a A hm, smul_apply, map_smul]
 
 theorem hat_add (n : ℕ) (A B : P.K n →L[ℂ] P.K n) :
     P.hat J hJ n (A + B) = P.hat J hJ n A + P.hat J hJ n B := by
@@ -154,7 +154,7 @@ theorem limit_step (ξ ζ : H) (hξ : ‖ξ‖ = 1) (hζ : ‖ζ‖ = 1)
       ⟪ζ, (aeval T (X ^ 2 * p) - Ah) ξ⟫_ℂ + ⟪ζ - J N w, Ah ξ⟫_ℂ + ⟪J N w, Ah (ξ - J N v)⟫_ℂ +
       ⟪w, (A' - P.Cop (b + 1) k A) v⟫_ℂ + ⟪w, P.Cop (b + 1) k A v⟫_ℂ := by
     have e : ⟪J N w, Ah (J N v)⟫_ℂ = ⟪w, A' v⟫_ℂ := by rw [hAhJ, (J N).inner_map_map]
-    simp only [ContinuousLinearMap.sub_apply, inner_sub_left, inner_sub_right, map_sub]
+    simp only [sub_apply, inner_sub_left, inner_sub_right, map_sub]
     rw [e]
     ring
   have e1 : ‖⟪ζ, (aeval T (X ^ 2 * p) - Ah) ξ⟫_ℂ‖ ≤ P.Γ (N + 1) := by

@@ -467,8 +467,8 @@ theorem hat_mul (n : ℕ) (A B : P.K n →L[ℂ] P.K n) :
 theorem hat_sub (n : ℕ) (A B : P.K n →L[ℂ] P.K n) :
     P.hat J hJ n (A - B) = P.hat J hJ n A - P.hat J hJ n B := by
   refine P.ext_levels J hJ n _ _ fun m hm v => ?_
-  rw [ContinuousLinearMap.sub_apply, hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ hm,
-    hat_apply _ _ _ _ _ hm, P.ampSeq_sub n A B hm, ContinuousLinearMap.sub_apply, map_sub]
+  rw [sub_apply, hat_apply _ _ _ _ _ hm, hat_apply _ _ _ _ _ hm,
+    hat_apply _ _ _ _ _ hm, P.ampSeq_sub n A B hm, sub_apply, map_sub]
 
 theorem hat_one (n : ℕ) : P.hat J hJ n 1 = 1 := by
   refine P.ext_levels J hJ n _ _ fun m hm v => ?_
