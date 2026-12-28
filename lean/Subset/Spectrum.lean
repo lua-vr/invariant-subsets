@@ -8,7 +8,7 @@ import Subset.ConvLevel
 The Fredholm essential spectrum (`overleaf/subset.tex`, §1.c), with the facts about it used in the
 proof of Proposition 5.7 (`prop:tower-spectrum`, `Subset/SharpLimit.lean`):
 
-* `IsFredholm`, `essSpectrum`: the notions of the conventions (§1.c), which are not in Mathlib;
+* `essSpectrum`: the essential spectrum (§1.c), with {name}`ContinuousLinearMap.IsFredholm`;
 * `essSpectrum_subset_spectrum`: $`\sigma_{\mathrm{ess}}(A) \subseteq \sigma(A)`;
 * `not_weaklyNull_of_closedRange_ker` : an operator with closed range and finite-dimensional kernel
   does not map a weakly null sequence of unit vectors to a norm-null sequence;
@@ -30,17 +30,11 @@ section Fredholm
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- $`A` is Fredholm: closed range, finite-dimensional kernel and finite-dimensional cokernel
-$`H / \operatorname{ran} A`. -/
-def IsFredholm (A : H →L[ℂ] H) : Prop :=
-  IsClosed (Set.range A) ∧ FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H)) ∧
-    FiniteDimensional ℂ (H ⧸ LinearMap.range (A : H →ₗ[ℂ] H))
-
 /-- Besides the spectrum $`\sigma(T)` and the spectral radius $`r(T)`, we use the approximate point
 spectrum $`\sigma_{\mathrm{ap}}(T)` and the Fredholm essential spectrum $`\sigma_{\mathrm{ess}}(T)`,
 the set of $`\lambda\in\mathbb C` for which $`T-\lambda I` is not Fredholm. -/
 @[blueprint "def:ess-spectrum"]
-def essSpectrum (A : H →L[ℂ] H) : Set ℂ := {z | ¬ IsFredholm (A - z • (1 : H →L[ℂ] H))}
+def essSpectrum (A : H →L[ℂ] H) : Set ℂ := {z | ¬ (A - z • (1 : H →L[ℂ] H)).IsFredholm}
 
 /-- A sequence of vectors tends weakly to $`0`. -/
 def WeaklyNull (u : ℕ → H) : Prop := ∀ x : H, Tendsto (fun j => ⟪x, u j⟫_ℂ) atTop (𝓝 0)
@@ -96,15 +90,10 @@ theorem not_weaklyNull_of_bddBelow (Q : H →L[ℂ] H) (N : Submodule ℂ H) [Fi
 
 /-- Open mapping theorem for an operator with closed range: every $`A w` has a preimage of norm at
 most $`C \|A w\|`. -/
-theorem exists_preimage_bound (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A)) :
+theorem exists_preimage_bound (A : H →L[ℂ] H) (hcl : IsClosed (A.range : Set H)) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : H, ∃ x : H, A x = A w ∧ ‖x‖ ≤ C * ‖A w‖ := by
-  set R := LinearMap.range (A : H →ₗ[ℂ] H) with hR
-  haveI : CompleteSpace R := by
-    have : IsClosed (R : Set H) := by
-      have e : (R : Set H) = Set.range A := by ext x; simp [hR]
-      rw [e]; exact hcl
-    exact this.completeSpace_coe
-  let f : H →L[ℂ] R := A.codRestrict R fun x => LinearMap.mem_range_self _ x
+  have : CompleteSpace A.range := hcl.completeSpace_coe
+  let f : H →L[ℂ] A.range := A.codRestrict _ fun x => LinearMap.mem_range_self _ x
   have hsurj : Function.Surjective f := by
     rintro ⟨_, x, rfl⟩
     exact ⟨x, rfl⟩
@@ -115,8 +104,8 @@ theorem exists_preimage_bound (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A))
 
 /-- An operator with closed range and finite-dimensional kernel cannot map a weakly null sequence of
 unit vectors to a norm-null sequence (proof of Proposition 5.7). -/
-theorem not_weaklyNull_of_closedRange_ker (A : H →L[ℂ] H) (hcl : IsClosed (Set.range A))
-    (hfin : FiniteDimensional ℂ (LinearMap.ker (A : H →ₗ[ℂ] H))) (u : ℕ → H)
+theorem not_weaklyNull_of_closedRange_ker (A : H →L[ℂ] H) (hcl : IsClosed (A.range : Set H))
+    (hfin : FiniteDimensional ℂ A.ker) (u : ℕ → H)
     (hu : ∀ j, ‖u j‖ = 1) (hw : WeaklyNull u) (h0 : Tendsto (fun j => A (u j)) atTop (𝓝 0)) :
     False := by
   obtain ⟨C, hC, h⟩ := exists_preimage_bound A hcl
@@ -139,6 +128,7 @@ theorem not_weaklyNull_of_closedRange_ker (A : H →L[ℂ] H) (hcl : IsClosed (S
     · exact le_of_mul_le_mul_right h3 h
   exact h4.trans hxn
 
+omit [CompleteSpace H] in
 /-- $`\sigma_{\mathrm{ess}}(A) \subseteq \sigma(A)`: an invertible operator is Fredholm. -/
 theorem essSpectrum_subset_spectrum (A : H →L[ℂ] H) : essSpectrum A ⊆ spectrum ℂ A := by
   intro z hz
@@ -151,26 +141,8 @@ theorem essSpectrum_subset_spectrum (A : H →L[ℂ] H) : essSpectrum A ⊆ spec
     rw [this]
     exact hcon.neg
   obtain ⟨U, hU⟩ := hu
-  set B := A - z • (1 : H →L[ℂ] H) with hB
-  have hinj : Function.Injective B := by
-    intro x y hxy
-    have := congrArg (fun w => (↑U⁻¹ : H →L[ℂ] H) w) hxy
-    simp only [← hU] at this
-    have e : ∀ w, (↑U⁻¹ : H →L[ℂ] H) ((U : H →L[ℂ] H) w) = w := fun w => by
-      rw [← ContinuousLinearMap.mul_apply, Units.inv_mul, ContinuousLinearMap.one_apply]
-    rwa [e, e] at this
-  have hsurj : Function.Surjective B := by
-    intro y
-    refine ⟨(↑U⁻¹ : H →L[ℂ] H) y, ?_⟩
-    rw [← hU, ← ContinuousLinearMap.mul_apply, Units.mul_inv, ContinuousLinearMap.one_apply]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hsurj.range_eq]; exact isClosed_univ
-  · have : LinearMap.ker (B : H →ₗ[ℂ] H) = ⊥ := LinearMap.ker_eq_bot.2 hinj
-    rw [this]; infer_instance
-  · have : LinearMap.range (B : H →ₗ[ℂ] H) = ⊤ := LinearMap.range_eq_top.2 hsurj
-    haveI : Subsingleton (H ⧸ LinearMap.range (B : H →ₗ[ℂ] H)) :=
-      Submodule.Quotient.subsingleton_iff.2 this
-    infer_instance
+  rw [← hU]
+  exact (ContinuousLinearEquiv.ofUnit U).isFredholm
 
 end Fredholm
 

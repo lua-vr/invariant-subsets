@@ -377,8 +377,8 @@ theorem spectrum_eq (hι : IsEmbed 𝔗.V ι) (hT : 𝔗.IsLimitOp ι T) :
     intro z hz
     rw [mem_closedBall_zero_iff] at hz
     obtain ⟨x, hx, hw, h0⟩ := approx_eigen hι hT z hz
-    rintro ⟨hcl, hk, -⟩
-    exact not_weaklyNull_of_closedRange_ker _ hcl hk x hx hw h0
+    exact fun hF => not_weaklyNull_of_closedRange_ker _ hF.isClosed_range hF.finite_ker x hx
+      hw h0
   have hap : Metric.closedBall (0 : ℂ) 1 ⊆ apSpectrum T := by
     intro z hz ε hε
     rw [mem_closedBall_zero_iff] at hz
