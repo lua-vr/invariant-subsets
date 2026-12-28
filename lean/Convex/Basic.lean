@@ -14,10 +14,14 @@ Conventions. $`X` is a normed space over $`\Bbbk` with `RCLike 𝕜` ($`\Bbbk = 
 $`\mathbb C`), and it carries a compatible real structure
 (`[NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]`), since convexity always refers to real convex
 combinations. Real parts are {name}`RCLike.re`, which is the identity for $`\Bbbk = \mathbb R`.
+The spectral radius $`r(S)` is {name}`gelfandRadius`, the limit of $`\|S^n\|^{1/n}`; for an operator
+on a real space it is the spectral radius of the complexification
+(`spectralRadius_complexify`).
 -/
 
 open Set Filter Topology
 open scoped ComplexConjugate NNReal ENNReal Pointwise
+open TauCeti (Complexification)
 
 noncomputable section
 
@@ -68,12 +72,6 @@ omit [NormedSpace ℝ X] in
 def Quasinilpotent (S : X →L[𝕜] X) : Prop :=
   Tendsto (fun n : ℕ => ‖S ^ n‖ ^ (1 / (n : ℝ))) atTop (𝓝 0)
 
-omit [NormedSpace ℝ X] in
-/-- The spectral radius $`r(S)`, in the form $`r(S) = \limsup_n \|S^n\|^{1/n}` given by Gelfand's
-formula; for an operator on a real space it is the spectral radius of the complexification. -/
-def gelfandRadius (S : X →L[𝕜] X) : ℝ≥0∞ :=
-  limsup (fun n : ℕ => ENNReal.ofReal (‖S ^ n‖ ^ (1 / (n : ℝ)))) atTop
-
 end Defs
 
 /-- For $`E \subset \mathbb{C}`, $`\widetilde E = \{\overline z : z \in E\}`. -/
@@ -91,7 +89,7 @@ abbrev 𝔻bar : Set ℂ := Metric.closedBall (0 : ℂ) 1
 /-- The spectrum $`\sigma(A)` of an operator $`A` on a real Banach space refers to the
 complexification: $`\sigma(A) = \sigma(A_\mathbb{C})`. -/
 def σℝ {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (A : X →L[ℝ] X) : Set ℂ :=
-  spectrum ℂ (Cx.complexify X A)
+  spectrum ℂ A.complexify
 
 /-- For $`S \in \mathcal{B}(X)` the adjoint operator $`S^* \in \mathcal{B}(X^*)` is defined by
 $`\langle u, S^* x^* \rangle = \langle Su, x^* \rangle`. -/
@@ -353,25 +351,10 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
 /-- If $`r(S) < 1`, then all orbits of $`S` are bounded. -/
 lemma orbit_bounded_of_gelfandRadius_lt_one (S : X →L[𝕜] X) (h : gelfandRadius S < 1) (x : X) :
     Bornology.IsBounded (orbit S x) := by
-  have hev := Filter.eventually_lt_of_limsup_lt h
-  obtain ⟨N, hN⟩ := (hev.and (eventually_ge_atTop 1)).exists_forall_of_atTop
-  have hle : ∀ n ≥ N, ‖S ^ n‖ ≤ 1 := by
-    intro n hn
-    obtain ⟨h1, h2⟩ := hN n hn
-    simpa using (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) zero_le_one (by omega)).1
-      (ENNReal.ofReal_lt_one.1 h1).le
-  rw [isBounded_iff_forall_norm_le]
-  refine ⟨‖x‖ + ∑ n ∈ Finset.range N, ‖(S ^ n) x‖, ?_⟩
+  obtain ⟨C, -, hC⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt S h
+  refine isBounded_iff_forall_norm_le.2 ⟨C * ‖x‖, ?_⟩
   rintro _ ⟨n, rfl⟩
-  have hsum : 0 ≤ ∑ n ∈ Finset.range N, ‖(S ^ n) x‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  by_cases hn : n < N
-  · have := Finset.single_le_sum (f := fun n => ‖(S ^ n) x‖) (fun _ _ => norm_nonneg _)
-      (Finset.mem_range.2 hn)
-    linarith [norm_nonneg x]
-  · have := (S ^ n).le_opNorm x
-    have h1 := hle n (not_lt.1 hn)
-    have : ‖(S ^ n) x‖ ≤ ‖x‖ := this.trans (by nlinarith [norm_nonneg x])
-    linarith
+  exact ((S ^ n).le_of_opNorm_le (hC n) x).trans (by simp)
 
 omit [CompleteSpace X] in
 /-- Lemma 2.2 (b), "in particular": if $`X \ne \{0\}` and $`S \in \operatorname{Ctriv}(X)`, then
@@ -470,17 +453,17 @@ open Complex
 
 /-- A vector $`v \ne 0` with $`A_\mathbb{C} v = \mu v` gives $`\mu \in \sigma(A)`. -/
 lemma mem_σℝ_of_complexify_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    (A : X →L[ℝ] X) (μ : ℂ) (v : Cx X) (hv : v ≠ 0) (h : Cx.complexify X A v = μ • v) :
+    (A : X →L[ℝ] X) (μ : ℂ) (v : Complexification X) (hv : v ≠ 0) (h : A.complexify v = μ • v) :
     μ ∈ σℝ A := by
   unfold σℝ
   rw [spectrum.mem_iff]
   intro hu
   obtain ⟨B, -, hB⟩ := isUnit_iff_exists.1 hu
-  have h1 : (algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A) v = 0 := by
+  have h1 : (algebraMap ℂ (Complexification X →L[ℂ] Complexification X) μ - A.complexify) v = 0 := by
     simp [h, Algebra.algebraMap_eq_smul_one]
   apply hv
-  calc v = (B * (algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A)) v := by rw [hB]; rfl
-    _ = B ((algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A) v) := rfl
+  calc v = (B * (algebraMap ℂ _ μ - A.complexify)) v := by rw [hB]; rfl
+    _ = B ((algebraMap ℂ _ μ - A.complexify) v) := rfl
     _ = 0 := by rw [h1, map_zero]
 
 /-- The operator $`S(u_1, u_2) = (-2u_2, 2u_1)` on $`\mathbb{R}^2`, that is, $`2` times the
@@ -550,99 +533,74 @@ theorem rotation_example : Ctriv rot2 ∧ 2 * I ∈ σℝ rot2 ∧ -(2 * I) ∈ 
         ring
       rw [RCLike.re_to_real, rot2_pow_apply, e, map_smul, smul_eq_mul]
       linarith
-  · refine mem_σℝ_of_complexify_apply _ _ (Cx.ofCLM (1 : ℂ →L[ℝ] ℂ)) (fun h => ?_) ?_
-    · have := congrArg (fun L => Cx.toCLM L 1) h
-      simp at this
-    · ext w
-      simp [rot2]
-  · refine mem_σℝ_of_complexify_apply _ _ (Cx.ofCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ))
-      (fun h => ?_) ?_
-    · have := congrArg (fun L => Cx.toCLM L 1) h
-      simp at this
-    · ext w
-      simp [rot2, map_mul, map_ofNat]
+  · refine mem_σℝ_of_complexify_apply _ _ ⟨1, -I⟩
+      (fun h => one_ne_zero (congrArg Complexification.re h)) ?_
+    ext <;> simp [rot2, mul_assoc]
+  · refine mem_σℝ_of_complexify_apply _ _ ⟨1, I⟩
+      (fun h => one_ne_zero (congrArg Complexification.re h)) ?_
+    ext <;> simp [rot2, mul_assoc]
 
 end Rotation
 
 section Radius
 
-/-! ### The spectral radius: agreement of the norm formulas with $`r(S)` (§1.b) -/
+/-! ### Quasinilpotence and the spectral radius (§1.b) -/
+
+section
+
+variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+
+lemma quasinilpotent_iff_gelfandRadius (S : X →L[𝕜] X) :
+    Quasinilpotent S ↔ gelfandRadius S = 0 := by
+  have h := tendsto_gelfandRadius S
+  simp only [← one_div] at h
+  exact ⟨fun hQ => tendsto_nhds_unique h hQ, fun h0 => by rw [h0] at h; exact h⟩
+
+end
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
-
-/-- On a complex Banach space, $`\limsup_n \|S^n\|^{1/n}` is the spectral radius $`r(S)`. -/
-theorem gelfandRadius_eq_spectralRadius (S : X →L[ℂ] X) :
-    gelfandRadius S = spectralRadius ℂ S :=
-  (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius S).limsup_eq
 
 /-- On a complex Banach space, $`\|S^n\|^{1/n} \to 0` if and only if $`r(S) = 0`. -/
 theorem quasinilpotent_iff_spectralRadius (S : X →L[ℂ] X) :
     Quasinilpotent S ↔ spectralRadius ℂ S = 0 := by
-  have h1 := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius S
-  constructor
-  · intro hQ
-    have h2 : Tendsto (fun n : ℕ => ENNReal.ofReal (‖S ^ n‖ ^ (1 / (n : ℝ)))) atTop
-        (𝓝 (ENNReal.ofReal 0)) := (ENNReal.continuous_ofReal.tendsto 0).comp hQ
-    rw [ENNReal.ofReal_zero] at h2
-    exact tendsto_nhds_unique h1 h2
-  · intro h0
-    rw [h0] at h1
-    have h2 := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1
-    refine h2.congr fun n => ?_
-    simp only [Function.comp_apply]
-    exact ENNReal.toReal_ofReal (Real.rpow_nonneg (norm_nonneg _) _)
+  rw [quasinilpotent_iff_gelfandRadius, spectrum.spectralRadius_eq_gelfandRadius,
+    ENNReal.ofReal_eq_zero]
+  exact ⟨fun h => h.le, fun h => h.antisymm (gelfandRadius_nonneg S)⟩
 
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
 
 omit [CompleteSpace Y] in
-lemma norm_complexify_pow (S : Y →L[ℝ] Y) (n : ℕ) : ‖Cx.complexify Y S ^ n‖ = ‖S ^ n‖ := by
-  rw [← map_pow, Cx.norm_complexify]
+lemma norm_complexify_pow (S : Y →L[ℝ] Y) (n : ℕ) : ‖S.complexify ^ n‖ = ‖S ^ n‖ := by
+  rw [← ContinuousLinearMap.complexify_pow, ContinuousLinearMap.norm_complexify]
 
 omit [CompleteSpace Y] in
 lemma quasinilpotent_complexify (S : Y →L[ℝ] Y) :
-    Quasinilpotent (Cx.complexify Y S) ↔ Quasinilpotent S := by
+    Quasinilpotent S.complexify ↔ Quasinilpotent S := by
   unfold Quasinilpotent
   simp only [norm_complexify_pow]
 
-/-- On a real Banach space, $`\limsup_n \|S^n\|^{1/n} = r(S_\mathbb{C})`. -/
-theorem gelfandRadius_eq_spectralRadius_complexify (S : Y →L[ℝ] Y) :
-    gelfandRadius S = spectralRadius ℂ (Cx.complexify Y S) := by
-  rw [← gelfandRadius_eq_spectralRadius]
-  unfold gelfandRadius
-  simp only [norm_complexify_pow]
+omit [CompleteSpace Y] in
+lemma gelfandRadius_complexify (S : Y →L[ℝ] Y) :
+    gelfandRadius S.complexify = gelfandRadius S :=
+  tendsto_nhds_unique (by simpa only [norm_complexify_pow] using tendsto_gelfandRadius S.complexify)
+    (tendsto_gelfandRadius S)
+
+/-- On a real Banach space, $`\lim_n \|S^n\|^{1/n} = r(S_\mathbb{C})`. -/
+theorem spectralRadius_complexify (S : Y →L[ℝ] Y) :
+    spectralRadius ℂ S.complexify = ENNReal.ofReal (gelfandRadius S) := by
+  rw [spectrum.spectralRadius_eq_gelfandRadius, gelfandRadius_complexify]
 
 /-- On a real Banach space, $`\|S^n\|^{1/n} \to 0` if and only if $`r(S_\mathbb{C}) = 0`. -/
 theorem quasinilpotent_iff_spectralRadius_complexify (S : Y →L[ℝ] Y) :
-    Quasinilpotent S ↔ spectralRadius ℂ (Cx.complexify Y S) = 0 := by
+    Quasinilpotent S ↔ spectralRadius ℂ S.complexify = 0 := by
   rw [← quasinilpotent_complexify, quasinilpotent_iff_spectralRadius]
-
-/-- $`T_{\mathbb C}` is invertible iff $`T` is. -/
-lemma isUnit_complexify_iff (T : Y →L[ℝ] Y) : IsUnit (Cx.complexify Y T) ↔ IsUnit T := by
-  constructor
-  · rintro ⟨w, hw⟩
-    rw [ContinuousLinearMap.isUnit_iff_bijective]
-    have hinv : ∀ L : Cx Y, (↑w⁻¹ : Cx Y →L[ℂ] Cx Y) (Cx.complexify Y T L) = L := fun L => by
-      rw [← hw, ← mul_apply_eq_comp, Units.inv_mul]; rfl
-    have hinv' : ∀ L : Cx Y, Cx.complexify Y T ((↑w⁻¹ : Cx Y →L[ℂ] Cx Y) L) = L := fun L => by
-      rw [← hw, ← mul_apply_eq_comp, Units.mul_inv]; rfl
-    constructor
-    · rw [injective_iff_map_eq_zero]
-      intro x hx
-      have := hinv (Cx.ι x)
-      rw [Cx.complexify_ι, hx, Cx.ι_zero, map_zero] at this
-      exact Cx.ι_injective (by rw [← this, Cx.ι_zero])
-    · intro y
-      refine ⟨Cx.toCLM ((↑w⁻¹ : Cx Y →L[ℂ] Cx Y) (Cx.ι y)) 1, ?_⟩
-      have := congrArg (fun L => Cx.toCLM L 1) (hinv' (Cx.ι y))
-      simpa using this
-  · exact fun h => h.map (Cx.complexify Y)
 
 /-- Sanity check for the definition of {name}`σℝ`: the real points of the spectrum of the
 complexification are the points of the real spectrum. -/
 theorem ofReal_mem_σℝ_iff (A : Y →L[ℝ] Y) (t : ℝ) : (t : ℂ) ∈ σℝ A ↔ t ∈ spectrum ℝ A := by
   unfold σℝ
-  rw [spectrum.mem_iff, spectrum.mem_iff, ← Cx.complexify_algebraMap, ← map_sub,
-    isUnit_complexify_iff]
+  rw [spectrum.mem_iff, spectrum.mem_iff, ← complexify_algebraMap,
+    ← ContinuousLinearMap.complexify_sub, isUnit_complexify_iff]
 
 end Radius
 

@@ -284,9 +284,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X
 
 omit [CompleteSpace X] in
 lemma complexify_translate (Q : X →L[ℝ] X) (lam : ℝ) :
-    Cx.complexify X (lam • (1 : X →L[ℝ] X) + Q) =
-      (lam : ℂ) • (1 : Cx X →L[ℂ] Cx X) + Cx.complexify X Q := by
-  rw [map_add, Cx.complexify_smul, map_one]
+    (lam • (1 : X →L[ℝ] X) + Q).complexify = (lam : ℂ) • 1 + Q.complexify := by
+  simp [ContinuousLinearMap.one_def]
 
 /-- For $`S = \lambda I + Q` on a real space with $`\lambda < -1`, $`\sigma(S) \subset \{\lambda\}`
 and Theorem A applies. -/
@@ -335,23 +334,23 @@ theorem translate_real_norm (Q : X →L[ℝ] X) (hQ : Quasinilpotent Q) (hL : Lt
   have hl0 : (lam : ℂ) ≠ 0 := by
     intro h; have : lam = 0 := by exact_mod_cast h
     linarith
-  have hx' : Cx.ι x ≠ 0 := fun h => hx (Cx.ι_injective (by rw [h, Cx.ι_zero]))
-  have h := norm_pow_apply_tendsto _ (lam : ℂ) hσ hl0 (Cx.ι x) hx'
-  simp only [Cx.complexify_pow_ι, Cx.norm_ι, Complex.norm_real, Real.norm_eq_abs] at h
+  have h := norm_pow_apply_tendsto _ (lam : ℂ) hσ hl0 (.ofReal x) (ofReal_ne_zero hx)
+  simp only [complexify_pow_ofReal, TauCeti.Complexification.norm_ofReal, Complex.norm_real,
+    Real.norm_eq_abs] at h
   have h1 : 1 < |lam| := by rw [abs_of_neg (by linarith)]; linarith
   exact ⟨tendsto_atTop_of_root _ (fun n => norm_nonneg _) _ h1 h, h⟩
 
 /-- Real case: for $`c > r(B) + 1` and $`S = B - cI`, the non-empty closed invariant convex sets
 of $`S` are exactly the closed invariant subspaces of $`B`. -/
 theorem affine_real (B : X →L[ℝ] X) (c : ℝ)
-    (hc : spectralRadius ℂ (Cx.complexify X B) + 1 < ENNReal.ofReal c) (C : Set X) :
+    (hc : spectralRadius ℂ B.complexify + 1 < ENNReal.ofReal c) (C : Set X) :
     IsClosedConvexInvariant (B - c • (1 : X →L[ℝ] X)) C ↔ ∃ M ∈ Lat B, (M : Set X) = C := by
   set S := B - c • (1 : X →L[ℝ] X) with hS
-  have hSc : Cx.complexify X S = Cx.complexify X B - (c : ℂ) • (1 : Cx X →L[ℂ] Cx X) := by
-    rw [hS, map_sub, Cx.complexify_smul, map_one]
+  have hSc : S.complexify = B.complexify - (c : ℂ) • 1 := by
+    simp [hS, ContinuousLinearMap.one_def]
   have hmem : ∀ w ∈ σℝ S, w.re < -1 := by
     intro w hw
-    have h1 : w + c ∈ spectrum ℂ (Cx.complexify X B) := by
+    have h1 : w + c ∈ spectrum ℂ B.complexify := by
       unfold σℝ at hw
       rw [spectrum.mem_iff] at hw ⊢
       convert hw using 2
@@ -426,7 +425,7 @@ theorem affine :
       IsClosedConvexInvariant (B + (Complex.I * (c : ℂ)) • (1 : X →L[ℂ] X)) C ↔
         ∃ M ∈ Lat B, (M : Set X) = C) ∧
     ∀ {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] (B : X →L[ℝ] X)
-      (c : ℝ), spectralRadius ℂ (Cx.complexify X B) + 1 < ENNReal.ofReal c → ∀ C : Set X,
+      (c : ℝ), spectralRadius ℂ B.complexify + 1 < ENNReal.ofReal c → ∀ C : Set X,
       IsClosedConvexInvariant (B - c • (1 : X →L[ℝ] X)) C ↔ ∃ M ∈ Lat B, (M : Set X) = C :=
   ⟨fun B c hc C => affine_complex B c hc C, fun B c hc C => affine_real B c hc C⟩
 

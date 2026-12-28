@@ -11,6 +11,7 @@ real theory; it is not in `lean/Minimal/`.
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
+open TauCeti (Complexification)
 
 noncomputable section
 
@@ -62,7 +63,7 @@ def restrictR {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (T : E →L
 /-- $`T \in \mathcal{Q}_{\mathrm{triv}}(Y)` for a real space $`Y`: $`T` is quasinilpotent and
 $`\operatorname{Lat}(T_\mathbb{C})` is trivial. -/
 def QtrivR {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : Y →L[ℝ] Y) : Prop :=
-  Quasinilpotent T ∧ Ltriv (Cx.complexify Y T)
+  Quasinilpotent T ∧ Ltriv T.complexify
 
 section LtrivCx
 
@@ -83,26 +84,28 @@ theorem ltriv_of_forall_Lat {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddC
 $`(T_\mathbb{R})_\mathbb{C}` is, because the complexification of a closed invariant subspace of
 $`T_\mathbb{R}` is a closed invariant subspace of $`(T_\mathbb{R})_\mathbb{C}`. -/
 theorem ltriv_of_ltriv_complexify {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    (T : Y →L[ℝ] Y) (h : Ltriv (Cx.complexify Y T)) : Ltriv T := by
+    (T : Y →L[ℝ] Y) (h : Ltriv T.complexify) : Ltriv T := by
   refine ltriv_of_forall_Lat T fun N ⟨hcl, hinv⟩ => ?_
-  -- the complexification `N_ℂ = {L : L w ∈ N for all w}` of `N`
-  let Nc : Submodule ℂ (Cx Y) :=
-    { carrier := {L | ∀ w, Cx.toCLM L w ∈ N}
-      add_mem' := fun ha hb w => by simpa using N.add_mem (ha w) (hb w)
-      zero_mem' := fun w => by simp
-      smul_mem' := fun z L hL w => by simpa using hL (z * w) }
-  have hNc : Nc ∈ Lat (Cx.complexify Y T) := by
+  -- the complexification `N_ℂ = N ⊕ iN` of `N`
+  let Nc : Submodule ℂ (Complexification Y) :=
+    { carrier := {z | z.re ∈ N ∧ z.im ∈ N}
+      add_mem' := fun ha hb => ⟨N.add_mem ha.1 hb.1, N.add_mem ha.2 hb.2⟩
+      zero_mem' := ⟨N.zero_mem, N.zero_mem⟩
+      smul_mem' := fun c z hz => by
+        simp only [Set.mem_setOf_eq, Complexification.smul_re, Complexification.smul_im]
+        exact ⟨N.sub_mem (N.smul_mem _ hz.1) (N.smul_mem _ hz.2),
+          N.add_mem (N.smul_mem _ hz.1) (N.smul_mem _ hz.2)⟩ }
+  have hNc : Nc ∈ Lat T.complexify := by
     refine ⟨?_, ?_⟩
-    · have : (Nc : Set (Cx Y)) = ⋂ w, (fun L : Cx Y => Cx.toCLM L w) ⁻¹' N := by
-        ext L; simp [Nc]
+    · have : (Nc : Set (Complexification Y)) =
+          Complexification.reCLM Y ⁻¹' N ∩ Complexification.imCLM Y ⁻¹' N := by
+        ext z; simp [Nc]
       rw [this]
-      exact isClosed_iInter fun w => hcl.preimage (by fun_prop)
-    · rintro _ ⟨L, hL, rfl⟩ w
-      rw [Cx.toCLM_complexify]
-      exact hinv ⟨_, hL w, rfl⟩
-  have hι : ∀ x, x ∈ N ↔ Cx.ι x ∈ Nc := by
-    intro x
-    refine ⟨fun hx w => by simpa using N.smul_mem w.re hx, fun hx => by simpa using hx 1⟩
+      exact (hcl.preimage (ContinuousLinearMap.continuous _)).inter
+        (hcl.preimage (ContinuousLinearMap.continuous _))
+    · rintro _ ⟨z, hz, rfl⟩
+      exact ⟨by simpa using hinv ⟨_, hz.1, rfl⟩, by simpa using hinv ⟨_, hz.2, rfl⟩⟩
+  have hι : ∀ x, x ∈ N ↔ .ofReal x ∈ Nc := fun x => ⟨fun hx => ⟨hx, N.zero_mem⟩, fun hx => hx.1⟩
   rw [h] at hNc
   rcases hNc with hNc | hNc
   · left
@@ -110,7 +113,7 @@ theorem ltriv_of_ltriv_complexify {Y : Type*} [NormedAddCommGroup Y] [NormedSpac
     intro x hx
     have := (hι x).1 hx
     rw [hNc, Submodule.mem_bot] at this
-    exact (Submodule.mem_bot ℝ).2 (Cx.ι_injective (this.trans Cx.ι_zero.symm))
+    exact (Submodule.mem_bot ℝ).2 (congrArg Complexification.re this)
   · right
     rw [eq_top_iff]
     intro x _
@@ -124,38 +127,31 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (ER : Subm
 
 /-- The identification $`(E_\mathbb{R})_\mathbb{C} \to E`, $`x + iy \mapsto x + iy`, for
 $`E = E_\mathbb{R} \oplus iE_\mathbb{R}`. -/
-def cxToE : Cx ER →L[ℂ] E :=
+def cxToE : Complexification ER →L[ℂ] E :=
   LinearMap.mkContinuous
-    { toFun := fun L => (Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E)
-      map_add' := fun L M => by
-        simp only [Cx.toCLM_add, FunLike.coe_add, Pi.add_apply, Submodule.coe_add, smul_add]
+    { toFun := fun z => (z.re : E) + Complex.I • (z.im : E)
+      map_add' := fun z w => by
+        simp only [Complexification.add_re, Complexification.add_im, Submodule.coe_add, smul_add]
         abel
-      map_smul' := fun z L => by
-        simp only [Cx.toCLM_smul_apply, mul_one, RingHom.id_apply]
-        rw [Cx.toCLM_apply L z, Cx.toCLM_apply L (z * Complex.I)]
-        simp only [Submodule.coe_add, Submodule.coe_smul, Complex.mul_I_re, Complex.mul_I_im]
-        set a : E := (Cx.toCLM L 1 : E)
-        set b : E := (Cx.toCLM L Complex.I : E)
+      map_smul' := fun c z => by
+        simp only [Complexification.smul_re, Complexification.smul_im, Submodule.coe_sub,
+          Submodule.coe_add, Submodule.coe_smul, RingHom.id_apply]
         rw [← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul]
-        conv_rhs => rw [← Complex.re_add_im z]
-        have hz : ((z.re : ℂ) + z.im * Complex.I) * Complex.I = z.re * Complex.I - z.im := by
-          ring_nf; rw [Complex.I_sq]; ring
-        rw [smul_sub, smul_smul, hz]
+        conv_rhs => rw [← Complex.re_add_im c]
+        have hI : (c.im * Complex.I) * Complex.I = -c.im := by
+          rw [mul_assoc, Complex.I_mul_I, mul_neg_one]
+        rw [smul_add ((c.re : ℂ) + c.im * Complex.I), add_smul _ _ (Complex.I • (z.im : E)),
+          smul_smul (c.im * Complex.I), hI]
         module }
-
-    2 fun L => by
-      have h1 : ‖Cx.toCLM L 1‖ ≤ ‖L‖ := by
-        simpa [Cx.norm_def] using (Cx.toCLM L).le_opNorm 1
-      have h2 : ‖Cx.toCLM L Complex.I‖ ≤ ‖L‖ := by
-        simpa [Cx.norm_def] using (Cx.toCLM L).le_opNorm Complex.I
-      change ‖(Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E)‖ ≤ 2 * ‖L‖
-      refine (norm_sub_le _ _).trans ?_
+    2 fun z => by
+      change ‖(z.re : E) + Complex.I • (z.im : E)‖ ≤ 2 * ‖z‖
+      refine (norm_add_le _ _).trans ?_
       rw [norm_smul, Complex.norm_I, one_mul]
-      change ‖Cx.toCLM L 1‖ + ‖Cx.toCLM L Complex.I‖ ≤ _
-      linarith
+      change ‖z.re‖ + ‖z.im‖ ≤ _
+      linarith [Complexification.norm_re_le z, Complexification.norm_im_le z]
 
-theorem cxToE_apply (L : Cx ER) :
-    cxToE ER L = (Cx.toCLM L 1 : E) - Complex.I • (Cx.toCLM L Complex.I : E) := rfl
+theorem cxToE_apply (z : Complexification ER) :
+    cxToE ER z = (z.re : E) + Complex.I • (z.im : E) := rfl
 
 end CxReal
 
@@ -463,45 +459,38 @@ theorem RealStr.prop_tower_Qtriv (h6 : P.T6) : QtrivR (R.limitOpR J hJ) := by
   have hre := R.isRealForm_HR J hJ
   have hinj : Function.Injective Φ := by
     rw [injective_iff_map_eq_zero]
-    intro L hL
-    rw [cxToE_apply, sub_eq_add_neg, ← smul_neg] at hL
-    have him : (⟪(Cx.toCLM L 1 : H), -(Cx.toCLM L Complex.I : H)⟫_ℂ).im = 0 :=
-      hre.inner_im _ (Cx.toCLM L 1).2 _ ((R.HR J).neg_mem (Cx.toCLM L Complex.I).2)
+    intro z hz
+    rw [cxToE_apply] at hz
+    have him := hre.inner_im _ z.re.2 _ z.im.2
     have h1 := norm_le_norm_add_I_smul him
     have h2 := norm_le_norm_add_I_smul' him
-    rw [hL, norm_zero] at h1 h2
-    have e1 : Cx.toCLM L 1 = 0 := by
-      rw [← norm_le_zero_iff]; exact h1
-    have e2 : Cx.toCLM L Complex.I = 0 := by
-      rw [← norm_le_zero_iff, ← norm_neg]; exact h2
-    ext w
-    rw [Cx.toCLM_apply, e1, e2]
-    simp
+    rw [hz, norm_zero] at h1 h2
+    ext1
+    · exact norm_le_zero_iff.1 h1
+    · exact norm_le_zero_iff.1 h2
   have hsurj : Function.Surjective Φ := by
     intro z
     obtain ⟨x, hx, y, hy, rfl⟩ := hre.exists_decomp z
-    refine ⟨Cx.ι ⟨x, hx⟩ + Complex.I • Cx.ι ⟨y, hy⟩, ?_⟩
-    rw [cxToE_apply]
-    simp
-  have hcomm : ∀ L, Φ (Cx.complexify _ (R.limitOpR J hJ) L) = P.limitOp J hJ (Φ L) := by
-    intro L
-    rw [cxToE_apply, cxToE_apply, map_sub, map_smul, Cx.toCLM_complexify, Cx.toCLM_complexify,
-      RealStr.limitOpR, restrictR_apply, restrictR_apply]
+    exact ⟨⟨⟨x, hx⟩, ⟨y, hy⟩⟩, rfl⟩
+  have hcomm : ∀ z, Φ ((R.limitOpR J hJ).complexify z) = P.limitOp J hJ (Φ z) := by
+    intro z
+    rw [cxToE_apply, cxToE_apply, map_add, map_smul, ContinuousLinearMap.complexify_apply_re,
+      ContinuousLinearMap.complexify_apply_im, RealStr.limitOpR, restrictR_apply, restrictR_apply]
   let e := ContinuousLinearEquiv.ofBijective Φ (LinearMap.ker_eq_bot.2 hinj)
     (LinearMap.range_eq_top.2 hsurj)
   have hL := P.thm_tower J hJ
   refine ltriv_of_forall_Lat _ fun M ⟨hcl, hinv⟩ => ?_
-  have hM' : M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H) ∈ Lat (P.limitOp J hJ) := by
+  have hM' : M.map (Φ : Complexification (R.HR J) →ₗ[ℂ] H) ∈ Lat (P.limitOp J hJ) := by
     refine ⟨?_, ?_⟩
-    · have : (M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H) : Set H) = e.toHomeomorph '' (M : Set _) := by
+    · have : (M.map (Φ : Complexification (R.HR J) →ₗ[ℂ] H) : Set H) = e.toHomeomorph '' (M : Set _) := by
         ext z; simp [e]
       rw [this]
       exact e.toHomeomorph.isClosedMap _ hcl
     · rintro _ ⟨_, ⟨L, hLM, rfl⟩, rfl⟩
-      refine ⟨Cx.complexify _ (R.limitOpR J hJ) L, hinv ⟨L, hLM, rfl⟩, ?_⟩
+      refine ⟨(R.limitOpR J hJ).complexify L, hinv ⟨L, hLM, rfl⟩, ?_⟩
       exact hcomm L
   rw [hL] at hM'
-  have hc : M = (M.map (Φ : Cx (R.HR J) →ₗ[ℂ] H)).comap (Φ : Cx (R.HR J) →ₗ[ℂ] H) :=
+  have hc : M = (M.map (Φ : Complexification (R.HR J) →ₗ[ℂ] H)).comap (Φ : Complexification (R.HR J) →ₗ[ℂ] H) :=
     (Submodule.comap_map_eq_of_injective hinj M).symm
   rcases hM' with h | h
   · left; rw [hc, h, Submodule.comap_bot, LinearMap.ker_eq_bot.2 hinj]

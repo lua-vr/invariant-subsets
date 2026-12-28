@@ -201,12 +201,12 @@ set when $`X \ne \{0\}`. -/
 theorem not_ctriv_of_norm_lt_one [Nontrivial X] {Q : X →L[ℂ] X} (hQ : Quasinilpotent Q) (lam c : ℂ)
     (hlam : ‖lam‖ < 1) : ¬Ctriv (lam • (1 + c • Q)) := by
   intro hC
-  have h1 := necessary_b_radius _ hC
+  have h1 := ENNReal.one_le_ofReal.2 (necessary_b_radius _ hC)
   have e : lam • (1 + c • Q) = lam • (1 : X →L[ℂ] X) + (lam * c) • Q := by
     rw [smul_add, smul_smul]
   have hσ := spectrum_translate ((lam * c) • Q) (hQ.smul _) lam
   rw [← e] at hσ
-  rw [gelfandRadius_eq_spectralRadius] at h1
+  rw [← spectrum.spectralRadius_eq_gelfandRadius] at h1
   have h2 : spectralRadius ℂ (lam • (1 + c • Q)) ≤ ‖lam‖₊ := by
     refine iSup₂_le fun k hk => ?_
     rw [quasispectrum_eq_spectrum_union_zero] at hk

@@ -346,114 +346,27 @@ omit [NormedRing R] [NormedAlgebra 𝕜 R] in
 /-- $`\mathbb{F}[a] = \{p(a)\}` is the linear span of the powers of $`a`. -/
 lemma range_aeval_eq_span [Ring R] [Algebra 𝕜 R] (a : R) :
     range (Polynomial.aeval (R := 𝕜) a) = Submodule.span 𝕜 (range fun n : ℕ => a ^ n) := by
-  apply subset_antisymm
-  · rintro _ ⟨p, rfl⟩
-    rw [Polynomial.aeval_eq_sum_range]
-    exact Submodule.sum_mem _ fun n _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨n, rfl⟩)
-  · have : Submodule.span 𝕜 (range fun n : ℕ => a ^ n) ≤
-        LinearMap.range (Polynomial.aeval (R := 𝕜) a).toLinearMap :=
-      Submodule.span_le.2 (by rintro _ ⟨n, rfl⟩; exact ⟨Polynomial.X ^ n, by simp⟩)
-    exact fun x hx => this hx
+  rw [← AlgHom.coe_range, ← Algebra.adjoin_singleton_eq_range_aeval, ← Subalgebra.coe_toSubmodule,
+    Algebra.adjoin_eq_span, ← Submonoid.powers_eq_closure, Submonoid.coe_powers]
 
 end LeftMul
 
 lemma PC.mono {σ σ' K : Set ℂ} (h : PC σ K) (hσ : σ' ⊆ σ) : PC σ' K :=
   ⟨h.compact, fun _ ⟨z, hz, e⟩ => h.sub ⟨z, hσ hz, e⟩, h.disj, h.conn⟩
 
-namespace Cx
-
-variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-
-/-- {name}`toCLM` as a continuous real-linear map. -/
-def toCLMₗ : Cx X →L[ℝ] (ℂ →L[ℝ] X) :=
-  LinearMap.mkContinuous
-    { toFun := toCLM
-      map_add' := fun _ _ => rfl
-      map_smul' := fun t L => by ext w; simp }
-    1 (fun L => by rw [one_mul]; exact le_rfl)
-
-/-- {name}`ofCLM` as a continuous real-linear map. -/
-def ofCLMₗ : (ℂ →L[ℝ] X) →L[ℝ] Cx X :=
-  LinearMap.mkContinuous
-    { toFun := ofCLM
-      map_add' := fun _ _ => by ext w; simp
-      map_smul' := fun t L => by ext w; simp }
-    1 (fun L => by rw [one_mul]; exact le_rfl)
-
-/-- For $`W \in \mathcal{B}(X_\mathbb{C})` and $`F \in \mathcal{B}(X)_\mathbb{C}`, the element
-$`w \mapsto (u \mapsto (W(Fu))(w))` of $`\mathcal{B}(X)_\mathbb{C}`, where
-$`Fu \in X_\mathbb{C}` is $`w \mapsto F(w)u`. Under $`\mathcal{B}(X)_\mathbb{C} \cong
-\mathcal{B}(X_\mathbb{C})` it is $`W \circ F`. -/
-def lmulCxAux (W : Cx X →L[ℂ] Cx X) (F : Cx (X →L[ℝ] X)) : Cx (X →L[ℝ] X) :=
-  ofCLM (toCLMₗ ∘L W.restrictScalars ℝ ∘L ofCLMₗ ∘L (toCLM F).flip).flip
-
-lemma toCLM_lmulCxAux_apply (W : Cx X →L[ℂ] Cx X) (F : Cx (X →L[ℝ] X)) (w : ℂ) (u : X) :
-    toCLM (lmulCxAux W F) w u = toCLM (W (ofCLM ((toCLM F).flip u))) w := rfl
-
-lemma norm_lmulCxAux_le (W : Cx X →L[ℂ] Cx X) (F : Cx (X →L[ℝ] X)) :
-    ‖lmulCxAux W F‖ ≤ ‖W‖ * ‖F‖ := by
-  have h1 : ‖(toCLMₗ : Cx X →L[ℝ] (ℂ →L[ℝ] X))‖ ≤ 1 :=
-    LinearMap.mkContinuous_norm_le _ zero_le_one _
-  have h2 : ‖(ofCLMₗ : (ℂ →L[ℝ] X) →L[ℝ] Cx X)‖ ≤ 1 :=
-    LinearMap.mkContinuous_norm_le _ zero_le_one _
-  rw [lmulCxAux, norm_def, toCLM_ofCLM, ContinuousLinearMap.opNorm_flip]
-  calc _ ≤ ‖(toCLMₗ : Cx X →L[ℝ] (ℂ →L[ℝ] X))‖ * (‖W.restrictScalars ℝ‖ *
-        (‖(ofCLMₗ : (ℂ →L[ℝ] X) →L[ℝ] Cx X)‖ * ‖(toCLM F).flip‖)) := by
-        refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
-          (mul_le_mul_of_nonneg_left ((ContinuousLinearMap.opNorm_comp_le _ _).trans
-            (mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _)
-              (norm_nonneg _))) (norm_nonneg _))
-    _ ≤ 1 * (‖W‖ * (1 * ‖F‖)) := by
-        rw [ContinuousLinearMap.norm_restrictScalars, ContinuousLinearMap.opNorm_flip, ← norm_def]
-        gcongr
-    _ = ‖W‖ * ‖F‖ := by ring
-
-/-- `lmulCxAux W` as an operator on $`\mathcal{B}(X)_\mathbb{C}`. -/
-def lmulCxCLM (W : Cx X →L[ℂ] Cx X) : Cx (X →L[ℝ] X) →L[ℂ] Cx (X →L[ℝ] X) :=
-  LinearMap.mkContinuous
-    { toFun := lmulCxAux W
-      map_add' := fun F G => by
-        ext w u
-        have : ofCLM ((toCLM F + toCLM G).flip u) =
-            ofCLM ((toCLM F).flip u) + ofCLM ((toCLM G).flip u) := by
-          ext w'; simp
-        simp only [toCLM_lmulCxAux_apply, toCLM_add, this, map_add, add_apply]
-      map_smul' := fun z F => by
-        ext w u
-        have : ofCLM ((toCLM (z • F)).flip u) = z • ofCLM ((toCLM F).flip u) := by
-          ext w'; simp
-        simp only [toCLM_lmulCxAux_apply, this, map_smul, toCLM_smul_apply, RingHom.id_apply] }
-    ‖W‖ (norm_lmulCxAux_le W)
-
-variable (X) in
-/-- The algebra homomorphism $`\mathcal{B}(X_\mathbb{C}) \to
-\mathcal{B}(\mathcal{B}(X)_\mathbb{C})`, $`W \mapsto L_W`, read through the isomorphism
-$`\mathcal{B}(X)_\mathbb{C} \cong \mathcal{B}(X_\mathbb{C})`, $`B + iC \mapsto B_\mathbb{C} +
-iC_\mathbb{C}`. It carries $`A_\mathbb{C}` to $`(L_A)_\mathbb{C}`. -/
-def lmulCx : (Cx X →L[ℂ] Cx X) →ₐ[ℂ] (Cx (X →L[ℝ] X) →L[ℂ] Cx (X →L[ℝ] X)) :=
-  AlgHom.ofLinearMap
-    { toFun := lmulCxCLM
-      map_add' := fun W V => by ext F w u; rfl
-      map_smul' := fun z W => by ext F w u; rfl }
-    (by ext F w u; rfl)
-    (fun W V => by
-      ext F w u
-      show toCLM (W (V _)) w = toCLM (W _) w
-      congr 2)
-
-lemma lmulCx_complexify (A : X →L[ℝ] X) :
-    lmulCx X (complexify X A) = complexify (X →L[ℝ] X) (lmul ℝ (X →L[ℝ] X) A) := by
-  ext F w u; rfl
-
-end Cx
-
 /-- In the real case, $`\sigma(L_A) \subset \sigma(A)`, where the spectra are those of the
-complexifications. -/
+complexifications: under $`\mathcal{B}(X)_\mathbb{C} \cong \mathcal{B}(X_\mathbb{C})`, the operator
+$`(L_A)_\mathbb{C}` is $`L_{A_\mathbb{C}}`. -/
 lemma σℝ_lmul_subset {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (A : X →L[ℝ] X) :
     σℝ (lmul ℝ (X →L[ℝ] X) A) ⊆ σℝ A := by
+  let e := TauCeti.Complexification.continuousLinearMapEquiv X X
+  have h : (lmul ℝ (X →L[ℝ] X) A).complexify =
+      e.symm.conjContinuousAlgEquiv (lmul ℂ _ A.complexify) := by
+    refine ContinuousLinearMap.ext fun F => e.injective (ContinuousLinearMap.ext fun v => ?_)
+    ext <;> simp [e, ContinuousLinearEquiv.conjContinuousAlgEquiv_apply]
   unfold σℝ
-  rw [← Cx.lmulCx_complexify]
-  exact AlgHom.spectrum_apply_subset _ _
+  rw [h, AlgEquiv.spectrum_eq]
+  exact spectrum_lmul_subset _
 
 section NormVersion
 
@@ -540,21 +453,23 @@ lemma not_mem_σℝ_of_isUnit {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     (h : IsUnit ((A - algebraMap ℝ _ μ.re) ^ 2 + algebraMap ℝ _ (μ.im ^ 2))) : μ ∉ σℝ A := by
   unfold σℝ
   rw [spectrum.mem_iff, not_not]
-  set C := Cx.complexify X A - algebraMap ℂ (Cx X →L[ℂ] Cx X) (μ.re : ℂ) with hC
-  set D := algebraMap ℂ (Cx X →L[ℂ] Cx X) (μ.im * Complex.I) with hD
+  set C := A.complexify - algebraMap ℂ _ (μ.re : ℂ) with hC
+  set D := algebraMap ℂ (TauCeti.Complexification X →L[ℂ] TauCeti.Complexification X)
+    (μ.im * Complex.I) with hD
   have hCD : Commute C D := (Algebra.commutes _ _).symm
   have hsq : -(μ.im * Complex.I) ^ 2 = ((μ.im ^ 2 : ℝ) : ℂ) := by
     push_cast; ring_nf; rw [Complex.I_sq]; ring
-  have e1 : Cx.complexify X ((A - algebraMap ℝ _ μ.re) ^ 2 + algebraMap ℝ _ (μ.im ^ 2)) =
+  have e1 : ((A - algebraMap ℝ _ μ.re) ^ 2 + algebraMap ℝ _ (μ.im ^ 2)).complexify =
       C ^ 2 - D ^ 2 := by
-    rw [map_add, map_pow, map_sub, Cx.complexify_algebraMap, Cx.complexify_algebraMap,
+    rw [ContinuousLinearMap.complexify_add, ContinuousLinearMap.complexify_pow,
+      ContinuousLinearMap.complexify_sub, complexify_algebraMap, complexify_algebraMap,
       sub_eq_add_neg (C ^ 2), hD, ← map_pow, ← map_neg, hsq]
   have hu : IsUnit ((C + D) * (C - D)) := by
     rw [← hCD.sq_sub_sq, ← e1]
-    exact h.map _
+    exact h.map (ContinuousLinearMap.complexifyAlgHom X)
   have hcomm : Commute (C + D) (C - D) :=
     ((Commute.refl C).sub_right hCD).add_left (hCD.symm.sub_right (Commute.refl D))
-  have e2 : algebraMap ℂ (Cx X →L[ℂ] Cx X) μ - Cx.complexify X A = -(C - D) := by
+  have e2 : algebraMap ℂ _ μ - A.complexify = -(C - D) := by
     conv_lhs => rw [← Complex.re_add_im μ]
     rw [map_add, hC, hD]
     abel

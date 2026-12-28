@@ -491,15 +491,15 @@ section Real
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
 
 lemma dualCx_complexify_pow (A : X →L[ℝ] X) (x : X) (φ : X →L[ℝ] ℝ) (n : ℕ) :
-    Cx.dualCx φ ((Cx.complexify X A ^ n) (Cx.ι x)) = ((φ ((A ^ n) x) : ℝ) : ℂ) := by
-  rw [Cx.complexify_pow_ι, Cx.dualCx_ι]
+    dualCx φ ((A.complexify ^ n) (.ofReal x)) = ((φ ((A ^ n) x) : ℝ) : ℂ) := by
+  rw [complexify_pow_ofReal, dualCx_ofReal]
 
 /-- Part (a), real case: if $`\varphi(A^n x) \le 0` for all $`n`, then $`\varphi(A^n x) = 0` for
 all $`n`. -/
 theorem half_bounded_real_a (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : ∀ n : ℕ, φ ((A ^ n) x) ≤ 0) : ∀ n : ℕ, φ ((A ^ n) x) = 0 :=
-  core_real (Cx.complexify X A) h0 hP (Cx.ι x) (Cx.dualCx φ) (fun n => φ ((A ^ n) x))
+  core_real A.complexify h0 hP (.ofReal x) (dualCx φ) (fun n => φ ((A ^ n) x))
     (dualCx_complexify_pow A x φ) 0 h (Or.inl rfl)
 
 /-- Part (b), real case: if $`\sigma(A) \cap \overline{\mathbb{D}} = \emptyset` and
@@ -508,7 +508,7 @@ theorem half_bounded_real_b (A : X →L[ℝ] X) (h0 : (0 : ℂ) ∉ σℝ A)
     (hP : σℝ A ∩ realIci 0 = ∅) (hD : σℝ A ∩ 𝔻bar = ∅) (x : X) (φ : X →L[ℝ] ℝ)
     (h : BddAbove (range fun n : ℕ => φ ((A ^ n) x))) : ∀ n : ℕ, φ ((A ^ n) x) = 0 := by
   obtain ⟨M, hM⟩ := h
-  exact core_real (Cx.complexify X A) h0 hP (Cx.ι x) (Cx.dualCx φ) (fun n => φ ((A ^ n) x))
+  exact core_real A.complexify h0 hP (.ofReal x) (dualCx φ) (fun n => φ ((A ^ n) x))
     (dualCx_complexify_pow A x φ) M (fun n => hM ⟨n, rfl⟩) (Or.inr hD)
 
 end Real

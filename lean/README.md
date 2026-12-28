@@ -18,6 +18,7 @@ The proof builds on the counterexample to the invariant subspace problem on $\el
 With [elan](https://github.com/leanprover/elan) installed, in this folder:
 
     lake exe cache get
+    lake cache get --package=TauCeti  # optional, only for Convex/
     lake build
 
 To check that `Solution.lean` proves the statements of `Challenge.lean` using only the axioms permitted in [comparator.json](comparator.json), run Lean's built-in Comparator in a fresh checkout of this folder, without a `.lake` directory, on Linux with [bubblewrap](https://github.com/containers/bubblewrap) installed:
@@ -28,7 +29,7 @@ It builds the solution in a sandbox, compares the statements and replays the pro
 
 ## Files
 
-`Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Subset/`, following `overleaf/subset.tex`; `Convex/` formalizes `convex/convex-ISP-05.tex`.
+`Minimal/` is the development of `isp-hilbert-spaces/`, ported to v4.37.0-rc2 and the Lean module system (see NOTICE). The rest of the proof is in `Subset/`, following `overleaf/subset.tex`; `Convex/` formalizes `convex/convex-ISP-05.tex`, using complexifications, Pringsheim's theorem and a power estimate from [TauCeti](https://github.com/TauCetiProject/TauCeti).
 
 `Subset/`, `Convex/` and `Solution.lean` are not modules: they import [verso-blueprint](https://github.com/leanprover/verso-blueprint) v4.37.0, which is not a module.
 

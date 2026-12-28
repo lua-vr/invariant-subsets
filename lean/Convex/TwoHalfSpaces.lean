@@ -260,19 +260,14 @@ theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
   have hback : ∀ n : ℕ, x = (T ^ n) ((S ^ n) x) := fun n =>
     (congrArg (fun A : H →L[ℂ] H => A x) (hinv n)).symm
   have hu : ∀ n : ℕ, (S ^ n) x ≠ 0 := fun n h0 => hx (by rw [hback n, h0, map_zero])
-  obtain ⟨Q, hrQ, hQ1⟩ := exists_between hr
-  have hQtop : Q ≠ ⊤ := ne_top_of_lt hQ1
-  have hq1 : Q.toReal < 1 := by
-    simpa using ENNReal.toReal_strict_mono ENNReal.one_ne_top hQ1
-  refine exists_forall_le_abs_re_inner hu ⟨‖x‖, norm_pos_iff.2 hx, Q.toReal, hq1, ?_⟩
-  filter_upwards [Filter.eventually_lt_of_limsup_lt hrQ, eventually_ge_atTop 1] with n hn hn1
-  have h1 : ‖T ^ n‖ ^ (1 / (n : ℝ)) < Q.toReal :=
-    (ENNReal.ofReal_lt_iff_lt_toReal (by positivity) hQtop).1 hn
-  have h2 : ‖T ^ n‖ ≤ Q.toReal ^ n :=
-    (Real.rpow_one_div_natCast_le_iff (norm_nonneg _) ENNReal.toReal_nonneg (by omega)).1 h1.le
+  obtain ⟨q, hq, hq1⟩ := exists_between hr
+  obtain ⟨C, hC, hTn⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt T hq
+  refine exists_forall_le_abs_re_inner hu
+    ⟨‖x‖ / C, div_pos (norm_pos_iff.2 hx) hC, q, hq1, .of_forall fun n => ?_⟩
+  rw [div_le_iff₀ hC]
   calc ‖x‖ = ‖(T ^ n) ((S ^ n) x)‖ := by rw [← hback n]
-    _ ≤ ‖T ^ n‖ * ‖(S ^ n) x‖ := (T ^ n).le_opNorm _
-    _ ≤ Q.toReal ^ n * ‖(S ^ n) x‖ := by gcongr
+    _ ≤ C * q ^ n * ‖(S ^ n) x‖ := (T ^ n).le_of_opNorm_le (hTn n) _
+    _ = q ^ n * ‖(S ^ n) x‖ * C := by ring
 
 /-- Proposition 6.4(b), "in particular": an invertible $`S` with $`r(S^{-1}) < 1` does not have
 $`(R_2)`, since the orbit of $`x \ne 0` misses the open strip
