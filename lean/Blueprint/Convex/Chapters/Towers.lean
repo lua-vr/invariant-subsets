@@ -20,7 +20,7 @@ htmlSplit := .never
 In this section we recall the towers of the coupled-block construction, following
 {citep Bad26a}[Sections 3, 5 and 6] and {citep Bad26b}[Sections 2 and 3], and we state precisely
 which of their properties we use. We then show that the limit operators of towers satisfying (T6)
-belong to $`\mathcal{SA}(H)`, and we prove Theorem C.
+belong to $`\mathcal{SA}(H)`, and we prove Theorem {bpref "thm:C"}[C].
 
 # Blocks and slots
 
@@ -153,11 +153,11 @@ R})_{\mathbb C})` is trivial; that is, $`T_{\mathbb R}\in\mathcal Q_{\mathrm{tri
 Condition (T6) implies (T5) for $`n\ge1`: since $`\ln(2d)<d` for $`d\ge1`, we have
 $`\ln(2d_n)+nd_n\ln2<2n\,d_n^{\,2}`, that is, $`2d_n\exp(-2n\,d_n^{\,2})<2^{-nd_n}`. The case $`n=0`
 of (T5) plays no role in quasinilpotence, so (T5) need not be assumed separately in Theorem
-C.
+{bpref "thm:C"}[C].
 
 # Proof of Theorem C
 
-_Proof of Theorem C._ (a) By Proposition {bpref "prop:tower-SA"}[5.5],
+_Proof of Theorem {bpref "thm:C"}[C]._ (a) By Proposition {bpref "prop:tower-SA"}[5.5],
 $`T\in\mathcal{SA}(H)` and $`\operatorname{Lat}(T)=\{\{0\},H\}`. As $`\dim H\ge2` and $`H` is
 reflexive, Corollary {bpref "cor:B1"}[B1] applies.
 
@@ -188,6 +188,6 @@ $`\lambda(I+wT)` has no non-trivial closed invariant convex set for all $`\lambd
 C\setminus\mathbb R` with $`|\lambda|\ge1` and all $`w\ne0`. If $`\mathbb F=\mathbb R`, the same
 holds for $`-\rho(I+wT)` with $`\rho\ge1` and $`w\in\mathbb R\setminus\{0\}`, and for
 $`\lambda(I+wT_{\mathbb C})` with $`\lambda\in\mathbb C\setminus\mathbb R`, $`|\lambda|\ge1` and
-$`w\in\mathbb C\setminus\{0\}`; moreover, as in Theorem C(b), for real $`w\ne0` the
+$`w\in\mathbb C\setminus\{0\}`; moreover, as in Theorem {bpref "thm:C"}[C](b), for real $`w\ne0` the
 operator $`\lambda(I+wT_{\mathbb C})` has no non-trivial closed invariant convex set if and only if
 $`\lambda\notin\mathbb R` and $`|\lambda|\ge1`.

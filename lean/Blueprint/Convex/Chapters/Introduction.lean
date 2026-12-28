@@ -10,9 +10,6 @@ open ConvexISP
 
 set_option verso.blueprint.foldCodeBlocks true
 
--- TODO: once `Convex/TheoremC.lean` builds past its `#exit`, replace the prose statement of
--- Theorem C by `{blueprint_decl ConvexISP.Tower.theoremC}` and link to it
--- with `{bpref "thm:C"}[C]`, here and in the other chapters.
 #doc (Manual) "Introduction and main results" =>
 %%%
 tag := "sec:intro"
@@ -63,7 +60,7 @@ particular, the invariant subspace problem can be stated in terms of convex sets
 {bpref "cor:affine"}[3.10]). The argument, based on Pringsheim's theorem, fails on the unit circle.
 There we combine Poisson averages of orbits with Markov's inequality (Theorem {bpref "thm:B"}[B]),
 and we apply the result to the quasinilpotent operators of the coupled-block construction (Theorem
-C).
+{bpref "thm:C"}[C]).
 
 _The role of the unit circle._ If the spectral radius of $`S` is less than one, then every non-zero
 orbit of $`S` is bounded, and its closed convex hull is a non-trivial closed invariant convex set.
@@ -245,19 +242,7 @@ This is an upper bound for $`\tau_{n+1}` in terms of the levels up to $`n`. We s
 tower. Hence towers with (T6) exist, real or not, and they can start from any block of norm less
 than one.
 
-*Theorem C (Towers with super-decay).* Let $`T` be the limit operator, on the limit space $`H`, of
-a tower satisfying (T6).
-
-(a) $`T\in\mathcal{SA}(H)` and $`\operatorname{Lat}(T)=\{\{0\},H\}`. Consequently, for every
-$`\lambda\in\mathbb C\setminus\mathbb R` with $`|\lambda|\ge1` and every $`w\in\mathbb
-C\setminus\{0\}`, neither $`\lambda(I+wT)` nor its adjoint has a non-trivial closed invariant convex
-set.
-
-(b) If the tower is real, then $`T_{\mathbb R}\in\mathcal{SA}(H_{\mathbb R})\cap\mathcal
-Q_{\mathrm{triv}}(H_{\mathbb R})`, and $`-\rho(I+wT_{\mathbb R})` has no non-trivial closed
-invariant convex set for $`\rho\ge1` and $`w\in\mathbb R\setminus\{0\}`. Moreover, for $`w\in\mathbb
-R\setminus\{0\}` and $`\lambda\in\mathbb C`, the operator $`\lambda(I+wT)` has no non-trivial closed
-invariant convex set if and only if $`\lambda\notin\mathbb R` and $`|\lambda|\ge1`.
+{blueprint_decl ConvexISP.Tower.theoremC}
 
 The last assertion shows that, for real towers and real $`w`, the range of $`\lambda` in Corollary
 {bpref "cor:B1"}[B1] cannot be enlarged. For non-real $`w`, or for other operators, real values of
@@ -302,7 +287,7 @@ result on closed invariant sets which are stable under addition. Section {ref "s
 contains the Poisson averaging and the Markov inequality argument; it proves Theorem
 {bpref "thm:B"}[B] and its corollaries, and determines the closed convex hulls of the orbits on the
 unit circle. Section {ref "sec:towers"}[5] recalls the axioms of towers and the construction of
-towers, and proves Theorem C. Section {ref "sec:beyond"}[6] discusses weakly closed
+towers, and proves Theorem {bpref "thm:C"}[C]. Section {ref "sec:beyond"}[6] discusses weakly closed
 invariant sets, in terms of intersections of two and three half-spaces, and real scalars.
 
 The towers are those of the coupled-block construction of {citep Cla26}[], in the form given in

@@ -23,7 +23,7 @@ Let $`Q` be a quasinilpotent operator with trivial lattice. Then $`Q` itself is 
 fourth property of Section {ref "sec:intro"}[1] as possible: $`Q^nx\to0` for every $`x`, so the
 closure of the orbit of $`x\ne0` is the compact countable set $`\{0\}\cup\{Q^nx:n\ge0\}`, although
 its closed linear span is the whole space. The operators of Corollary {bpref "cor:B1"}[B1] and
-Theorem C lie between the second and the fourth property. To compare them with the
+Theorem {bpref "thm:C"}[C] lie between the second and the fourth property. To compare them with the
 third one, let $`H\ne\{0\}` be a complex Hilbert space and $`S\in\mathcal B(H)`, and recall from
 Lemma {bpref "lem:convex-basic"}[2.1] that $`S\in\mathcal C_{\mathrm{triv}}(H)` if and only if every
 non-zero orbit of $`S` meets every _open real half-space_ $`\{u\in H:\operatorname{Re}\langle
@@ -124,7 +124,7 @@ Part (b) is a quantitative form, for a single strip, of the lemma of Dilworth an
 {citep DT03}[Lemma 1]: a sequence whose norms grow geometrically does not have $`0` in its weak
 closure.
 
-For real towers and real $`w`, the operators $`\lambda(I+wT)` of Theorem C(a), with
+For real towers and real $`w`, the operators $`\lambda(I+wT)` of Theorem {bpref "thm:C"}[C](a), with
 $`\lambda\notin\mathbb R` and $`|\lambda|\ge1`, therefore satisfy $`(R_1)` but not $`(R_3)`; they
 have a non-trivial weakly closed invariant set. By Proposition {bpref "prop:R2-obstr"}[6.4], they do
 not have $`(R_2)` when $`|\lambda|>1`, or when $`\lambda` is a root of unity. We do not know whether
@@ -145,13 +145,13 @@ obstructions. If $`T` leaves invariant a closed convex cone other than $`\{0\}` 
 instance, the cone of vectors with non-negative coordinates, if $`T` has a matrix with non-negative
 entries with respect to some orthonormal basis), then that cone is a non-trivial closed invariant
 convex set for $`I+T`. If $`T` is the complexification of a real operator, then $`\lambda(I+wT)`
-leaves $`H_{\mathbb R}` invariant for all real $`\lambda` and $`w` (Theorem C(b)).
+leaves $`H_{\mathbb R}` invariant for all real $`\lambda` and $`w` (Theorem {bpref "thm:C"}[C](b)).
 
 More generally, Remark {bpref "rem:realification"}[2.3] shows that for an operator $`T` on a complex
 space $`X` and real numbers $`\lambda` and $`w`, the operator $`\lambda(I+wT)` has no non-trivial
 closed invariant convex set if and only if its realification $`\lambda(I+wT_{\mathrm r})` has none;
 in particular $`T_{\mathrm r}` must have trivial lattice. The following complement to Theorem
-C(b) shows that this condition suffices for $`\lambda\le-1` if, in addition,
+{bpref "thm:C"}[C](b) shows that this condition suffices for $`\lambda\le-1` if, in addition,
 $`T\in\mathcal{SA}(X)`.
 
 {blueprint_decl ConvexISP.prop_negative}

@@ -22,8 +22,6 @@ namespace Tower
 variable (P : Tower) {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   (J : ∀ n, P.K n →ₗᵢ[ℂ] H) (hJ : IsEmbed P.ι J)
 
-#exit
-
 include hJ in
 /-- The limit space has dimension at least two (it is infinite-dimensional). -/
 theorem two_le_rank : 2 ≤ Module.rank ℂ H := by
@@ -94,7 +92,7 @@ theorem RealStr.two_le_rank_HR : 2 ≤ Module.rank ℝ (R.HR J) := by
 $`T_\mathbb{R} \in \mathrm{SA}(H_\mathbb{R}) \cap \mathcal{Q}_{\mathrm{triv}}(H_\mathbb{R})`, and
 $`-\rho(I + wT_\mathbb{R})` has no non-trivial closed invariant convex set for $`\rho \ge 1` and
 $`w \in \mathbb{R} \setminus \{0\}`. -/
-theorem thmC_b (h6 : P.T6) :
+theorem RealStr.thmC_b (h6 : P.T6) :
     SA (R.limitOpR J hJ) ∧ QtrivR (R.limitOpR J hJ) ∧
       ∀ ρ : ℝ, 1 ≤ ρ → ∀ w : ℝ, w ≠ 0 → Ctriv ((-ρ) • (1 + w • R.limitOpR J hJ)) := by
   -- Proposition 5.5 (real half)
@@ -111,7 +109,7 @@ include R in
 $`\lambda \in \mathbb{C}`, the operator $`\lambda(I + wT)` has no non-trivial closed invariant
 convex set if and only if $`\lambda \notin \mathbb{R}` and $`|\lambda| \ge 1`. The real structure
 $`R` is a hypothesis. -/
-theorem thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
+theorem RealStr.thmC_b_iff (h6 : P.T6) (w : ℝ) (hw : w ≠ 0) (lam : ℂ) :
     Ctriv (lam • (1 + (w : ℂ) • P.limitOp J hJ)) ↔ lam.im ≠ 0 ∧ 1 ≤ ‖lam‖ := by
   have : Nontrivial H :=
     rank_pos_iff_nontrivial.1 (lt_of_lt_of_le (by norm_num) (P.two_le_rank J hJ))
