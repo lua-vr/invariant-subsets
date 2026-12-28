@@ -15,8 +15,8 @@ import Convex.Tower
 paper — $`D \ge 2d + 1` and $`R` independent of $`\varepsilon` — with the paper's constant
 $`c_{\mathrm{step}} = 18` (`prop_step`); Split with this constant is
 `exists_mem_I1_norm_sub_sepOp_le`. The real companion step of \[Badea\], with
-$`c_{\mathrm{step}} = 7`, is stated in `Convex/TowerReal.lean`. The construction of towers uses only
-$`c_{\mathrm{step}} \ge 2`.
+$`c_{\mathrm{step}} = 7`, is in `Convex/CompanionStep.lean` and `Convex/TowerReal.lean`. The
+construction of towers uses only $`c_{\mathrm{step}} \ge 2`.
 -/
 
 open Polynomial Module Filter Topology
@@ -54,9 +54,8 @@ theorem ell_le_of_dvd_sub {q r : ℂ[X]} {d : ℕ} (hq : q.natDegree < d) (h : X
         Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ =>
           mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)
 
-/-- $`\sum (i+1)|c_i| \le \sum (i+2)|c_i| = \sum j|a_j|` for
-$`q = z^2 \sum c_i z^i = \sum a_j z^j`. -/
-theorem l1_add_ell_le (p : ℂ[X]) : l1 p + ell p ≤ ell (X ^ 2 * p) := by
+/-- $`\sum (i+2)|c_i| \le \sum j|a_j|` for $`q = z^2 \sum c_i z^i = \sum a_j z^j`. -/
+theorem two_mul_l1_add_ell_le (p : ℂ[X]) : 2 * l1 p + ell p ≤ ell (X ^ 2 * p) := by
   have hinj : Set.InjOn (fun i : ℕ => i + 2) (p.support : Set ℕ) := fun a _ b _ h => by
     simpa using h
   have hsub : p.support.image (fun i : ℕ => i + 2) ⊆ (X ^ 2 * p).support := by
@@ -64,14 +63,14 @@ theorem l1_add_ell_le (p : ℂ[X]) : l1 p + ell p ≤ ell (X ^ 2 * p) := by
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hj
     rw [Polynomial.mem_support_iff, Polynomial.coeff_X_pow_mul]
     exact Polynomial.mem_support_iff.1 hi
-  have h1 : l1 p + ell p ≤
+  have h1 : 2 * l1 p + ell p ≤
       ∑ i ∈ p.support, ((i + 2 : ℕ) : ℝ) * ‖(X ^ 2 * p).coeff (i + 2)‖ := by
     unfold l1 ell
-    rw [← Finset.sum_add_distrib]
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun i _ => ?_
     rw [Polynomial.coeff_X_pow_mul]
     push_cast
-    nlinarith [norm_nonneg (p.coeff i)]
+    linarith
   have h2 : ∑ i ∈ p.support, ((i + 2 : ℕ) : ℝ) * ‖(X ^ 2 * p).coeff (i + 2)‖ =
       ∑ j ∈ p.support.image (fun i : ℕ => i + 2), ((j : ℕ) : ℝ) * ‖(X ^ 2 * p).coeff j‖ :=
     (Finset.sum_image (f := fun j : ℕ => (j : ℝ) * ‖(X ^ 2 * p).coeff j‖) hinj).symm
@@ -138,28 +137,25 @@ theorem coeffBound_L {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 
     CoeffBound t (L t) := by
   refine ⟨one_le_L t, fun A hA => ?_⟩
   obtain ⟨p, hp, -, hL⟩ := exists_qA ht hd hA
-  exact ⟨p, hp, (l1_add_ell_le p).trans hL⟩
+  exact ⟨p, hp, by linarith [two_mul_l1_add_ell_le p, l1_nonneg p]⟩
 
 /-! ## Split -/
 
-/-- Split for one end slot $`s`: for $`W_e = \frac12(y^2 + e\,Sy)`, the operator $`p(S) W_e` is close
-to the operator which acts as $`t^2 p(t)` in the slot $`s` and as $`0` in the other slots. Here
-$`e = 1` corresponds to the last slot and $`e = -1` to the first one. -/
-theorem norm_aeval_mul_Wop_sub_coord_le {m : ℕ} (hm : 1 ≤ m) {t : K →L[ℂ] K} (ht : ‖t‖ ≤ 1)
-    {u : Fin (m + 1) → ℂ} (hu0 : u 0 = -1) (hul : u (Fin.last m) = 1) {τ : ℝ} (hτ1 : τ ≤ 1)
-    (hu : ∀ j, j ≠ 0 → j ≠ Fin.last m → ‖u j‖ ≤ τ) {η : ℂ} (hη : ‖η‖ ≤ τ)
-    {S : Pw m K →L[ℂ] Pw m K} (hS : ‖S - IspMinimal.lift m t‖ ≤ τ) (hS1 : ‖S‖ ≤ 1)
-    {e : ℂ} (he : ‖e‖ = 1) {s : Fin (m + 1)}
-    (hrel : ∀ j, sigma m j ^ 2 + e * sigma m j = if j = s then 2 else 0) (p : ℂ[X]) :
-    ‖aeval S p * Wop (yOp t u η) S e - coord (fun j => if j = s then aeval t (X ^ 2 * p) else 0)‖
-      ≤ (9 / 2 * l1 p + ell p) * τ := by
+omit [FiniteDimensional ℂ K] in
+/-- Split for one end slot $`s`: if $`W` is close to the operator $`x^2E_s` which acts as $`t^2` in
+the slot $`s` and as $`0` in the other slots, then $`p(S)W` is close to the operator which acts as
+$`A = t^2p(t)` in the slot $`s` and as $`0` in the other slots. -/
+theorem norm_aeval_mul_sub_coord_le {m : ℕ} {t : K →L[ℂ] K} (ht : ‖t‖ ≤ 1) {τ δ : ℝ}
+    {S W : Pw m K →L[ℂ] Pw m K} (hS : ‖S - IspMinimal.lift m t‖ ≤ τ) (hS1 : ‖S‖ ≤ 1)
+    {s : Fin (m + 1)} (hW : ‖W - x2E m t s‖ ≤ δ) {p : ℂ[X]} {A : K →L[ℂ] K}
+    (hA : A = aeval t (X ^ 2 * p)) :
+    ‖aeval S p * W - coord (fun j => if j = s then A else 0)‖ ≤ l1 p * δ + ell p * τ := by
   have hx : ‖IspMinimal.lift m t‖ ≤ 1 := (norm_lift_le t).trans ht
-  have hC : coord (fun j => if j = s then aeval t (X ^ 2 * p) else 0) =
+  have hC : coord (fun j => if j = s then A else 0) =
       aeval (IspMinimal.lift m t) p * x2E m t s := by
-    rw [mul_comm (X ^ 2) p, aeval_lift, x2E, IspMinimal.lift, coord_mul]
+    rw [hA, mul_comm (X ^ 2) p, aeval_lift, x2E, IspMinimal.lift, coord_mul]
     refine coord_congr fun j => ?_
     split_ifs <;> simp [pow_two]
-  have hW := norm_W_sub_le hm t ht u hu0 hul τ hτ1 hu η hη S hS hS1 e he s hrel
   have h := norm_mul_sub_mul_le _ _ _ _ (norm_aeval_le S hS1 p) (norm_aeval_sub_le S _ hS1 hx p)
     hW (norm_x2E_le t ht s)
   have hell := ell_nonneg p
@@ -181,6 +177,27 @@ theorem exists_norm_smul_le_one_and_norm_smul_sub_le {E : Type*} [SeminormedAddC
   use ‖a‖⁻¹, h1.le
   grind [norm_sub_le_norm_sub_add_norm_sub (‖a‖⁻¹ • a) a b, norm_sub_norm_le a b]
 
+/-- The two end slots in the proof of Split: operators $`G_\pm \in \mathcal{I}(S)` close to
+$`A_\pm` in the last and the first slot give an element of $`\mathcal{I}_1(S)` close to
+$`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+`. -/
+theorem exists_mem_I1_of_end_slots {m : ℕ} (hm : 1 ≤ m) {Ap Am : K →L[ℂ] K} (hAp : ‖Ap‖ ≤ 1)
+    (hAm : ‖Am‖ ≤ 1) {S Gp Gm : Pw m K →L[ℂ] Pw m K} (hGp : Gp ∈ Alg2 S) (hGm : Gm ∈ Alg2 S) {β : ℝ}
+    (hp : ‖Gp - coord (fun j => if j = Fin.last m then Ap else 0)‖ ≤ β)
+    (hn : ‖Gm - coord (fun j => if j = 0 then Am else 0)‖ ≤ β) :
+    ∃ G ∈ I1 S, ‖G - sepOp m Ap Am‖ ≤ 4 * β := by
+  have hC : sepOp m Ap Am = coord (fun j => if j = Fin.last m then Ap else 0) +
+      coord (fun j => if j = 0 then Am else 0) := by
+    rw [sepOp, coord_add]
+    refine coord_congr fun j => ?_
+    grind [zero_ne_last hm]
+  have hGC : ‖Gp + Gm - sepOp m Ap Am‖ ≤ 2 * β := by
+    grw [hC, add_sub_add_comm, norm_add_le, hp, hn]
+    linarith
+  obtain ⟨c, hc1, hc⟩ :=
+    exists_norm_smul_le_one_and_norm_smul_sub_le (norm_sepOp_le Ap Am 1 hAp hAm) hGC
+  use c • (Gp + Gm), ⟨smul_mem_Alg2 (c : ℂ) (add_mem_Alg2 hGp hGm), hc1⟩
+  linarith
+
 /-- Split with the constant $`18`: $`A_- \oplus 0 \oplus \cdots \oplus 0 \oplus A_+`, with
 $`A_-, A_+ \in \mathcal{I}_1(t)`, is close to an element of $`\mathcal{I}_1(S)`. The number of slots
 is $`D = m + 1`. Compare {name}`IspMinimal.split`, which has the constant $`24`. -/
@@ -192,32 +209,21 @@ theorem exists_mem_I1_norm_sub_sepOp_le {m : ℕ} (hm : 1 ≤ m) {t : K →L[ℂ
     {L : ℝ} (hL : CoeffBound t L) {Ap Am : K →L[ℂ] K} (hAp : Ap ∈ I1 t) (hAm : Am ∈ I1 t) :
     ∃ G ∈ I1 S, ‖G - sepOp m Ap Am‖ ≤ 18 * L * τ := by
   have hτ : 0 ≤ τ := (norm_nonneg _).trans hη
-  obtain ⟨-, hL⟩ := hL
-  obtain ⟨pp, hpp, hppL⟩ := hL Ap hAp
-  obtain ⟨pm, hpm, hpmL⟩ := hL Am hAm
-  have hGp := norm_aeval_mul_Wop_sub_coord_le hm ht hu0 hul hτ1 hu hη hS hS1 (e := 1) (by simp)
-    (sigma_rel_plus hm) pp
-  have hGm := norm_aeval_mul_Wop_sub_coord_le hm ht hu0 hul hτ1 hu hη hS hS1 (e := -1) (by simp)
-    (sigma_rel_minus hm) pm
-  rw [← hpp] at hGp
-  rw [← hpm] at hGm
-  set Gp := aeval S pp * Wop (yOp t u η) S 1
-  set Gm := aeval S pm * Wop (yOp t u η) S (-1)
-  have hG : Gp + Gm ∈ Alg2 S := add_mem_Alg2 (aeval_mul_mem_Alg2 pp (Wop_mem hq hε hpow 1))
-    (aeval_mul_mem_Alg2 pm (Wop_mem hq hε hpow (-1)))
-  have hC : sepOp m Ap Am = coord (fun j => if j = Fin.last m then Ap else 0) +
-      coord (fun j => if j = 0 then Am else 0) := by
-    rw [sepOp, coord_add]
-    refine coord_congr fun j => ?_
-    grind [zero_ne_last hm]
-  have hGC : ‖Gp + Gm - sepOp m Ap Am‖ ≤ 9 * L * τ := by
-    grw [hC, add_sub_add_comm, norm_add_le, hGp, hGm, ← add_mul]
-    gcongr
-    linarith [ell_nonneg pp, ell_nonneg pm]
-  obtain ⟨c, hc1, hc⟩ :=
-    exists_norm_smul_le_one_and_norm_smul_sub_le (norm_sepOp_le Ap Am 1 hAp.right hAm.right) hGC
-  use c • (Gp + Gm), ⟨smul_mem_Alg2 (c : ℂ) hG, hc1⟩
-  linarith
+  have hone : ∀ A ∈ I1 t, ∀ (e : ℂ) (_ : ‖e‖ = 1) (s : Fin (m + 1))
+      (_ : ∀ j, sigma m j ^ 2 + e * sigma m j = if j = s then 2 else 0),
+      ∃ G ∈ Alg2 S, ‖G - coord (fun j => if j = s then A else 0)‖ ≤ 9 / 2 * L * τ := by
+    intro A hA e he s hrel
+    obtain ⟨p, hp, hpL⟩ := hL.2 A hA
+    refine ⟨_, aeval_mul_mem_Alg2 p (Wop_mem hq hε hpow e), ?_⟩
+    refine (norm_aeval_mul_sub_coord_le ht hS hS1
+      (norm_W_sub_le hm t ht u hu0 hul τ hτ1 hu η hη S hS hS1 e he s hrel) hp).trans ?_
+    have := ell_nonneg p
+    calc l1 p * ((6 * τ + 3 * τ) / 2) + ell p * τ ≤ 9 / 2 * (l1 p + ell p) * τ := by nlinarith
+      _ ≤ 9 / 2 * L * τ := by gcongr
+  obtain ⟨Gp, hGp, hGp'⟩ := hone Ap hAp 1 (by simp) _ (sigma_rel_plus hm)
+  obtain ⟨Gm, hGm, hGm'⟩ := hone Am hAm (-1) (by simp) _ (sigma_rel_minus hm)
+  obtain ⟨G, hG, hG'⟩ := exists_mem_I1_of_end_slots hm hAp.2 hAm.2 hGp hGm hGp' hGm'
+  exact ⟨G, hG, hG'.trans_eq (by ring)⟩
 
 /-! ## Proposition 5.3 (the step) -/
 

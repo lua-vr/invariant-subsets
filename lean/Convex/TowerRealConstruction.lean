@@ -8,7 +8,7 @@ the real companion step is used, the tower is real. In particular, there are tow
 and (T6), with real blocks." The construction of `Convex/TowerConstruction.lean` is run again with
 stages carrying the real subspaces $`K_{n,\mathbb R}` (with
 $`K_{n+1,\mathbb R} = K_{n,\mathbb R}^{D_{n+1}}`), using the real step `HasStepReal c` (Proposition
-5.3, real companion step, cited from \[Badea\] with $`c = 7`:
+5.3, real companion step, with $`c = 7`:
 {name (full := ConvexISP.prop_step_real)}`prop_step_real`). The parts not involving the real
 subspaces (the tower axioms) are copied from `Convex/TowerConstruction.lean`.
 -/
@@ -36,33 +36,6 @@ def HasStepReal (c : ℝ) : Prop :=
 
 theorem hasStepReal_7 : HasStepReal 7 :=
   fun _ _ _ _ _ ht hd KR hKR htR _ hτ hτ1 => prop_step_real ht hd KR hKR htR hτ hτ1
-
-section PowR
-
-variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
-
-/-- The real subspace $`K_{\mathbb R}^D` of $`K^D` ($`D = m + 1`). -/
-def powR (m : ℕ) (KR : Submodule ℝ K) : Submodule ℝ (Pw m K) where
-  carrier := {v | ∀ s, v s ∈ KR}
-  add_mem' ha hb s := KR.add_mem (ha s) (hb s)
-  zero_mem' _ := KR.zero_mem
-  smul_mem' r _ hv s := KR.smul_mem r (hv s)
-
-theorem mem_powR {m : ℕ} {KR : Submodule ℝ K} {v : Pw m K} : v ∈ powR m KR ↔ ∀ s, v s ∈ KR :=
-  Iff.rfl
-
-/-- If $`K = K_{\mathbb R} \oplus iK_{\mathbb R}`, then
-$`K^D = K_{\mathbb R}^D \oplus iK_{\mathbb R}^D`. -/
-theorem isRealForm_powR (m : ℕ) {KR : Submodule ℝ K} (h : IsRealForm KR) : IsRealForm (powR m KR) := by
-  refine ⟨fun x hx y hy => ?_, fun z => ?_⟩
-  · rw [PiLp.inner_apply, Complex.im_sum]
-    exact Finset.sum_eq_zero fun s _ => h.inner_im _ (hx s) _ (hy s)
-  · choose x hx y hy e using fun s => h.exists_decomp (z s)
-    refine ⟨WithLp.toLp 2 x, hx, WithLp.toLp 2 y, hy, ?_⟩
-    ext s
-    exact e s
-
-end PowR
 
 namespace Construction
 
@@ -270,7 +243,7 @@ theorem lem_construction_real {c : ℝ} (hc : 2 ≤ c) (hstep : HasStepReal c)
 /-- Lemma 5.4, last assertion, real case: a real block $`(K_0, t_0)`, with real subspace
 $`K_\mathbb{R}`, and with $`\|t_0\| < 1` is the initial block of a real tower satisfying (T5) and
 (T6), with real subspace $`K_\mathbb{R}` at level $`0`. Uses the real companion step with
-$`c_{\mathrm{step}} = 7` ({name (full := ConvexISP.prop_step_real)}`prop_step_real`, cited). -/
+$`c_{\mathrm{step}} = 7` ({name (full := ConvexISP.prop_step_real)}`prop_step_real`). -/
 theorem exists_real_tower_T5_T6
     {K0 : Type} [NormedAddCommGroup K0] [InnerProductSpace ℂ K0] [FiniteDimensional ℂ K0]
     (t0 : K0 →L[ℂ] K0) (h0 : IsBlock t0 (finrank ℂ K0)) (hd0 : 1 ≤ finrank ℂ K0) (hn0 : ‖t0‖ < 1)

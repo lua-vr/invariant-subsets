@@ -1,12 +1,13 @@
 import Convex.TowerSA
+import Convex.CompanionStep
 
 /-!
 # Real towers
 
 `convex-ISP-05.tex`, §5: real blocks, real towers (end of Definition 5.1), the real subspace
 $`H_{\mathbb R}` of the limit space and the restriction $`T_{\mathbb R}` of the limit operator
-(§5.2), and the real half of Proposition 5.5. The paper cites \[Badea, Sections 2 and 3\] for the
-real theory; it is not in `lean/Minimal/`.
+(§5.2), the real companion step (Proposition 5.3) and the real half of Proposition 5.5. The paper
+cites \[Badea, Sections 2 and 3\] for the real theory; it is not in `lean/Minimal/`.
 -/
 
 open Polynomial Module Filter Topology
@@ -161,9 +162,99 @@ theorem cxToE_apply (z : Complexification ER) :
 
 end CxReal
 
+section PowR
+
+variable {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+
+/-- The real subspace $`K_{\mathbb R}^D` of $`K^D` ($`D = m + 1`). -/
+def powR (m : ℕ) (KR : Submodule ℝ K) : Submodule ℝ (Pw m K) where
+  carrier := {v | ∀ s, v s ∈ KR}
+  add_mem' ha hb s := KR.add_mem (ha s) (hb s)
+  zero_mem' _ := KR.zero_mem
+  smul_mem' r _ hv s := KR.smul_mem r (hv s)
+
+theorem mem_powR {m : ℕ} {KR : Submodule ℝ K} {v : Pw m K} : v ∈ powR m KR ↔ ∀ s, v s ∈ KR :=
+  Iff.rfl
+
+/-- If $`K = K_{\mathbb R} \oplus iK_{\mathbb R}`, then
+$`K^D = K_{\mathbb R}^D \oplus iK_{\mathbb R}^D`. -/
+theorem isRealForm_powR (m : ℕ) {KR : Submodule ℝ K} (h : IsRealForm KR) : IsRealForm (powR m KR) := by
+  refine ⟨fun x hx y hy => ?_, fun z => ?_⟩
+  · rw [PiLp.inner_apply, Complex.im_sum]
+    exact Finset.sum_eq_zero fun s _ => h.inner_im _ (hx s) _ (hy s)
+  · choose x hx y hy e using fun s => h.exists_decomp (z s)
+    refine ⟨WithLp.toLp 2 x, hx, WithLp.toLp 2 y, hy, ?_⟩
+    ext s
+    exact e s
+
+end PowR
+
+section RealBlock
+
+/-- A linear map which maps real vectors spanning $`E` to real vectors maps all real vectors to real
+vectors. -/
+theorem IsRealForm.map_mem_of_span {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {ER : Submodule ℝ E} (h : IsRealForm ER) {ι : Type*} [Fintype ι] {g : ι → E}
+    (hg : ∀ i, g i ∈ ER) (hspan : Submodule.span ℂ (Set.range g) = ⊤) (R : E →L[ℂ] E)
+    (hR : ∀ i, R (g i) ∈ ER) : ∀ v ∈ ER, R v ∈ ER := by
+  intro v hv
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hspan ▸ Submodule.mem_top (x := v))
+  have hp : ∑ i, (c i).re • g i ∈ ER := ER.sum_mem fun i _ => ER.smul_mem _ (hg i)
+  have hq : ∑ i, (c i).im • g i ∈ ER := ER.sum_mem fun i _ => ER.smul_mem _ (hg i)
+  have e : v = ∑ i, (c i).re • g i + Complex.I • ∑ i, (c i).im • g i := by
+    rw [← hc, Finset.smul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul, mul_comm Complex.I,
+      Complex.re_add_im]
+  -- `v` is real, so the imaginary parts of the coefficients do not contribute
+  have h0 : v = ∑ i, (c i).re • g i := by
+    have h1 := norm_le_norm_add_I_smul (h.inner_im _ (ER.sub_mem hv hp) _ (ER.neg_mem hq))
+    have h2 : v - ∑ i, (c i).re • g i + Complex.I • -∑ i, (c i).im • g i = 0 := by
+      rw [smul_neg]
+      nth_rewrite 1 [e]
+      abel
+    rw [h2, norm_zero] at h1
+    exact sub_eq_zero.1 (norm_le_zero_iff.1 h1)
+  rw [h0, map_sum]
+  refine ER.sum_mem fun i _ => ?_
+  rw [← Complex.coe_smul, map_smul, Complex.coe_smul]
+  exact ER.smul_mem _ (hR i)
+
+/-- A real block $`(K, t)` has a cyclic vector in $`K_{\mathbb R}`: any
+$`e \in K_{\mathbb R}` with $`t^{d-1}e \ne 0`. -/
+theorem exists_real_cyclic {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    {t : K →L[ℂ] K} {d : ℕ} (ht : IsBlock t d) (hd : 1 ≤ d) {KR : Submodule ℝ K}
+    (hKR : IsRealForm KR) : ∃ e ∈ KR, ∀ ξ : K, ∃ f : ℂ[X], aeval t f e = ξ := by
+  obtain ⟨x0, hcyc, hann⟩ := ht
+  obtain ⟨e, he, hte⟩ : ∃ e ∈ KR, (t ^ (d - 1)) e ≠ 0 := by
+    by_contra! h
+    obtain ⟨p, hp, q, hq, hx⟩ := hKR.exists_decomp x0
+    have h0 : aeval t (X ^ (d - 1) : ℂ[X]) x0 = 0 := by
+      rw [map_pow, aeval_X, hx, map_add, map_smul, h p hp, h q hq, smul_zero, add_zero]
+    have := (pow_dvd_pow_iff (X_ne_zero (R := ℂ)) not_isUnit_X).1 ((hann _).1 h0)
+    omega
+  refine ⟨e, he, fun ξ => ?_⟩
+  obtain ⟨f, rfl⟩ := hcyc e
+  obtain ⟨g, rfl⟩ := hcyc ξ
+  have hmul : ∀ (a b : ℂ[X]) (v : K), aeval t (a * b) v = aeval t a (aeval t b v) := by
+    intro a b v; rw [map_mul]; rfl
+  have hf : ¬X ∣ f := by
+    rintro ⟨f', rfl⟩
+    refine hte ?_
+    rw [show t ^ (d - 1) = aeval t (X ^ (d - 1) : ℂ[X]) by simp, ← hmul, hann, ← mul_assoc,
+      ← pow_succ, Nat.sub_add_cancel hd]
+    exact dvd_mul_right _ _
+  obtain ⟨a, b, hab⟩ : IsCoprime ((X : ℂ[X]) ^ d) f :=
+    ((irreducible_X (R := ℂ)).coprime_iff_not_dvd.2 hf).pow_left
+  refine ⟨g * b, ?_⟩
+  rw [← hmul, ← sub_eq_zero, ← sub_apply, ← map_sub, hann]
+  exact ⟨-(g * a), by linear_combination g * hab⟩
+
+end RealBlock
+
 /-- Proposition 5.3 for the real companion step, with $`c_{\mathrm{step}} = 7`: if $`(K, t)` is a
-real block, then so is $`(K^D, S_\varepsilon)`, with real subspace $`K_\mathbb{R}^D`. Cited
-(\[Badea, Proposition 3.2\]), not formalized. -/
+real block, then so is $`(K^D, S_\varepsilon)`, with real subspace $`K_\mathbb{R}^D`. The step is
+{name}`exists_companion`, for a cyclic vector in $`K_{\mathbb R}`. -/
 theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
     [FiniteDimensional ℂ K] {t : K →L[ℂ] K} (ht : IsBlock t (finrank ℂ K)) (hd : 1 ≤ finrank ℂ K)
     (KR : Submodule ℝ K) (hKR : IsRealForm KR) (htR : ∀ x ∈ KR, t x ∈ KR)
@@ -171,7 +262,34 @@ theorem prop_step_real {K : Type} [NormedAddCommGroup K] [InnerProductSpace ℂ 
     ∃ (D : ℕ) (R : Pw (D - 1) K →L[ℂ] Pw (D - 1) K), IsStep 7 t τ D R ∧
       ∀ ε : ℝ, 0 < ε → ε * ‖R‖ ≤ τ → ∀ v : Pw (D - 1) K, (∀ s, v s ∈ KR) →
         ∀ s, Seps t R ε v s ∈ KR := by
-  sorry
+  obtain ⟨e, he, hcyc⟩ := exists_real_cyclic ht hd hKR
+  obtain ⟨m, R, y, hm, -, -, hstep, hyR, hR, hspan⟩ := exists_companion ht hd hcyc hτ hτ1
+  have hform := isRealForm_powR m hKR
+  have hxR : ∀ v ∈ powR m KR, IspMinimal.lift m t v ∈ powR m KR := fun v hv s => htR _ (hv s)
+  have hpow : ∀ A : Pw m K →L[ℂ] Pw m K, (∀ v ∈ powR m KR, A v ∈ powR m KR) →
+      ∀ n, ∀ v ∈ powR m KR, (A ^ n) v ∈ powR m KR := by
+    intro A hA n
+    induction n with
+    | zero => exact fun v hv => hv
+    | succ n ih => intro v hv; rw [pow_succ']; exact hA _ (ih v hv)
+  have he0 : sing 0 e ∈ powR m KR := fun s => by
+    rw [sing_apply]
+    split_ifs
+    exacts [he, KR.zero_mem]
+  have hy := hpow y fun v hv => hyR KR htR v hv
+  -- `R` maps the basis `x^i y^j [e]_0` of `K^D`, which is real, to real vectors
+  have hRR : ∀ v ∈ powR m KR, R v ∈ powR m KR := by
+    refine hform.map_mem_of_span (fun p => hpow _ hxR _ _ (hy _ _ he0)) hspan R fun p => ?_
+    rw [hR p.1 p.1.2]
+    split_ifs
+    exacts [hy _ _ he0, Submodule.zero_mem _]
+  refine ⟨m + 1, R, ⟨by omega, hm, fun ε hε hεR => ?_⟩, fun ε _ _ v hv s => ?_⟩
+  · refine (hstep ε (Complex.ofReal_ne_zero.2 hε.ne') ?_).1
+    rwa [Complex.norm_real, Real.norm_of_nonneg hε.le]
+  · refine KR.add_mem (htR _ (hv s)) ?_
+    change (ε : ℂ) • R v s ∈ KR
+    rw [Complex.coe_smul]
+    exact KR.smul_mem _ (hRR v hv s)
 
 /-- *The step.* Let $`(K,t)` be a block of size $`d`, let $`L=L(t)`, and let $`0<\tau\le1-\lVert
 t\rVert`. There are an integer $`D\ge2d+1` and an operator $`R` on $`K^D` with the following
