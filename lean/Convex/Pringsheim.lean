@@ -1,10 +1,12 @@
 import Convex.Basic
+import TauCeti.Analysis.Analytic.Pringsheim
 
 /-!
 # The half-plane lemma and Pringsheim's theorem
 
 §3.a–3.b of `convex-ISP-05.tex`: the half-plane lemma (Lemma 3.2), Pringsheim's theorem (Lemma 3.3),
-the form in which it is used (Lemma 3.4), and the topological Lemma 3.5.
+the form in which it is used (Lemma 3.4), and the topological Lemma 3.5. Lemma 3.3 is deduced from
+{name}`TauCeti.not_analyticAt_radius_of_eventuallyEq`.
 -/
 
 open Set Filter Topology Metric
@@ -315,41 +317,6 @@ theorem half_plane_lemma :
       (σ ∩ 𝔻bar = ∅ → closedConvexHull ℝ (invSet σ) ⊆ 𝔻) :=
   ⟨half_plane, half_plane_upper, half_plane_lower⟩
 
-open FormalMultilinearSeries in
-/-- The Taylor coefficients of $`\sum c_n z^n` at a point $`x_0` of the disc of convergence:
-$`h^{(k)}(x_0)/k! = \sum_l \binom{k+l}{l} c_{k+l} x_0^l` (proof of Lemma 3.3). -/
-lemma changeOrigin_coeff_hasSum (c : ℕ → ℂ) (x0 : ℂ)
-    (hx0 : (‖x0‖₊ : ℝ≥0∞) < (ofScalars ℂ c).radius) (k : ℕ) :
-    HasSum (fun l : ℕ => ((k + l).choose l : ℂ) * c (k + l) * x0 ^ l)
-      (((ofScalars ℂ c).changeOrigin x0 k) fun _ => 1) := by
-  set p := ofScalars ℂ c with hp
-  have hpos : 0 < p.radius := lt_of_le_of_lt bot_le hx0
-  have hmem : x0 ∈ Metric.eball (0 : ℂ) p.radius := by
-    rw [Metric.mem_eball, eDist_eq_eNorm_sub, sub_zero]; exact hx0
-  have h1 := (p.hasFPowerSeriesOnBall_changeOrigin k hpos).hasSum hmem
-  rw [zero_add] at h1
-  have h2 := (ContinuousMultilinearMap.apply ℂ (fun _ : Fin k => ℂ) ℂ (fun _ => 1)).hasSum h1
-  have key : ∀ l : ℕ, (p.changeOriginSeries k l (fun _ => x0)) (fun _ => 1) =
-      ((k + l).choose l : ℂ) * c (k + l) * x0 ^ l := by
-    intro l
-    have hterm : ∀ s : {s : Finset (Fin (k + l)) // s.card = l},
-        p (k + l) ((s : Finset _).piecewise (fun _ => x0) fun _ => 1) = c (k + l) * x0 ^ l := by
-      intro s
-      have h := Finset.prod_piecewise Finset.univ (s : Finset (Fin (k + l))) (fun _ => x0)
-        (fun _ => (1 : ℂ))
-      simp only [hp, ofScalars, _root_.smul_apply,
-        ContinuousMultilinearMap.mkPiAlgebraFin_apply, List.prod_ofFn, smul_eq_mul]
-      rw [h]
-      simp [s.2]
-    simp only [changeOriginSeries, sum_apply,
-      changeOriginSeriesTerm_apply, hterm, Finset.sum_const, Finset.card_univ,
-      Fintype.card_finset_len, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  have e : (fun l : ℕ => ((k + l).choose l : ℂ) * c (k + l) * x0 ^ l) =
-      fun l => (p.changeOriginSeries k l fun _ => x0) fun _ => 1 := funext fun l => (key l).symm
-  rw [e]
-  exact h2
-
 /-- *Pringsheim.* Let $`h(z)=\sum_{n\ge0}c_nz^n` be a power series with $`c_n\ge0` and radius of
 convergence $`R\in(0,\infty)`. Then $`h` cannot be continued holomorphically to a neighbourhood of
 $`R`: for no $`\varepsilon>0` is there a holomorphic function on $`D(0,R)\cup D(R,\varepsilon)`
@@ -359,143 +326,10 @@ with centre $`a` and radius $`r`. -/
 theorem pringsheim (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (R : ℝ) (hR : 0 < R)
     (hrad : (FormalMultilinearSeries.ofScalars ℂ fun n => (c n : ℂ)).radius = ENNReal.ofReal R)
     (ε : ℝ) (hε : 0 < ε) (ht : ℂ → ℂ) (hd : DifferentiableOn ℂ ht (ball 0 R ∪ ball (R : ℂ) ε))
-    (heq : ∀ z ∈ ball (0 : ℂ) R, ht z = ∑' n, (c n : ℂ) * z ^ n) : False := by
-  set p := FormalMultilinearSeries.ofScalars ℂ fun n => (c n : ℂ) with hp
-  have hpos : 0 < p.radius := by rw [hrad]; exact ENNReal.ofReal_pos.2 hR
-  set x0 : ℂ := ((R / 2 : ℝ) : ℂ) with hx0
-  have hx0n : ‖x0‖ = R / 2 := by
-    rw [hx0, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have hx0r : (‖x0‖₊ : ℝ≥0∞) < p.radius := by
-    rw [hrad, ← enorm_eq_nnnorm, ← ofReal_norm, hx0n]
-    exact (ENNReal.ofReal_lt_ofReal_iff hR).2 (by linarith)
-  -- the closed disc `D̄(R/2, R/2)` meets `|z| = R` only at `R`
-  have hsub0 : closedBall x0 (R / 2) ⊆ ball (0 : ℂ) R ∪ ball (R : ℂ) ε := by
-    intro z hz
-    by_cases hzR : ‖z‖ < R
-    · left; simpa using hzR
-    · right
-      have h1 : ‖z - x0‖ ≤ R / 2 := by simpa [dist_eq_norm] using hz
-      have h2 : R ≤ ‖z‖ := not_lt.1 hzR
-      have h1' : ‖z - x0‖ ^ 2 ≤ (R / 2) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-      have h2' : R ^ 2 ≤ ‖z‖ ^ 2 := pow_le_pow_left₀ hR.le h2 2
-      rw [Complex.sq_norm, Complex.normSq_apply] at h1' h2'
-      simp only [hx0, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
-        sub_zero] at h1'
-      have h3 : R * R ≤ R * z.re := by nlinarith
-      have ha1 : R ≤ z.re := le_of_mul_le_mul_left h3 hR
-      have ha2 : z.re ≤ R := by
-        by_contra hgt
-        push Not at hgt
-        nlinarith [mul_self_nonneg z.im]
-      have ha : z.re = R := le_antisymm ha2 ha1
-      have hb : z.im = 0 := by
-        rw [ha] at h1'
-        have : z.im * z.im ≤ 0 := by nlinarith
-        nlinarith [mul_self_nonneg z.im]
-      have : z = (R : ℂ) := Complex.ext (by simp [ha]) (by simp [hb])
-      rw [this]; exact mem_ball_self hε
-  obtain ⟨δ, hδ, hδsub⟩ := (isCompact_closedBall x0 (R / 2)).exists_cthickening_subset_open
-    (isOpen_ball.union isOpen_ball) hsub0
-  rw [cthickening_closedBall hδ.le (by positivity)] at hδsub
-  set ρ : ℝ≥0 := ⟨R / 2 + δ, by positivity⟩ with hρ
-  have hρsub : closedBall x0 (ρ : ℝ) ⊆ ball (0 : ℂ) R ∪ ball (R : ℂ) ε := by
-    have e : (ρ : ℝ) = R / 2 + δ := rfl
-    rw [e, add_comm]; exact hδsub
-  have hρpos : 0 < ρ := by rw [← NNReal.coe_pos]; show 0 < R / 2 + δ; positivity
-  -- the Taylor series of the continuation at `R/2` converges on `D(R/2, R/2 + δ)`
-  have hC := (hd.mono hρsub).hasFPowerSeriesOnBall hρpos
-  have hco := (p.hasFPowerSeriesOnBall hpos).changeOrigin hx0r
-  rw [zero_add] at hco
-  have hev : ht =ᶠ[𝓝 x0] p.sum := by
-    have : ball (0 : ℂ) R ∈ 𝓝 x0 := isOpen_ball.mem_nhds (by
-      rw [mem_ball, dist_zero_right, hx0n]; linarith)
-    filter_upwards [this] with z hz
-    rw [heq z hz]
-    show _ = ∑' n : ℕ, p n (fun _ => z)
-    congr 1
-    ext n
-    simp [hp, FormalMultilinearSeries.ofScalars_apply_eq, mul_comm]
-  have hq : cauchyPowerSeries ht x0 ρ = p.changeOrigin x0 :=
-    hC.hasFPowerSeriesAt.eq_formalMultilinearSeries_of_eventually hco.hasFPowerSeriesAt hev
-  set q := p.changeOrigin x0 with hqdef
-  have hqrad : (ρ : ℝ≥0∞) ≤ q.radius := by rw [← hq]; exact hC.r_le
-  set t : ℝ≥0 := ⟨R / 2 + δ / 2, by positivity⟩ with htdef
-  have htval : (t : ℝ) = R / 2 + δ / 2 := rfl
-  have htρ : (t : ℝ≥0∞) < q.radius := by
-    refine lt_of_lt_of_le ?_ hqrad
-    rw [ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe]
-    show R / 2 + δ / 2 < R / 2 + δ
-    linarith
-  have hsum := q.summable_norm_mul_pow htρ
-  -- the Taylor coefficients at `R/2` dominate the partial sums of the rearranged series
-  have hcoef : ∀ (k : ℕ) (s : Finset ℕ),
-      ∑ l ∈ s, ((k + l).choose l : ℝ) * c (k + l) * (R / 2) ^ l ≤ ‖q k‖ := by
-    intro k s
-    have h1 := changeOrigin_coeff_hasSum (fun n => (c n : ℂ)) x0 hx0r k
-    have h2 := Complex.reCLM.hasSum h1
-    have e : (fun l : ℕ => ((k + l).choose l : ℝ) * c (k + l) * (R / 2) ^ l) =
-        fun l : ℕ => Complex.reCLM (((k + l).choose l : ℂ) * (c (k + l) : ℂ) * x0 ^ l) := by
-      funext l
-      have e' : ((k + l).choose l : ℂ) * (c (k + l) : ℂ) * x0 ^ l =
-          ((((k + l).choose l : ℝ) * c (k + l) * (R / 2) ^ l : ℝ) : ℂ) := by
-        rw [hx0]; push_cast; ring
-      rw [e']
-      exact (Complex.ofReal_re _).symm
-    have h3 : HasSum (fun l : ℕ => ((k + l).choose l : ℝ) * c (k + l) * (R / 2) ^ l)
-        (Complex.reCLM (q k fun _ => 1)) := by rw [e]; exact h2
-    calc _ ≤ Complex.reCLM (q k fun _ => 1) :=
-          sum_le_hasSum s (fun l _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hc _))
-            (by positivity)) h3
-      _ ≤ ‖q k fun _ => 1‖ := Complex.re_le_norm _
-      _ ≤ ‖q k‖ := by
-        have := (q k).le_opNorm (fun _ => 1)
-        simpa using this
-  -- interchange of summations (all terms are non-negative)
-  have hbound : ∀ N : ℕ, ∑ n ∈ Finset.range N, c n * ((t : ℝ) + R / 2) ^ n ≤
-      ∑' k : ℕ, ‖q k‖ * (t : ℝ) ^ k := by
-    intro N
-    have e1 : ∀ n : ℕ, c n * ((t : ℝ) + R / 2) ^ n =
-        ∑ k ∈ Finset.range (n + 1), (t : ℝ) ^ k * (c n * (R / 2) ^ (n - k) * (n.choose k)) := by
-      intro n
-      rw [add_pow, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun k _ => by ring
-    simp_rw [e1]
-    calc _ = ∑ k ∈ Finset.range N, ∑ n ∈ Finset.Ico k N,
-            (t : ℝ) ^ k * (c n * (R / 2) ^ (n - k) * (n.choose k)) :=
-          Finset.sum_comm' (by
-            intro n k
-            simp only [Finset.mem_range, Finset.mem_Ico]
-            omega)
-      _ ≤ ∑ k ∈ Finset.range N, ‖q k‖ * (t : ℝ) ^ k := by
-          apply Finset.sum_le_sum
-          intro k _
-          rw [Finset.sum_Ico_eq_sum_range, ← Finset.mul_sum, mul_comm]
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          refine le_trans (le_of_eq ?_) (hcoef k (Finset.range (N - k)))
-          refine Finset.sum_congr rfl fun l _ => ?_
-          rw [Nat.add_sub_cancel_left, Nat.choose_symm_add]
-          ring
-      _ ≤ ∑' k : ℕ, ‖q k‖ * (t : ℝ) ^ k :=
-          hsum.sum_le_tsum _ (fun k _ => by positivity)
-  -- so `∑ cₙ (R + δ/2)ⁿ < ∞`, contradicting the definition of `R`
-  have hsm : Summable (fun n : ℕ => c n * ((t : ℝ) + R / 2) ^ n) :=
-    summable_of_sum_range_le (fun n => mul_nonneg (hc n) (by positivity)) hbound
-  have hr0 : (0 : ℝ) ≤ (t : ℝ) + R / 2 := by positivity
-  set r : ℝ≥0 := ⟨(t : ℝ) + R / 2, hr0⟩ with hr
-  have hrval : (r : ℝ) = (t : ℝ) + R / 2 := rfl
-  have hle : (r : ℝ≥0∞) ≤ p.radius := by
-    apply p.le_radius_of_summable
-    have e : (fun n : ℕ => ‖p n‖ * (r : ℝ) ^ n) =
-        fun n : ℕ => c n * ((t : ℝ) + R / 2) ^ n := by
-      funext n
-      simp [hp, hrval, FormalMultilinearSeries.ofScalars_norm, abs_of_nonneg (hc n)]
-    rw [e]; exact hsm
-  rw [hrad] at hle
-  have h4 := ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
-  rw [ENNReal.toReal_ofReal hR.le] at h4
-  have h5 : (t : ℝ) + R / 2 ≤ R := by rw [← hrval]; exact h4
-  rw [htval] at h5
-  linarith
+    (heq : ∀ z ∈ ball (0 : ℂ) R, ht z = ∑' n, (c n : ℂ) * z ^ n) : False :=
+  TauCeti.not_analyticAt_radius_of_eventuallyEq hc hR hrad
+    ⟨ht, hd.analyticAt ((isOpen_ball.union isOpen_ball).mem_nhds (.inr (mem_ball_self hε))),
+      eventually_of_mem self_mem_nhdsWithin heq⟩
 
 /-- Let $`0<R<\infty`, and let $`g` be holomorphic on an open set $`G` which contains the segment
 $`[0,R]`. Suppose that $`g(z)=\sum_nb_nz^n` near $`0`, where the $`b_n` are real numbers with
