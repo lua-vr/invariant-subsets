@@ -275,7 +275,7 @@ theorem thm_tower_fast (h5 : P.T5) : Quasinilpotent (P.limitOp J hJ) := by
   refine Quasinilpotent.of_forall_exists_pow_le fun ε hε => ?_
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (2 : ℝ)⁻¹ < 1)
   refine ⟨P.d n, P.d_pos n, ?_⟩
-  have h1 := norm_pow_sub_pow_le (P.norm_limitOp_le J hJ) (P.norm_hat_t_le J hJ n) (P.d n)
+  have h1 := TauCeti.norm_pow_sub_pow_le (P.norm_limitOp_le J hJ) (P.norm_hat_t_le J hJ n) (P.d n)
   rw [P.hat_t_pow J hJ n, sub_zero, one_pow, mul_one] at h1
   have h2 := P.norm_limitOp_sub_hat_le J hJ n
   have h3 : (P.d n : ℝ) * ‖P.limitOp J hJ - P.hat J hJ n (P.t n)‖ ≤ (2 : ℝ)⁻¹ ^ (n * P.d n) := by

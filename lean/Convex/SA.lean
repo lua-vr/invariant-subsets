@@ -1,4 +1,5 @@
 import Convex.Basic
+import TauCeti.Analysis.Normed.Ring.Basic
 
 /-!
 # Super-fast nilpotent approximation
@@ -12,6 +13,7 @@ The sequences of the paper are indexed by $`j \ge 1`; here by `j : ℕ`.
 
 open Filter Topology NormedSpace
 open scoped Nat
+open TauCeti (norm_pow_sub_pow_le)
 
 namespace ConvexISP
 
@@ -24,37 +26,6 @@ theorem opNorm_pow_le' (A : X →L[𝕜] X) (m : ℕ) : ‖A ^ m‖ ≤ ‖A‖ 
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rw [pow_zero, pow_zero]; exact ContinuousLinearMap.norm_id_le
   · exact norm_pow_le' A hm
-
-/-- Telescoping estimate used in Lemma 4.5(b) and in Proposition 4.8: if
-$`\|A\|, \|B\| \le M`, then $`\|A^n - B^n\| \le n M^{n-1}\|A - B\|`, from
-$`A^n - B^n = \sum_{k<n} A^k (A-B) B^{n-1-k}`. -/
-theorem norm_pow_sub_pow_le {R : Type*} [NormedRing R] {A B : R} {M : ℝ} (hA : ‖A‖ ≤ M)
-    (hB : ‖B‖ ≤ M) (n : ℕ) : ‖A ^ n - B ^ n‖ ≤ n * M ^ (n - 1) * ‖A - B‖ := by
-  have hM : 0 ≤ M := (norm_nonneg _).trans hA
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  clear hn
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : A ^ (n + 1 + 1) - B ^ (n + 1 + 1)
-        = A ^ (n + 1) * (A - B) + (A ^ (n + 1) - B ^ (n + 1)) * B := by
-      rw [pow_succ A (n + 1), pow_succ B (n + 1)]; noncomm_ring
-    rw [e]
-    have h1 : ‖A ^ (n + 1) * (A - B)‖ ≤ M ^ (n + 1) * ‖A - B‖ := by
-      refine (norm_mul_le _ _).trans ?_
-      gcongr
-      exact (norm_pow_le' A (Nat.succ_pos n)).trans (pow_le_pow_left₀ (norm_nonneg _) hA _)
-    have h2 : ‖(A ^ (n + 1) - B ^ (n + 1)) * B‖ ≤ ((n + 1 : ℕ) * M ^ n * ‖A - B‖) * M := by
-      refine (norm_mul_le _ _).trans ?_
-      have ih' : ‖A ^ (n + 1) - B ^ (n + 1)‖ ≤ ((n + 1 : ℕ) : ℝ) * M ^ n * ‖A - B‖ := by
-        simpa using ih
-      exact mul_le_mul ih' hB (norm_nonneg _) (by positivity)
-    refine (norm_add_le _ _).trans ((add_le_add h1 h2).trans (le_of_eq ?_))
-    simp only [Nat.add_sub_cancel]
-    push_cast
-    ring
 
 /-- The step $`r(T) = \inf_k \|T^k\|^{1/k}` in the proof of Lemma 4.5(b): if for every
 $`\varepsilon > 0` there is $`d \ge 1` with $`\|T^d\|^{1/d} \le \varepsilon`, then $`T` is

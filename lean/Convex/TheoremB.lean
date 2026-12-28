@@ -50,7 +50,7 @@ theorem norm_exp_smul_sub_exp_smul_le {A B : X →L[𝕜] X} {M : ℝ} (hA : ‖
   refine hs.norm_le_of_bounded hgsum fun n => ?_
   rw [smul_pow, smul_pow, ← smul_sub, ← smul_sub, norm_smul, norm_smul, norm_inv, norm_pow,
     RCLike.norm_natCast]
-  have := norm_pow_sub_pow_le hA hB n
+  have := TauCeti.norm_pow_sub_pow_le hA hB n
   simp only [hg]
   calc ((n ! : ℝ))⁻¹ * (‖z‖ ^ n * ‖A ^ n - B ^ n‖)
       ≤ ((n ! : ℝ))⁻¹ * (‖z‖ ^ n * (n * M ^ (n - 1) * ‖A - B‖)) := by gcongr
