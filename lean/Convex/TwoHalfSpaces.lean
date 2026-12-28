@@ -1,3 +1,4 @@
+import Convex.RandomSigns
 import Convex.RealForms
 
 /-!
@@ -228,20 +229,7 @@ theorem not_hasR_two_of_root [Nontrivial H] (h : IsRealStr HR) (B : H →L[ℂ] 
   have := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg ρ) (by linarith : (ε * s k) ^ 2 - u k ^ 2 ≤ 0)
   linarith
 
-/-- The probabilistic step of Proposition 6.4(b): if $`u_n \ne 0` and $`\|u_n\|` grows
-geometrically, there are $`y \in H` and $`\delta > 0` with
-$`|\operatorname{Re}\langle u_n, y\rangle| \ge \delta` for all $`n`.
-
-Not formalized. The proof in the paper: $`a_n = \|u_n\|^{-1/2}` is summable. For independent random
-variables $`\xi_n` uniformly distributed in $`[-1, 1]`, put
-$`y = \sum_n a_n\xi_n u_n/\|u_n\|`. Conditioning on $`(\xi_k)_{k \ne n}` gives
-$`\operatorname{Re}\langle u_n, y\rangle = \beta + \xi_n/a_n` with $`\beta` fixed, so
-$`|\operatorname{Re}\langle u_n, y\rangle| < \delta` has probability at most $`\delta a_n`; choose
-$`\delta\sum_n a_n < 1`. -/
-theorem exists_forall_le_abs_re_inner {u : ℕ → H} (hu : ∀ n, u n ≠ 0)
-    (hgrowth : ∃ c > 0, ∃ q < 1, ∀ᶠ n in atTop, c ≤ q ^ n * ‖u n‖) :
-    ∃ y : H, ∃ δ > 0, ∀ n, δ ≤ |(⟪y, u n⟫_ℂ).re| := by
-  sorry
+variable [CompleteSpace H]
 
 /-- Proposition 6.4(b), first assertion: if $`S` is invertible with $`r(S^{-1}) < 1`, then for every
 $`x \ne 0` there are $`y` and $`\delta > 0` with
@@ -262,12 +250,18 @@ theorem exists_strip_of_inv {S : H →L[ℂ] H} (hS : IsUnit S)
   have hu : ∀ n : ℕ, (S ^ n) x ≠ 0 := fun n h0 => hx (by rw [hback n, h0, map_zero])
   obtain ⟨q, hq, hq1⟩ := exists_between hr
   obtain ⟨C, hC, hTn⟩ := norm_pow_le_mul_pow_of_gelfandRadius_lt T hq
-  refine exists_forall_le_abs_re_inner hu
-    ⟨‖x‖ / C, div_pos (norm_pos_iff.2 hx) hC, q, hq1, .of_forall fun n => ?_⟩
-  rw [div_le_iff₀ hC]
+  have hq0 : 0 ≤ q := (gelfandRadius_nonneg T).trans hq.le
+  have hx0 : 0 < ‖x‖ := norm_pos_iff.2 hx
+  refine exists_forall_le_abs_re_inner hu (Summable.of_nonneg_of_le (fun n => by positivity)
+    (fun n => ?_) ((summable_geometric_of_lt_one (Real.sqrt_nonneg q)
+      ((Real.sqrt_lt_sqrt hq0 hq1).trans_eq Real.sqrt_one)).mul_left √(C / ‖x‖)))
+  have hu0 : 0 < ‖(S ^ n) x‖ := norm_pos_iff.2 (hu n)
+  rw [← Real.sqrt_inv]
+  refine (Real.sqrt_le_left (by positivity)).2 ?_
+  rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul, mul_comm n, pow_mul, Real.sq_sqrt hq0]
+  rw [inv_le_iff_one_le_mul₀ hu0, div_mul_eq_mul_div, div_mul_eq_mul_div, one_le_div hx0]
   calc ‖x‖ = ‖(T ^ n) ((S ^ n) x)‖ := by rw [← hback n]
     _ ≤ C * q ^ n * ‖(S ^ n) x‖ := (T ^ n).le_of_opNorm_le (hTn n) _
-    _ = q ^ n * ‖(S ^ n) x‖ * C := by ring
 
 /-- Proposition 6.4(b), "in particular": an invertible $`S` with $`r(S^{-1}) < 1` does not have
 $`(R_2)`, since the orbit of $`x \ne 0` misses the open strip
