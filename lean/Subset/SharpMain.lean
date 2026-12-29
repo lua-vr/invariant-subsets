@@ -282,7 +282,7 @@ spectrum and its Fredholm essential spectrum are the closed unit disc. For every
 A(T)` there is a strictly increasing sequence of positive integers $`(k_j)` such that
 $$`T^{k_j}\longrightarrow A\quad\text{in the strong-$*$ topology}, \qquad \lVert
 T^{k_j}\rVert\longrightarrow\max\{1,\lVert A\rVert\}.` -/
-@[blueprint "thm:hypercyclic", paper_env theorem "A"]
+@[blueprint "thm:hypercyclic" (uses := ["def:generated-algebra"]), paper_env theorem "A"]
 theorem exists_hypercyclic_operator (ε : ℝ) (hε : 0 < ε) :
     ∃ T : lp (fun _ : ℕ => ℂ) 2 →L[ℂ] lp (fun _ : ℕ => ℂ) 2, ‖T‖ < 1 + ε ∧
       (∀ x, x ≠ 0 → IsHypercyclicVector T x ∧ IsHypercyclicVector (adjoint T) x) ∧
